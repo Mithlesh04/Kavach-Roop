@@ -15,7 +15,7 @@
 
 use std.math
 use roop
-use roop.{button, text, test_app, use_state, Do}
+use roop.{button, text, test_app, use_state, Do, App}
 
 fn reading() -> roop.Node {
     const level = use_state(math.nan)
@@ -24,9 +24,11 @@ fn reading() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#reset"), Do.Click("#reset"), Do.Click("#reset")])
-    while app.wait() {
-        app.show(reading(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#reset"), Do.Click(target: "#reset"), Do.Click(target: "#reset")])
+    provide App = app {
+        while app.wait() {
+            app.show(reading(key: "root"))
+        }
     }
     print(app.renders())
 }

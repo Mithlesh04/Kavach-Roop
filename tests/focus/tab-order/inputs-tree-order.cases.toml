@@ -38,5 +38,5 @@ rows = [
   ["tab-2-shift-tab-1", 'Do.Tab, Do.Tab, Do.ShiftTab',               "body > div > input#name", "Shift+Tab undoes a Tab."],
   ["tab-wraps",         'Do.Tab, Do.Tab, Do.Tab, Do.Tab, Do.Tab',    "body > div > input#name", "Tab after the last element wraps to the first."],
   ["shift-tab-wraps",   'Do.Tab, Do.ShiftTab',                       "body > div > button#save", "Shift+Tab before the first element wraps to the last."],
-  ["tab-from-minus-one", 'Do.Focus("#note"), Do.Tab',                "body > div > button#save", "Tab from an element focused by code goes on from its place in the tree."],
+  ["tab-from-minus-one", 'Do.Focus(target: "#note"), Do.Tab',                "body > div > button#save", "Tab from an element focused by code goes on from its place in the tree."],
 ]

@@ -22,12 +22,12 @@ fn main() {
 expect_output = ["{before}", "{after}"]
 columns = ["id", "query", "event", "before_word", "after_word", "before", "after"]
 rows = [
-  ["min-width",         "(min-width: 600px)",  "Do.Resize(800, 300)", "doesn't match", "matches",       "rgb(0, 0, 0)",     "rgb(37, 99, 235)"],
-  ["max-width",         "(max-width: 500px)",  "Do.Resize(800, 300)", "matches",       "doesn't match", "rgb(37, 99, 235)", "rgb(0, 0, 0)"],
-  ["min-width-edge",    "(min-width: 400px)",  "Do.Resize(399, 300)", "matches",       "doesn't match", "rgb(37, 99, 235)", "rgb(0, 0, 0)"],
-  ["max-width-edge",    "(max-width: 400px)",  "Do.Resize(401, 300)", "matches",       "doesn't match", "rgb(37, 99, 235)", "rgb(0, 0, 0)"],
-  ["min-width-em",      "(min-width: 40em)",   "Do.Resize(640, 300)", "doesn't match", "matches",       "rgb(0, 0, 0)",     "rgb(37, 99, 235)"],
-  ["min-height",        "(min-height: 400px)", "Do.Resize(400, 500)", "doesn't match", "matches",       "rgb(0, 0, 0)",     "rgb(37, 99, 235)"],
-  ["max-height",        "(max-height: 300px)", "Do.Resize(400, 301)", "matches",       "doesn't match", "rgb(37, 99, 235)", "rgb(0, 0, 0)"],
-  ["max-height-shrink", "(max-height: 250px)", "Do.Resize(400, 250)", "doesn't match", "matches",       "rgb(0, 0, 0)",     "rgb(37, 99, 235)"],
+  ["min-width",         "(min-width: 600px)",  "Do.Resize(width: 800, height: 300)", "doesn't match", "matches",       "rgb(0, 0, 0)",     "rgb(37, 99, 235)"],
+  ["max-width",         "(max-width: 500px)",  "Do.Resize(width: 800, height: 300)", "matches",       "doesn't match", "rgb(37, 99, 235)", "rgb(0, 0, 0)"],
+  ["min-width-edge",    "(min-width: 400px)",  "Do.Resize(width: 399, height: 300)", "matches",       "doesn't match", "rgb(37, 99, 235)", "rgb(0, 0, 0)"],
+  ["max-width-edge",    "(max-width: 400px)",  "Do.Resize(width: 401, height: 300)", "matches",       "doesn't match", "rgb(37, 99, 235)", "rgb(0, 0, 0)"],
+  ["min-width-em",      "(min-width: 40em)",   "Do.Resize(width: 640, height: 300)", "doesn't match", "matches",       "rgb(0, 0, 0)",     "rgb(37, 99, 235)"],
+  ["min-height",        "(min-height: 400px)", "Do.Resize(width: 400, height: 500)", "doesn't match", "matches",       "rgb(0, 0, 0)",     "rgb(37, 99, 235)"],
+  ["max-height",        "(max-height: 300px)", "Do.Resize(width: 400, height: 301)", "matches",       "doesn't match", "rgb(37, 99, 235)", "rgb(0, 0, 0)"],
+  ["max-height-shrink", "(max-height: 250px)", "Do.Resize(width: 400, height: 250)", "doesn't match", "matches",       "rgb(0, 0, 0)",     "rgb(37, 99, 235)"],
 ]

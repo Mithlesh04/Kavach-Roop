@@ -18,7 +18,7 @@
 // expect output:   button "Reset" focused
 
 use roop
-use roop.{InputKind, ButtonKind, form, div, label, input, button, text, sheet, use_state, test_app, Do}
+use roop.{InputKind, ButtonKind, form, div, label, input, button, text, sheet, use_state, test_app, Do, App}
 
 type Profile {
     name: String = ""
@@ -54,12 +54,14 @@ fn profile_form() -> roop.Node {
 
 fn main() {
     const app = test_app(title: "Profile", styles: [form_styles], events: [
-        Do.Type("#name", "Liam"),
-        Do.Type("#city", "Rome"),
-        Do.Click("#reset"),
+        Do.Type(target: "#name", text: "Liam"),
+        Do.Type(target: "#city", text: "Rome"),
+        Do.Click(target: "#reset"),
     ])
-    while app.wait() {
-        app.show(profile_form(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(profile_form(key: "root"))
+        }
     }
     print(app.a11y())
 }

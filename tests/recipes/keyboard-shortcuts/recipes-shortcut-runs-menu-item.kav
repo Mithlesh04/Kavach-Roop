@@ -24,7 +24,7 @@ fn editor() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Notes", events: [Do.Shortcut("Ctrl+S")])
+    const app = test_app(title: "Notes", events: [Do.Shortcut(keys: "Ctrl+S")])
     while app.wait() {
         app.show(editor())
     }

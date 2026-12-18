@@ -27,8 +27,8 @@ expect_output = ["{save}", "{query}"]
 columns = ["id", "what", "which", "events", "save", "query"]
 rows = [
   ["nothing",       "no event",                           "nothing",                  "",                    "rgb(0, 0, 0)",      "rgb(0, 0, 0)"],
-  ["click-button",  "a click on the button",              "nothing: focus came from the pointer", 'Do.Click("#save")', "rgb(0, 0, 0)", "rgb(0, 0, 0)"],
+  ["click-button",  "a click on the button",              "nothing: focus came from the pointer", 'Do.Click(target: "#save")', "rgb(0, 0, 0)", "rgb(0, 0, 0)"],
   ["tab-button",    "one Tab, to the button",             "the button",               "Do.Tab",              "rgb(37, 99, 235)",  "rgb(0, 0, 0)"],
-  ["click-input",   "a click on the text field",          "the field, as a field that takes typing always shows focus", 'Do.Click("#query")', "rgb(0, 0, 0)", "rgb(37, 99, 235)"],
+  ["click-input",   "a click on the text field",          "the field, as a field that takes typing always shows focus", 'Do.Click(target: "#query")', "rgb(0, 0, 0)", "rgb(37, 99, 235)"],
   ["tab-input",     "two Tabs, to the text field",        "the field",                "Do.Tab, Do.Tab",      "rgb(0, 0, 0)",      "rgb(37, 99, 235)"],
 ]

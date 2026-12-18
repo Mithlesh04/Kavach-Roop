@@ -11,7 +11,7 @@
 // expect output: tab home
 
 use roop
-use roop.{button, div, text, test_app, use_effect, use_state, Do}
+use roop.{button, div, text, test_app, use_effect, use_state, Do, App}
 
 fn tabs() -> roop.Node {
     const tab = use_state("home")
@@ -23,8 +23,10 @@ fn tabs() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#cart"), Do.Click("#home")])
-    while app.wait() {
-        app.show(tabs(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#cart"), Do.Click(target: "#home")])
+    provide App = app {
+        while app.wait() {
+            app.show(tabs(key: "root"))
+        }
     }
 }

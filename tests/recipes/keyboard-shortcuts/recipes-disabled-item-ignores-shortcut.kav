@@ -9,7 +9,7 @@
 // expect output: saved notes.txt
 
 use roop
-use roop.{div, button, menu_bar, menu, menu_item, text, use_state, test_app, Do}
+use roop.{div, button, menu_bar, menu, menu_item, text, use_state, test_app, Do, App}
 
 fn editor() -> roop.Node {
     const changed = use_state(false)
@@ -24,8 +24,10 @@ fn editor() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Notes", events: [Do.Shortcut("Ctrl+S"), Do.Click("#edit"), Do.Shortcut("Ctrl+S")])
-    while app.wait() {
-        app.show(editor(key: "root"))
+    const app = test_app(title: "Notes", events: [Do.Shortcut(keys: "Ctrl+S"), Do.Click(target: "#edit"), Do.Shortcut(keys: "Ctrl+S")])
+    provide App = app {
+        while app.wait() {
+            app.show(editor(key: "root"))
+        }
     }
 }

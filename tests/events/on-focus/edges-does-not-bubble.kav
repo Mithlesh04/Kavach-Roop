@@ -12,7 +12,7 @@
 use roop.{form, input, test_app, Do}
 
 fn main() {
-    const app = test_app(events: [Do.Focus("#city")])
+    const app = test_app(events: [Do.Focus(target: "#city")])
     while app.wait() {
         app.show(form(on_focus: gained => print(`form {gained}`), children: [
             input(id: "city", label: "City", on_focus: gained => print(`field {gained}`)),

@@ -16,7 +16,7 @@ fn footer() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("a")], on_link: link => print(`open {link}`))
+    const app = test_app(events: [Do.Click(target: "a")], on_link: link => print(`open {link}`))
     while app.wait() {
         app.show(footer())
     }

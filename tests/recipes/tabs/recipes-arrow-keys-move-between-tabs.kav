@@ -13,7 +13,7 @@
 // expect output:     text "Name: Anna"
 
 use roop
-use roop.{div, p, button, text, use_state, test_app, Do}
+use roop.{div, p, button, text, use_state, test_app, Do, App}
 
 const names = ["Profile", "Billing"]
 const bodies = ["Name: Anna", "Plan: Pro"]
@@ -40,9 +40,11 @@ fn account_tabs() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Account", events: [Do.Click("#tab-0"), Do.Key("ArrowRight"), Do.Key("ArrowRight")])
-    while app.wait() {
-        app.show(account_tabs(key: "root"))
+    const app = test_app(title: "Account", events: [Do.Click(target: "#tab-0"), Do.Key(key: "ArrowRight"), Do.Key(key: "ArrowRight")])
+    provide App = app {
+        while app.wait() {
+            app.show(account_tabs(key: "root"))
+        }
     }
     print(app.a11y())
 }

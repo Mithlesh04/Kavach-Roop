@@ -9,7 +9,7 @@
 // expect panic: a state was written while rendering
 
 use roop
-use roop.{div, p, text, test_app, use_state}
+use roop.{div, p, text, test_app, use_state, App}
 
 fn item_count(items: [String], shown: roop.State<Int>) -> roop.Node {
     shown.set(items.len())
@@ -23,7 +23,9 @@ fn cart() -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(cart(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(cart(key: "root"))
+        }
     }
 }

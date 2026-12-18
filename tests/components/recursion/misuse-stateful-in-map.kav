@@ -17,7 +17,7 @@
 //     },
 // expect compile error
 
-use roop.{div, text, use_state, test_app, Node}
+use roop.{div, text, use_state, test_app, Node, App}
 
 type Entry = File(name: String) | Folder(name: String, items: [Entry])
 
@@ -35,8 +35,10 @@ fn folder_view(entry: Entry) -> Node {
 fn main() {
     const tree = Entry.Folder(name: "src", items: [Entry.File(name: "main.kav")])
     const app = test_app()
-    while app.wait() {
-        app.show(folder_view(tree, key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(folder_view(tree, key: "root"))
+        }
     }
     print(app.text())
 }

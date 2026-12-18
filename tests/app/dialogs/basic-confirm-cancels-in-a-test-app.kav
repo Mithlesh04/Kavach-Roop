@@ -12,7 +12,7 @@
 // expect output: Delete
 
 use std.app
-use roop.{div, button, p, text, use_state, test_app, Do}
+use roop.{div, button, p, text, use_state, test_app, Do, App}
 use roop
 
 fn note() -> roop.Node {
@@ -24,9 +24,11 @@ fn note() -> roop.Node {
 }
 
 fn main() {
-    const notes_app = test_app(events: [Do.Click("#delete")])
-    while notes_app.wait() {
-        notes_app.show(note(key: "root"))
+    const notes_app = test_app(events: [Do.Click(target: "#delete")])
+    provide App = notes_app {
+        while notes_app.wait() {
+            notes_app.show(note(key: "root"))
+        }
     }
     print(notes_app.text())
 }

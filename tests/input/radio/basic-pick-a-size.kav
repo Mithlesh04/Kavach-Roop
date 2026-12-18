@@ -13,7 +13,7 @@
 // expect output:   radio "Large" focused checked
 
 use roop
-use roop.{div, input, InputKind, test_app, use_state, Do}
+use roop.{div, input, InputKind, test_app, use_state, Do, App}
 
 fn size_picker() -> roop.Node {
     const size = use_state("medium")
@@ -28,9 +28,11 @@ fn size_picker() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#large")])
-    while app.wait() {
-        app.show(size_picker(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#large")])
+    provide App = app {
+        while app.wait() {
+            app.show(size_picker(key: "root"))
+        }
     }
     print(app.a11y())
 }

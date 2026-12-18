@@ -14,7 +14,7 @@
 // expect output: Signed in: liam@mail.in
 
 use roop
-use roop.{InputKind, form, p, input, button, text, use_state, test_app, Do}
+use roop.{InputKind, form, p, input, button, text, use_state, test_app, Do, App}
 
 fn login() -> roop.Node {
     const email = use_state("")
@@ -39,13 +39,15 @@ fn login() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Sign in", events: [Do.Click("#continue"), Do.Type("#email", "liam@mail.in"), Do.Key("Enter")])
+    const app = test_app(title: "Sign in", events: [Do.Click(target: "#continue"), Do.Type(target: "#email", text: "liam@mail.in"), Do.Key(key: "Enter")])
     let shown = ""
-    while app.wait() {
-        app.show(login(key: "root"))
-        if app.text() != shown {
-            shown = app.text()
-            print(shown)
+    provide App = app {
+        while app.wait() {
+            app.show(login(key: "root"))
+            if app.text() != shown {
+                shown = app.text()
+                print(shown)
+            }
         }
     }
 }

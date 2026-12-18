@@ -8,7 +8,7 @@ source = "ai"
 uses = "roop.use_state, roop.State.{method}"
 template = '''
 use roop
-use roop.{p, text, test_app, use_state}
+use roop.{p, text, test_app, use_state, App}
 
 fn counter() -> roop.Node {
     const count = use_state(0)
@@ -18,8 +18,10 @@ fn counter() -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(counter(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(counter(key: "root"))
+        }
     }
 }
 '''

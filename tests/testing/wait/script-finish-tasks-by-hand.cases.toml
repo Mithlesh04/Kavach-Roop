@@ -7,7 +7,7 @@ since = "0.1.0"
 source = "ai"
 uses = "roop.test_app, roop.use_task, roop.use_state, roop.Load, roop.App.text"
 template = '''
-use roop.{button, text, use_state, use_task, test_app, Load}
+use roop.{button, text, use_state, use_task, test_app, Load, App}
 use roop
 
 type PriceError = Missing(item: String)
@@ -36,9 +36,11 @@ fn price_button() -> roop.Node {
 
 fn main() {
     const app = test_app(finish_tasks: false, events: [{events}])
-    while app.wait() {
-        app.show(price_button(key: "root"))
-        print(app.text())
+    provide App = app {
+        while app.wait() {
+            app.show(price_button(key: "root"))
+            print(app.text())
+        }
     }
 }
 '''
@@ -47,5 +49,5 @@ columns = ["id", "what", "events", "shown"]
 rows = [
   ["never-finished", "with no FinishTasks the loop ends while the task still runs", '',                                            "Loading"],
   ["finished",       "FinishTasks ends the task, and its end renders",              'roop.Do.FinishTasks',                           "Loading\nPrice: 40"],
-  ["inputs-change",  "a click changes the task's inputs while it runs, so the old result is dropped", 'roop.Do.Click("#coffee"), roop.Do.FinishTasks', "Loading\nLoading\nPrice: 60"],
+  ["inputs-change",  "a click changes the task's inputs while it runs, so the old result is dropped", 'roop.Do.Click(target: "#coffee"), roop.Do.FinishTasks', "Loading\nLoading\nPrice: 60"],
 ]

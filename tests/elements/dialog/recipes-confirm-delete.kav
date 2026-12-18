@@ -14,7 +14,7 @@
 // expect output: Yes
 // expect output: Delete order
 
-use roop.{div, dialog, p, button, text, use_state, test_app, Do, Node}
+use roop.{div, dialog, p, button, text, use_state, test_app, Do, Node, App}
 
 fn order_page() -> Node {
     const asking = use_state(false)
@@ -28,9 +28,11 @@ fn order_page() -> Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#delete"), Do.Click("#yes")])
-    while app.wait() {
-        app.show(order_page(key: "root"))
-        print(app.text())
+    const app = test_app(events: [Do.Click(target: "#delete"), Do.Click(target: "#yes")])
+    provide App = app {
+        while app.wait() {
+            app.show(order_page(key: "root"))
+            print(app.text())
+        }
     }
 }

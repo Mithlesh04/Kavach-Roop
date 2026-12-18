@@ -9,7 +9,7 @@
 // expect stderr: roop: panic in use_effect at body > div#cart: the cart could not be saved
 // expect output: Items: 1
 
-use roop.{div, button, text, use_state, use_effect, test_app, Do}
+use roop.{div, button, text, use_state, use_effect, test_app, Do, App}
 use roop
 
 fn cart() -> roop.Node {
@@ -21,9 +21,11 @@ fn cart() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#add")])
-    while app.wait() {
-        app.show(cart(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#add")])
+    provide App = app {
+        while app.wait() {
+            app.show(cart(key: "root"))
+        }
     }
     print(app.text())
 }

@@ -11,7 +11,7 @@
 // expect output: 2
 
 use roop
-use roop.{p, text, test_app, use_effect, use_state}
+use roop.{p, text, test_app, use_effect, use_state, App}
 
 fn greeting() -> roop.Node {
     const name = use_state("Guest")
@@ -21,9 +21,11 @@ fn greeting() -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(greeting(key: "root"))
-        print(app.text())
+    provide App = app {
+        while app.wait() {
+            app.show(greeting(key: "root"))
+            print(app.text())
+        }
     }
     print(app.renders())
 }

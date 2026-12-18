@@ -13,7 +13,7 @@
 // expect output: Name: Anna
 
 use roop
-use roop.{div, p, button, text, sheet, use_state, test_app}
+use roop.{div, p, button, text, sheet, use_state, test_app, App}
 
 const tab_styles = sheet".tabs { display: flex; gap: 4px } .tab { padding: 4px 8px } .active { font-weight: bold }"
 
@@ -42,8 +42,10 @@ fn account_tabs() -> roop.Node {
 
 fn main() {
     const app = test_app(title: "Account", styles: [tab_styles])
-    while app.wait() {
-        app.show(account_tabs(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(account_tabs(key: "root"))
+        }
     }
     print(app.text())
 }

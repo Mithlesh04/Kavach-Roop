@@ -22,7 +22,7 @@ fn shipping() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Help", styles: [faq_styles], events: [Do.Click("#shipping summary")])
+    const app = test_app(title: "Help", styles: [faq_styles], events: [Do.Click(target: "#shipping summary")])
     while app.wait() {
         app.show(shipping())
     }

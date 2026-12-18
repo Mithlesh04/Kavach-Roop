@@ -14,7 +14,7 @@ const base = sheet"#area { height: 300px } #bar { width: 100px; height: 10px; tr
 const hovered = sheet"#area:hover #bar { width: 200px }"
 
 fn main() {
-    const app = test_app(styles: [base, hovered], events: [Do.Hover("#area"), Do.Wait(100)])
+    const app = test_app(styles: [base, hovered], events: [Do.Hover(target: "#area"), Do.Wait(ms: 100)])
     while app.wait() {
         app.show(div(id: "area", children: [div(id: "bar")]))
     }

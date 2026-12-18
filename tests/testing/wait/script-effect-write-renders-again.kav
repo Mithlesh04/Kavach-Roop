@@ -10,7 +10,7 @@
 // expect output: Ready: server
 // expect output: renders 2
 
-use roop.{div, text, use_state, use_effect, test_app}
+use roop.{div, text, use_state, use_effect, test_app, App}
 use roop
 
 fn status_bar() -> roop.Node {
@@ -21,9 +21,11 @@ fn status_bar() -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(status_bar(key: "root"))
-        print(app.text())
+    provide App = app {
+        while app.wait() {
+            app.show(status_bar(key: "root"))
+            print(app.text())
+        }
     }
     print(`renders {app.renders()}`)
 }

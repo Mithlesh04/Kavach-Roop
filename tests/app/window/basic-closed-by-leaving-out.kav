@@ -10,7 +10,7 @@
 // expect output: Test, Settings
 // expect output: Test
 
-use roop.{div, button, window, text, use_state, test_app, Do}
+use roop.{div, button, window, text, use_state, test_app, Do, App}
 use roop
 
 fn root() -> roop.Node {
@@ -25,9 +25,11 @@ fn root() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#open"), Do.CloseWindow("Settings")])
-    while app.wait() {
-        app.show(root(key: "root"))
-        print(app.windows().join(", "))
+    const app = test_app(events: [Do.Click(target: "#open"), Do.CloseWindow(title: "Settings")])
+    provide App = app {
+        while app.wait() {
+            app.show(root(key: "root"))
+            print(app.windows().join(", "))
+        }
     }
 }

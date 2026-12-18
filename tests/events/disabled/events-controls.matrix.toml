@@ -11,7 +11,7 @@ template = '''
 use roop.{div, {control.imports}, test_app, Do}
 
 fn main() {
-    const app = test_app(events: [Do.Click("#target")])
+    const app = test_app(events: [Do.Click(target: "#target")])
     while app.wait() {
         app.show(div(id: "form", on_click: () => print("parent"), children: [
             {control.code}

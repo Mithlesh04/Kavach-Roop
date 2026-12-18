@@ -34,7 +34,7 @@ fn likes() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#like"), Do.Click("#like")])
+    const app = test_app(events: [Do.Click(target: "#like"), Do.Click(target: "#like")])
     while app.wait() {
         app.show(likes())
     }

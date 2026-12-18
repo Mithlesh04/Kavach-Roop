@@ -39,7 +39,7 @@ fn actions() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Actions", styles: [button_styles], events: [Do.Click("#delete")])
+    const app = test_app(title: "Actions", styles: [button_styles], events: [Do.Click(target: "#delete")])
     while app.wait() {
         app.show(actions())
     }

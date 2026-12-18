@@ -8,7 +8,7 @@ source = "ai"
 uses = "roop.handler.on_input, roop.use_state, roop.State.set, roop.Do.Focus, roop.Do.Key"
 template = '''
 use roop
-use roop.{input, InputKind, test_app, use_state, Do}
+use roop.{input, InputKind, test_app, use_state, Do, App}
 
 fn volume() -> roop.Node {
     const level = use_state("{start}")
@@ -19,9 +19,11 @@ fn volume() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Focus("#volume"), {keys}])
-    while app.wait() {
-        app.show(volume(key: "root"))
+    const app = test_app(events: [Do.Focus(target: "#volume"), {keys}])
+    provide App = app {
+        while app.wait() {
+            app.show(volume(key: "root"))
+        }
     }
     print("done")
 }
@@ -29,13 +31,13 @@ fn main() {
 expect_output = ["{out}done"]
 columns = ["name", "start", "keys", "out", "about"]
 rows = [
-  ["right",          "30",  'Do.Key("ArrowRight")',                        "31\n",        "ArrowRight adds one step."],
-  ["up",             "30",  'Do.Key("ArrowUp")',                           "31\n",        "ArrowUp adds one step."],
-  ["left",           "30",  'Do.Key("ArrowLeft")',                         "29\n",        "ArrowLeft takes one step away."],
-  ["down",           "30",  'Do.Key("ArrowDown")',                         "29\n",        "ArrowDown takes one step away."],
-  ["right-twice",    "30",  'Do.Key("ArrowRight"), Do.Key("ArrowRight")',  "31\n32\n",    "Each key is its own change, given back before the next."],
-  ["right-at-max",   "100", 'Do.Key("ArrowRight")',                        "",            "At the largest value ArrowRight changes nothing, so on_input isn't called."],
-  ["left-at-min",    "0",   'Do.Key("ArrowLeft")',                         "",            "At the smallest value ArrowLeft changes nothing."],
-  ["empty-is-midpoint", "", 'Do.Key("ArrowRight")',                        "51\n",        "The value \"\" means the midpoint, 50, as in HTML, so ArrowRight gives 51."],
-  ["letter",         "30",  'Do.Key("a")',                                 "",            "A letter does nothing to a range."],
+  ["right",          "30",  'Do.Key(key: "ArrowRight")',                        "31\n",        "ArrowRight adds one step."],
+  ["up",             "30",  'Do.Key(key: "ArrowUp")',                           "31\n",        "ArrowUp adds one step."],
+  ["left",           "30",  'Do.Key(key: "ArrowLeft")',                         "29\n",        "ArrowLeft takes one step away."],
+  ["down",           "30",  'Do.Key(key: "ArrowDown")',                         "29\n",        "ArrowDown takes one step away."],
+  ["right-twice",    "30",  'Do.Key(key: "ArrowRight"), Do.Key(key: "ArrowRight")',  "31\n32\n",    "Each key is its own change, given back before the next."],
+  ["right-at-max",   "100", 'Do.Key(key: "ArrowRight")',                        "",            "At the largest value ArrowRight changes nothing, so on_input isn't called."],
+  ["left-at-min",    "0",   'Do.Key(key: "ArrowLeft")',                         "",            "At the smallest value ArrowLeft changes nothing."],
+  ["empty-is-midpoint", "", 'Do.Key(key: "ArrowRight")',                        "51\n",        "The value \"\" means the midpoint, 50, as in HTML, so ArrowRight gives 51."],
+  ["letter",         "30",  'Do.Key(key: "a")',                                 "",            "A letter does nothing to a range."],
 ]

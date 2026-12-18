@@ -10,7 +10,7 @@
 // expect output: 3 orders, 120 euros
 
 use roop
-use roop.{p, text, test_app, use_task, Load}
+use roop.{p, text, test_app, use_task, Load, App}
 
 type ShopError = Offline(shop: String)
 
@@ -40,8 +40,10 @@ fn dashboard(shop: String) -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(dashboard("north", key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(dashboard("north", key: "root"))
+        }
     }
     print(app.renders())
     print(app.text())

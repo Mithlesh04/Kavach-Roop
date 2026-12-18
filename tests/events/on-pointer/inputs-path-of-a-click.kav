@@ -24,7 +24,7 @@ fn show_pointer(event: roop.Pointer) {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#pad"), Do.Click("#other")])
+    const app = test_app(events: [Do.Click(target: "#pad"), Do.Click(target: "#other")])
     while app.wait() {
         app.show(div(children: [
             div(id: "pad", on_pointer: show_pointer, children: [text("Draw here")]),

@@ -7,7 +7,7 @@ since = "0.1.0"
 source = "ai"
 uses = "roop.dialog, roop.div, roop.button, roop.text, roop.use_state, roop.test_app, roop.Do.Key, roop.Do.Click, roop.App.text"
 template = '''
-use roop.{div, dialog, button, text, use_state, test_app, Do, Node}
+use roop.{div, dialog, button, text, use_state, test_app, Do, Node, App}
 
 fn order_page() -> Node {
     const asking = use_state(true)
@@ -22,8 +22,10 @@ fn order_page() -> Node {
 
 fn main() {
     const app = test_app(events: [{events}])
-    while app.wait() {
-        app.show(order_page(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(order_page(key: "root"))
+        }
     }
     print(app.text())
 }
@@ -36,9 +38,9 @@ fn main() {
 expect_output = ["{shown}"]
 columns = ["id", "modal", "what", "events", "shown"]
 rows = [
-  ["modal-escape",         "true",  "Escape: on_close closes it",                  'Do.Key("Escape")',  "Clicks: 0"],
-  ["modal-click-outside",  "true",  "a click on the page behind: nothing happens", 'Do.Click("#more")', "Clicks: 0\nYes"],
-  ["plain-escape",         "false", "Escape: nothing happens",                     'Do.Key("Escape")',  "Clicks: 0\nYes"],
-  ["plain-click-outside",  "false", "a click on the page: its button counts",      'Do.Click("#more")', "Clicks: 1\nYes"],
-  ["modal-yes",            "true",  "a click on its Yes button closes it",         'Do.Click("#yes")',  "Clicks: 0"],
+  ["modal-escape",         "true",  "Escape: on_close closes it",                  'Do.Key(key: "Escape")',  "Clicks: 0"],
+  ["modal-click-outside",  "true",  "a click on the page behind: nothing happens", 'Do.Click(target: "#more")', "Clicks: 0\nYes"],
+  ["plain-escape",         "false", "Escape: nothing happens",                     'Do.Key(key: "Escape")',  "Clicks: 0\nYes"],
+  ["plain-click-outside",  "false", "a click on the page: its button counts",      'Do.Click(target: "#more")', "Clicks: 1\nYes"],
+  ["modal-yes",            "true",  "a click on its Yes button closes it",         'Do.Click(target: "#yes")',  "Clicks: 0"],
 ]

@@ -2,7 +2,7 @@
 
 `select(value: String, on_change: fn(roop.Change), children: [Node] = [], …)` is a drop-down choice, as HTML's `<select>`, holding `option` children; its `value` is the chosen option's `value`, controlled as other controls are ([API 5.3](../../../docs/api/05-events-and-input.md#53-form-controls)). Its role is `combobox` (HTML-AAM), checked by the oracle. Other attributes: those of [1.3](../../../docs/api/01-elements.md#13-attributes-every-element-takes).
 
-`Do.Select(target, value)` picks an option on every system ([9.2](../../../docs/api/09-testing.md#92-scripted-events-do)); what the arrow keys do on a closed select differs between systems, so no case uses them.
+`Do.Select(target: target, value: value)` picks an option on every system ([9.2](../../../docs/api/09-testing.md#92-scripted-events-do)); what the arrow keys do on a closed select differs between systems, so no case uses them.
 
 | Case | Category | Check | About |
 |---|---|---|---|

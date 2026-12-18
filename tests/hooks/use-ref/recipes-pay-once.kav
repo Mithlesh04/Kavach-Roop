@@ -10,7 +10,7 @@
 // expect output: already sent
 
 use roop
-use roop.{button, text, test_app, use_ref, Do}
+use roop.{button, text, test_app, use_ref, Do, App}
 
 fn pay_button(amount: Int) -> roop.Node {
     const sent = use_ref(false)
@@ -25,8 +25,10 @@ fn pay_button(amount: Int) -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#pay"), Do.Click("#pay")])
-    while app.wait() {
-        app.show(pay_button(450, key: "root"))
+    const app = test_app(events: [Do.Click(target: "#pay"), Do.Click(target: "#pay")])
+    provide App = app {
+        while app.wait() {
+            app.show(pay_button(450, key: "root"))
+        }
     }
 }

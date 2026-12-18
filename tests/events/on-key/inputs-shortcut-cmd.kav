@@ -1,6 +1,6 @@
 // Item: roop.handler.on_key
 // Category: inputs
-// About: On macOS, Do.Shortcut("Ctrl+S") reads Ctrl as Cmd, so on_key sees meta set and ctrl not set.
+// About: On macOS, Do.Shortcut(keys: "Ctrl+S") reads Ctrl as Cmd, so on_key sees meta set and ctrl not set.
 // Api: 5.1, 5.4, 9.2
 // Since: 0.1.0
 // Source: ai
@@ -13,7 +13,7 @@ use roop
 use roop.{div, text, test_app, Do}
 
 fn main() {
-    const app = test_app(events: [Do.Focus("#editor"), Do.Shortcut("Ctrl+S")])
+    const app = test_app(events: [Do.Focus(target: "#editor"), Do.Shortcut(keys: "Ctrl+S")])
     while app.wait() {
         app.show(div(id: "editor", tab_index: 0, on_key: k => {
             if k.code != "KeyS" {

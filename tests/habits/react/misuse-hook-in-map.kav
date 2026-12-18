@@ -15,7 +15,7 @@
 // expect compile error
 
 use roop
-use roop.{ul, li, span, button, text, use_state, test_app}
+use roop.{ul, li, span, button, text, use_state, test_app, App}
 
 fn todo_row(title: String) -> roop.Node {
     const starred = use_state(false)
@@ -32,7 +32,9 @@ fn todo_list() -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(todo_list(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(todo_list(key: "root"))
+        }
     }
 }

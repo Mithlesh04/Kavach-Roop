@@ -8,7 +8,7 @@ source = "ai"
 uses = "roop.use_state, roop.State.set, roop.App.text"
 template = '''
 use roop
-use roop.{div, p, text, test_app, use_state, Do}
+use roop.{div, p, text, test_app, use_state, Do, App}
 
 fn pad() -> roop.Node {
     const seen = use_state(false)
@@ -21,8 +21,10 @@ fn pad() -> roop.Node {
 
 fn main() {
     const app = test_app(events: [{script}])
-    while app.wait() {
-        app.show(pad(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(pad(key: "root"))
+        }
     }
     print(app.text())
 }
@@ -30,12 +32,12 @@ fn main() {
 expect_output = ["Draw here", "Other", "", "seen: {seen}"]
 columns = ["name", "script", "seen", "about"]
 rows = [
-  ["click",         'Do.Click("#pad")',                      "true",  "A click on the pad gives it pointer events."],
-  ["pointer-down",  'Do.PointerDown("#pad")',                "true",  "A press on the pad is a pointer event."],
-  ["pointer-up",    'Do.PointerUp("#pad")',                  "true",  "A release over the pad is a pointer event."],
-  ["hover",         'Do.Hover("#pad")',                      "true",  "Moving the pointer onto the pad is a pointer event."],
-  ["right-click",   'Do.RightClick("#pad")',                 "true",  "A secondary button press is a pointer event too."],
-  ["key",           'Do.Focus("#other"), Do.Key("a")',       "false", "A key press is not a pointer event."],
+  ["click",         'Do.Click(target: "#pad")',                      "true",  "A click on the pad gives it pointer events."],
+  ["pointer-down",  'Do.PointerDown(target: "#pad")',                "true",  "A press on the pad is a pointer event."],
+  ["pointer-up",    'Do.PointerUp(target: "#pad")',                  "true",  "A release over the pad is a pointer event."],
+  ["hover",         'Do.Hover(target: "#pad")',                      "true",  "Moving the pointer onto the pad is a pointer event."],
+  ["right-click",   'Do.RightClick(target: "#pad")',                 "true",  "A secondary button press is a pointer event too."],
+  ["key",           'Do.Focus(target: "#other"), Do.Key(key: "a")',       "false", "A key press is not a pointer event."],
   ["tab",           'Do.Tab',                                "false", "Moving focus with Tab is not a pointer event."],
-  ["focus",         'Do.Focus("#other")',                    "false", "Focus moved by the script is not a pointer event."],
+  ["focus",         'Do.Focus(target: "#other")',                    "false", "Focus moved by the script is not a pointer event."],
 ]

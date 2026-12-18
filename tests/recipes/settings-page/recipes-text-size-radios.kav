@@ -18,7 +18,7 @@
 // expect output: 20px
 
 use roop
-use roop.{InputKind, div, p, span, input, text, style, px, use_state, test_app, Do}
+use roop.{InputKind, div, p, span, input, text, style, px, use_state, test_app, Do, App}
 
 fn size_radio(size_px: Int, caption: String, size: roop.State<Int>) -> roop.Node {
     div(children: [
@@ -49,9 +49,11 @@ fn text_size() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Settings", events: [Do.Click("#size-20")])
-    while app.wait() {
-        app.show(text_size(key: "root"))
+    const app = test_app(title: "Settings", events: [Do.Click(target: "#size-20")])
+    provide App = app {
+        while app.wait() {
+            app.show(text_size(key: "root"))
+        }
     }
     print(app.a11y())
     print(app.style("#preview", "font-size"))

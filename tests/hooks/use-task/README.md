@@ -1,6 +1,6 @@
 # roop.use_task
 
-`use_task<I, T, E>(inputs: I, work: fn(I) -> T ! E) -> Load<T, E>` starts `work(inputs)` in a task after the render, when `inputs` changed, and gives `Load.Loading` until the task ends, then `Load.Done(value)`, `Load.Failed(error)` or `Load.Panicked(message)`. The task's end causes a render. In a test app, the next `wait` finishes every task in the order they started, so the `Loading` render always comes before the `Done` one. `I` and `T` must support `==`. API [4.2](../../../docs/api/04-state-and-hooks.md#42-hooks), [4.5](../../../docs/api/04-state-and-hooks.md#45-effects-and-tasks), [9.1](../../../docs/api/09-testing.md#91-the-test-app).
+`use_task<I, T, E>(inputs: I, work: fn(I) -> T ! E) -> Load<T, E>` starts `work(inputs)` in a task after the render, when `inputs` changed, and gives `Load.Loading` until the task ends, then `Load.Done(value: value)`, `Load.Failed(error: error)` or `Load.Panicked(message: message)`. The task's end causes a render. In a test app, the next `wait` finishes every task in the order they started, so the `Loading` render always comes before the `Done` one. `I` and `T` must support `==`. API [4.2](../../../docs/api/04-state-and-hooks.md#42-hooks), [4.5](../../../docs/api/04-state-and-hooks.md#45-effects-and-tasks), [9.1](../../../docs/api/09-testing.md#91-the-test-app).
 
 | Case | Category | Check | About |
 |---|---|---|---|

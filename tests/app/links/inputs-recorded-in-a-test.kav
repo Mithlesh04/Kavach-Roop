@@ -19,7 +19,7 @@ fn help_menu() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#returns"), Do.Click("#shipping")])
+    const app = test_app(events: [Do.Click(target: "#returns"), Do.Click(target: "#shipping")])
     while app.wait() {
         app.show(help_menu())
     }

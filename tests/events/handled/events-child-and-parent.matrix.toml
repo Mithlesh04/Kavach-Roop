@@ -19,7 +19,7 @@ fn answer(name: String, result: roop.Handled) -> fn(roop.KeyPress) -> roop.Handl
 }
 
 fn main() {
-    const app = test_app(events: [Do.Focus("#target"), Do.Key("{key.key}")])
+    const app = test_app(events: [Do.Focus(target: "#target"), Do.Key(key: "{key.key}")])
     while app.wait() {
         app.show(div(id: "parent", {handlers.parent}children: [
             {key.target}

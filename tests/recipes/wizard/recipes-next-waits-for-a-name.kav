@@ -12,7 +12,7 @@
 // expect output: Next
 
 use roop
-use roop.{div, p, label, input, button, text, sheet, use_state, test_app, Do}
+use roop.{div, p, label, input, button, text, sheet, use_state, test_app, Do, App}
 
 const wizard_styles = sheet".nav { display: flex; gap: 8px }"
 
@@ -32,9 +32,11 @@ fn signup() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Sign up", styles: [wizard_styles], events: [Do.Click("#next")])
-    while app.wait() {
-        app.show(signup(key: "root"))
+    const app = test_app(title: "Sign up", styles: [wizard_styles], events: [Do.Click(target: "#next")])
+    provide App = app {
+        while app.wait() {
+            app.show(signup(key: "root"))
+        }
     }
     print(app.text())
 }

@@ -22,7 +22,7 @@ fn page() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Mail", styles: [layout_styles], events: [Do.Resize(280, 300), Do.Resize(400, 300)])
+    const app = test_app(title: "Mail", styles: [layout_styles], events: [Do.Resize(width: 280, height: 300), Do.Resize(width: 400, height: 300)])
     while app.wait() {
         app.show(page())
     }

@@ -11,7 +11,7 @@
 // expect output: away: 1
 // expect output: 4
 
-use roop.{div, text, use_state, test_app, Do, Node}
+use roop.{div, text, use_state, test_app, Do, Node, App}
 
 fn counter(name: String) -> Node {
     const count = use_state(0)
@@ -23,9 +23,11 @@ fn scoreboard() -> Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#home"), Do.Click("#home"), Do.Click("#away")])
-    while app.wait() {
-        app.show(scoreboard(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#home"), Do.Click(target: "#home"), Do.Click(target: "#away")])
+    provide App = app {
+        while app.wait() {
+            app.show(scoreboard(key: "root"))
+        }
     }
     print(app.text())
     print(app.renders())

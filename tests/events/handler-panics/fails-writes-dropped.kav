@@ -13,7 +13,7 @@
 // expect output: Add ten
 
 use roop
-use roop.{div, p, button, text, test_app, use_state, Do}
+use roop.{div, p, button, text, test_app, use_state, Do, App}
 
 fn cart() -> roop.Node {
     const count = use_state(0)
@@ -28,9 +28,11 @@ fn cart() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#add"), Do.Click("#add-ten"), Do.Click("#add")])
-    while app.wait() {
-        app.show(cart(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#add"), Do.Click(target: "#add-ten"), Do.Click(target: "#add")])
+    provide App = app {
+        while app.wait() {
+            app.show(cart(key: "root"))
+        }
     }
     print(app.text())
 }

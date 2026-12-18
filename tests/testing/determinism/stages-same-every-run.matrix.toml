@@ -9,7 +9,7 @@ uses = "roop.test_app, roop.use_state, roop.App.layout, roop.App.a11y, roop.App.
 strength = "full"
 check = ["same-every-repeat"]
 template = '''
-use roop.{div, p, text, sheet, use_state, test_app}
+use roop.{div, p, text, sheet, use_state, test_app, App}
 use roop
 
 const flat = sheet"p { margin: 0 }"
@@ -24,8 +24,10 @@ fn counter() -> roop.Node {
 
 fn main() {
     const app = test_app(styles: [flat], scale: {scale}, events: [{script.events}])
-    while app.wait() {
-        app.show(counter(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(counter(key: "root"))
+        }
     }
     print(app.layout())
     print(app.a11y())
@@ -51,8 +53,8 @@ expect_output = [
 scale = ["1.0", "1.5", "2.0"]
 script = [
   { name = "none",         what = "no events",    events = "",                                                                    count = "0", renders = "1" },
-  { name = "one-click",    what = "one click",    events = 'roop.Do.Click("#plus")',                                                count = "1", renders = "2" },
-  { name = "three-clicks", what = "three clicks", events = 'roop.Do.Click("#plus"), roop.Do.Click("#plus"), roop.Do.Click("#plus")',    count = "3", renders = "4" },
+  { name = "one-click",    what = "one click",    events = 'roop.Do.Click(target: "#plus")',                                                count = "1", renders = "2" },
+  { name = "three-clicks", what = "three clicks", events = 'roop.Do.Click(target: "#plus"), roop.Do.Click(target: "#plus"), roop.Do.Click(target: "#plus")',    count = "3", renders = "4" },
 ]
 
 [run]

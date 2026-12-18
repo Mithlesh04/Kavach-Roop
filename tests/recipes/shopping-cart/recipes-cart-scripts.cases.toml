@@ -9,7 +9,7 @@ source = "ai"
 uses = "roop.use_state, roop.sheet, roop.Do.Click, roop.App.text, Decimal, record, with, list.any, list.filter"
 template = '''
 use roop
-use roop.{{div, p, span, button, text, sheet, use_state, test_app, Do}}
+use roop.{{div, p, span, button, text, sheet, use_state, test_app, Do, App}}
 
 type Product {
     id: Int
@@ -65,8 +65,10 @@ fn shop() -> roop.Node {
 
 fn main() {
     const app = test_app(title: "Shop", styles: [shop_styles], events: [{events}])
-    while app.wait() {
-        app.show(shop(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(shop(key: "root"))
+        }
     }
     print(app.text())
 }
@@ -75,8 +77,8 @@ expect_output = ["{output}"]
 columns = ["id", "events", "output", "about"]
 rows = [
   ["empty-cart", "", "Tea 2.50\nAdd\nCake 4.25\nAdd\n\nYour cart is empty", "no click: the cart says it is empty"],
-  ["same-item-twice", 'Do.Click("#add-1"), Do.Click("#add-1")', "Tea 2.50\nAdd\nCake 4.25\nAdd\nTea x2\nRemove\n\nTotal: 5.00", "Tea added twice: one line of two, and 2.50 times 2 keeps two places"],
-  ["remove-a-line", 'Do.Click("#add-1"), Do.Click("#add-2"), Do.Click("#remove-1")', "Tea 2.50\nAdd\nCake 4.25\nAdd\nCake x1\nRemove\n\nTotal: 4.25", "Tea added and removed again: only Cake is left"],
-  ["remove-the-last-line", 'Do.Click("#add-2"), Do.Click("#remove-2")', "Tea 2.50\nAdd\nCake 4.25\nAdd\n\nYour cart is empty", "the only line removed: the cart is empty again"],
-  ["three-cakes-and-tea", 'Do.Click("#add-2"), Do.Click("#add-2"), Do.Click("#add-2"), Do.Click("#add-1")', "Tea 2.50\nAdd\nCake 4.25\nAdd\nCake x3\nRemove\nTea x1\nRemove\n\nTotal: 15.25", "three Cakes and a Tea: lines in the order first added, total 15.25"],
+  ["same-item-twice", 'Do.Click(target: "#add-1"), Do.Click(target: "#add-1")', "Tea 2.50\nAdd\nCake 4.25\nAdd\nTea x2\nRemove\n\nTotal: 5.00", "Tea added twice: one line of two, and 2.50 times 2 keeps two places"],
+  ["remove-a-line", 'Do.Click(target: "#add-1"), Do.Click(target: "#add-2"), Do.Click(target: "#remove-1")', "Tea 2.50\nAdd\nCake 4.25\nAdd\nCake x1\nRemove\n\nTotal: 4.25", "Tea added and removed again: only Cake is left"],
+  ["remove-the-last-line", 'Do.Click(target: "#add-2"), Do.Click(target: "#remove-2")', "Tea 2.50\nAdd\nCake 4.25\nAdd\n\nYour cart is empty", "the only line removed: the cart is empty again"],
+  ["three-cakes-and-tea", 'Do.Click(target: "#add-2"), Do.Click(target: "#add-2"), Do.Click(target: "#add-2"), Do.Click(target: "#add-1")', "Tea 2.50\nAdd\nCake 4.25\nAdd\nCake x3\nRemove\nTea x1\nRemove\n\nTotal: 15.25", "three Cakes and a Tea: lines in the order first added, total 15.25"],
 ]

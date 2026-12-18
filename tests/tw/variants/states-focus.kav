@@ -14,7 +14,7 @@ use roop.{div, input, tw, test_app, Do}
 const field = tw"focus:opacity-50"
 
 fn main() {
-    const app = test_app(events: [Do.Click("#email")])
+    const app = test_app(events: [Do.Click(target: "#email")])
     while app.wait() {
         app.show(div(children: [
             input(id: "email", label: "Email", style: field),

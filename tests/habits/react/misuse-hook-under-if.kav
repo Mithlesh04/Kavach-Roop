@@ -20,7 +20,7 @@
 // expect compile error
 
 use roop
-use roop.{div, button, input, text, use_state, test_app}
+use roop.{div, button, input, text, use_state, test_app, App}
 
 fn notes() -> roop.Node {
     const open = use_state(false)
@@ -34,7 +34,9 @@ fn notes() -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(notes(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(notes(key: "root"))
+        }
     }
 }

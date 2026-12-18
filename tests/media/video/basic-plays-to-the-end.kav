@@ -21,7 +21,7 @@ fn player() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Wait(3000)])
+    const app = test_app(events: [Do.Wait(ms: 3000)])
     while app.wait() {
         app.show(player())
     }

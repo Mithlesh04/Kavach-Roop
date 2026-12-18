@@ -9,7 +9,7 @@
 // expect output: effect
 
 use roop
-use roop.{p, text, test_app, use_effect}
+use roop.{p, text, test_app, use_effect, App}
 
 fn welcome() -> roop.Node {
     use_effect(0, _ => print("effect"))
@@ -19,7 +19,9 @@ fn welcome() -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(welcome(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(welcome(key: "root"))
+        }
     }
 }

@@ -1,6 +1,6 @@
 # Drag and drop
 
-`on_drop: fn([roop.Dropped])` on any element takes files and text dropped from other apps, `type Dropped = File(path: String) | Text(value: String)`. While something is dragged over it, the element matches `:drop-target` ([API 6.5](../../../docs/api/06-app-and-desktop.md#65-drag-and-drop)). Scripts drop with `Do.Drop(target, items)`.
+`on_drop: fn([roop.Dropped])` on any element takes files and text dropped from other apps, `type Dropped = File(path: String) | Text(value: String)`. While something is dragged over it, the element matches `:drop-target` ([API 6.5](../../../docs/api/06-app-and-desktop.md#65-drag-and-drop)). Scripts drop with `Do.Drop(target: target, items: items)`.
 
 | Case | Category | Check | About |
 |---|---|---|---|

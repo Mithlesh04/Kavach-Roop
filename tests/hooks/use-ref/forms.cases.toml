@@ -19,7 +19,7 @@ fn help_button() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#help"), Do.Click("#help")])
+    const app = test_app(events: [Do.Click(target: "#help"), Do.Click(target: "#help")])
     while app.wait() {
         app.show(help_button(key: "root"))
     }

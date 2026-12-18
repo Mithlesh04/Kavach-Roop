@@ -11,7 +11,7 @@
 // expect output: Hello, Anna
 
 use roop
-use roop.{p, text, use_task, Load, test_app}
+use roop.{p, text, use_task, Load, test_app, App}
 
 type FetchError = NotFound
 
@@ -35,8 +35,10 @@ fn greeting() -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(greeting(key: "root"))
-        print(app.text())
+    provide App = app {
+        while app.wait() {
+            app.show(greeting(key: "root"))
+            print(app.text())
+        }
     }
 }

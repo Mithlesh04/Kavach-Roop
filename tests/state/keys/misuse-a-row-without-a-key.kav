@@ -12,7 +12,7 @@
 // expect compile error
 
 use roop
-use roop.{div, p, text, test_app, use_state}
+use roop.{div, p, text, test_app, use_state, App}
 
 fn grocery_row(name: String) -> roop.Node {
     const done = use_state(false)
@@ -30,7 +30,9 @@ fn grocery_list(names: [String]) -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(grocery_list(["milk", "eggs"], key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(grocery_list(["milk", "eggs"], key: "root"))
+        }
     }
 }

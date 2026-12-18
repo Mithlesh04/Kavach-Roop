@@ -8,7 +8,7 @@ source = "ai"
 uses = "roop.Load, roop.App.text"
 template = '''
 use roop
-use roop.{p, text, test_app, use_task, Load}
+use roop.{p, text, test_app, use_task, Load, App}
 
 type StockError = Closed(shop: String)
 {top}
@@ -25,9 +25,11 @@ fn stock_line(shop: String, item: String) -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(stock_line("north", "tea", key: "root"))
-        print(app.text())
+    provide App = app {
+        while app.wait() {
+            app.show(stock_line("north", "tea", key: "root"))
+            print(app.text())
+        }
     }
 }
 '''

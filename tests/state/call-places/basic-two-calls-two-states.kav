@@ -13,7 +13,7 @@
 // expect output: milk 0
 
 use roop
-use roop.{button, div, text, test_app, use_state, Do}
+use roop.{button, div, text, test_app, use_state, Do, App}
 
 fn item_counter(name: String) -> roop.Node {
     const count = use_state(0)
@@ -26,8 +26,10 @@ fn shopping() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#add-tea")])
-    while app.wait() {
-        app.show(shopping(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#add-tea")])
+    provide App = app {
+        while app.wait() {
+            app.show(shopping(key: "root"))
+        }
     }
 }

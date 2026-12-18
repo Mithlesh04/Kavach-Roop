@@ -29,9 +29,9 @@ expect_output = ["{how.focused}", "{how.spacing}"]
 [axes]
 how = [
   { name = "by Tab",                   says = "from the keyboard",                    script = 'Do.Tab, Do.Tab',                     focused = "body > div > {elem.path}", spacing = "2px" },
-  { name = "by Tab after a click",     says = "from the keyboard after a click on another button", script = 'Do.Click("#start"), Do.Tab', focused = "body > div > {elem.path}", spacing = "2px" },
-  { name = "by a click",               says = "with the pointer",                     script = 'Do.Click("#target")',                focused = "body > div > {elem.path}", spacing = "{elem.on_click}" },
-  { name = "not at all",               says = "never, as hovering doesn't focus",     script = 'Do.Hover("#target")',                focused = "",                         spacing = "normal" },
+  { name = "by Tab after a click",     says = "from the keyboard after a click on another button", script = 'Do.Click(target: "#start"), Do.Tab', focused = "body > div > {elem.path}", spacing = "2px" },
+  { name = "by a click",               says = "with the pointer",                     script = 'Do.Click(target: "#target")',                focused = "body > div > {elem.path}", spacing = "{elem.on_click}" },
+  { name = "not at all",               says = "never, as hovering doesn't focus",     script = 'Do.Hover(target: "#target")',                focused = "",                         spacing = "normal" },
 ]
 elem = [
   { name = "button",      imports = "",            path = "button#target",   on_click = "normal", code = 'button(id: "target", class: "target", children: [text("Save")]),' },

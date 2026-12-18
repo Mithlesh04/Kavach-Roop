@@ -11,7 +11,7 @@
 // expect compile error
 
 use roop
-use roop.{button, text, test_app, use_state}
+use roop.{button, text, test_app, use_state, App}
 
 fn reset_button() -> roop.Node {
     const count = use_state(3)
@@ -20,7 +20,9 @@ fn reset_button() -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(reset_button(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(reset_button(key: "root"))
+        }
     }
 }

@@ -14,7 +14,7 @@
 // expect output: 4
 
 use roop
-use roop.{button, div, nothing, p, text, test_app, use_state, use_interval, Do}
+use roop.{button, div, nothing, p, text, test_app, use_state, use_interval, Do, App}
 
 fn ticking(tenths: roop.State<Int>) -> roop.Node {
     use_interval(100, () => tenths.update(n => n + 1))
@@ -34,9 +34,11 @@ fn stopwatch() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Wait(150), Do.Wait(100), Do.Click("#stop"), Do.Wait(500)])
-    while app.wait() {
-        app.show(stopwatch(key: "root"))
+    const app = test_app(events: [Do.Wait(ms: 150), Do.Wait(ms: 100), Do.Click(target: "#stop"), Do.Wait(ms: 500)])
+    provide App = app {
+        while app.wait() {
+            app.show(stopwatch(key: "root"))
+        }
     }
     print(app.renders())
 }

@@ -13,7 +13,7 @@
 // expect output: Returns
 
 use roop
-use roop.{div, details, summary, p, text, sheet, use_state, test_app, Do}
+use roop.{div, details, summary, p, text, sheet, use_state, test_app, Do, App}
 
 const faq_styles = sheet"summary { list-style: none }"
 
@@ -33,9 +33,11 @@ fn faq() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Help", styles: [faq_styles], events: [Do.Click("#shipping summary")])
-    while app.wait() {
-        app.show(faq(key: "root"))
+    const app = test_app(title: "Help", styles: [faq_styles], events: [Do.Click(target: "#shipping summary")])
+    provide App = app {
+        while app.wait() {
+            app.show(faq(key: "root"))
+        }
     }
     print(app.text())
 }

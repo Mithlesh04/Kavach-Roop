@@ -17,7 +17,7 @@
 // expect output:   button "Clicks: 1" focused
 
 use roop
-use roop.{InputKind, div, p, input, button, text, use_state, use_memo, test_app, Do}
+use roop.{InputKind, div, p, input, button, text, use_state, use_memo, test_app, Do, App}
 
 const fruits = ["Apple", "Banana", "Cherry", "Lemon", "Mango", "Melon"]
 
@@ -38,9 +38,11 @@ fn fruit_search() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Fruit", events: [Do.Type("#search", "on"), Do.Click("#count")])
-    while app.wait() {
-        app.show(fruit_search(key: "root"))
+    const app = test_app(title: "Fruit", events: [Do.Type(target: "#search", text: "on"), Do.Click(target: "#count")])
+    provide App = app {
+        while app.wait() {
+            app.show(fruit_search(key: "root"))
+        }
     }
     print(app.a11y())
 }

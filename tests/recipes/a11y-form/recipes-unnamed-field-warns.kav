@@ -10,7 +10,7 @@
 // expect stderr: roop: the input at body > form#contact > div > input#phone has no name
 
 use roop
-use roop.{InputKind, form, div, label, input, button, text, use_state, test_app}
+use roop.{InputKind, form, div, label, input, button, text, use_state, test_app, App}
 
 fn contact_form() -> roop.Node {
     const email = use_state("")
@@ -29,8 +29,10 @@ fn contact_form() -> roop.Node {
 
 fn main() {
     const app = test_app(title: "Contact")
-    while app.wait() {
-        app.show(contact_form(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(contact_form(key: "root"))
+        }
     }
     for warning in app.warnings() {
         print(warning)

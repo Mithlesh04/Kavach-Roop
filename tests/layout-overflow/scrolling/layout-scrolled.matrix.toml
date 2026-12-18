@@ -21,7 +21,7 @@ template = '''
 use roop.{div, text, css, test_app, Do}
 
 fn main() {
-    const app = test_app(events: [Do.Scroll("#feed", {dx}.0, {dy}.0)])
+    const app = test_app(events: [Do.Scroll(target: "#feed", dx: {dx}.0, dy: {dy}.0)])
     while app.wait() {
         app.show(div(id: "page", style: css"padding: 10px", children: [
             div(id: "feed", style: css"width: 200px; height: 100px; overflow: {overflow}; padding: 10px", children: [

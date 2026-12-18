@@ -9,7 +9,7 @@
 // expect output: Volume: 70
 
 use roop
-use roop.{InputKind, div, p, input, text, use_state, test_app, Do}
+use roop.{InputKind, div, p, input, text, use_state, test_app, Do, App}
 
 fn volume() -> roop.Node {
     const level = use_state("50")
@@ -20,9 +20,11 @@ fn volume() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Settings", events: [Do.Focus("#volume"), Do.Key("ArrowRight"), Do.Key("ArrowRight")])
-    while app.wait() {
-        app.show(volume(key: "root"))
+    const app = test_app(title: "Settings", events: [Do.Focus(target: "#volume"), Do.Key(key: "ArrowRight"), Do.Key(key: "ArrowRight")])
+    provide App = app {
+        while app.wait() {
+            app.show(volume(key: "root"))
+        }
     }
     print(app.text())
 }

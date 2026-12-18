@@ -9,7 +9,7 @@ only = "windows, linux"
 uses = "roop.handler.on_input, roop.use_state, roop.State.set, roop.Do.Focus, roop.Do.Key"
 template = '''
 use roop
-use roop.{input, InputKind, test_app, use_state, Do}
+use roop.{input, InputKind, test_app, use_state, Do, App}
 
 fn volume() -> roop.Node {
     const level = use_state("30")
@@ -20,9 +20,11 @@ fn volume() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Focus("#volume"), Do.Key("{key}")])
-    while app.wait() {
-        app.show(volume(key: "root"))
+    const app = test_app(events: [Do.Focus(target: "#volume"), Do.Key(key: "{key}")])
+    provide App = app {
+        while app.wait() {
+            app.show(volume(key: "root"))
+        }
     }
 }
 '''

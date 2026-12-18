@@ -11,7 +11,7 @@
 // expect output:   button "Count: 1" focused
 
 use roop
-use roop.{button, text, use_state, use_effect, test_app, Do}
+use roop.{button, text, use_state, use_effect, test_app, Do, App}
 
 fn counter() -> roop.Node {
     const count = use_state(0)
@@ -20,9 +20,11 @@ fn counter() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#plus")])
-    while app.wait() {
-        app.show(counter(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#plus")])
+    provide App = app {
+        while app.wait() {
+            app.show(counter(key: "root"))
+        }
     }
     print(app.a11y())
 }

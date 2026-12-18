@@ -1,0 +1,241 @@
+// The text and inline boxes of a run of lines as a flat list of pieces, with
+// white space collapsed and places where a line may break marked.
+
+use css_compute.{Computed}
+use layout.{Lay, Space, box_kids, frame, is_field, lay_box, margins, out_of_flow, outer_widths}
+use tree.{El}
+
+pub type ItemKind = Word | Gap | Open | Close | Box | Break | Hole
+
+/// One piece of a line.
+pub type Item {
+    pub kind: ItemKind
+    pub el: Int                      // the text, inline element or box it is of
+    pub text: String = ""
+    pub w: Float = 0.0
+    pub hangs: Bool = false          // a space that takes no room at a line's end
+    pub drops: Bool = false          // and is taken out there, as collapsed ones are
+    pub wraps: Bool = true           // a line may break after it
+    pub rtl: Bool = false
+}
+
+pub type Pieces {
+    pub items: [Item] = []
+    space: Bool = true               // the last thing was a collapsed space
+}
+
+/// How `white-space` treats spaces, line ends and wrapping.
+pub type Spaces {
+    pub keeps: Bool
+    pub lines: Bool
+    pub wraps: Bool
+}
+
+pub fn spaces_of(c: Computed) -> Spaces {
+    match c.word("white-space") {
+        "pre" => Spaces(keeps: true, lines: true, wraps: false),
+        "nowrap" => Spaces(keeps: false, lines: false, wraps: false),
+        "pre-wrap" => Spaces(keeps: true, lines: true, wraps: true),
+        "break-spaces" => Spaces(keeps: true, lines: true, wraps: true),
+        "pre-line" => Spaces(keeps: false, lines: true, wraps: true),
+        _ => Spaces(keeps: false, lines: false, wraps: true),
+    }
+}
+
+/// The width of one character in the test font: 1em, and any extra space.
+pub fn char_width(c: Computed, ch: Char) -> Float {
+    if ch == '\u{200b}' or ch == '\u{ad}' { return 0.0 }
+    let w = c.size + c.len("letter-spacing", c.size)
+    if ch == ' ' or ch == '\u{a0}' { w += c.len("word-spacing", c.size) }
+    w
+}
+
+pub fn text_width(c: Computed, s: String) -> Float {
+    s.chars().sum(ch => char_width(c, ch))
+}
+
+pub fn is_rtl_char(c: Char) -> Bool { (c >= '\u{590}' and c <= '\u{8ff}') or (c >= '\u{fb1d}' and c <= '\u{fefc}') }
+
+fn is_cjk(c: Char) -> Bool {
+    (c >= '\u{2e80}' and c <= '\u{9fff}') or (c >= '\u{ac00}' and c <= '\u{d7a3}') or (c >= '\u{f900}' and c <= '\u{faff}') or (c >= '\u{ff00}' and c <= '\u{ffef}') or c >= '\u{1f300}'
+}
+
+const no_line_start = "、。，．・：；？！）」』】〕〉》ー々"
+
+/// `s` as `text-transform` shows it.
+pub fn transformed(c: Computed, s: String) -> String {
+    match c.word("text-transform") {
+        "uppercase" => s.upper(),
+        "lowercase" => s.lower(),
+        "capitalize" => {
+            let out = ""
+            let start = true
+            for ch in s.chars() {
+                out += if start { String(ch).upper() } else { String(ch) }
+                start = ch == ' ' or ch == '\n' or ch == '\t' or ch == '-'
+            }
+            out
+        },
+        _ => s,
+    }
+}
+
+/// The pieces of children `kids`, in order.
+pub fn pieces(inout l: Lay, kids: [Int], room: Float) -> [Item] {
+    let p = Pieces()
+    for k in kids { add(l, p, k, room) }
+    p.items
+}
+
+fn add(inout l: Lay, inout p: Pieces, id: Int, room: Float) {
+    const el = l.els[id]
+    if room >= 0.0 { l.els[id].frags = [] }          // laid out again: its old places are gone
+    if el.tag == "#text" {
+        add_text(p, el)
+        return
+    }
+    if out_of_flow(el.css) {
+        p.items.push(Item(kind: ItemKind.Hole, el: id))
+        return
+    }
+    if el.tag == "br" {
+        p.items.push(Item(kind: ItemKind.Break, el: id))
+        p.space = true
+        return
+    }
+    if el.display == "inline" and not is_field(el) {
+        const f = frame(el.css, room)
+        const m = margins(el.css, room)
+        p.items.push(Item(kind: ItemKind.Open, el: id, w: m.left + f.left))
+        for k in box_kids(l, id) { add(l, p, k, room) }
+        p.items.push(Item(kind: ItemKind.Close, el: id, w: m.right + f.right))
+        return
+    }
+    const m = margins(el.css, room)
+    const w = if room < 0.0 { 0.0 } else {
+        const _ = lay_box(l, id, Space(w: room, fit: true))
+        l.els[id].w + m.across()
+    }
+    p.items.push(Item(kind: ItemKind.Box, el: id, w: w, wraps: spaces_of(l.els[el.parent].css).wraps))
+    p.space = false
+}
+
+fn add_text(inout p: Pieces, el: El) {
+    const c = el.css
+    const how = spaces_of(c)
+    const all = c.word("word-break") == "break-all"
+    const keep_all = c.word("word-break") == "keep-all"
+    const cs = transformed(c, el.node.text).chars()
+    let word = ""
+    let wide = 0.0
+    let before = ' '
+    for (i, raw) in cs.enumerate() {
+        const ch = if raw == '\r' or raw == '\u{c}' { ' ' } else { raw }
+        const blank = ch == ' ' or ch == '\t' or ch == '\n'
+        if blank {
+            if word != "" { p.items.push(Item(kind: ItemKind.Word, el: el.id, text: word, w: wide, wraps: false, rtl: starts_rtl(word))) }
+            word = ""
+            wide = 0.0
+            before = ' '
+            if ch == '\n' and how.lines {
+                if not how.keeps { drop_space(p) }
+                p.items.push(Item(kind: ItemKind.Break, el: el.id))
+                p.space = not how.keeps
+            } else if how.keeps {
+                const w = if ch == '\t' { c.size * 8.0 } else { char_width(c, ' ') }
+                p.items.push(Item(kind: ItemKind.Gap, el: el.id, text: String(ch), w: w, hangs: how.wraps, wraps: how.wraps))
+                p.space = false
+            } else if not p.space {
+                p.items.push(Item(kind: ItemKind.Gap, el: el.id, text: " ", w: char_width(c, ' '), hangs: true, drops: true, wraps: how.wraps))
+                p.space = true
+            }
+            continue
+        }
+        // Inside a word, a line may break between two ideographs, after a
+        // hyphen, or anywhere with `break-all`.
+        const turn = word != "" and is_rtl_char(ch) != is_rtl_char(before) and (is_rtl_char(ch) or is_letter(ch))
+        const cut = word != "" and (all or before == '\u{200b}' or (before == '-' and is_letter(ch) and word.len() > 1) or (not keep_all and (is_cjk(ch) or is_cjk(before)) and not no_line_start.contains(ch)))
+        if cut or turn {
+            p.items.push(Item(kind: ItemKind.Word, el: el.id, text: word, w: wide, wraps: cut and how.wraps, rtl: starts_rtl(word)))
+            word = ""
+            wide = 0.0
+        }
+        word += String(ch)
+        wide += char_width(c, ch)
+        before = ch
+        p.space = false
+        if i == cs.len() - 1 { before = ch }
+    }
+    if word != "" { p.items.push(Item(kind: ItemKind.Word, el: el.id, text: word, w: wide, wraps: before == '\u{200b}' and how.wraps, rtl: starts_rtl(word))) }
+}
+
+fn is_letter(c: Char) -> Bool { (c >= 'a' and c <= 'z') or (c >= 'A' and c <= 'Z') or c >= '\u{c0}' }
+
+fn starts_rtl(s: String) -> Bool { s.chars().any(is_rtl_char) }
+
+fn drop_space(inout p: Pieces) {
+    let i = p.items.len() - 1
+    while i >= 0 and p.items[i].kind == ItemKind.Close { i -= 1 }
+    if i >= 0 and p.items[i].drops { p.items.remove(i) }
+}
+
+/// The widest piece that can't break, and the widest line with no wrapping.
+pub fn widths_of(inout l: Lay, items: [Item]) -> (Float, Float) {
+    let low = 0.0
+    let high = 0.0
+    let part = 0.0                   // since the last place to break
+    let line = 0.0
+    let tail = 0.0                   // spaces at the end, which hang
+    for it in items {
+        match it.kind {
+            ItemKind.Break => {
+                high = high.max(line)
+                low = low.max(part)
+                part = 0.0
+                line = 0.0
+                tail = 0.0
+            },
+            ItemKind.Hole => {},
+            ItemKind.Gap => {
+                if it.wraps {
+                    low = low.max(part)
+                    part = 0.0
+                } else {
+                    part += it.w
+                }
+                if it.hangs { tail += it.w } else {
+                    line += tail + it.w
+                    tail = 0.0
+                }
+            },
+            _ => {
+                let a = it.w
+                let b = it.w
+                if it.kind == ItemKind.Box {
+                    const (x, y) = outer_widths(l, it.el)
+                    a = x
+                    b = y
+                    if it.wraps {
+                        low = low.max(part)
+                        part = 0.0
+                    }
+                }
+                part += a
+                line += tail + b
+                tail = 0.0
+                if it.kind == ItemKind.Word {
+                    const c = l.els[it.el].css
+                    if c.word("overflow-wrap") == "anywhere" or c.word("word-break") == "break-word" {
+                        low = low.max(it.text.chars().map(ch => char_width(c, ch)).max() ?? 0.0)
+                        part = 0.0
+                    }
+                }
+                if it.wraps and (it.kind == ItemKind.Word or it.kind == ItemKind.Box) {
+                    low = low.max(part)
+                    part = 0.0
+                }
+            },
+        }
+    }
+    (low.max(part), high.max(line))
+}

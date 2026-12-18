@@ -12,7 +12,7 @@
 use roop.{div, button, text, test_app, Do}
 
 fn main() {
-    const app = test_app(events: [Do.Click("#buy")])
+    const app = test_app(events: [Do.Click(target: "#buy")])
     while app.wait() {
         app.show(div(id: "card", on_click: () => print("card"), children: [
             button(id: "buy", on_click: () => print("buy"), children: [text("Buy")]),

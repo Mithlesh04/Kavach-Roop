@@ -10,7 +10,7 @@ template = '''
 use roop.{div, css, test_app, Do}
 
 fn main() {
-    const app = test_app(events: [Do.Scroll("#feed", 0.0, {dy}.0)])
+    const app = test_app(events: [Do.Scroll(target: "#feed", dx: 0.0, dy: {dy}.0)])
     while app.wait() {
         app.show(div(id: "feed", style: css"height: 100px; overflow: {overflow}", children: [
             div(id: "rows", style: css"height: 400px"),

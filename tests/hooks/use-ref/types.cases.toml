@@ -9,7 +9,7 @@ source = "ai"
 uses = "roop.Ref.get, roop.Ref.set, roop.Do.Click"
 template = '''
 use roop
-use roop.{button, text, test_app, use_ref, Do}
+use roop.{button, text, test_app, use_ref, Do, App}
 {top}
 fn notes() -> roop.Node {
     const kept = use_ref{call}
@@ -21,9 +21,11 @@ fn notes() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#keep")])
-    while app.wait() {
-        app.show(notes(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#keep")])
+    provide App = app {
+        while app.wait() {
+            app.show(notes(key: "root"))
+        }
     }
 }
 '''

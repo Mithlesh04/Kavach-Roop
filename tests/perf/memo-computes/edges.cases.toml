@@ -8,7 +8,7 @@ source = "ai"
 uses = "roop.use_memo, roop.use_state, roop.Do.Click, roop.App.renders"
 template = '''
 use roop
-use roop.{button, text, test_app, use_memo, use_state, Do}
+use roop.{button, text, test_app, use_memo, use_state, Do, App}
 
 fn menu() -> roop.Node {
     const count = use_state(0)
@@ -20,9 +20,11 @@ fn menu() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#more"), Do.Click("#more"), Do.Click("#more")])
-    while app.wait() {
-        app.show(menu(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#more"), Do.Click(target: "#more"), Do.Click(target: "#more")])
+    provide App = app {
+        while app.wait() {
+            app.show(menu(key: "root"))
+        }
     }
     print(app.renders())
 }

@@ -8,7 +8,7 @@ source = "ai"
 uses = "roop.ReaderAction, roop.use_state, roop.State.set, roop.App.text"
 template = '''
 use roop
-use roop.{div, p, button, input, InputKind, text, test_app, use_state, Do}
+use roop.{div, p, button, input, InputKind, text, test_app, use_state, Do, App}
 
 fn order_form() -> roop.Node {
     const name = use_state("")
@@ -23,9 +23,11 @@ fn order_form() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Reader("{target}", roop.ReaderAction.{action})])
-    while app.wait() {
-        app.show(order_form(key: "root"))
+    const app = test_app(events: [Do.Reader(target: "{target}", action: roop.ReaderAction.{action})])
+    provide App = app {
+        while app.wait() {
+            app.show(order_form(key: "root"))
+        }
     }
     print(app.text())
 }

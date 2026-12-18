@@ -16,7 +16,7 @@
 // expect output:     button#remove-milk on_click
 // expect output:       "Remove"
 
-use roop.{ul, li, button, text, use_state, test_app, Do, Node}
+use roop.{ul, li, button, text, use_state, test_app, Do, Node, App}
 
 fn cart() -> Node {
     const items = use_state(["tea", "sugar", "milk"])
@@ -27,9 +27,11 @@ fn cart() -> Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#remove-sugar")])
-    while app.wait() {
-        app.show(cart(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#remove-sugar")])
+    provide App = app {
+        while app.wait() {
+            app.show(cart(key: "root"))
+        }
     }
     print(app.tree())
 }

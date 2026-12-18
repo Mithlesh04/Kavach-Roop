@@ -11,7 +11,7 @@
 // expect output: 2
 
 use roop
-use roop.{button, text, test_app, use_effect, use_ref, use_state, Do}
+use roop.{button, text, test_app, use_effect, use_ref, use_state, Do, App}
 
 fn draft() -> roop.Node {
     const saved = use_ref(0)
@@ -22,9 +22,11 @@ fn draft() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#plus")])
-    while app.wait() {
-        app.show(draft(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#plus")])
+    provide App = app {
+        while app.wait() {
+            app.show(draft(key: "root"))
+        }
     }
     print(app.renders())
 }

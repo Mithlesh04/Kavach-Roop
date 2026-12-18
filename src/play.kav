@@ -1,0 +1,151 @@
+// Playing one scripted event (API 9.2).
+
+use app.{finish_jobs, view_of}
+use core.{Core, contained}
+use edit
+use focus.{can_focus, focus}
+use keyboard.{press_key}
+use model.{Change, PointerKind}
+use pointer.{Mods, activate, change, click, context_menu, drop_on, find, focused, leave, move_to, plain, point_of, pointer, press, release, under}
+use scroll.{bring_in, wheel}
+use script.{Do, ReaderAction}
+use tree.{Doing, El, build}
+
+pub fn play(core: Shared<Core>, event: Do) {
+    const before = core.get().doing
+    match event {
+        Do.Click(target) => click(core, point_of(core, target), plain, 1),
+        Do.DoubleClick(target) => {
+            const at = point_of(core, target)
+            click(core, at, plain, 1)
+            click(core, at, plain, 2)
+        },
+        Do.RightClick(target) => {
+            const at = point_of(core, target)
+            move_to(core, at)
+            pointer(core, PointerKind.Down, at, 2)
+            pointer(core, PointerKind.Up, at, 2)
+            context_menu(core, under(core.get(), at), at)
+        },
+        Do.PointerDown(target) => {
+            const at = point_of(core, target)
+            move_to(core, at)
+            press(core, at)
+        },
+        Do.PointerUp(target) => {
+            const at = point_of(core, target)
+            move_to(core, at)
+            release(core, at, plain, 1)
+        },
+        Do.Hover(target) => move_to(core, point_of(core, target)),
+        Do.Unhover => leave(core),
+        Do.Type(target, text) => {
+            const el = find(core.get(), target)
+            if not edit.can(el) { return }
+            if core.get().doing.focus != el.key { focus(core, el.key, false) }
+            edit.type_text(core, el, text)
+        },
+        Do.Key(key, ctrl, shift, alt, meta) => press_key(core, key, Mods(ctrl: ctrl, shift: shift, alt: alt, meta: meta)),
+        Do.Shortcut(keys) => {
+            const parts = keys.split("+")
+            const has = (name: String) => parts.any(p => p.lower() == name)
+            const key = if keys.ends_with("++") { "+" } else { parts[#1] }
+            press_key(core, if key.len() == 1 and not has("shift") { key.lower() } else { key }, Mods(ctrl: has("ctrl"), shift: has("shift"), alt: has("alt"), meta: has("meta") or has("cmd")))
+        },
+        Do.Tab => press_key(core, "Tab", plain),
+        Do.ShiftTab => press_key(core, "Tab", Mods(shift: true)),
+        Do.Focus(target) => {
+            const el = find(core.get(), target)
+            if can_focus(core.get(), el) { focus(core, el.key, true) }
+        },
+        Do.Blur => focus(core, "", false),
+        Do.Compose(target, text) => {
+            const el = find(core.get(), target)
+            if core.get().doing.focus != el.key { focus(core, el.key, false) }
+            core.update(c => c with { edit: c.edit with { composing: text }, dirty: true })
+        },
+        Do.Commit => {
+            const text = core.get().edit.composing ?? ""
+            core.update(c => c with { edit: c.edit with { composing: none }, dirty: true })
+            if let el = focused(core.get()) { if text != "" { edit.insert(core, el, text) } }
+        },
+        Do.CancelCompose => core.update(c => c with { edit: c.edit with { composing: none }, dirty: true }),
+        Do.Scroll(target, dx, dy) => wheel(core, target, dx, dy),
+        Do.Resize(width, height) => {
+            const v = core.get().view
+            if v.width == Float(width) and v.height == Float(height) { return }
+            core.update(c => c with { view: c.view with { width: Float(width), height: Float(height) }, dirty: true })
+        },
+        Do.Scale(factor) => if factor != core.get().scale { core.update(c => c with { scale: factor, dirty: true }) },
+        Do.Wait(ms) => pass(core, ms),
+        Do.Prefs(prefs) => if prefs != core.get().prefs { core.update(c => c with { prefs: prefs, view: view_of(c.view.width, c.view.height, prefs), dirty: true }) },
+        Do.Select(target, value) => {
+            const el = find(core.get(), target)
+            if not el.disabled and edit.value_of(el) != value { change(core, el, Change(value: value, checked: false)) }
+        },
+        Do.Paste(target, text) => {
+            core.update(c => c with { clip: text })
+            const el = find(core.get(), target)
+            if not edit.can(el) { return }
+            if core.get().doing.focus != el.key { focus(core, el.key, false) }
+            edit.insert(core, el, text)
+        },
+        Do.Reader(target, action) => reader(core, find(core.get(), target), action),
+        Do.DragOver(target, items: _) => {
+            const at = under(core.get(), point_of(core, target))
+            core.update(c => c with { doing: c.doing with { drop: at } })
+        },
+        Do.Drop(target, items) => {
+            const at = under(core.get(), point_of(core, target))
+            core.update(c => c with { doing: c.doing with { drop: "" } })
+            drop_on(core, at, items)
+        },
+        Do.FinishTasks => finish_jobs(core),
+        _ => panic(`{event} isn't built yet`),
+    }
+    const after = core.get().doing
+    if after.focus != before.focus or (after != before and shows_change(core.get(), before, after)) { core.update(c => c with { dirty: true }) }
+}
+
+const live = ["hover", "active", "focus", "focus-visible", "focus-within", "drop-target"]
+
+/// Whether what a person is doing now gives any element another style.
+fn shows_change(c: Core, before: Doing, after: Doing) -> Bool {
+    const in_sheets = c.sheets.any(s => s.rules.any(r => r.selectors.any(q => q.parts.any(p => p.pseudos.any(x => live.contains(x.name) or x.inner.any(i => i.pseudos.any(y => live.contains(y.name))))))))
+    const in_styles = c.els.any(e => e.node.style.decls.any(d => d.when != ""))
+    if not in_sheets and not in_styles { return false }
+    const node = c.node ?? return false
+    const a = build(node, c.sheets, c.view, before).els
+    const b = build(node, c.sheets, c.view, after).els
+    if a.len() != b.len() { return true }
+    for i in 0..a.len() { if a[i].css != b[i].css { return true } }
+    false
+}
+
+// Time and readers -------------------------------------------------------------------
+
+/// Moves the clock on, running intervals in the order they fall due.
+fn pass(core: Shared<Core>, ms: Int) {
+    const end = core.get().now + ms
+    while true {
+        const due = core.get().timers.filter(t => t.every > 0 and t.next <= end).min_by(t => t.next) ?? break
+        core.update(c => c with { now: due.next, timers: c.timers.map(t => if t.id == due.id { t with { next: t.next + t.every } } else { t }) })
+        contained(core, "use_interval", core.get().els.find(e => e.id > 0 and e.tag != "#text")?.path ?? "body", due.run)
+    }
+    core.update(c => c with { now: end })
+}
+
+fn reader(core: Shared<Core>, el: El, action: ReaderAction) {
+    if el.disabled { return }
+    match action {
+        ReaderAction.Click => {
+            if can_focus(core.get(), el) { focus(core, el.key, false) }
+            activate(core, el.key, plain, 1)
+        },
+        ReaderAction.Focus => if can_focus(core.get(), el) { focus(core, el.key, true) },
+        ReaderAction.SetValue(value) => edit.set_value(core, el, value),
+        ReaderAction.ScrollIntoView => bring_in(core, el.key),
+        ReaderAction.Increment => edit.range_key(core, el, "ArrowUp"),
+        ReaderAction.Decrement => edit.range_key(core, el, "ArrowDown"),
+    }
+}

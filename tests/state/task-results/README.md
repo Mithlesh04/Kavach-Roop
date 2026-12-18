@@ -1,6 +1,6 @@
 # roop.behaviour.task-results
 
-`use_task` gives `Load.Loading` until its task ends, then `Load.Done(value)`, `Load.Failed(error)` or `Load.Panicked(message)`, and the task's end causes a render. A panic inside the work is contained by its task (Kavach spec 5.6) and becomes `Load.Panicked` with the panic's message. When the inputs change, the render that sees them gives `Loading` again, and an older task's result is dropped. In a test app the next `wait` finishes every task, so the `Loading` render always comes first; with `finish_tasks: false` tasks end only on `Do.FinishTasks`. API [4.5](../../../docs/api/04-state-and-hooks.md#45-effects-and-tasks), [9.1](../../../docs/api/09-testing.md#91-the-test-app).
+`use_task` gives `Load.Loading` until its task ends, then `Load.Done(value: value)`, `Load.Failed(error: error)` or `Load.Panicked(message: message)`, and the task's end causes a render. A panic inside the work is contained by its task (Kavach spec 5.6) and becomes `Load.Panicked` with the panic's message. When the inputs change, the render that sees them gives `Loading` again, and an older task's result is dropped. In a test app the next `wait` finishes every task, so the `Loading` render always comes first; with `finish_tasks: false` tasks end only on `Do.FinishTasks`. API [4.5](../../../docs/api/04-state-and-hooks.md#45-effects-and-tasks), [9.1](../../../docs/api/09-testing.md#91-the-test-app).
 
 | Case | Category | Check | About |
 |---|---|---|---|

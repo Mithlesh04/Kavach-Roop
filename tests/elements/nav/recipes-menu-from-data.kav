@@ -21,7 +21,7 @@ fn site_nav(pages: [Page]) -> Node {
 
 fn main() {
     const pages = [Page(slug: "menu", title: "Menu"), Page(slug: "contact", title: "Contact")]
-    const app = test_app(events: [Do.Click("#contact")])
+    const app = test_app(events: [Do.Click(target: "#contact")])
     while app.wait() {
         app.show(site_nav(pages))
     }

@@ -12,7 +12,7 @@
 // expect output: Delete first
 
 use roop
-use roop.{div, p, button, dialog, text, use_state, test_app, Do}
+use roop.{div, p, button, dialog, text, use_state, test_app, Do, App}
 
 fn notes_app() -> roop.Node {
     const notes = use_state(["Groceries", "Call Liam"])
@@ -36,9 +36,11 @@ fn notes_app() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Notes", events: [Do.Click("#delete"), Do.Key("Escape"), Do.Click("#delete"), Do.Click("#confirm")])
-    while app.wait() {
-        app.show(notes_app(key: "root"))
+    const app = test_app(title: "Notes", events: [Do.Click(target: "#delete"), Do.Key(key: "Escape"), Do.Click(target: "#delete"), Do.Click(target: "#confirm")])
+    provide App = app {
+        while app.wait() {
+            app.show(notes_app(key: "root"))
+        }
     }
     print(app.text())
 }

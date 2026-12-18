@@ -18,7 +18,7 @@ Layout is the web's. Given the same elements, styles and window size, every box 
 The window is `body`: the node given to `app.show` is its only child, and the window's size is `body`'s size.
 
 - **The window is a block formatting context** (`display: flow-root`): a child's margin never collapses through it, so a `p`'s top margin stays inside the window.
-- **The window scrolls** when its content overflows it, as a browser's viewport does. `Do.Scroll("body", 0.0, 100.0)` scrolls it (9.2).
+- **The window scrolls** when its content overflows it, as a browser's viewport does. `Do.Scroll(target: "body", dx: 0.0, dy: 100.0)` scrolls it (9.2).
 - **Controls** get the catalog's `ua_style` as their default style, ending in `font: inherit`, so a control's text is its parent's font. The oracle page holds the same rules, so a browser's own control styles never decide a result.
 
 This page is also the **web oracle**: the test corpus gets expected layouts from a browser that renders it ([tests/format.md](../../tests/format.md#expected-results-from-the-web)).

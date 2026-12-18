@@ -10,7 +10,7 @@
 // expect output: unwatch 7
 
 use roop
-use roop.{button, div, p, text, test_app, use_effect, use_state, Do}
+use roop.{button, div, p, text, test_app, use_effect, use_state, Do, App}
 
 fn price_watch(product_id: Int, likes: Int) -> roop.Node {
     use_effect(product_id, id => print(`watch {id}`), cleanup: id => print(`unwatch {id}`))
@@ -31,8 +31,10 @@ fn product_page() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#like"), Do.Click("#like"), Do.Click("#close")])
-    while app.wait() {
-        app.show(product_page(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#like"), Do.Click(target: "#like"), Do.Click(target: "#close")])
+    provide App = app {
+        while app.wait() {
+            app.show(product_page(key: "root"))
+        }
     }
 }

@@ -9,7 +9,7 @@
 // expect output: 0.6
 // expect output: 1
 
-use roop.{div, input, sheet, test_app, use_state, Do, InputKind, Node}
+use roop.{div, input, sheet, test_app, use_state, Do, InputKind, Node, App}
 
 const terms_styles = sheet".agree { opacity: 0.6 } .agree:checked { opacity: 1 }"
 
@@ -22,9 +22,11 @@ fn terms() -> Node {
 }
 
 fn main() {
-    const app = test_app(styles: [terms_styles], events: [Do.Click("#agree")])
-    while app.wait() {
-        app.show(terms(key: "root"))
-        print(app.style("#agree", "opacity"))
+    const app = test_app(styles: [terms_styles], events: [Do.Click(target: "#agree")])
+    provide App = app {
+        while app.wait() {
+            app.show(terms(key: "root"))
+            print(app.style("#agree", "opacity"))
+        }
     }
 }

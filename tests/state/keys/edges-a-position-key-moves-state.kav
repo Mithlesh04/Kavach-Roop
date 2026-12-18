@@ -18,7 +18,7 @@
 // expect output: rice: done
 
 use roop
-use roop.{button, div, p, text, test_app, use_state, Do}
+use roop.{button, div, p, text, test_app, use_state, Do, App}
 
 fn grocery_row(name: String) -> roop.Node {
     const done = use_state(false)
@@ -40,8 +40,10 @@ fn grocery_list() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#row-eggs"), Do.Click("#change")])
-    while app.wait() {
-        app.show(grocery_list(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#row-eggs"), Do.Click(target: "#change")])
+    provide App = app {
+        while app.wait() {
+            app.show(grocery_list(key: "root"))
+        }
     }
 }

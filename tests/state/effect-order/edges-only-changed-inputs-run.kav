@@ -13,7 +13,7 @@
 // expect output: page 1
 
 use roop
-use roop.{button, div, p, text, test_app, use_effect, use_state, Do}
+use roop.{button, div, p, text, test_app, use_effect, use_state, Do, App}
 
 fn cart_row(count: Int) -> roop.Node {
     use_effect(count, n => print(`row {n}`))
@@ -36,8 +36,10 @@ fn page() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#add")])
-    while app.wait() {
-        app.show(page(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#add")])
+    provide App = app {
+        while app.wait() {
+            app.show(page(key: "root"))
+        }
     }
 }

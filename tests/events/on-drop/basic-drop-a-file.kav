@@ -19,7 +19,7 @@ fn shown(item: roop.Dropped) -> String {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Drop("#inbox", [roop.Dropped.File(path: "notes/todo.txt")])])
+    const app = test_app(events: [Do.Drop(target: "#inbox", items: [roop.Dropped.File(path: "notes/todo.txt")])])
     while app.wait() {
         app.show(div(id: "inbox", on_drop: items => print(items.map(shown).join(", ")), children: [text("Drop files here")]))
     }

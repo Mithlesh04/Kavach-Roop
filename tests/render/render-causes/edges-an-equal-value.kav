@@ -10,7 +10,7 @@
 // expect output: 1
 
 use roop
-use roop.{p, text, test_app, use_state, use_effect}
+use roop.{p, text, test_app, use_state, use_effect, App}
 
 fn plan_label() -> roop.Node {
     const plan = use_state("free")
@@ -21,8 +21,10 @@ fn plan_label() -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(plan_label(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(plan_label(key: "root"))
+        }
     }
     print(app.renders())
 }

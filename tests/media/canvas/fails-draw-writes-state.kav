@@ -9,7 +9,7 @@
 // expect stderr: roop: panic in draw at body > div > canvas: a state was written while rendering
 // expect output: done
 
-use roop.{div, canvas, use_state, test_app}
+use roop.{div, canvas, use_state, test_app, App}
 use roop
 
 fn chart() -> roop.Node {
@@ -21,8 +21,10 @@ fn chart() -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(chart(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(chart(key: "root"))
+        }
     }
     print("done")
 }

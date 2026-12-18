@@ -11,7 +11,7 @@
 // expect output: sorting by price
 
 use roop
-use roop.{button, div, text, test_app, use_memo, use_state, Do}
+use roop.{button, div, text, test_app, use_memo, use_state, Do, App}
 
 fn product_table() -> roop.Node {
     const order = use_state("price")
@@ -26,8 +26,10 @@ fn product_table() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#by-name"), Do.Click("#by-price")])
-    while app.wait() {
-        app.show(product_table(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#by-name"), Do.Click(target: "#by-price")])
+    provide App = app {
+        while app.wait() {
+            app.show(product_table(key: "root"))
+        }
     }
 }

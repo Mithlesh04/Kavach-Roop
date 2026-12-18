@@ -8,17 +8,19 @@ source = "ai"
 uses = "roop.handler.on_click, roop.Do.Click, roop.App.focused"
 template = '''
 use roop
-use roop.{div, p, input, InputKind, button, text, test_app, Do}
+use roop.{div, p, input, InputKind, button, text, test_app, Do, App}
 
 fn main() {
-    const app = test_app(events: [Do.Click("#edit")])
-    while app.wait() {
-        app.show(div(children: [
-            button(id: "edit", on_click: () => print(roop.focus("{id}")), children: [text("Edit email")]),
-            input(id: "email", kind: InputKind.Email, label: "Email"),
-            div(id: "notes", tab_index: -1, children: [text("Notes")]),
-            p(id: "intro", children: [text("Plain text")]),
-        ]))
+    const app = test_app(events: [Do.Click(target: "#edit")])
+    provide App = app {
+        while app.wait() {
+            app.show(div(children: [
+                button(id: "edit", on_click: () => print(roop.focus("{id}")), children: [text("Edit email")]),
+                input(id: "email", kind: InputKind.Email, label: "Email"),
+                div(id: "notes", tab_index: -1, children: [text("Notes")]),
+                p(id: "intro", children: [text("Plain text")]),
+            ]))
+        }
     }
     print(app.focused())
 }

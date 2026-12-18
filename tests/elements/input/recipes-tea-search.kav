@@ -13,7 +13,7 @@
 // expect output:   paragraph
 // expect output:     text "Ginger soda"
 
-use roop.{div, input, p, text, InputKind, use_state, test_app, Do, Node}
+use roop.{div, input, p, text, InputKind, use_state, test_app, Do, Node, App}
 
 fn tea_search(teas: [String]) -> Node {
     const query = use_state("")
@@ -23,9 +23,11 @@ fn tea_search(teas: [String]) -> Node {
 
 fn main() {
     const teas = ["Cherry soda", "Green tea", "Ginger soda"]
-    const app = test_app(events: [Do.Type("#q", "soda")])
-    while app.wait() {
-        app.show(tea_search(teas, key: "root"))
+    const app = test_app(events: [Do.Type(target: "#q", text: "soda")])
+    provide App = app {
+        while app.wait() {
+            app.show(tea_search(teas, key: "root"))
+        }
     }
     print(app.a11y())
 }

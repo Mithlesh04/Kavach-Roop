@@ -1,6 +1,6 @@
 # Panics are contained
 
-A panic in a handler is caught by the framework, printed on standard error as `roop: panic in on_click of <path>: <message>`, and the program goes on; the state writes the handler queued before the panic are dropped ([API 5.1](../../../docs/api/05-events-and-input.md#51-handlers)). A panic in an effect or a `use_interval` run is printed the same way, with the hook's name. A panic inside `use_task`'s work is contained by its task and becomes `Load.Panicked(message)`, whatever its error type ([API 4.5](../../../docs/api/04-state-and-hooks.md#45-effects-and-tasks)). So one broken handler can't take a person's other work down with it.
+A panic in a handler is caught by the framework, printed on standard error as `roop: panic in on_click of <path>: <message>`, and the program goes on; the state writes the handler queued before the panic are dropped ([API 5.1](../../../docs/api/05-events-and-input.md#51-handlers)). A panic in an effect or a `use_interval` run is printed the same way, with the hook's name. A panic inside `use_task`'s work is contained by its task and becomes `Load.Panicked(message: message)`, whatever its error type ([API 4.5](../../../docs/api/04-state-and-hooks.md#45-effects-and-tasks)). So one broken handler can't take a person's other work down with it.
 
 | Case | Category | Check | About |
 |---|---|---|---|

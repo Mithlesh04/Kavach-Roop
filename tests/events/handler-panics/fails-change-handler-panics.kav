@@ -14,7 +14,7 @@
 // expect output:   textbox "Work" value="Agra"
 
 use roop
-use roop.{div, p, input, text, test_app, use_state, Do}
+use roop.{div, p, input, text, test_app, use_state, Do, App}
 
 fn cities() -> roop.Node {
     const home = use_state("")
@@ -34,9 +34,11 @@ fn cities() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Type("#home", "Rome"), Do.Blur, Do.Type("#work", "Agra"), Do.Blur])
-    while app.wait() {
-        app.show(cities(key: "root"))
+    const app = test_app(events: [Do.Type(target: "#home", text: "Rome"), Do.Blur, Do.Type(target: "#work", text: "Agra"), Do.Blur])
+    provide App = app {
+        while app.wait() {
+            app.show(cities(key: "root"))
+        }
     }
     print(app.a11y())
 }

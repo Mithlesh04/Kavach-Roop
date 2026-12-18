@@ -12,7 +12,7 @@
 // expect output:
 // expect output: 7 to 11, every day.
 
-use roop.{div, details, summary, p, text, css, use_state, test_app, Do, Node}
+use roop.{div, details, summary, p, text, css, use_state, test_app, Do, Node, App}
 
 type Question {
     id: String
@@ -39,9 +39,11 @@ fn main() {
         Question(id: "delivery", ask: "Do you deliver?", answer: "Yes, within 3 km."),
         Question(id: "hours", ask: "Opening hours?", answer: "7 to 11, every day."),
     ]
-    const app = test_app(events: [Do.Click("#hours-question")])
-    while app.wait() {
-        app.show(faq(questions, key: "root"))
+    const app = test_app(events: [Do.Click(target: "#hours-question")])
+    provide App = app {
+        while app.wait() {
+            app.show(faq(questions, key: "root"))
+        }
     }
     print(app.text())
 }

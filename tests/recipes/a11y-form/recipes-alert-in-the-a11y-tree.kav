@@ -14,7 +14,7 @@
 // expect output:   button "Create account" focused
 
 use roop
-use roop.{InputKind, div, p, span, input, button, text, use_state, test_app, Do}
+use roop.{InputKind, div, p, span, input, button, text, use_state, test_app, Do, App}
 
 fn signup() -> roop.Node {
     const accepted = use_state(false)
@@ -38,9 +38,11 @@ fn signup() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Sign up", events: [Do.Click("#create")])
-    while app.wait() {
-        app.show(signup(key: "root"))
+    const app = test_app(title: "Sign up", events: [Do.Click(target: "#create")])
+    provide App = app {
+        while app.wait() {
+            app.show(signup(key: "root"))
+        }
     }
     print(app.a11y())
 }

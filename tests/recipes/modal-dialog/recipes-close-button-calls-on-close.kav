@@ -12,7 +12,7 @@
 // expect output: 3
 
 use roop
-use roop.{div, p, button, window, text, use_state, test_app, Do}
+use roop.{div, p, button, window, text, use_state, test_app, Do, App}
 
 fn notes_app() -> roop.Node {
     const asking = use_state(false)
@@ -29,10 +29,12 @@ fn notes_app() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Notes", events: [Do.Click("#delete"), Do.CloseWindow("Delete note?")])
-    while app.wait() {
-        app.show(notes_app(key: "root"))
-        print(app.windows())
+    const app = test_app(title: "Notes", events: [Do.Click(target: "#delete"), Do.CloseWindow(title: "Delete note?")])
+    provide App = app {
+        while app.wait() {
+            app.show(notes_app(key: "root"))
+            print(app.windows())
+        }
     }
     print(app.renders())
 }

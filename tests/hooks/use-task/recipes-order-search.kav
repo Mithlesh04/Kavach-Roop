@@ -12,7 +12,7 @@
 // expect output: Tea bags
 
 use roop
-use roop.{div, p, text, test_app, use_task, Load}
+use roop.{div, p, text, test_app, use_task, Load, App}
 
 type SearchError = TooShort(query: String)
 
@@ -39,8 +39,10 @@ fn search_results(query: String) -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(search_results("Tea", key: "root"))
-        print(app.text())
+    provide App = app {
+        while app.wait() {
+            app.show(search_results("Tea", key: "root"))
+            print(app.text())
+        }
     }
 }

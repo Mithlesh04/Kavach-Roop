@@ -11,7 +11,7 @@
 use roop.{button, text, test_app, Do}
 
 fn main() {
-    const app = test_app(events: [Do.Click("#plu")])
+    const app = test_app(events: [Do.Click(target: "#plu")])
     while app.wait() {
         app.show(button(id: "plus", children: [text("+1")]))
     }

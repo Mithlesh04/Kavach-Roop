@@ -10,7 +10,7 @@
 // expect output: saved draft
 
 use roop
-use roop.{button, text, test_app, use_ref, Do}
+use roop.{button, text, test_app, use_ref, Do, App}
 
 fn save_button() -> roop.Node {
     const on_save = use_ref<fn(String)>(name => print(`saved {name}`))
@@ -18,8 +18,10 @@ fn save_button() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#save")])
-    while app.wait() {
-        app.show(save_button(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#save")])
+    provide App = app {
+        while app.wait() {
+            app.show(save_button(key: "root"))
+        }
     }
 }

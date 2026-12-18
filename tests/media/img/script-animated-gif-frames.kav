@@ -21,7 +21,7 @@ fn loading() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Wait(150)])
+    const app = test_app(events: [Do.Wait(ms: 150)])
     let first = true
     while app.wait() {
         app.show(loading())

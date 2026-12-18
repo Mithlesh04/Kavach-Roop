@@ -12,7 +12,7 @@
 // expect compile error
 
 use roop
-use roop.{button, div, h1, text, test_app, use_state}
+use roop.{button, div, h1, text, test_app, use_state, App}
 
 fn like_button() -> roop.Node {
     const likes = use_state(0)
@@ -25,7 +25,9 @@ fn shop_page() -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(shop_page())   // error: wrong-place
+    provide App = app {
+        while app.wait() {
+            app.show(shop_page())   // error: wrong-place
+        }
     }
 }

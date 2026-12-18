@@ -20,7 +20,7 @@ fn shopping_list() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Drop("#first", [Dropped.Text(value: "Tea")])])
+    const app = test_app(events: [Do.Drop(target: "#first", items: [Dropped.Text(value: "Tea")])])
     while app.wait() {
         app.show(shopping_list())
     }

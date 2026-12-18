@@ -11,7 +11,7 @@
 use roop.{div, label, input, text, test_app, Do}
 
 fn main() {
-    const app = test_app(events: [Do.Click("label")])
+    const app = test_app(events: [Do.Click(target: "label")])
     while app.wait() {
         app.show(div(children: [
             label(for_id: "email", children: [text("Email")]),

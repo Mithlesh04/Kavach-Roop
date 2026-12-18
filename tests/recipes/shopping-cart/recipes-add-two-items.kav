@@ -19,7 +19,7 @@
 // expect output: Total: 6.75
 
 use roop
-use roop.{div, p, span, button, text, sheet, use_state, test_app, Do}
+use roop.{div, p, span, button, text, sheet, use_state, test_app, Do, App}
 
 type Product {
     id: Int
@@ -74,9 +74,11 @@ fn shop() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Shop", styles: [shop_styles], events: [Do.Click("#add-1"), Do.Click("#add-2")])
-    while app.wait() {
-        app.show(shop(key: "root"))
+    const app = test_app(title: "Shop", styles: [shop_styles], events: [Do.Click(target: "#add-1"), Do.Click(target: "#add-2")])
+    provide App = app {
+        while app.wait() {
+            app.show(shop(key: "root"))
+        }
     }
     print(app.text())
 }

@@ -1,0 +1,41 @@
+// A test app's script: what a person does, one event after another (API 9.2).
+
+use core.{Prefs}
+use model.{Dropped}
+
+pub(out) type Do =
+    | Click(target: String)
+    | DoubleClick(target: String)
+    | RightClick(target: String)
+    | PointerDown(target: String)
+    | PointerUp(target: String)
+    | Hover(target: String)
+    | Unhover
+    | Type(target: String, text: String)
+    | Key(key: String, ctrl: Bool = false, shift: Bool = false, alt: Bool = false, meta: Bool = false)
+    | Shortcut(keys: String)
+    | Tab
+    | ShiftTab
+    | Focus(target: String)
+    | Blur
+    | Compose(target: String, text: String)
+    | Commit
+    | CancelCompose
+    | Scroll(target: String, dx: Float, dy: Float)
+    | Resize(width: Int, height: Int)
+    | Scale(factor: Float)
+    | Wait(ms: Int)
+    | Prefs(prefs: Prefs)
+    | Paste(target: String, text: String)
+    | Select(target: String, value: String)
+    | Reader(target: String, action: ReaderAction)
+    | DragOver(target: String, items: [Dropped])
+    | Drop(target: String, items: [Dropped])
+    | DragOut(target: String)
+    | Menu(path: String)
+    | Tray
+    | FinishTasks
+    | CloseWindow(title: String)
+
+/// What a screen reader asks of an element (API 8.4).
+pub(out) type ReaderAction = Click | Focus | SetValue(value: String) | ScrollIntoView | Increment | Decrement

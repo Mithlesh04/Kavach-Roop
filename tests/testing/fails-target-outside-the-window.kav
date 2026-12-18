@@ -13,7 +13,7 @@ use roop.{div, button, text, sheet, test_app, Do}
 const page_styles = sheet"#checkout { margin-top: 400px }"
 
 fn main() {
-    const app = test_app(styles: [page_styles], events: [Do.Click("#checkout")])
+    const app = test_app(styles: [page_styles], events: [Do.Click(target: "#checkout")])
     while app.wait() {
         app.show(div(children: [
             button(id: "checkout", on_click: () => print("checkout"), children: [text("Checkout")]),

@@ -12,7 +12,7 @@
 // expect output: ui/
 // expect output: 2
 
-use roop.{div, text, use_state, test_app, Do, Node}
+use roop.{div, text, use_state, test_app, Do, Node, App}
 
 type Entry = File(name: String) | Folder(name: String, items: [Entry])
 
@@ -37,9 +37,11 @@ fn main() {
         Entry.File(name: "main.kav"),
         Entry.Folder(name: "ui", items: [Entry.File(name: "cart.kav")]),
     ])
-    const app = test_app(events: [Do.Click("#ui")])
-    while app.wait() {
-        app.show(folder_view(tree, key: "root"))
+    const app = test_app(events: [Do.Click(target: "#ui")])
+    provide App = app {
+        while app.wait() {
+            app.show(folder_view(tree, key: "root"))
+        }
     }
     print(app.text())
     print(app.renders())

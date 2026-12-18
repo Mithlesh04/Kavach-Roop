@@ -23,7 +23,7 @@ use roop.{div, p, text, sheet, test_app, Do}
 const list_styles = sheet"#list { height: 32px; overflow: auto } p { margin: 0; width: 100px }"
 
 fn main() {
-    const app = test_app(styles: [list_styles], events: [Do.Scroll("#list", 0.0, 16.0)])
+    const app = test_app(styles: [list_styles], events: [Do.Scroll(target: "#list", dx: 0.0, dy: 16.0)])
     while app.wait() {
         app.show(div(id: "list", children: [
             p(children: [text("Rice")]),

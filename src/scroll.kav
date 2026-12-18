@@ -1,0 +1,90 @@
+// Scrolling: by the wheel, and by code (API 3.1 and 5.7).
+
+use core.{Core, Edit, contained}
+use edit
+use layout.{borders, scrolls}
+use layout_place.{corners}
+use model.{Wheel}
+use pointer.{by_key, chain, find, rect}
+use tree.{Doing, El, holds}
+
+/// How far `e` can scroll across and down.
+pub fn reach(els: [El], at: [(Float, Float)], e: El, moved: (Float, Float)) -> (Float, Float) {
+    const (x0, y0) = at[e.id]
+    let right = 0.0
+    let bottom = 0.0
+    for k in els[e.id + 1:] {
+        if not holds(e.key, k.key) { break }
+        if not k.laid or k.css.word("position") == "fixed" { continue }
+        const (x, y) = at[k.id]
+        const (kx, ky) = if k.frags.is_empty() { (x, y) } else { (x + k.x, y + k.y) }
+        right = right.max(kx + k.w - x0 + moved.0)
+        bottom = bottom.max(ky + k.h - y0 + moved.1)
+    }
+    const pad = if e.id == 0 { (0.0, 0.0) } else { (e.css.len("padding-right", e.w), e.css.len("padding-bottom", e.w)) }
+    const edge = borders(e.css)
+    ((right + pad.0 - e.w + edge.right).max(0.0), (bottom + pad.1 - e.h + edge.bottom).max(0.0))
+}
+
+pub fn wheel(core: Shared<Core>, target: String, dx: Float, dy: Float) {
+    const c = core.get()
+    const el = if target == "body" { c.els[0] } else { find(c, target) }
+    const on = chain(c, el.key)
+    for e in on {
+        const w = Wheel(dx: dx, dy: dy, ctrl: false, shift: false, alt: false, meta: false)
+        if let h = e.node.on.wheel { contained(core, "on_wheel", e.path, () => h(w)) }
+    }
+    for e in on + [c.els[0]] {
+        if e.id != 0 and (not scrolls(e.css) or e.css.word("overflow-y") == "hidden") { continue }
+        if scroll_by(core, e, dx, dy) { return }
+    }
+}
+
+/// Scrolls `e` as far as it goes. Gives whether it moved.
+pub fn scroll_by(core: Shared<Core>, e: El, dx: Float, dy: Float) -> Bool {
+    const c = core.get()
+    const now = c.scrolled[e.key] ?? (0.0, 0.0)
+    const (most_x, most_y) = reach(c.els, c.corners, e, now)
+    const next = ((now.0 + dx).clamp(0.0, most_x), (now.1 + dy).clamp(0.0, most_y))
+    if next == now { return false }
+    core.update(k => {
+        let scrolled = k.scrolled
+        scrolled[e.key] = next
+        k with { scrolled: scrolled, dirty: true }
+    })
+    true
+}
+
+/// The scroll places of elements still there, none past its content's end.
+pub fn kept_scroll(els: [El], scrolled: {String: (Float, Float)}) -> {String: (Float, Float)} {
+    if scrolled.is_empty() { return scrolled }
+    const at = corners(els, {:})
+    let out: {String: (Float, Float)} = {:}
+    for e in els {
+        if let (x, y) = scrolled[e.key] {
+            if e.tag == "#text" { continue }
+            const (most_x, most_y) = reach(els, at, e, (0.0, 0.0))
+            out[e.key] = (x.min(most_x), y.min(most_y))
+        }
+    }
+    out
+}
+
+pub fn kept_edit(els: [El], e: Edit, doing: Doing) -> Edit {
+    if doing.focus == "" or e.key != doing.focus { return Edit() }
+    const el = els.find(k => k.key == e.key) ?? return Edit()
+    edit.shown(e, el)
+}
+
+/// Scrolls what is around `e` so that it is in view, as `scrollIntoView` does.
+pub fn bring_in(core: Shared<Core>, key: String) {
+    const c = core.get()
+    const e = by_key(c, key) ?? return
+    for up in chain(c, key)[1:] + [c.els[0]] {
+        if up.id != 0 and not scrolls(up.css) { continue }
+        const now = core.get()
+        const (_, y, _, _) = rect(now, e)
+        const top = now.corners[up.id].1 + borders(up.css).top
+        if scroll_by(core, up, 0.0, y - top) { core.update(k => k with { corners: corners(k.els, k.scrolled) }) }
+    }
+}

@@ -11,7 +11,7 @@
 // expect output: -16.0
 
 use roop
-use roop.{div, p, form, input, text, sheet, use_state, use_effect, test_app, Do}
+use roop.{div, p, form, input, text, sheet, use_state, use_effect, test_app, Do, App}
 
 type Message {
     id: Int
@@ -51,9 +51,11 @@ fn chat() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Chat", styles: [chat_styles], events: [Do.Type("#draft", "Yes"), Do.Key("Enter")])
-    while app.wait() {
-        app.show(chat(key: "root"))
+    const app = test_app(title: "Chat", styles: [chat_styles], events: [Do.Type(target: "#draft", text: "Yes"), Do.Key(key: "Enter")])
+    provide App = app {
+        while app.wait() {
+            app.show(chat(key: "root"))
+        }
     }
     print(app.box("#message-4").y)
     print(app.box("#message-1").y)

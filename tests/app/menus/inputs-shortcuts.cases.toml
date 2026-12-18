@@ -33,9 +33,9 @@ fn main() {
 expect_output = ["{shown}"]
 columns = ["id", "what", "events", "shown"]
 rows = [
-  ["shortcut",        "Do.Shortcut presses an item's shortcut, and its on_click runs on every system.",                 'Do.Shortcut("Ctrl+S")',                     "saved\ndone"],
-  ["twice",           "Each press of the shortcut calls on_click once.",                                                'Do.Shortcut("Ctrl+S"), Do.Shortcut("Ctrl+S")', "saved\nsaved\ndone"],
-  ["with-shift",      "A shortcut with two modifiers runs only its own item.",                                          'Do.Shortcut("Ctrl+Shift+P")',               "printed\ndone"],
-  ["other-keys",      "A shortcut no item has runs nothing.",                                                           'Do.Shortcut("Ctrl+Q")',                     "done"],
-  ["key-without-ctrl", "The shortcut's key alone, with no modifier, is not the shortcut.",                              'Do.Key("s")',                               "done"],
+  ["shortcut",        "Do.Shortcut presses an item's shortcut, and its on_click runs on every system.",                 'Do.Shortcut(keys: "Ctrl+S")',                     "saved\ndone"],
+  ["twice",           "Each press of the shortcut calls on_click once.",                                                'Do.Shortcut(keys: "Ctrl+S"), Do.Shortcut(keys: "Ctrl+S")', "saved\nsaved\ndone"],
+  ["with-shift",      "A shortcut with two modifiers runs only its own item.",                                          'Do.Shortcut(keys: "Ctrl+Shift+P")',               "printed\ndone"],
+  ["other-keys",      "A shortcut no item has runs nothing.",                                                           'Do.Shortcut(keys: "Ctrl+Q")',                     "done"],
+  ["key-without-ctrl", "The shortcut's key alone, with no modifier, is not the shortcut.",                              'Do.Key(key: "s")',                               "done"],
 ]

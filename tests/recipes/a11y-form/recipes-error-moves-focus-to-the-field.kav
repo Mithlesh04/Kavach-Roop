@@ -14,7 +14,7 @@
 // expect output: body > form#contact > div > input#email
 
 use roop
-use roop.{InputKind, form, div, p, label, input, button, text, sheet, use_state, test_app, Do}
+use roop.{InputKind, form, div, p, label, input, button, text, sheet, use_state, test_app, Do, App}
 
 const form_styles = sheet".field { display: flex; flex-direction: column }"
 
@@ -43,9 +43,11 @@ fn contact_form() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Contact", styles: [form_styles], events: [Do.Click("#send")])
-    while app.wait() {
-        app.show(contact_form(key: "root"))
+    const app = test_app(title: "Contact", styles: [form_styles], events: [Do.Click(target: "#send")])
+    provide App = app {
+        while app.wait() {
+            app.show(contact_form(key: "root"))
+        }
     }
     print(app.text())
     print(app.focused())

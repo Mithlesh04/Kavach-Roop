@@ -14,7 +14,7 @@
 use roop.{div, button, text, test_app, Do}
 
 fn main() {
-    const app = test_app(events: [Do.Click("#before"), Do.Click("#broken"), Do.Click("#after")])
+    const app = test_app(events: [Do.Click(target: "#before"), Do.Click(target: "#broken"), Do.Click(target: "#after")])
     while app.wait() {
         app.show(div(children: [
             button(id: "before", on_click: () => print("before"), children: [text("Before")]),

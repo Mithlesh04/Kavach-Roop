@@ -8,7 +8,7 @@ source = "ai"
 uses = "roop.div, roop.p, roop.text, roop.css, css.position, roop.use_state, roop.Do.Click, roop.App.text"
 template = '''
 use roop
-use roop.{div, p, text, css, test_app, use_state, Do}
+use roop.{div, p, text, css, test_app, use_state, Do, App}
 
 fn board() -> roop.Node {
     const hit = use_state("nothing")
@@ -22,9 +22,11 @@ fn board() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#photo")])
-    while app.wait() {
-        app.show(board(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#photo")])
+    provide App = app {
+        while app.wait() {
+            app.show(board(key: "root"))
+        }
     }
     print(app.text())
 }

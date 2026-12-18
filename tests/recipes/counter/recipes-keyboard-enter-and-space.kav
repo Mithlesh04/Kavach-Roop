@@ -12,7 +12,7 @@
 // expect output:   button "+1" focused
 
 use roop
-use roop.{div, p, button, text, use_state, test_app, Do}
+use roop.{div, p, button, text, use_state, test_app, Do, App}
 
 fn counter() -> roop.Node {
     const count = use_state(0)
@@ -23,9 +23,11 @@ fn counter() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Counter", events: [Do.Tab, Do.Key("Enter"), Do.Key(" ")])
-    while app.wait() {
-        app.show(counter(key: "root"))
+    const app = test_app(title: "Counter", events: [Do.Tab, Do.Key(key: "Enter"), Do.Key(key: " ")])
+    provide App = app {
+        while app.wait() {
+            app.show(counter(key: "root"))
+        }
     }
     print(app.a11y())
 }

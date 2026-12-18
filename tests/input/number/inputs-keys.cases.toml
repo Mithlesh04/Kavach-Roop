@@ -8,7 +8,7 @@ source = "ai"
 uses = "roop.handler.on_input, roop.use_state, roop.State.set, roop.Do.Focus, roop.Do.Key, roop.Do.Type"
 template = '''
 use roop
-use roop.{input, InputKind, test_app, use_state, Do}
+use roop.{input, InputKind, test_app, use_state, Do, App}
 
 fn guests_field() -> roop.Node {
     const guests = use_state("{start}")
@@ -20,8 +20,10 @@ fn guests_field() -> roop.Node {
 
 fn main() {
     const app = test_app(events: [{script}])
-    while app.wait() {
-        app.show(guests_field(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(guests_field(key: "root"))
+        }
     }
     print("done")
 }
@@ -29,13 +31,13 @@ fn main() {
 expect_output = ["{out}done"]
 columns = ["name", "start", "attrs", "script", "out", "about"]
 rows = [
-  ["arrow-up",          "2",  "",                       'Do.Focus("#guests"), Do.Key("ArrowUp")',                      "input 3\n",          "ArrowUp adds one step, 1 by default, as on the web."],
-  ["arrow-down",        "2",  "",                       'Do.Focus("#guests"), Do.Key("ArrowDown")',                    "input 1\n",          "ArrowDown takes one step away."],
-  ["arrow-up-twice",    "2",  "",                       'Do.Focus("#guests"), Do.Key("ArrowUp"), Do.Key("ArrowUp")',  "input 3\ninput 4\n", "Each ArrowUp is its own change."],
-  ["down-past-zero",    "0",  "",                       'Do.Focus("#guests"), Do.Key("ArrowDown")',                    "input -1\n",         "With no min, ArrowDown goes below zero."],
-  ["stops-at-max",      "2",  "max: 3.0, ",             'Do.Focus("#guests"), Do.Key("ArrowUp"), Do.Key("ArrowUp")',  "input 3\n",          "At max, ArrowUp changes nothing, so on_input isn't called again."],
-  ["stops-at-min",      "1",  "min: 1.0, ",             'Do.Focus("#guests"), Do.Key("ArrowDown")',                    "",                   "At min, ArrowDown changes nothing."],
-  ["half-steps",        "2",  "step: 0.5, ",            'Do.Focus("#guests"), Do.Key("ArrowUp")',                      "input 2.5\n",        "step: 0.5 makes ArrowUp add a half."],
-  ["type-digits",       "",   "",                       'Do.Type("#guests", "12")',                                    "input 1\ninput 12\n", "Typing digits calls on_input with the text, as a text field does."],
-  ["focus-only",        "2",  "",                       'Do.Focus("#guests")',                                         "",                   "Focus alone changes nothing."],
+  ["arrow-up",          "2",  "",                       'Do.Focus(target: "#guests"), Do.Key(key: "ArrowUp")',                      "input 3\n",          "ArrowUp adds one step, 1 by default, as on the web."],
+  ["arrow-down",        "2",  "",                       'Do.Focus(target: "#guests"), Do.Key(key: "ArrowDown")',                    "input 1\n",          "ArrowDown takes one step away."],
+  ["arrow-up-twice",    "2",  "",                       'Do.Focus(target: "#guests"), Do.Key(key: "ArrowUp"), Do.Key(key: "ArrowUp")',  "input 3\ninput 4\n", "Each ArrowUp is its own change."],
+  ["down-past-zero",    "0",  "",                       'Do.Focus(target: "#guests"), Do.Key(key: "ArrowDown")',                    "input -1\n",         "With no min, ArrowDown goes below zero."],
+  ["stops-at-max",      "2",  "max: 3.0, ",             'Do.Focus(target: "#guests"), Do.Key(key: "ArrowUp"), Do.Key(key: "ArrowUp")',  "input 3\n",          "At max, ArrowUp changes nothing, so on_input isn't called again."],
+  ["stops-at-min",      "1",  "min: 1.0, ",             'Do.Focus(target: "#guests"), Do.Key(key: "ArrowDown")',                    "",                   "At min, ArrowDown changes nothing."],
+  ["half-steps",        "2",  "step: 0.5, ",            'Do.Focus(target: "#guests"), Do.Key(key: "ArrowUp")',                      "input 2.5\n",        "step: 0.5 makes ArrowUp add a half."],
+  ["type-digits",       "",   "",                       'Do.Type(target: "#guests", text: "12")',                                    "input 1\ninput 12\n", "Typing digits calls on_input with the text, as a text field does."],
+  ["focus-only",        "2",  "",                       'Do.Focus(target: "#guests")',                                         "",                   "Focus alone changes nothing."],
 ]

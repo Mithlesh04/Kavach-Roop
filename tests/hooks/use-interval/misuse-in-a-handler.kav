@@ -13,7 +13,7 @@
 // expect compile error
 
 use roop
-use roop.{button, text, test_app, use_state, use_interval}
+use roop.{button, text, test_app, use_state, use_interval, App}
 
 fn timer() -> roop.Node {
     const seconds = use_state(0)
@@ -24,7 +24,9 @@ fn timer() -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(timer(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(timer(key: "root"))
+        }
     }
 }

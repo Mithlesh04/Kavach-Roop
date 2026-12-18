@@ -22,7 +22,7 @@ fn breadcrumbs(trail: [Crumb], here: String) -> Node {
 
 fn main() {
     const trail = [Crumb(title: "Home", href: "/"), Crumb(title: "Menu", href: "/menu")]
-    const app = test_app(events: [Do.Click("#menu")], on_link: link => print(`go to {link}`))
+    const app = test_app(events: [Do.Click(target: "#menu")], on_link: link => print(`go to {link}`))
     while app.wait() {
         app.show(breadcrumbs(trail, "Cherry soda"))
     }

@@ -66,7 +66,7 @@ The state a hook keeps belongs to the call's id. Ids come from where the call is
 ## 4.5 Effects and tasks
 
 - **`use_effect`** runs `run(inputs)` after the render whose `show` ended, when `inputs` is not `==` to the inputs of its last run, and always after the first render of its id. Before running again, and when its component leaves the tree (4.7), it runs the last run's `cleanup` with that run's inputs. Effects run in tree order, children before parents, as React's do.
-- **`use_task`** starts `work(inputs)` in a task (Kavach spec 9) after the render, when `inputs` changed. It gives `Load.Loading` until the task ends, then `Load.Done(value)`, `Load.Failed(error)` or `Load.Panicked(message)`, and a render happens when it ends. When `inputs` change, the render that sees the new inputs gives `Load.Loading` again; when they change before the old task ends, its result is dropped and never shown.
+- **`use_task`** starts `work(inputs)` in a task (Kavach spec 9) after the render, when `inputs` changed. It gives `Load.Loading` until the task ends, then `Load.Done(value: value)`, `Load.Failed(error: error)` or `Load.Panicked(message: message)`, and a render happens when it ends. When `inputs` change, the render that sees the new inputs gives `Load.Loading` again; when they change before the old task ends, its result is dropped and never shown.
 - **`use_interval`** calls `run` every `ms` milliseconds of the window's clock while its component is in the tree. Each call is like a handler: its writes are queued, and one render follows. In a test app the clock moves only by `Do.Wait` (9.2), so a `Wait(1000)` with a 300 ms interval calls `run` 3 times, in order.
 
 ```kavach

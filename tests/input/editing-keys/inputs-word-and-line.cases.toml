@@ -9,7 +9,7 @@ only = "windows, linux"
 uses = "roop.input, roop.handler.on_input, roop.use_state, roop.State.set, roop.Do.Type, roop.Do.Key, roop.App.a11y"
 template = '''
 use roop
-use roop.{input, test_app, use_state, Do}
+use roop.{input, test_app, use_state, Do, App}
 
 fn note_field() -> roop.Node {
     const draft = use_state("")
@@ -17,9 +17,11 @@ fn note_field() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Type("#note", "{start}"), {keys}])
-    while app.wait() {
-        app.show(note_field(key: "root"))
+    const app = test_app(events: [Do.Type(target: "#note", text: "{start}"), {keys}])
+    provide App = app {
+        while app.wait() {
+            app.show(note_field(key: "root"))
+        }
     }
     print(app.a11y())
 }
@@ -27,13 +29,13 @@ fn main() {
 expect_output = ['window "Test"', '  textbox "Note" focused value="{result}"']
 columns = ["name", "start", "keys", "result", "about"]
 rows = [
-  ["home-type",             "soda",      'Do.Key("Home"), Do.Key("x")',                                         "xchai",      "Home, then x,"],
-  ["home-end-type",         "soda",      'Do.Key("Home"), Do.Key("End"), Do.Key("x")',                          "chaix",      "Home, End, then x,"],
-  ["home-delete",           "soda",      'Do.Key("Home"), Do.Key("Delete")',                                    "hai",        "Home, then Delete,"],
-  ["shift-home-type",       "soda",      'Do.Key("Home", shift: true), Do.Key("x")',                            "x",          "Shift+Home, which selects to the start, then x,"],
-  ["home-shift-end-type",   "soda",      'Do.Key("Home"), Do.Key("End", shift: true), Do.Key("x")',             "x",          "Home, Shift+End, then x,"],
-  ["ctrl-left",             "red apple", 'Do.Key("ArrowLeft", ctrl: true), Do.Key("x")',                        "red xapple", "Ctrl+ArrowLeft, to the start of the word, then x,"],
-  ["ctrl-left-twice",       "red apple", 'Do.Key("ArrowLeft", ctrl: true), Do.Key("ArrowLeft", ctrl: true), Do.Key("x")', "xred apple", "Ctrl+ArrowLeft twice, then x,"],
-  ["ctrl-shift-left",       "red apple", 'Do.Key("ArrowLeft", ctrl: true, shift: true), Do.Key("x")',           "red x",      "Ctrl+Shift+ArrowLeft, which selects the word, then x,"],
-  ["ctrl-backspace",        "red apple", 'Do.Key("Backspace", ctrl: true)',                                     "red ",       "Ctrl+Backspace, which deletes the word before the caret,"],
+  ["home-type",             "soda",      'Do.Key(key: "Home"), Do.Key(key: "x")',                                         "xchai",      "Home, then x,"],
+  ["home-end-type",         "soda",      'Do.Key(key: "Home"), Do.Key(key: "End"), Do.Key(key: "x")',                          "chaix",      "Home, End, then x,"],
+  ["home-delete",           "soda",      'Do.Key(key: "Home"), Do.Key(key: "Delete")',                                    "hai",        "Home, then Delete,"],
+  ["shift-home-type",       "soda",      'Do.Key(key: "Home", shift: true), Do.Key(key: "x")',                            "x",          "Shift+Home, which selects to the start, then x,"],
+  ["home-shift-end-type",   "soda",      'Do.Key(key: "Home"), Do.Key(key: "End", shift: true), Do.Key(key: "x")',             "x",          "Home, Shift+End, then x,"],
+  ["ctrl-left",             "red apple", 'Do.Key(key: "ArrowLeft", ctrl: true), Do.Key(key: "x")',                        "red xapple", "Ctrl+ArrowLeft, to the start of the word, then x,"],
+  ["ctrl-left-twice",       "red apple", 'Do.Key(key: "ArrowLeft", ctrl: true), Do.Key(key: "ArrowLeft", ctrl: true), Do.Key(key: "x")', "xred apple", "Ctrl+ArrowLeft twice, then x,"],
+  ["ctrl-shift-left",       "red apple", 'Do.Key(key: "ArrowLeft", ctrl: true, shift: true), Do.Key(key: "x")',           "red x",      "Ctrl+Shift+ArrowLeft, which selects the word, then x,"],
+  ["ctrl-backspace",        "red apple", 'Do.Key(key: "Backspace", ctrl: true)',                                     "red ",       "Ctrl+Backspace, which deletes the word before the caret,"],
 ]

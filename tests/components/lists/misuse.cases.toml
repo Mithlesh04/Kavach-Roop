@@ -8,7 +8,7 @@ since = "0.1.0"
 source = "ai"
 uses = "roop.div, roop.text, roop.use_state, roop.test_app, list.map"
 template = '''
-use roop.{div, text, use_state, test_app, Node}
+use roop.{div, text, use_state, test_app, Node, App}
 
 fn qty_row(name: String) -> Node {
     const qty = use_state(1)
@@ -21,14 +21,16 @@ fn basket(names: [String]) -> Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(basket(["tea", "rice"], key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(basket(["tea", "rice"], key: "root"))
+        }
     }
     print(app.text())
 }
 '''
 fix = '''
-use roop.{div, text, use_state, test_app, Node}
+use roop.{div, text, use_state, test_app, Node, App}
 
 fn qty_row(name: String) -> Node {
     const qty = use_state(1)
@@ -45,8 +47,10 @@ fn basket(names: [String]) -> Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(basket(["tea", "rice"], key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(basket(["tea", "rice"], key: "root"))
+        }
     }
     print(app.text())
 }

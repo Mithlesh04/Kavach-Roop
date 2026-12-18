@@ -14,7 +14,7 @@
 // expect output: plan.md
 
 use roop
-use roop.{div, p, text, use_state, test_app, Do}
+use roop.{div, p, text, use_state, test_app, Do, App}
 
 fn paths_in(items: [roop.Dropped]) -> [String] {
     let paths: [String] = []
@@ -37,10 +37,12 @@ fn uploads() -> roop.Node {
 
 fn main() {
     const app = test_app(title: "Upload", events: [
-        Do.Drop("#drop-zone", [roop.Dropped.File(path: "notes.txt"), roop.Dropped.File(path: "plan.md")]),
+        Do.Drop(target: "#drop-zone", items: [roop.Dropped.File(path: "notes.txt"), roop.Dropped.File(path: "plan.md")]),
     ])
-    while app.wait() {
-        app.show(uploads(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(uploads(key: "root"))
+        }
     }
     print(app.text())
 }

@@ -1,0 +1,401 @@
+// Layout: the size and place of every box, as CSS says (API 3). This file has
+// the rules all boxes share, and block flow. Inline text, flex, grid and
+// positioned boxes have files of their own.
+
+use css_compute.{Computed, border, to_px}
+use css_value.{Value, parts_of, word_of}
+use layout_flex
+use layout_grid
+use layout_inline
+use layout_place
+use tree.{El, View}
+
+/// The elements while they are laid out.
+pub type Lay {
+    pub els: [El]
+    pub view: View
+    pub sizes: {Int: (Float, Float)} = {:}        // min- and max-content widths already worked out
+}
+
+pub type Edges {
+    pub top: Float = 0.0
+    pub right: Float = 0.0
+    pub bottom: Float = 0.0
+    pub left: Float = 0.0
+}
+
+extend Edges {
+    pub fn across(self) -> Float { self.left + self.right }
+    pub fn down(self) -> Float { self.top + self.bottom }
+}
+
+/// What a box is laid out into.
+pub type Space {
+    pub w: Float                     // the containing block's width
+    pub h: Float? = none             // and its height, when that is known
+    pub fixed_w: Float? = none       // a border-box size the parent chose
+    pub fixed_h: Float? = none
+    pub fit: Bool = false            // an auto width shrinks to the content
+}
+
+/// Margins that touch: the largest positive and the lowest negative.
+pub type Margin {
+    pub up: Float = 0.0
+    pub down: Float = 0.0
+}
+
+extend Margin {
+    pub fn add(self, m: Float) -> Margin { Margin(up: self.up.max(m), down: self.down.min(m)) }
+    pub fn join(self, m: Margin) -> Margin { Margin(up: self.up.max(m.up), down: self.down.min(m.down)) }
+    pub fn sum(self) -> Float { self.up + self.down }
+}
+
+/// What a laid-out block tells its parent: margins that may collapse.
+pub type Laid {
+    pub top: Margin = Margin()
+    pub bottom: Margin = Margin()
+    pub through: Bool = false        // empty: its top and bottom margins touch
+}
+
+pub fn padding(c: Computed, base: Float) -> Edges {
+    Edges(top: c.len("padding-top", base), right: c.len("padding-right", base), bottom: c.len("padding-bottom", base), left: c.len("padding-left", base))
+}
+
+pub fn borders(c: Computed) -> Edges {
+    Edges(top: border(c, "top"), right: border(c, "right"), bottom: border(c, "bottom"), left: border(c, "left"))
+}
+
+/// Padding and border together.
+pub fn frame(c: Computed, base: Float) -> Edges {
+    const p = padding(c, base)
+    const b = borders(c)
+    Edges(top: p.top + b.top, right: p.right + b.right, bottom: p.bottom + b.bottom, left: p.left + b.left)
+}
+
+/// Margins, 0 for `auto`.
+pub fn margins(c: Computed, base: Float) -> Edges {
+    Edges(top: c.len("margin-top", base), right: c.len("margin-right", base), bottom: c.len("margin-bottom", base), left: c.len("margin-left", base))
+}
+
+pub fn is_auto(c: Computed, name: String) -> Bool { c.word(name) == "auto" }
+
+pub fn out_of_flow(c: Computed) -> Bool { ["absolute", "fixed"].contains(c.word("position")) }
+
+pub fn inline_level(display: String) -> Bool { display == "inline" or display.starts_with("inline-") }
+
+pub fn scrolls(c: Computed) -> Bool { not ["visible", "clip"].contains(c.word("overflow-x")) or not ["visible", "clip"].contains(c.word("overflow-y")) }
+
+/// The children that make boxes: those of `display: contents` in its place,
+/// `display: none` left out.
+pub fn box_kids(l: Lay, id: Int) -> [Int] {
+    let out: [Int] = []
+    for k in l.els[id].kids {
+        const d = l.els[k].display
+        if d == "contents" { out += box_kids(l, k) } else if d != "none" { out.push(k) }
+    }
+    out
+}
+
+/// Whether the element's box is drawn by itself, as a picture or a field is.
+pub fn is_field(el: El) -> Bool { ["input", "textarea", "select", "img", "canvas", "video", "progress", "meter"].contains(el.tag) }
+
+// Sizes ---------------------------------------------------------------------
+
+/// The border-box size property `name` asks for, or `none` for `auto`.
+/// `extra` is the padding and border on that axis.
+pub fn asked(inout l: Lay, id: Int, name: String, base: Float?, extra: Float, avail: Float) -> Float? {
+    const c = l.els[id].css
+    const v = c.get(name)
+    const word = word_of(v)
+    if word == "auto" or word == "none" { return none }
+    if name.ends_with("width") {
+        if word == "min-content" or word == "max-content" or word == "fit-content" {
+            const (low, high) = content_widths(l, id)
+            return if word == "min-content" { low } else if word == "max-content" { high } else { high.min(low.max(avail)) }
+        }
+        match v {
+            Value.Call(name: n, args) if n == "fit-content" => {
+                const (low, high) = content_widths(l, id)
+                return high.min(low.max((to_px(args[0], base) ?? 0.0) + extra))
+            },
+            _ => {},
+        }
+    }
+    if let n = to_px(v, base) {
+        return if c.word("box-sizing") == "border-box" { n.max(extra) } else { n.max(0.0) + extra }
+    }
+    none
+}
+
+/// `size` within the element's `min-` and `max-` of that axis.
+pub fn limited(inout l: Lay, id: Int, axis: String, size: Float, base: Float?, extra: Float, avail: Float) -> Float {
+    let out = size
+    if let high = asked(l, id, `max-{axis}`, base, extra, avail) { out = out.min(high) }
+    if let low = asked(l, id, `min-{axis}`, base, extra, avail) { out = out.max(low) }
+    out.max(extra)
+}
+
+/// Width over height from `aspect-ratio`, or `none`.
+pub fn ratio_of(c: Computed) -> Float? {
+    let ns: [Float] = []
+    for p in parts_of(c.get("aspect-ratio")) {
+        match p {
+            Value.Num(n) => ns.push(n),
+            _ => {},
+        }
+    }
+    if ns.is_empty() or ns[0] <= 0.0 { return none }
+    if ns.len() == 1 { return ns[0] }
+    if ns[1] <= 0.0 { none } else { ns[0] / ns[1] }
+}
+
+/// The border-box min- and max-content widths of an element.
+pub fn content_widths(inout l: Lay, id: Int) -> (Float, Float) {
+    if let found = l.sizes[id] { return found }
+    const el = l.els[id]
+    const c = el.css
+    const extra = frame(c, 0.0).across()
+    const (low, high) = match el.display {
+        _ if is_field(el) => {
+            const (w, _) = layout_inline.field_size(el)
+            (w, w)
+        },
+        _ if el.display == "flex" or el.display == "inline-flex" => layout_flex.flex_widths(l, id),
+        _ if el.display == "grid" or el.display == "inline-grid" => layout_grid.grid_widths(l, id),
+        _ => flow_widths(l, id),
+    }
+    const made = (low + extra, high + extra)
+    l.sizes[id] = made
+    made
+}
+
+fn flow_widths(inout l: Lay, id: Int) -> (Float, Float) {
+    let low = 0.0
+    let high = 0.0
+    for part in runs(l, id) {
+        if part.inline {
+            const (a, b) = layout_inline.widths(l, id, part.kids)
+            low = low.max(a)
+            high = high.max(b)
+        } else {
+            const (a, b) = outer_widths(l, part.kids[0])
+            low = low.max(a)
+            high = high.max(b)
+        }
+    }
+    (low, high)
+}
+
+/// What a child adds to its parent's content widths: its own width when it
+/// has one, within its limits, and its margins.
+pub fn outer_widths(inout l: Lay, id: Int) -> (Float, Float) {
+    const c = l.els[id].css
+    const extra = frame(c, 0.0).across()
+    const m = margins(c, 0.0).across()
+    let pair = (0.0, 0.0)
+    if let w = asked(l, id, "width", none, extra, 0.0) { pair = (w, w) } else if let w = ratio_width(l, id) { pair = (w, w) } else { pair = content_widths(l, id) }
+    const (low, high) = pair
+    (limited(l, id, "width", low, none, extra, 0.0) + m, limited(l, id, "width", high, none, extra, 0.0) + m)
+}
+
+fn ratio_width(inout l: Lay, id: Int) -> Float? {
+    const c = l.els[id].css
+    if let r = ratio_of(c) {
+        if let h = to_px(c.get("height"), none) { return h * r }
+    }
+    none
+}
+
+// Runs of children ------------------------------------------------------------
+
+/// Children laid out together: a line of inlines, or one block.
+pub type Run {
+    pub inline: Bool
+    pub kids: [Int]
+}
+
+/// A block's children as runs: inline ones between blocks share lines.
+pub fn runs(l: Lay, id: Int) -> [Run] {
+    let out: [Run] = []
+    let row: [Int] = []
+    for k in box_kids(l, id) {
+        const el = l.els[k]
+        if inline_level(el.display) or (out_of_flow(el.css) and not row.is_empty()) {
+            row.push(k)
+        } else {
+            if not row.is_empty() { out.push(Run(inline: true, kids: row)) }
+            row = []
+            out.push(Run(inline: false, kids: [k]))
+        }
+    }
+    if not row.is_empty() { out.push(Run(inline: true, kids: row)) }
+    out.filter(r => not r.inline or r.kids.any(k => not layout_inline.is_blank(l, k)))
+}
+
+// One box ---------------------------------------------------------------------
+
+/// Whether the box keeps its children's margins inside.
+fn own_context(l: Lay, el: El) -> Bool {
+    if el.parent < 0 or el.display != "block" and el.display != "list-item" { return true }
+    if out_of_flow(el.css) or scrolls(el.css) or is_field(el) or el.tag == "button" or el.tag == "fieldset" { return true }
+    const up = l.els[el.parent].display
+    ["flex", "inline-flex", "grid", "inline-grid"].contains(up)
+}
+
+/// Lays out one block-level box, and everything in it. Its width, height and
+/// its children's places are set; its own place is its parent's to set.
+pub fn lay_box(inout l: Lay, id: Int, space: Space) -> Laid {
+    const el = l.els[id]
+    const c = el.css
+    const f = frame(c, space.w)
+    const m = margins(c, space.w)
+    const field = is_field(el)
+    const ratio = ratio_of(c)
+    const asked_h = space.fixed_h ?? asked(l, id, "height", space.h, f.down(), 0.0)
+    const avail = (space.w - m.across()).max(0.0)
+    let w = avail
+    if let given = space.fixed_w {
+        w = given
+    } else {
+        if let n = asked(l, id, "width", space.w, f.across(), avail) { w = n } else if field {
+            w = layout_inline.field_size(el).0 + f.across()
+        } else if ratio != none and asked_h != none {
+            const inside = if c.word("box-sizing") == "border-box" { 0.0 } else { 1.0 }
+            w = ((asked_h ?? 0.0) - f.down() * inside) * (ratio ?? 1.0) + f.across() * inside
+        } else if space.fit or el.tag == "button" {
+            const (low, high) = content_widths(l, id)
+            w = high.min(low.max(avail))
+        }
+        w = limited(l, id, "width", w, space.w, f.across(), avail)
+    }
+    const inner_w = (w - f.across()).max(0.0)
+    let known_h: Float? = none
+    if let h = asked_h { known_h = if space.fixed_h != none { h } else { limited(l, id, "height", h, space.h, f.down(), 0.0) } } else if let r = ratio {
+        const inside = if c.word("box-sizing") == "border-box" { 0.0 } else { 1.0 }
+        if not field { known_h = limited(l, id, "height", (w - f.across() * inside) / r + f.down() * inside, space.h, f.down(), 0.0) }
+    }
+    l.els[id].w = w
+    l.els[id].laid = true
+    l.els[id].first_base = none
+    l.els[id].last_base = none
+    const inner_h = if let h = known_h { (h - f.down()).max(0.0) } else { none }
+    let content = 0.0
+    let laid = Laid()
+    if field {
+        content = layout_inline.field_size(el).1
+        layout_inline.lay_field(l, id, inner_w, f)
+    } else if el.display == "flex" or el.display == "inline-flex" {
+        content = layout_flex.lay_flex(l, id, inner_w, inner_h, f)
+    } else if el.display == "grid" or el.display == "inline-grid" {
+        content = layout_grid.lay_grid(l, id, inner_w, inner_h, f)
+    } else {
+        const keeps = own_context(l, el)
+        const (h, inside) = flow(l, id, inner_w, inner_h, f, keeps)
+        content = h
+        laid = inside
+    }
+    let h = known_h ?? limited(l, id, "height", content + f.down(), space.h, f.down(), 0.0)
+    if ratio != none and c.word("height") == "auto" and space.fixed_h == none and not scrolls(c) and c.word("min-height") == "auto" { h = h.max(content + f.down()) }
+    l.els[id].h = h
+    l.els[id].inner_h = content
+    if el.tag == "button" and h > content + f.down() { shift_kids(l, id, 0.0, (h - content - f.down()) / 2.0) }
+    // The margins that reach the parent.
+    const top_open = not own_context(l, el) and f.top == 0.0
+    const no_limit = (to_px(c.get("min-height"), space.h) ?? 0.0) == 0.0
+    const bottom_open = not own_context(l, el) and f.bottom == 0.0 and known_h == none
+    const through = laid.through and top_open and bottom_open and h == 0.0 and no_limit
+    const top = if top_open { laid.top.add(m.top) } else { Margin().add(m.top) }
+    const bottom = if bottom_open and (no_limit or h == content) { laid.bottom.add(m.bottom) } else { Margin().add(m.bottom) }
+    Laid(top: top, bottom: bottom, through: through)
+}
+
+/// Moves everything laid out from the corner of `id`.
+pub fn shift_kids(inout l: Lay, id: Int, dx: Float, dy: Float) {
+    for i in id + 1..l.els.len() {
+        if l.els[i].rel == id and l.els[i].laid {
+            l.els[i].x += dx
+            l.els[i].y += dy
+            l.els[i].frags = l.els[i].frags.map(q => q with { x: q.x + dx, y: q.y + dy })
+        }
+    }
+}
+
+/// Puts a laid-out box at a place from the corner of `rel`.
+pub fn put(inout l: Lay, id: Int, rel: Int, x: Float, y: Float) {
+    l.els[id].rel = rel
+    l.els[id].x = x
+    l.els[id].y = y
+}
+
+/// Block flow: the children one under another. Gives the content's height and
+/// the margins that stick out of it.
+fn flow(inout l: Lay, id: Int, w: Float, h: Float?, f: Edges, keeps: Bool) -> (Float, Laid) {
+    const c = l.els[id].css
+    const open_top = not keeps and f.top == 0.0
+    const open_bottom = not keeps and f.bottom == 0.0 and h == none
+    let y = 0.0
+    let wait = Margin()              // margins met since the last box
+    let first = true                 // nothing with a height yet
+    let top = Margin()
+    for part in runs(l, id) {
+        if part.inline {
+            if first and open_top { top = wait } else { y += wait.sum() }
+            wait = Margin()
+            const tall = layout_inline.lay_lines(l, id, part.kids, w, f.left, f.top + y)
+            y += tall
+            first = false
+            continue
+        }
+        const k = part.kids[0]
+        const kc = l.els[k].css
+        if out_of_flow(kc) {
+            const at = if first and open_top { 0.0 } else { y + wait.sum() }
+            put(l, k, id, f.left, f.top + at)
+            continue
+        }
+        const laid = lay_box(l, k, Space(w: w, h: h))
+        const before = wait
+        wait = wait.join(laid.top)
+        const x = f.left + block_x(l, k, w, c)
+        if laid.through {
+            const at = if first and open_top { 0.0 } else { y + wait.sum() }
+            put(l, k, id, x, f.top + at)
+            wait = wait.join(laid.bottom)
+            continue
+        }
+        if first and open_top { top = before.join(laid.top) } else { y += wait.sum() }
+        put(l, k, id, x, f.top + y)
+        if let b = l.els[k].first_base { if l.els[id].first_base == none { l.els[id].first_base = f.top + y + b } }
+        if let b = l.els[k].last_base { l.els[id].last_base = f.top + y + b }
+        y += l.els[k].h
+        wait = laid.bottom
+        first = false
+    }
+    if first { return if open_top { (0.0, Laid(top: wait, bottom: wait, through: true)) } else { (wait.sum().max(0.0), Laid(through: open_bottom)) } }
+    if open_bottom { (y, Laid(top: top, bottom: wait)) } else { ((y + wait.sum()).max(0.0), Laid(top: top)) }
+}
+
+/// Where a block starts across its container: its margins, `auto` ones sharing
+/// what is left.
+fn block_x(l: Lay, id: Int, w: Float, up: Computed) -> Float {
+    const c = l.els[id].css
+    const m = margins(c, w)
+    const left = w - l.els[id].w - m.across()
+    const rtl = up.word("direction") == "rtl"
+    const auto_left = is_auto(c, "margin-left")
+    const auto_right = is_auto(c, "margin-right")
+    if left > 0.0 and auto_left and auto_right { return left / 2.0 }
+    if left > 0.0 and auto_left { return left }
+    if rtl and not auto_right { return w - l.els[id].w - m.right }
+    m.left
+}
+
+// The whole window --------------------------------------------------------------
+
+/// Lays out the window: its body fills it, and everything else follows.
+pub fn lay_out(els: [El], view: View) -> [El] {
+    let l = Lay(els: els, view: view)
+    const _ = lay_box(l, 0, Space(w: view.width, h: view.height, fixed_w: view.width, fixed_h: view.height))
+    layout_place.lay_placed(l)
+    l.els
+}

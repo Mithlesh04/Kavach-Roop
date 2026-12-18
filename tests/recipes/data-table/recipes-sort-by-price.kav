@@ -18,7 +18,7 @@
 // expect output: 120
 
 use roop
-use roop.{div, p, span, button, text, sheet, use_state, test_app, Do}
+use roop.{div, p, span, button, text, sheet, use_state, test_app, Do, App}
 
 type Dish {
     name: String
@@ -67,9 +67,11 @@ fn menu_table() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Menu", styles: [table_styles], events: [Do.Click("#sort-price")])
-    while app.wait() {
-        app.show(menu_table(key: "root"))
+    const app = test_app(title: "Menu", styles: [table_styles], events: [Do.Click(target: "#sort-price")])
+    provide App = app {
+        while app.wait() {
+            app.show(menu_table(key: "root"))
+        }
     }
     print(app.text())
 }

@@ -26,7 +26,7 @@ fn editor() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Menu("File/Save")])
+    const app = test_app(events: [Do.Menu(path: "File/Save")])
     while app.wait() {
         app.show(editor())
     }

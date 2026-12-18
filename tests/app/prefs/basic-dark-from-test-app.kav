@@ -8,7 +8,7 @@
 // Uses: roop.Prefs, roop.test_app
 // expect output: dark
 
-use roop.{div, text, test_app, Prefs}
+use roop.{div, text, test_app, Prefs, App}
 use roop
 
 fn theme_label() -> roop.Node {
@@ -17,8 +17,10 @@ fn theme_label() -> roop.Node {
 
 fn main() {
     const app = test_app(prefs: Prefs(dark: true))
-    while app.wait() {
-        app.show(theme_label())
+    provide App = app {
+        while app.wait() {
+            app.show(theme_label())
+        }
     }
     print(app.text())
 }

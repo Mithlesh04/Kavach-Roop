@@ -9,7 +9,7 @@ source = "ai"
 uses = "roop.Load, match"
 template = '''
 use roop
-use roop.{p, text, test_app, use_task, Load}
+use roop.{p, text, test_app, use_task, Load, App}
 
 type ReportError = Offline(shop: String)
 
@@ -32,8 +32,10 @@ fn report(shop: String) -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(report("north", key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(report("north", key: "root"))
+        }
     }
 }
 '''

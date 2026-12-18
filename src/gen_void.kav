@@ -1,0 +1,17 @@
+// Made by scripts/generate.py from the catalog: change catalog/ and run it again.
+
+use css_tags.{Style}
+use gen_roles.{Role}
+use model.{Attr, Dir, Dropped, Handled, Handlers, KeyPress, Node, Point, Pointer, Val, Wheel, make}
+
+/// `<br>` (API 1.3).
+pub(out) fn br(id: String = "", class: String = "", style: Style = Style(), title: String = "", hidden: Bool = false, tab_index: Int? = none, label: String = "", role: Role? = none, expanded: Bool? = none, selected: Bool? = none, dir: Dir? = none, hidden_from_readers: Bool = false, on_click: (fn())? = none, on_double_click: (fn())? = none, on_context_menu: (fn(Point))? = none, on_pointer: (fn(Pointer))? = none, on_wheel: (fn(Wheel))? = none, on_key: (fn(KeyPress) -> Handled)? = none, on_focus: (fn(Bool))? = none, on_drop: (fn([Dropped]))? = none) -> Node {
+    const attrs = [if title != "" { Attr(name: "title", value: Val.Text(s: title)) }, if hidden { Attr(name: "hidden", value: Val.Flag(on: hidden)) }, if let v = tab_index { Attr(name: "tab_index", value: Val.Whole(n: v)) }, if label != "" { Attr(name: "label", value: Val.Text(s: label)) }, if let v = role { Attr(name: "role", value: Val.Word(name: v.name())) }, if let v = expanded { Attr(name: "expanded", value: Val.Flag(on: v)) }, if let v = selected { Attr(name: "selected", value: Val.Flag(on: v)) }, if let v = dir { Attr(name: "dir", value: Val.Word(name: v.name())) }, if hidden_from_readers { Attr(name: "hidden_from_readers", value: Val.Flag(on: hidden_from_readers)) }]
+    make("br", id, class, style, attrs, Handlers(click: on_click, double_click: on_double_click, context_menu: on_context_menu, pointer: on_pointer, wheel: on_wheel, key: on_key, focus: on_focus, drop: on_drop), [])
+}
+
+/// `<hr>` (API 1.3).
+pub(out) fn hr(id: String = "", class: String = "", style: Style = Style(), title: String = "", hidden: Bool = false, tab_index: Int? = none, label: String = "", role: Role? = none, expanded: Bool? = none, selected: Bool? = none, dir: Dir? = none, hidden_from_readers: Bool = false, on_click: (fn())? = none, on_double_click: (fn())? = none, on_context_menu: (fn(Point))? = none, on_pointer: (fn(Pointer))? = none, on_wheel: (fn(Wheel))? = none, on_key: (fn(KeyPress) -> Handled)? = none, on_focus: (fn(Bool))? = none, on_drop: (fn([Dropped]))? = none) -> Node {
+    const attrs = [if title != "" { Attr(name: "title", value: Val.Text(s: title)) }, if hidden { Attr(name: "hidden", value: Val.Flag(on: hidden)) }, if let v = tab_index { Attr(name: "tab_index", value: Val.Whole(n: v)) }, if label != "" { Attr(name: "label", value: Val.Text(s: label)) }, if let v = role { Attr(name: "role", value: Val.Word(name: v.name())) }, if let v = expanded { Attr(name: "expanded", value: Val.Flag(on: v)) }, if let v = selected { Attr(name: "selected", value: Val.Flag(on: v)) }, if let v = dir { Attr(name: "dir", value: Val.Word(name: v.name())) }, if hidden_from_readers { Attr(name: "hidden_from_readers", value: Val.Flag(on: hidden_from_readers)) }]
+    make("hr", id, class, style, attrs, Handlers(click: on_click, double_click: on_double_click, context_menu: on_context_menu, pointer: on_pointer, wheel: on_wheel, key: on_key, focus: on_focus, drop: on_drop), [])
+}

@@ -14,7 +14,7 @@
 // expect output:     text "Free for 30 days"
 
 use roop
-use roop.{div, p, button, fragment, text, use_state, test_app, Do}
+use roop.{div, p, button, fragment, text, use_state, test_app, Do, App}
 
 type Section {
     title: String
@@ -36,9 +36,11 @@ fn faq() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Help", events: [Do.Click("#question-0"), Do.Click("#question-1")])
-    while app.wait() {
-        app.show(faq(key: "root"))
+    const app = test_app(title: "Help", events: [Do.Click(target: "#question-0"), Do.Click(target: "#question-1")])
+    provide App = app {
+        while app.wait() {
+            app.show(faq(key: "root"))
+        }
     }
     print(app.a11y())
 }

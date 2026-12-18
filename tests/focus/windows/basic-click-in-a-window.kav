@@ -12,7 +12,7 @@
 use roop.{div, window, input, button, text, test_app, Do}
 
 fn main() {
-    const app = test_app(events: [Do.Click("#theme")])
+    const app = test_app(events: [Do.Click(target: "#theme")])
     while app.wait() {
         app.show(div(children: [
             button(id: "open", children: [text("Settings")]),

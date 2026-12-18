@@ -13,7 +13,7 @@ const motion = sheet"@keyframes grow { from { width: 0px } to { width: 200px } }
 const loader = sheet"#bar { height: 10px; animation: {how} }"
 
 fn main() {
-    const app = test_app(styles: [motion, loader], events: [Do.Wait({ms})])
+    const app = test_app(styles: [motion, loader], events: [Do.Wait(ms: {ms})])
     while app.wait() {
         app.show(div(id: "bar"))
     }

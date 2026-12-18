@@ -12,7 +12,7 @@
 use roop.{button, text, test_app, Do}
 
 fn main() {
-    const app = test_app(events: [Do.Focus("#share"), Do.Key("ContextMenu")])
+    const app = test_app(events: [Do.Focus(target: "#share"), Do.Key(key: "ContextMenu")])
     while app.wait() {
         app.show(button(id: "share", on_context_menu: _ => print("menu"), children: [text("Share")]))
     }

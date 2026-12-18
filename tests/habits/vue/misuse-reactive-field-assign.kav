@@ -12,7 +12,7 @@
 // expect compile error
 
 use roop
-use roop.{input, use_state, test_app}
+use roop.{input, use_state, test_app, App}
 
 type Address {
     city: String = ""
@@ -28,7 +28,9 @@ fn address_form() -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(address_form(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(address_form(key: "root"))
+        }
     }
 }

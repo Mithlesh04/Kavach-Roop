@@ -10,6 +10,7 @@ strength = "full"
 uses = "roop.use_state, roop.App.renders, if, match, for, and, or, operator.default"
 template = '''
 use roop
+use roop.{App}
 {hook.use}
 
 type PriceError = Missing(id: Int)
@@ -30,8 +31,10 @@ fn cart_view(prices: [Int], order_id: Int) -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(cart_view([5, 7], 3, key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(cart_view([5, 7], 3, key: "root"))
+        }
     }
     print(app.renders())
 }

@@ -11,7 +11,7 @@
 // expect output: fast 4, slow 1
 
 use roop
-use roop.{p, text, test_app, use_state, use_interval, Do}
+use roop.{p, text, test_app, use_state, use_interval, Do, App}
 
 fn use_ticks(step: Int) -> Int {
     const ticks = use_state(0)
@@ -26,11 +26,13 @@ fn dashboard() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Wait(900)])
-    while app.wait() {
-        app.show(dashboard(key: "root"))
-        if app.renders() == 1 {
-            print(app.text())
+    const app = test_app(events: [Do.Wait(ms: 900)])
+    provide App = app {
+        while app.wait() {
+            app.show(dashboard(key: "root"))
+            if app.renders() == 1 {
+                print(app.text())
+            }
         }
     }
     print(app.text())

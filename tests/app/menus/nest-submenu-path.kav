@@ -29,7 +29,7 @@ fn editor() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Menu("File/Recent/notes.txt"), Do.Menu("File/Open")])
+    const app = test_app(events: [Do.Menu(path: "File/Recent/notes.txt"), Do.Menu(path: "File/Open")])
     while app.wait() {
         app.show(editor())
     }

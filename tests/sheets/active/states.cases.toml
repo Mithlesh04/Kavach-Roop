@@ -26,8 +26,8 @@ expect_output = ["{shown}"]
 columns = ["id", "what", "events", "shown"]
 rows = [
   ["no-pointer",    "no pointer event",                       "",                                              "rgb(0, 0, 0)"],
-  ["pressed",       "the button is pressed on Save",          'Do.PointerDown("#save")',                       "rgb(220, 38, 38)"],
-  ["released",      "the button is pressed and released",     'Do.PointerDown("#save"), Do.PointerUp("#save")', "rgb(0, 0, 0)"],
-  ["clicked",       "a whole click",                          'Do.Click("#save")',                             "rgb(0, 0, 0)"],
-  ["other-pressed", "the button is pressed on Cancel",        'Do.PointerDown("#cancel")',                     "rgb(0, 0, 0)"],
+  ["pressed",       "the button is pressed on Save",          'Do.PointerDown(target: "#save")',                       "rgb(220, 38, 38)"],
+  ["released",      "the button is pressed and released",     'Do.PointerDown(target: "#save"), Do.PointerUp(target: "#save")', "rgb(0, 0, 0)"],
+  ["clicked",       "a whole click",                          'Do.Click(target: "#save")',                             "rgb(0, 0, 0)"],
+  ["other-pressed", "the button is pressed on Cancel",        'Do.PointerDown(target: "#cancel")',                     "rgb(0, 0, 0)"],
 ]

@@ -14,7 +14,7 @@
 // expect output: 5
 
 use roop
-use roop.{button, div, span, text, test_app, use_state, Do}
+use roop.{button, div, span, text, test_app, use_state, Do, App}
 
 fn cart_line(name: String) -> roop.Node {
     const quantity = use_state(0)
@@ -27,9 +27,11 @@ fn cart_line(name: String) -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#more"), Do.Click("#more"), Do.Click("#less"), Do.Click("#less"), Do.Click("#less")])
-    while app.wait() {
-        app.show(cart_line("Tea", key: "root"))
+    const app = test_app(events: [Do.Click(target: "#more"), Do.Click(target: "#more"), Do.Click(target: "#less"), Do.Click(target: "#less"), Do.Click(target: "#less")])
+    provide App = app {
+        while app.wait() {
+            app.show(cart_line("Tea", key: "root"))
+        }
     }
     print(app.renders())
 }

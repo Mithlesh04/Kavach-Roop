@@ -12,7 +12,7 @@
 // expect output: tea: 3
 // expect output: 4
 
-use roop.{div, text, use_state, test_app, Do, Node}
+use roop.{div, text, use_state, test_app, Do, Node, App}
 
 fn qty_row(name: String) -> Node {
     const qty = use_state(1)
@@ -29,9 +29,11 @@ fn basket() -> Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#tea"), Do.Click("#tea"), Do.Click("#flip")])
-    while app.wait() {
-        app.show(basket(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#tea"), Do.Click(target: "#tea"), Do.Click(target: "#flip")])
+    provide App = app {
+        while app.wait() {
+            app.show(basket(key: "root"))
+        }
     }
     print(app.text())
     print(app.renders())

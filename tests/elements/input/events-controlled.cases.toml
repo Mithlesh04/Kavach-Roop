@@ -7,7 +7,7 @@ since = "0.1.0"
 source = "ai"
 uses = "roop.use_state, roop.test_app, roop.Do.Type, roop.App.a11y"
 template = '''
-use roop.{input, use_state, test_app, Do, Node}
+use roop.{input, use_state, test_app, Do, Node, App}
 
 fn search_field() -> Node {
     const query = use_state("")
@@ -15,9 +15,11 @@ fn search_field() -> Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Type("#q", "tea")])
-    while app.wait() {
-        app.show(search_field(key: "root"))
+    const app = test_app(events: [Do.Type(target: "#q", text: "tea")])
+    provide App = app {
+        while app.wait() {
+            app.show(search_field(key: "root"))
+        }
     }
     print(app.a11y())
 }

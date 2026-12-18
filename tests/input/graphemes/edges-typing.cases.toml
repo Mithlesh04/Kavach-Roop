@@ -8,7 +8,7 @@ source = "ai"
 uses = "roop.input, roop.handler.on_input, roop.use_state, roop.State.set, roop.Do.Type"
 template = '''
 use roop
-use roop.{input, test_app, use_state, Do}
+use roop.{input, test_app, use_state, Do, App}
 
 fn note_field() -> roop.Node {
     const draft = use_state("")
@@ -19,9 +19,11 @@ fn note_field() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Type("#note", "{typed}")])
-    while app.wait() {
-        app.show(note_field(key: "root"))
+    const app = test_app(events: [Do.Type(target: "#note", text: "{typed}")])
+    provide App = app {
+        while app.wait() {
+            app.show(note_field(key: "root"))
+        }
     }
 }
 '''

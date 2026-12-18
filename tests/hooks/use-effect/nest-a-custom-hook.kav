@@ -13,7 +13,7 @@
 // expect output: total 120
 
 use roop
-use roop.{button, text, test_app, use_effect, use_state, Do}
+use roop.{button, text, test_app, use_effect, use_state, Do, App}
 
 fn use_log(label: String, value: Int) {
     use_effect(value, n => print(`{label} {n}`))
@@ -27,8 +27,10 @@ fn cart() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#add")])
-    while app.wait() {
-        app.show(cart(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#add")])
+    provide App = app {
+        while app.wait() {
+            app.show(cart(key: "root"))
+        }
     }
 }

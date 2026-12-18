@@ -9,7 +9,7 @@ source = "ai"
 uses = "roop.use_state, roop.Do.Click, roop.App.renders"
 template = '''
 use roop
-use roop.{button, text, test_app, use_state, Do}
+use roop.{button, text, test_app, use_state, Do, App}
 {top}
 fn picker() -> roop.Node {
     const chosen = use_state{call}
@@ -18,9 +18,11 @@ fn picker() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#pick"), Do.Click("#pick"), Do.Click("#pick")])
-    while app.wait() {
-        app.show(picker(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#pick"), Do.Click(target: "#pick"), Do.Click(target: "#pick")])
+    provide App = app {
+        while app.wait() {
+            app.show(picker(key: "root"))
+        }
     }
     print(app.renders())
 }

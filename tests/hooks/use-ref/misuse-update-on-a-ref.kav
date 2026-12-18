@@ -10,7 +10,7 @@
 // expect compile error
 
 use roop
-use roop.{button, text, test_app, use_ref}
+use roop.{button, text, test_app, use_ref, App}
 
 fn help_button() -> roop.Node {
     const clicks = use_ref(0)
@@ -19,7 +19,9 @@ fn help_button() -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(help_button(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(help_button(key: "root"))
+        }
     }
 }

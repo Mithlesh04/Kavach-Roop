@@ -10,7 +10,7 @@
 // expect output: draft closed
 // expect output: renders 1
 
-use roop.{div, button, text, use_state, use_effect, test_app, Do}
+use roop.{div, button, text, use_state, use_effect, test_app, Do, App}
 use roop
 
 fn editor() -> roop.Node {
@@ -22,9 +22,11 @@ fn editor() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.CloseWindow("Test"), Do.Click("#add")])
-    while app.wait() {
-        app.show(editor(key: "root"))
+    const app = test_app(events: [Do.CloseWindow(title: "Test"), Do.Click(target: "#add")])
+    provide App = app {
+        while app.wait() {
+            app.show(editor(key: "root"))
+        }
     }
     print(`renders {app.renders()}`)
 }

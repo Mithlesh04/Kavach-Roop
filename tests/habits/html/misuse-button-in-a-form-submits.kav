@@ -23,7 +23,7 @@ fn note_form() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#clear")])
+    const app = test_app(events: [Do.Click(target: "#clear")])
     while app.wait() {
         app.show(note_form())
     }

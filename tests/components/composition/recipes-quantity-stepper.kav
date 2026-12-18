@@ -14,7 +14,7 @@
 // expect output:   paragraph
 // expect output:     text "Total: 240 EUR"
 
-use roop.{div, span, p, button, text, use_state, test_app, Do, Node}
+use roop.{div, span, p, button, text, use_state, test_app, Do, Node, App}
 
 fn qty_stepper(value: Int, on_change: fn(Int)) -> Node {
     div(children: [
@@ -33,9 +33,11 @@ fn checkout(price: Int) -> Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#plus"), Do.Click("#plus"), Do.Click("#minus")])
-    while app.wait() {
-        app.show(checkout(120, key: "root"))
+    const app = test_app(events: [Do.Click(target: "#plus"), Do.Click(target: "#plus"), Do.Click(target: "#minus")])
+    provide App = app {
+        while app.wait() {
+            app.show(checkout(120, key: "root"))
+        }
     }
     print(app.a11y())
 }

@@ -23,14 +23,14 @@ expect_output = ["{event.out}done"]
 
 [axes]
 event = [
-  { name = "Click",          script = 'Do.Click("#target")',                             out = "click\n",                says = "one click" },
-  { name = "DoubleClick",    script = 'Do.DoubleClick("#target")',                       out = "click\nclick\ndouble\n", says = "two clicks, then a double click" },
-  { name = "RightClick",     script = 'Do.RightClick("#target")',                        out = "menu\n",                 says = "the context menu and no click" },
-  { name = "PointerDown-Up", script = 'Do.PointerDown("#target"), Do.PointerUp("#target")', out = "click\n",           says = "a press and a release on it are one click" },
-  { name = "PointerDown",    script = 'Do.PointerDown("#target")',                       out = "",                       says = "nothing, as a press alone is no click" },
-  { name = "PointerUp",      script = 'Do.PointerUp("#target")',                         out = "",                       says = "nothing, as a release with no press is no click" },
-  { name = "Hover",          script = 'Do.Hover("#target"), Do.Unhover',                 out = "",                       says = "nothing of these four" },
-  { name = "Scroll",         script = 'Do.Scroll("#target", 0.0, 40.0)',                 out = "wheel\n",                says = "the wheel handler" },
+  { name = "Click",          script = 'Do.Click(target: "#target")',                             out = "click\n",                says = "one click" },
+  { name = "DoubleClick",    script = 'Do.DoubleClick(target: "#target")',                       out = "click\nclick\ndouble\n", says = "two clicks, then a double click" },
+  { name = "RightClick",     script = 'Do.RightClick(target: "#target")',                        out = "menu\n",                 says = "the context menu and no click" },
+  { name = "PointerDown-Up", script = 'Do.PointerDown(target: "#target"), Do.PointerUp(target: "#target")', out = "click\n",           says = "a press and a release on it are one click" },
+  { name = "PointerDown",    script = 'Do.PointerDown(target: "#target")',                       out = "",                       says = "nothing, as a press alone is no click" },
+  { name = "PointerUp",      script = 'Do.PointerUp(target: "#target")',                         out = "",                       says = "nothing, as a release with no press is no click" },
+  { name = "Hover",          script = 'Do.Hover(target: "#target"), Do.Unhover',                 out = "",                       says = "nothing of these four" },
+  { name = "Scroll",         script = 'Do.Scroll(target: "#target", dx: 0.0, dy: 40.0)',                 out = "wheel\n",                says = "the wheel handler" },
 ]
 elem = [
   { name = "div",        tag = "div",        attrs = "" },

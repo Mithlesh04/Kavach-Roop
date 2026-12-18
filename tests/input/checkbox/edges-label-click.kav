@@ -10,7 +10,7 @@
 // expect output: done
 
 use roop
-use roop.{div, input, InputKind, label, text, test_app, use_state, Do}
+use roop.{div, input, InputKind, label, text, test_app, use_state, Do, App}
 
 fn terms() -> roop.Node {
     const agreed = use_state(false)
@@ -24,9 +24,11 @@ fn terms() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#agree-label")])
-    while app.wait() {
-        app.show(terms(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#agree-label")])
+    provide App = app {
+        while app.wait() {
+            app.show(terms(key: "root"))
+        }
     }
     print("done")
 }

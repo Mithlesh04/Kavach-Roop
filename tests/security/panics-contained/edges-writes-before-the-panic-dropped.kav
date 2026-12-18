@@ -12,7 +12,7 @@
 // expect output: Items: 3
 // expect output: renders 1
 
-use roop.{div, p, text, use_state, test_app, Do}
+use roop.{div, p, text, use_state, test_app, Do, App}
 use roop
 
 fn cart() -> roop.Node {
@@ -27,9 +27,11 @@ fn cart() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#empty")])
-    while app.wait() {
-        app.show(cart(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#empty")])
+    provide App = app {
+        while app.wait() {
+            app.show(cart(key: "root"))
+        }
     }
     print(app.text())
     print(`renders {app.renders()}`)

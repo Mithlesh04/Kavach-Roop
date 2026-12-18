@@ -13,7 +13,7 @@ const base = sheet"#area { height: 300px } #bar { width: 100px; height: 10px; tr
 const hovered = sheet"#area:hover #bar { width: 200px }"
 
 fn main() {
-    const app = test_app(styles: [base, hovered], events: [Do.Hover("#area"), {waits}])
+    const app = test_app(styles: [base, hovered], events: [Do.Hover(target: "#area"), {waits}])
     while app.wait() {
         app.show(div(id: "area", children: [div(id: "bar")]))
     }
@@ -23,16 +23,16 @@ fn main() {
 expect_output = ["{shown}"]
 columns = ["name", "how", "waits", "shown"]
 rows = [
-  ["at-start",             "width 200ms linear",             "Do.Wait(0)",                   "100px"],
-  ["quarter",              "width 200ms linear",             "Do.Wait(50)",                  "125px"],
-  ["two-waits-add-up",     "width 200ms linear",             "Do.Wait(50), Do.Wait(100)",    "175px"],
-  ["at-end",               "width 200ms linear",             "Do.Wait(200)",                 "200px"],
-  ["long-after",           "width 200ms linear",             "Do.Wait(5000)",                "200px"],
-  ["seconds",              "width 0.2s linear",              "Do.Wait(100)",                 "150px"],
-  ["delay-not-started",    "width 200ms linear 100ms",       "Do.Wait(100)",                 "100px"],
-  ["delay-then-half",      "width 200ms linear 100ms",       "Do.Wait(200)",                 "150px"],
-  ["zero-duration",        "width 0s",                       "Do.Wait(0)",                   "200px"],
-  ["other-property",       "height 200ms linear",            "Do.Wait(100)",                 "200px"],
-  ["all",                  "all 200ms linear",               "Do.Wait(100)",                 "150px"],
-  ["none",                 "none",                           "Do.Wait(0)",                   "200px"],
+  ["at-start",             "width 200ms linear",             "Do.Wait(ms: 0)",                   "100px"],
+  ["quarter",              "width 200ms linear",             "Do.Wait(ms: 50)",                  "125px"],
+  ["two-waits-add-up",     "width 200ms linear",             "Do.Wait(ms: 50), Do.Wait(ms: 100)",    "175px"],
+  ["at-end",               "width 200ms linear",             "Do.Wait(ms: 200)",                 "200px"],
+  ["long-after",           "width 200ms linear",             "Do.Wait(ms: 5000)",                "200px"],
+  ["seconds",              "width 0.2s linear",              "Do.Wait(ms: 100)",                 "150px"],
+  ["delay-not-started",    "width 200ms linear 100ms",       "Do.Wait(ms: 100)",                 "100px"],
+  ["delay-then-half",      "width 200ms linear 100ms",       "Do.Wait(ms: 200)",                 "150px"],
+  ["zero-duration",        "width 0s",                       "Do.Wait(ms: 0)",                   "200px"],
+  ["other-property",       "height 200ms linear",            "Do.Wait(ms: 100)",                 "200px"],
+  ["all",                  "all 200ms linear",               "Do.Wait(ms: 100)",                 "150px"],
+  ["none",                 "none",                           "Do.Wait(ms: 0)",                   "200px"],
 ]

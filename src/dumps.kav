@@ -1,0 +1,294 @@
+// What a test prints: the picture as text (API 9.3).
+
+use app.{Rect}
+use core.{Core}
+use css_compute.{Computed, border, color_of, physical}
+use css_props.{find_prop, parts_set}
+use css_value.{Value, word_of}
+use inline_items.{spaces_of, transformed}
+use layout.{frame, inline_level, is_field}
+use model.{Node, Val}
+use pointer.{find}
+use std.math
+use tree.{El, flat, placeholder_css}
+
+/// A number with no more than 2 decimals: `16`, `12.5`, `33.33`.
+pub fn number(n: Float) -> String {
+    const s = String(math.round(n * 100.0, even: true) / 100.0).remove_suffix(".0")
+    if s == "-0" { "0" } else { s }
+}
+
+fn place(x: Float, y: Float, w: Float, h: Float) -> String { `{number(x)},{number(y)} {number(w)}x{number(h)}` }
+
+pub fn quoted(s: String) -> String {
+    const safe = s.replace("\", "\\").replace(`"`, `\\"`)
+    `"{safe}"`
+}
+
+// Layout ------------------------------------------------------------------------
+
+pub fn layout(c: Core, _window: String) -> String {
+    let lines: [String] = []
+    boxes(c, 0, 0, lines)
+    lines.join(`\n`)
+}
+
+fn boxes(c: Core, id: Int, depth: Int, inout lines: [String]) {
+    const e = c.els[id]
+    const pad = "  ".repeat(depth)
+    const (x, y) = c.corners[id]
+    if e.tag == "#text" {
+        for q in e.frags { lines.push(`{pad}{quoted(q.text)} {place(x + q.x, y + q.y, q.w, q.h)}`) }
+        return
+    }
+    if e.display == "none" { return }
+    let under = depth
+    if e.tag == "br" {
+        for q in e.frags { lines.push(`{pad}"" {place(x + q.x, y + q.y, q.w, q.h)}`) }
+        return
+    }
+    if e.display != "contents" {
+        const name = e.tag + (if e.node.id == "" { "" } else { `#{e.node.id}` }) + e.node.classes.map(k => `.{k}`).join("")
+        if e.frags.is_empty() { if e.laid { lines.push(`{pad}{name} {place(x, y, e.w, e.h)}`) } } else {
+            for q in e.frags { lines.push(`{pad}{name} {place(x + q.x, y + q.y, q.w, q.h)}`) }
+        }
+        under = depth + 1
+    }
+    for k in e.kids { boxes(c, k, under, lines) }
+}
+
+pub fn box(c: Core, target: String) -> Rect {
+    const e = find(c, target)
+    const (x, y) = c.corners[e.id]
+    if e.frags.is_empty() { Rect(x: x, y: y, width: e.w, height: e.h) } else { Rect(x: x + e.x, y: y + e.y, width: e.w, height: e.h) }
+}
+
+pub fn focused(c: Core) -> String { c.els.find(e => e.key == c.doing.focus and c.doing.focus != "")?.path ?? "" }
+
+// Text --------------------------------------------------------------------------
+
+/// `innerText` of the body, by the HTML standard's steps: text, and how many
+/// line breaks must stand between two pieces of it.
+type Piece = Said(s: String) | Breaks(n: Int)
+
+pub fn text(c: Core) -> String {
+    let pieces: [Piece] = []
+    for k in c.els[0].kids { say(c, k, pieces) }
+    let out = ""
+    let wait = 0
+    for p in pieces {
+        match p {
+            Piece.Breaks(n) => wait = wait.max(n),
+            Piece.Said(s) => {
+                if s == "" { continue }
+                if wait > 0 and out != "" { out += `\n`.repeat(wait) }
+                wait = 0
+                out += s
+            },
+        }
+    }
+    out
+}
+
+fn say(c: Core, id: Int, inout pieces: [Piece]) {
+    const e = c.els[id]
+    if e.tag == "#text" {
+        if e.css.word("visibility") != "visible" { return }
+        // The text as its lines show it, with the line breaks it was given.
+        pieces.push(Piece.Said(s: shown_text(c, e)))
+        return
+    }
+    if e.display == "none" or is_field(e) { return }
+    if e.tag == "br" {
+        pieces.push(Piece.Said(s: `\n`))
+        return
+    }
+    const block = not inline_level(e.display) and e.display != "contents"
+    if e.tag == "p" { pieces.push(Piece.Breaks(n: 2)) } else if block { pieces.push(Piece.Breaks(n: 1)) }
+    for k in e.kids { say(c, k, pieces) }
+    if e.tag == "p" { pieces.push(Piece.Breaks(n: 2)) } else if block { pieces.push(Piece.Breaks(n: 1)) }
+}
+
+/// A text as it is laid out: white space collapsed, and a space at the end of
+/// a wrapped line kept.
+fn shown_text(c: Core, e: El) -> String {
+    const how = spaces_of(e.css)
+    const s = transformed(e.css, e.node.text)
+    if how.keeps { return s }
+    if e.frags.is_empty() { return "" }
+    let out = ""
+    let gap = false
+    for ch in s.chars() {
+        if ch == '\n' and how.lines {
+            out += `\n`
+            gap = false
+        } else if ch == ' ' or ch == '\n' or ch == '\t' { gap = true } else {
+            if gap { out += " " }
+            gap = false
+            out += String(ch)
+        }
+    }
+    const first = e.frags[0].text
+    const last = e.frags[#1].text
+    const _ = c.title
+    if not first.starts_with(" ") { out = out.trim_start() }
+    if gap and last.ends_with(" ") { out += " " }
+    out
+}
+
+// The node -----------------------------------------------------------------------
+
+pub fn tree(c: Core) -> String {
+    let lines: [String] = []
+    if let n = c.node { for k in flat([n]) { node_lines(k, 0, lines) } }
+    lines.join(`\n`)
+}
+
+const order = ["title", "hidden", "tab_index", "label", "role", "expanded", "selected", "dir", "hidden_from_readers"]
+
+fn node_lines(n: Node, depth: Int, inout lines: [String]) {
+    const pad = "  ".repeat(depth)
+    if n.tag == "#text" {
+        lines.push(pad + quoted(n.text))
+        return
+    }
+    let line = pad + n.tag + (if n.id == "" { "" } else { `#{n.id}` }) + n.classes.map(k => `.{k}`).join("")
+    if not n.style.decls.is_empty() { line += " style" }
+    const common = n.attrs.filter(a => order.contains(a.name))
+    for a in common + n.attrs.filter(a => not order.contains(a.name)) {
+        line += match a.value {
+            Val.Flag(on) => if on { ` {a.name}` } else { ` {a.name}=false` },
+            Val.Text(s) => ` {a.name}={quoted(s)}`,
+            Val.Word(name) => ` {a.name}={name}`,
+            Val.Whole(n: w) => ` {a.name}={w}`,
+            Val.Real(n: r) => ` {a.name}={r}`,
+            Val.Other => ` {a.name}`,
+        }
+    }
+    for name in handlers_of(n) { line += ` {name}` }
+    lines.push(line)
+    for k in flat(n.children) { node_lines(k, depth + 1, lines) }
+}
+
+fn handlers_of(n: Node) -> [String] {
+    const h = n.on
+    let out: [String] = []
+    if h.click != none { out.push("on_click") }
+    if h.double_click != none { out.push("on_double_click") }
+    if h.context_menu != none { out.push("on_context_menu") }
+    if h.pointer != none { out.push("on_pointer") }
+    if h.wheel != none { out.push("on_wheel") }
+    if h.key != none { out.push("on_key") }
+    if h.focus != none { out.push("on_focus") }
+    if h.drop != none { out.push("on_drop") }
+    if h.input != none { out.push("on_input") }
+    if h.change != none { out.push("on_change") }
+    if h.submit != none { out.push("on_submit") }
+    if h.toggle != none { out.push("on_toggle") }
+    if h.close != none { out.push("on_close") }
+    out
+}
+
+// Computed styles -------------------------------------------------------------------
+
+/// `property` as `getComputedStyle` gives it.
+pub fn style(c: Core, target: String, property: String) -> String {
+    const placeholder = target.ends_with("::placeholder")
+    const e = find(c, target.remove_suffix("::placeholder"))
+    const css = if placeholder { placeholder_css(e, c.els, c.sheets, c.view, c.doing) } else { e.css }
+    if property.starts_with("--") { return if let v = css.vars[property] { shown(v) } else { "" } }
+    resolved(e, css, property)
+}
+
+const used = ["width", "height", "margin-top", "margin-right", "margin-bottom", "margin-left", "padding-top", "padding-right", "padding-bottom", "padding-left"]
+
+fn resolved(e: El, css: Computed, name: String) -> String {
+    if let parts = parts_set(name) { return shorthand(name, parts.map(p => resolved(e, css, p))) }
+    if find_prop(name) == none { return "" }
+    const logical = physical(name, css.word("direction") == "rtl")
+    if logical != name { return resolved(e, css, logical) }
+    if name.starts_with("border-") and name.ends_with("-width") { return px(border(css, name.remove_prefix("border-").remove_suffix("-width"))) }
+    if name == "outline-width" and css.word("outline-style") == "none" { return "0px" }
+    if name.ends_with("color") {
+        const v = color_of(css, name)
+        return shown(v)
+    }
+    if used.contains(name) and e.laid and e.display != "none" and (e.display != "inline" or is_field(e)) {
+        const f = frame(css, e.w)
+        const border_box = css.word("box-sizing") == "border-box"
+        if name == "width" { return px(if border_box { e.w } else { e.w - f.across() }) }
+        if name == "height" { return px(if border_box { e.h } else { e.h - f.down() }) }
+    }
+    const v = css.get(name)
+    const word = word_of(v)
+    if ["border-top-width", "outline-width"].contains(name) and word == "medium" { return "3px" }
+    if word == "normal" and (name == "letter-spacing") { return "normal" }
+    if name == "line-height" { return if let n = line_px(css, v) { px(n) } else { "normal" } }
+    shown(v)
+}
+
+fn line_px(css: Computed, v: Value) -> Float? {
+    match v {
+        Value.Num(n) => n * css.size,
+        Value.Dim(n, unit: _) => n,
+        _ => none,
+    }
+}
+
+fn px(n: Float) -> String { `{decimal(n)}px` }
+
+/// A number as a browser writes it: up to 6 digits that count.
+fn decimal(n: Float) -> String {
+    const s = String(math.round(n * 10000.0) / 10000.0).remove_suffix(".0")
+    if s == "-0" { "0" } else { s }
+}
+
+/// A shorthand from its parts: one value when all are the same.
+fn shorthand(name: String, parts: [String]) -> String {
+    const same = parts.unique().len() == 1
+    match name {
+        _ if ["margin", "padding", "inset", "border-width", "border-style", "border-color", "border-radius"].contains(name) => {
+            const (a, b, c, d) = (parts[0], parts[1], parts[2], parts[3])
+            if same { a } else if a == c and b == d { `{a} {b}` } else if b == d { `{a} {b} {c}` } else { `{a} {b} {c} {d}` }
+        },
+        "border" => {
+            const sides = [parts[0:4], parts[4:8], parts[8:12]]
+            if sides.any(s => s.unique().len() != 1) { "" } else { sides.map(s => s[0]).join(" ") }
+        },
+        "flex" => parts.join(" "),
+        _ if name.starts_with("grid-") => parts.join(" / "),
+        _ if name.starts_with("border-") or name == "outline" => parts.join(" "),
+        _ => if same { parts[0] } else { parts.join(" ") },
+    }
+}
+
+/// A value as CSS writes it.
+pub fn shown(v: Value) -> String {
+    match v {
+        Value.Word(name) => name,
+        Value.Num(n) => decimal(n),
+        Value.Dim(n, unit) => `{decimal(n)}{unit}`,
+        Value.Rgba(r, g, b, a) => {
+            const parts = `{number(math.round(r))}, {number(math.round(g))}, {number(math.round(b))}`
+            if a == 1.0 { `rgb({parts})` } else { `rgba({parts}, {decimal(a)})` }
+        },
+        Value.Text(s) => quoted(s),
+        Value.Call(name, args) => `{camel(name)}({args.map(shown).join(", ")})`,
+        Value.Row(items) => items.map(shown).join(" "),
+        Value.Comma(items) => items.map(shown).join(", "),
+        Value.Mark(c) => c,
+        Value.Names(list) => `[{list.join(" ")}]`,
+    }
+}
+
+fn camel(name: String) -> String {
+    match name {
+        "translatex" => "translateX",
+        "translatey" => "translateY",
+        "scalex" => "scaleX",
+        "scaley" => "scaleY",
+        "skewx" => "skewX",
+        "skewy" => "skewY",
+        _ => name,
+    }
+}

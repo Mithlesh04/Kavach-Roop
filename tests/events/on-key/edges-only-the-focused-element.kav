@@ -13,7 +13,7 @@ use roop
 use roop.{div, text, test_app, Do}
 
 fn main() {
-    const app = test_app(events: [Do.Focus("#left"), Do.Key("a")])
+    const app = test_app(events: [Do.Focus(target: "#left"), Do.Key(key: "a")])
     while app.wait() {
         app.show(div(children: [
             div(id: "left", tab_index: 0, on_key: k => {

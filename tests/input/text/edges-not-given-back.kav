@@ -11,7 +11,7 @@
 // expect output: input x
 
 use roop
-use roop.{div, p, input, text, test_app, use_state, Do}
+use roop.{div, p, input, text, test_app, use_state, Do, App}
 
 fn locked_field() -> roop.Node {
     const tries = use_state(0)
@@ -25,8 +25,10 @@ fn locked_field() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Type("#code", "ok"), Do.Key("x")])
-    while app.wait() {
-        app.show(locked_field(key: "root"))
+    const app = test_app(events: [Do.Type(target: "#code", text: "ok"), Do.Key(key: "x")])
+    provide App = app {
+        while app.wait() {
+            app.show(locked_field(key: "root"))
+        }
     }
 }

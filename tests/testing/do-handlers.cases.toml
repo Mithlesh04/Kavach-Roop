@@ -7,7 +7,7 @@ since = "0.1.0"
 source = "ai"
 uses = "roop.button, roop.input, roop.use_state"
 template = '''
-use roop.{div, button, input, text, use_state, test_app, Do}
+use roop.{div, button, input, text, use_state, test_app, Do, App}
 use roop
 
 fn panel() -> roop.Node {
@@ -24,8 +24,10 @@ fn panel() -> roop.Node {
 
 fn main() {
     const app = test_app(events: [{events}])
-    while app.wait() {
-        app.show(panel(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(panel(key: "root"))
+        }
     }
     print("done")
 }
@@ -33,22 +35,22 @@ fn main() {
 expect_output = ["{shown}"]
 columns = ["id", "event", "what", "events", "shown"]
 rows = [
-  ["click",          "Click",         "a press and release of the primary button calls on_click",           'Do.Click("#save")',                                      "click save\ndone"],
-  ["double-click",   "DoubleClick",   "two clicks, then on_double_click, as on the web",                    'Do.DoubleClick("#save")',                                "click save\nclick save\ndouble save\ndone"],
-  ["right-click",    "RightClick",    "the secondary button calls on_context_menu and not on_click",        'Do.RightClick("#save")',                                 "menu save\ndone"],
-  ["pointer-down",   "PointerDown",   "a press alone clicks nothing",                                       'Do.PointerDown("#save")',                                "done"],
-  ["pointer-up",     "PointerUp",     "a press and a release on the same element are a click",              'Do.PointerDown("#save"), Do.PointerUp("#save")',          "click save\ndone"],
-  ["click-focuses",  "Click",         "a click on a field focuses it",                                      'Do.Click("#name")',                                      "focus name true\ndone"],
-  ["type",           "Type",          "the field is focused, then each letter is typed in turn",            'Do.Type("#name", "Liam")',                               "focus name true\ninput R\ninput Ra\ninput Rav\ninput Liam\ndone"],
-  ["paste",          "Paste",         "the field is focused, then the whole text arrives as one change",    'Do.Paste("#name", "Liam")',                              "focus name true\ninput Liam\ndone"],
-  ["key-enter",      "Key",           "Enter on a focused button activates it",                             'Do.Focus("#save"), Do.Key("Enter")',                     "click save\ndone"],
-  ["key-space",      "Key",           "Space on a focused button activates it",                             'Do.Focus("#save"), Do.Key(" ")',                         "click save\ndone"],
-  ["key-no-focus",   "Key",           "a key with nothing focused reaches no control",                      'Do.Key("Enter")',                                        "done"],
+  ["click",          "Click",         "a press and release of the primary button calls on_click",           'Do.Click(target: "#save")',                                      "click save\ndone"],
+  ["double-click",   "DoubleClick",   "two clicks, then on_double_click, as on the web",                    'Do.DoubleClick(target: "#save")',                                "click save\nclick save\ndouble save\ndone"],
+  ["right-click",    "RightClick",    "the secondary button calls on_context_menu and not on_click",        'Do.RightClick(target: "#save")',                                 "menu save\ndone"],
+  ["pointer-down",   "PointerDown",   "a press alone clicks nothing",                                       'Do.PointerDown(target: "#save")',                                "done"],
+  ["pointer-up",     "PointerUp",     "a press and a release on the same element are a click",              'Do.PointerDown(target: "#save"), Do.PointerUp(target: "#save")',          "click save\ndone"],
+  ["click-focuses",  "Click",         "a click on a field focuses it",                                      'Do.Click(target: "#name")',                                      "focus name true\ndone"],
+  ["type",           "Type",          "the field is focused, then each letter is typed in turn",            'Do.Type(target: "#name", text: "Liam")',                               "focus name true\ninput R\ninput Ra\ninput Rav\ninput Liam\ndone"],
+  ["paste",          "Paste",         "the field is focused, then the whole text arrives as one change",    'Do.Paste(target: "#name", text: "Liam")',                              "focus name true\ninput Liam\ndone"],
+  ["key-enter",      "Key",           "Enter on a focused button activates it",                             'Do.Focus(target: "#save"), Do.Key(key: "Enter")',                     "click save\ndone"],
+  ["key-space",      "Key",           "Space on a focused button activates it",                             'Do.Focus(target: "#save"), Do.Key(key: " ")',                         "click save\ndone"],
+  ["key-no-focus",   "Key",           "a key with nothing focused reaches no control",                      'Do.Key(key: "Enter")',                                        "done"],
   ["tab",            "Tab",           "focus moves through controls in tree order, the button first",       'Do.Tab, Do.Tab',                                         "focus name true\ndone"],
   ["shift-tab",      "ShiftTab",      "focus moves back the other way",                                     'Do.Tab, Do.Tab, Do.ShiftTab',                            "focus name true\nfocus name false\ndone"],
-  ["focus",          "Focus",         "focus moves to the target",                                          'Do.Focus("#name")',                                      "focus name true\ndone"],
-  ["blur",           "Blur",          "focus moves nowhere",                                                'Do.Focus("#name"), Do.Blur',                             "focus name true\nfocus name false\ndone"],
-  ["compose",        "Compose",       "composed text that isn't committed calls no on_input",               'Do.Focus("#name"), Do.Compose("#name", "ni")',           "focus name true\ndone"],
-  ["commit",         "Commit",        "committing the composition calls on_input once with the whole text", 'Do.Focus("#name"), Do.Compose("#name", "ni"), Do.Commit', "focus name true\ninput ni\ndone"],
-  ["cancel-compose", "CancelCompose", "a cancelled composition calls no on_input",                          'Do.Focus("#name"), Do.Compose("#name", "ni"), Do.CancelCompose', "focus name true\ndone"],
+  ["focus",          "Focus",         "focus moves to the target",                                          'Do.Focus(target: "#name")',                                      "focus name true\ndone"],
+  ["blur",           "Blur",          "focus moves nowhere",                                                'Do.Focus(target: "#name"), Do.Blur',                             "focus name true\nfocus name false\ndone"],
+  ["compose",        "Compose",       "composed text that isn't committed calls no on_input",               'Do.Focus(target: "#name"), Do.Compose(target: "#name", text: "ni")',           "focus name true\ndone"],
+  ["commit",         "Commit",        "committing the composition calls on_input once with the whole text", 'Do.Focus(target: "#name"), Do.Compose(target: "#name", text: "ni"), Do.Commit', "focus name true\ninput ni\ndone"],
+  ["cancel-compose", "CancelCompose", "a cancelled composition calls no on_input",                          'Do.Focus(target: "#name"), Do.Compose(target: "#name", text: "ni"), Do.CancelCompose', "focus name true\ndone"],
 ]

@@ -16,7 +16,7 @@
 // expect output:   button "Add Coffee" focused
 
 use roop
-use roop.{div, p, button, text, use_state, test_app, Do}
+use roop.{div, p, button, text, use_state, test_app, Do, App}
 
 fn counter(name: String) -> roop.Node {
     const count = use_state(0)
@@ -31,9 +31,11 @@ fn drinks() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Drinks", events: [Do.Click("#tea-plus"), Do.Click("#tea-plus"), Do.Click("#coffee-plus")])
-    while app.wait() {
-        app.show(drinks(key: "root"))
+    const app = test_app(title: "Drinks", events: [Do.Click(target: "#tea-plus"), Do.Click(target: "#tea-plus"), Do.Click(target: "#coffee-plus")])
+    provide App = app {
+        while app.wait() {
+            app.show(drinks(key: "root"))
+        }
     }
     print(app.a11y())
 }

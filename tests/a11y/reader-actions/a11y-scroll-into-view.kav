@@ -12,7 +12,7 @@ use roop
 use roop.{div, button, text, css, test_app, Do}
 
 fn main() {
-    const app = test_app(events: [Do.Reader("#pay", roop.ReaderAction.ScrollIntoView)])
+    const app = test_app(events: [Do.Reader(target: "#pay", action: roop.ReaderAction.ScrollIntoView)])
     while app.wait() {
         app.show(div(children: [
             div(style: css"height: 1000px", children: []),

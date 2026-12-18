@@ -1,0 +1,241 @@
+// The hooks (API 4): state, refs, memos, effects, tasks and intervals. Each
+// keeps its values in the app around the render, under its call's id.
+
+use app.{App}
+use core.{Core, Effect, Job, Slot, Timer, Write, contained, panic_text}
+
+/// A value that renders again when it changes (API 4.3).
+pub(out) type State<T> {
+    now: Shared<T>                   // what this render sees
+    next: Shared<T>                  // with the writes made since
+    core: Weak<Core>
+
+    pub fn get(self) -> T { self.now.get() }
+
+    pub fn set(self, value: T) { self.update(_ => value) }
+
+    pub fn update(self, change: fn(T) -> T) {
+        if let core = self.core.shared() {
+            if core.get().rendering { panic("a state was written while rendering") }
+            const (now, next) = (self.now, self.next)
+            const write = Write(run: () => write_next(next, change), commit: () => commit_next(now, next))
+            core.update(c => c with { queue: c.queue + [write] })
+        }
+    }
+}
+
+fn write_next<T>(next: Shared<T>, change: fn(T) -> T) { next.update(change) }
+
+fn commit_next<T>(now: Shared<T>, next: Shared<T>) -> Bool {
+    const value = next.get()
+    if value == now.get() { return false }
+    now.update(_ => value)
+    true
+}
+
+/// A value that lasts across renders and never causes one (API 4.4).
+pub(out) type Ref<T> {
+    value: Shared<T>
+
+    pub fn get(self) -> T { self.value.get() }
+
+    pub fn set(self, value: T) { self.value.update(_ => value) }
+}
+
+/// What a task has come to (API 4.5).
+pub(out) type Load<T, E> = Loading | Done(value: T) | Failed(error: E) | Panicked(message: String)
+
+type StateSlot<T>: Slot {
+    now: Shared<T>
+    next: Shared<T>
+
+    fn end(self) {}
+}
+
+type RefSlot<T>: Slot {
+    value: Shared<T>
+
+    fn end(self) {}
+}
+
+type MemoSlot<I, T>: Slot {
+    inputs: Shared<I>
+    value: Shared<T>
+
+    fn end(self) {}
+}
+
+type EffectSlot<I>: Slot {
+    last: Shared<[I]>                // the inputs of its last run, when it has run
+    clean: Shared<[fn()]>            // what undoes that run
+
+    fn end(self) { for c in self.clean.get() { c() } }
+}
+
+type TaskSlot<I, T, E>: Slot {
+    inputs: Shared<I>
+    load: Shared<Load<T, E>>
+
+    fn end(self) {}
+}
+
+type TimerSlot: Slot {
+    every: Shared<Int>
+
+    fn end(self) {}
+}
+
+fn here(name: String) -> Shared<Core> {
+    const app = App.current() ?? panic(`{name} was called with no app around it: write the loop inside provide App = app \{ … }`)
+    app.core
+}
+
+/// Says that hook `id` was called in this render, and gives what it keeps.
+fn reach(core: Shared<Core>, id: Int) -> Slot? {
+    core.update(c => {
+        let reached = c.reached
+        reached.add(id)
+        c with { reached: reached, order: c.order + [id] }
+    })
+    core.get().slots[id]
+}
+
+fn keep(core: Shared<Core>, id: Int, slot: Slot) {
+    core.update(c => {
+        let slots = c.slots
+        slots[id] = slot
+        c with { slots: slots }
+    })
+}
+
+pub(out) hook fn use_state<T>(first: T) -> State<T> {
+    const core = here("use_state")
+    const id = site_id()
+    if let s = reach(core, id) {
+        if s is StateSlot<T> { return State(now: s.now, next: s.next, core: core.weak()) }
+    }
+    const made = StateSlot(now: Shared(first), next: Shared(first))
+    keep(core, id, made)
+    State(now: made.now, next: made.next, core: core.weak())
+}
+
+pub(out) hook fn use_ref<T>(first: T) -> Ref<T> {
+    const core = here("use_ref")
+    const id = site_id()
+    if let s = reach(core, id) {
+        if s is RefSlot<T> { return Ref(value: s.value) }
+    }
+    const made = RefSlot(value: Shared(first))
+    keep(core, id, made)
+    Ref(value: made.value)
+}
+
+pub(out) hook fn use_memo<I, T>(inputs: I, compute: fn(I) -> T) -> T {
+    const core = here("use_memo")
+    const id = site_id()
+    if let s = reach(core, id) {
+        if s is MemoSlot<I, T> {
+            if s.inputs.get() != inputs {
+                const value = compute(inputs)
+                s.inputs.update(_ => inputs)
+                s.value.update(_ => value)
+            }
+            return s.value.get()
+        }
+    }
+    const value = compute(inputs)
+    keep(core, id, MemoSlot(inputs: Shared(inputs), value: Shared(value)))
+    value
+}
+
+pub(out) hook fn use_effect<I>(inputs: I, run: fn(I), cleanup: (fn(I))? = none) {
+    const core = here("use_effect")
+    const id = site_id()
+    let slot: EffectSlot<I>? = none
+    if let s = reach(core, id) {
+        if s is EffectSlot<I> { slot = s }
+    }
+    const none_yet: [I] = []
+    const no_clean: [fn()] = []
+    const mine = slot ?? EffectSlot(last: Shared(none_yet), clean: Shared(no_clean))
+    if slot == none { keep(core, id, mine) }
+    const link = core.weak()
+    core.update(c => c with { effects: c.effects + [Effect(id: id, go: () => run_effect(link, mine, inputs, run, cleanup))] })
+}
+
+fn run_effect<I>(link: Weak<Core>, slot: EffectSlot<I>, inputs: I, run: fn(I), cleanup: (fn(I))?) {
+    const last = slot.last.get()
+    if not last.is_empty() {
+        if last[0] == inputs { return }
+    }
+    if let core = link.shared() {
+        const path = first_path(core)
+        for c in slot.clean.get() { c() }
+        slot.last.update(_ => [inputs])
+        slot.clean.update(_ => if let undo = cleanup { [() => undo_effect(link, path, undo, inputs)] } else { [] })
+        contained(core, "use_effect", path, () => run(inputs))
+    }
+}
+
+fn undo_effect<I>(link: Weak<Core>, path: String, undo: fn(I), inputs: I) {
+    if let core = link.shared() { contained(core, "use_effect", path, () => undo(inputs)) }
+}
+
+/// The path of the first element on show: where messages say a hook is.
+fn first_path(core: Shared<Core>) -> String {
+    core.get().els.find(e => e.id > 0 and e.tag != "#text")?.path ?? "body"
+}
+
+pub(out) hook fn use_interval(ms: Int, run: fn()) {
+    const core = here("use_interval")
+    const id = site_id()
+    let due = core.get().now + ms
+    if let s = reach(core, id) {
+        if s is TimerSlot {
+            if s.every.get() == ms { due = core.get().timers.find(t => t.id == id)?.next ?? due }
+            s.every.update(_ => ms)
+        }
+    } else {
+        keep(core, id, TimerSlot(every: Shared(ms)))
+    }
+    const timer = Timer(id: id, every: ms, next: due, run: run)
+    core.update(c => c with { timers: c.timers.filter(t => t.id != id) + [timer] })
+}
+
+pub(out) hook fn use_task<I, T, E>(inputs: I, work: fn(I) -> T ! E) -> Load<T, E> {
+    const core = here("use_task")
+    const id = site_id()
+    if let s = reach(core, id) {
+        if s is TaskSlot<I, T, E> {
+            if s.inputs.get() != inputs {
+                s.inputs.update(_ => inputs)
+                s.load.update(_ => Load.Loading)
+                start(core, id, s.load, inputs, work)
+            }
+            return s.load.get()
+        }
+    }
+    const loading: Load<T, E> = Load.Loading
+    const load = Shared(loading)
+    keep(core, id, TaskSlot(inputs: Shared(inputs), load: load))
+    start(core, id, load, inputs, work)
+    loading
+}
+
+/// Starts `work` after the render; its result is kept when it ends. A job of
+/// older inputs is let go of first, so its result is never shown.
+fn start<I, T, E>(core: Shared<Core>, id: Int, load: Shared<Load<T, E>>, inputs: I, work: fn(I) -> T ! E) {
+    const job = Job(id: id, finish: () => finish(load, inputs, work))
+    core.update(c => c with { jobs: c.jobs.filter(j => j.id != id) + [job] })
+}
+
+fn finish<I, T, E>(load: Shared<Load<T, E>>, inputs: I, work: fn(I) -> T ! E) {
+    const t = spawn outcome(inputs, work)
+    const made = t.wait() catch e => Load.Panicked(message: panic_text(`{e}`))
+    load.update(_ => made)
+}
+
+fn outcome<I, T, E>(inputs: I, work: fn(I) -> T ! E) -> Load<T, E> {
+    const value = work(inputs) catch e => return Load.Failed(error: e)
+    Load.Done(value: value)
+}

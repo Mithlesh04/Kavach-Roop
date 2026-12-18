@@ -30,15 +30,15 @@ fn main() {
 expect_output = ["{shown}"]
 columns = ["id", "event", "what", "state", "events", "matches", "shown"]
 rows = [
-  ["hover",               "Hover",       "the pointer moves over it",                    ":hover",         'Do.Hover("#save")',                              "matches",        "rgb(200, 0, 0)"],
-  ["unhover",             "Unhover",     "the pointer moves over it and away",           ":hover",         'Do.Hover("#save"), Do.Unhover',                  "doesn't match",  "rgb(10, 10, 10)"],
-  ["pointer-down",        "PointerDown", "the button is pressed and held",               ":active",        'Do.PointerDown("#save")',                        "matches",        "rgb(200, 0, 0)"],
-  ["pointer-up",          "PointerUp",   "the button is pressed and released",           ":active",        'Do.PointerDown("#save"), Do.PointerUp("#save")', "doesn't match",  "rgb(10, 10, 10)"],
-  ["focus",               "Focus",       "focus moves to it",                            ":focus",         'Do.Focus("#save")',                              "matches",        "rgb(200, 0, 0)"],
-  ["blur",                "Blur",        "focus moves to it and away",                   ":focus",         'Do.Focus("#save"), Do.Blur',                     "doesn't match",  "rgb(10, 10, 10)"],
-  ["click-focus",         "Click",       "a click on it",                                ":focus",         'Do.Click("#save")',                              "matches",        "rgb(200, 0, 0)"],
+  ["hover",               "Hover",       "the pointer moves over it",                    ":hover",         'Do.Hover(target: "#save")',                              "matches",        "rgb(200, 0, 0)"],
+  ["unhover",             "Unhover",     "the pointer moves over it and away",           ":hover",         'Do.Hover(target: "#save"), Do.Unhover',                  "doesn't match",  "rgb(10, 10, 10)"],
+  ["pointer-down",        "PointerDown", "the button is pressed and held",               ":active",        'Do.PointerDown(target: "#save")',                        "matches",        "rgb(200, 0, 0)"],
+  ["pointer-up",          "PointerUp",   "the button is pressed and released",           ":active",        'Do.PointerDown(target: "#save"), Do.PointerUp(target: "#save")', "doesn't match",  "rgb(10, 10, 10)"],
+  ["focus",               "Focus",       "focus moves to it",                            ":focus",         'Do.Focus(target: "#save")',                              "matches",        "rgb(200, 0, 0)"],
+  ["blur",                "Blur",        "focus moves to it and away",                   ":focus",         'Do.Focus(target: "#save"), Do.Blur',                     "doesn't match",  "rgb(10, 10, 10)"],
+  ["click-focus",         "Click",       "a click on it",                                ":focus",         'Do.Click(target: "#save")',                              "matches",        "rgb(200, 0, 0)"],
   ["tab-focus",           "Tab",         "Tab moves focus to it, the first control",     ":focus",         'Do.Tab',                                         "matches",        "rgb(200, 0, 0)"],
   ["tab-away",            "Tab",         "Tab moves focus to it, then on to the field",  ":focus",         'Do.Tab, Do.Tab',                                 "doesn't match",  "rgb(10, 10, 10)"],
   ["tab-focus-visible",   "Tab",         "focus came from the keyboard",                 ":focus-visible", 'Do.Tab',                                         "matches",        "rgb(200, 0, 0)"],
-  ["click-focus-visible", "Click",       "focus came from a click",                      ":focus-visible", 'Do.Click("#save")',                              "doesn't match",  "rgb(10, 10, 10)"],
+  ["click-focus-visible", "Click",       "focus came from a click",                      ":focus-visible", 'Do.Click(target: "#save")',                              "doesn't match",  "rgb(10, 10, 10)"],
 ]

@@ -9,7 +9,7 @@
 // expect output: rendering
 // expect panic: no element matches "#plu"
 
-use roop.{div, p, text, use_state, test_app, Do}
+use roop.{div, p, text, use_state, test_app, Do, App}
 use roop
 
 fn counter() -> roop.Node {
@@ -20,9 +20,11 @@ fn counter() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#plu")])
-    while app.wait() {
-        print("rendering")
-        app.show(counter(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#plu")])
+    provide App = app {
+        while app.wait() {
+            print("rendering")
+            app.show(counter(key: "root"))
+        }
     }
 }

@@ -1,0 +1,361 @@
+// From declared values to computed ones: variables, `inherit`, and lengths in
+// px. A percentage stays one until layout knows what it is a part of.
+
+use css_color.{angle, read_color}
+use css_decls.{expand, read_decls}
+use css_props.{find_prop, parts_set}
+use css_value.{Decl, Value, has_var, parts_of, tokens, word_of}
+use gen_props
+
+/// An element's computed style.
+pub type Computed {
+    pub own: {String: Value} = {:}           // set here, not inherited
+    pub passed: {String: Value} = {:}        // inherited properties, the parent's or set here
+    pub vars: {String: Value} = {:}
+    pub size: Float = 16.0                   // font-size in px
+    pub root: Float = 16.0                   // the root's, for rem
+    pub view: (Float, Float) = (400.0, 300.0)
+}
+
+const initial_values: {String: Value} = read_initials()
+
+fn read_initials() -> {String: Value} {
+    let out: {String: Value} = {:}
+    for p in gen_props.props {
+        if parts_set(p.name) != none { continue }
+        const decls = use_text(`{p.name}: {p.initial}`)
+        if not decls.is_empty() { out[p.name] = decls[0].value }
+    }
+    out
+}
+
+/// The declarations in trusted text: what doesn't read is left out.
+pub fn use_text(text: String) -> [Decl] {
+    read_decls(tokens(text), 0).decls
+}
+
+extend Computed {
+    /// The computed value of longhand `name`.
+    pub fn get(self, name: String) -> Value {
+        self.own[name] ?? self.passed[name] ?? initial_values[name] ?? Value.Word(name: "none")
+    }
+
+    /// The keyword `name` has, or `""`.
+    pub fn word(self, name: String) -> String { word_of(self.get(name)) }
+
+    /// A length in px, with percentages of `base`; `none` for a keyword, and
+    /// for a percentage when `base` isn't known.
+    pub fn px(self, name: String, base: Float?) -> Float? { to_px(self.get(name), base) }
+
+    /// As `px`, 0 when there is none.
+    pub fn len(self, name: String, base: Float) -> Float { to_px(self.get(name), base) ?? 0.0 }
+
+    pub fn number(self, name: String) -> Float {
+        match self.get(name) {
+            Value.Num(n) => n,
+            Value.Dim(n, unit) if unit == "%" => n / 100.0,
+            _ => 0.0,
+        }
+    }
+
+    /// What a child starts from.
+    pub fn for_child(self) -> Computed {
+        Computed(passed: self.passed, vars: self.vars, size: self.size, root: self.root, view: self.view)
+    }
+
+    pub fn set(self, name: String, value: Value) -> Computed {
+        const p = find_prop(name)
+        if p?.inherited ?? false {
+            let passed = self.passed
+            passed[name] = value
+            return self with { passed: passed }
+        }
+        let own = self.own
+        own[name] = value
+        self with { own: own }
+    }
+}
+
+/// A computed length in px. `calc()` adds px and percentages of `base`.
+pub fn to_px(v: Value, base: Float?) -> Float? {
+    match v {
+        Value.Dim(n, unit) => {
+            if unit == "px" { return n }
+            if unit == "%" { return if let b = base { n * b / 100.0 } else { none } }
+            none
+        },
+        Value.Num(n) => n,
+        Value.Call(name, args) => match name {
+            "calc" => sum(args[0], base),
+            _ if name == "min" or name == "max" or name == "clamp" => {
+                let ns: [Float] = []
+                for a in args {
+                    if let n = sum(a, base) { ns.push(n) } else { return none }
+                }
+                if name == "min" { ns.min() } else if name == "max" { ns.max() } else { ns[0].max(ns[1].min(ns[2])) }
+            },
+            _ => none,
+        },
+        _ => none,
+    }
+}
+
+fn sum(v: Value, base: Float?) -> Float? {
+    let total = 0.0
+    let factor = 1.0
+    let sign = 1.0
+    let op = "*"
+    for item in parts_of(v) {
+        match item {
+            Value.Mark(c) => {
+                if c == "+" or c == "-" {
+                    total += sign * factor
+                    sign = if c == "+" { 1.0 } else { -1.0 }
+                    factor = 1.0
+                    op = "*"
+                } else {
+                    op = c
+                }
+            },
+            _ => {
+                if let n = to_px(item, base) {
+                    if op == "/" { factor /= n } else { factor *= n }
+                } else {
+                    return none
+                }
+            },
+        }
+    }
+    total + sign * factor
+}
+
+fn has_percent(v: Value) -> Bool {
+    match v {
+        Value.Dim(n: _, unit) => unit == "%",
+        Value.Call(name: _, args) => args.any(has_percent),
+        Value.Row(items) => items.any(has_percent),
+        _ => false,
+    }
+}
+
+/// `v` with every length in px, `em` being `size`.
+pub fn absolute(v: Value, size: Float, c: Computed) -> Value {
+    match v {
+        Value.Dim(n, unit) => {
+            const (w, h) = c.view
+            const one = match unit {
+                "em" => size,
+                "ch" => size,                  // the test font's 0 is 1em wide
+                "rem" => c.root,
+                "vw" => w / 100.0,
+                "vh" => h / 100.0,
+                "vmin" => w.min(h) / 100.0,
+                "vmax" => w.max(h) / 100.0,
+                _ => return v,
+            }
+            Value.Dim(n: n * one, unit: "px")
+        },
+        Value.Row(items) => Value.Row(items: items.map(x => absolute(x, size, c))),
+        Value.Comma(items) => Value.Comma(items: items.map(x => absolute(x, size, c))),
+        Value.Call(name, args) => {
+            const made = Value.Call(name: name, args: args.map(x => absolute(x, size, c)))
+            const math = ["calc", "min", "max", "clamp"].contains(name)
+            if math and not has_percent(made) and is_length_sum(made) {
+                if let n = to_px(made, none) { return Value.Dim(n: n, unit: "px") }
+            }
+            made
+        },
+        _ => v,
+    }
+}
+
+fn is_length_sum(v: Value) -> Bool {
+    match v {
+        Value.Dim(n: _, unit) => unit == "px",
+        Value.Call(name: _, args) => args.any(is_length_sum),
+        Value.Row(items) => items.any(is_length_sum),
+        _ => false,
+    }
+}
+
+const sizes: {String: Float} = {
+    "xx-small": 9.0, "x-small": 10.0, "small": 13.0, "medium": 16.0, "large": 18.0, "x-large": 24.0, "xx-large": 32.0, "xxx-large": 48.0,
+}
+
+/// The font size `v` means, its parent's being `parent`.
+pub fn font_size(v: Value, parent: Float, c: Computed) -> Float {
+    const word = word_of(v)
+    if let n = sizes[word] { return n * c.root / 16.0 }
+    if word == "larger" { return parent * 1.2 }
+    if word == "smaller" { return parent / 1.2 }
+    to_px(absolute(v, parent, c), parent) ?? parent
+}
+
+/// `v` with each `var()` replaced, or `none` when one has no value.
+pub fn fill_vars(v: Value, vars: {String: Value}, depth: Int) -> Value? {
+    if depth > 20 { return none }
+    match v {
+        Value.Call(name, args) if name == "var" => {
+            if args.is_empty() { return none }
+            const key = match args[0] {
+                Value.Word(name: w) => w,
+                _ => return none,
+            }
+            if let found = vars[key] {
+                if found != Value.Row(items: []) { return fill_vars(found, vars, depth + 1) }
+            }
+            if args.len() < 2 { return none }
+            fill_vars(if args.len() == 2 { args[1] } else { Value.Comma(items: args[1:]) }, vars, depth + 1)
+        },
+        Value.Call(name, args) => {
+            if let all = fill_all(args, vars, depth) { Value.Call(name: name, args: all) } else { none }
+        },
+        Value.Row(items) => {
+            if let all = fill_all(items, vars, depth) {
+                let flat: [Value] = []
+                for x in all { flat += parts_of(x) }
+                Value.Row(items: flat)
+            } else {
+                none
+            }
+        },
+        Value.Comma(items) => {
+            if let all = fill_all(items, vars, depth) { Value.Comma(items: all) } else { none }
+        },
+        _ => v,
+    }
+}
+
+fn fill_all(vs: [Value], vars: {String: Value}, depth: Int) -> [Value]? {
+    let out: [Value] = []
+    for v in vs {
+        if let x = fill_vars(v, vars, depth) { out.push(x) } else { return none }
+    }
+    out
+}
+
+const box_sides: {String: (String, String)} = {
+    "block-start": ("top", "top"),
+    "block-end": ("bottom", "bottom"),
+    "inline-start": ("left", "right"),
+    "inline-end": ("right", "left"),
+}
+
+/// A logical property's physical one, as `margin-left` for
+/// `margin-inline-start`; any other name as it is.
+pub fn physical(name: String, rtl: Bool) -> String {
+    if name == "block-size" { return "height" }
+    if name == "inline-size" { return "width" }
+    for before in ["margin-", "padding-", "inset-"] {
+        if name.starts_with(before) {
+            if let (ltr_side, rtl_side) = box_sides[name.remove_prefix(before)] {
+                const side = if rtl { rtl_side } else { ltr_side }
+                return if before == "inset-" { side } else { before + side }
+            }
+        }
+    }
+    name
+}
+
+/// The style `decls`, weakest first, give an element whose parent has `parent`.
+pub fn compute(parent: Computed, decls: [Decl]) -> Computed {
+    let c = parent.for_child()
+    // Custom properties first: the rest may use them.
+    for d in decls {
+        if d.name.starts_with("--") {
+            const word = word_of(d.value)
+            if word != "inherit" and word != "unset" { c.vars[d.name] = d.value }
+        }
+    }
+    let plain: [Decl] = []
+    for d in decls {
+        if d.name.starts_with("--") { continue }
+        if not has_var(d.value) {
+            plain.push(d)
+            continue
+        }
+        const unset = Value.Word(name: "unset")
+        const names = parts_set(d.name) ?? [d.name]
+        const invalid = names.map(n => Decl(name: n, value: unset))
+        if let v = fill_vars(d.value, c.vars, 0) { plain += expand(d.name, v) catch _ => invalid } else { plain += invalid }
+    }
+    let direction = parent.word("direction")
+    for d in plain {
+        if d.name == "direction" {
+            const word = word_of(d.value)
+            direction = if word == "initial" { "ltr" } else if word == "inherit" or word == "unset" { parent.word("direction") } else { word }
+        }
+    }
+    let last: {String: Value} = {:}
+    for d in plain { last[physical(d.name, direction == "rtl")] = d.value }
+    if let v = last["font-size"] {
+        const word = word_of(v)
+        c.size = if word == "inherit" or word == "unset" { parent.size } else if word == "initial" { c.root } else { font_size(v, parent.size, c) }
+        c.passed["font-size"] = Value.Dim(n: c.size, unit: "px")
+    }
+    for (name, v) in last {
+        if name == "font-size" { continue }
+        const p = find_prop(name)
+        const inherited = p?.inherited ?? false
+        const word = word_of(v)
+        const value = if word == "inherit" or (word == "unset" and inherited) { parent.get(name) } else if word == "initial" or word == "unset" { initial_values[name] ?? v } else { refine(name, v, c, parent) }
+        if inherited { c.passed[name] = value } else { c.own[name] = value }
+    }
+    c
+}
+
+/// A value in its computed form.
+fn refine(name: String, v: Value, c: Computed, parent: Computed) -> Value {
+    const made = absolute(v, c.size, c)
+    match name {
+        "line-height" => match made {
+            Value.Dim(n, unit) if unit == "%" => Value.Dim(n: n * c.size / 100.0, unit: "px"),
+            _ => made,
+        },
+        "font-weight" => {
+            const held = match parent.get("font-weight") {
+                Value.Num(n) => n,
+                _ => 400.0,
+            }
+            match word_of(made) {
+                "normal" => Value.Num(n: 400.0),
+                "bold" => Value.Num(n: 700.0),
+                "bolder" => Value.Num(n: if held < 350.0 { 400.0 } else if held < 550.0 { 700.0 } else { held.max(900.0) }),
+                "lighter" => Value.Num(n: if held < 550.0 { held.min(100.0) } else if held < 750.0 { 400.0 } else { 700.0 }),
+                _ => made,
+            }
+        },
+        "text-align" if word_of(made) == "match-parent" => {
+            const word = parent.word("text-align")
+            const rtl = parent.word("direction") == "rtl"
+            if word == "start" { Value.Word(name: if rtl { "right" } else { "left" }) } else if word == "end" { Value.Word(name: if rtl { "left" } else { "right" }) } else { parent.get("text-align") }
+        },
+        _ => made,
+    }
+}
+
+/// An element's border width on `side`: 0 when its style shows none.
+pub fn border(c: Computed, side: String) -> Float {
+    if ["none", "hidden"].contains(c.word(`border-{side}-style`)) { return 0.0 }
+    const v = c.get(`border-{side}-width`)
+    match word_of(v) {
+        "thin" => 1.0,
+        "medium" => 3.0,
+        "thick" => 5.0,
+        _ => to_px(v, 0.0) ?? 0.0,
+    }
+}
+
+/// The colour a property has, `currentcolor` being the element's.
+pub fn color_of(c: Computed, name: String) -> Value {
+    const v = c.get(name)
+    if word_of(v) == "currentcolor" { read_color(c.get("color")) ?? c.get("color") } else { read_color(v) ?? v }
+}
+
+/// Degrees of an angle value.
+pub fn degrees_of(v: Value) -> Float {
+    match v {
+        Value.Dim(n, unit) => angle(n, unit) ?? 0.0,
+        _ => 0.0,
+    }
+}

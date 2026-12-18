@@ -20,7 +20,7 @@ const moving = sheet"#box { transition: {val.name} 200ms linear }"
 const hovered = sheet"#area:hover #box { {val.name}: {val} }"
 
 fn main() {
-    const app = test_app(styles: [base, moving, hovered], events: [Do.Hover("#area"), Do.Wait({at})])
+    const app = test_app(styles: [base, moving, hovered], events: [Do.Hover(target: "#area"), Do.Wait(ms: {at})])
     while app.wait() {
         app.show(div(id: "area", children: [div(id: "box", children: [text("ab")])]))
     }

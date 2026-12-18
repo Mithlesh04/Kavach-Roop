@@ -12,7 +12,7 @@
 // expect output: Continue
 
 use roop
-use roop.{InputKind, form, div, h1, label, input, button, text, sheet, use_state, test_app, Do}
+use roop.{InputKind, form, div, h1, label, input, button, text, sheet, use_state, test_app, Do, App}
 
 const login_styles = sheet".field { display: flex; flex-direction: column }"
 
@@ -37,9 +37,11 @@ fn login() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Sign in", styles: [login_styles], events: [Do.Click("#continue")])
-    while app.wait() {
-        app.show(login(key: "root"))
+    const app = test_app(title: "Sign in", styles: [login_styles], events: [Do.Click(target: "#continue")])
+    provide App = app {
+        while app.wait() {
+            app.show(login(key: "root"))
+        }
     }
     print(app.text())
 }

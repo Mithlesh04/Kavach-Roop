@@ -9,6 +9,7 @@ strength = "full"
 uses = "roop.use_state, roop.State.set, roop.State.update, roop.State.get, roop.App.renders"
 template = '''
 use roop
+use roop.{App}
 {trigger.use}
 
 fn counter() -> roop.Node {
@@ -19,8 +20,10 @@ fn counter() -> roop.Node {
 
 fn main() {
     const app = test_app(events: [{trigger.events}])
-    while app.wait() {
-        app.show(counter(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(counter(key: "root"))
+        }
     }
     print(app.renders())
 }
@@ -76,7 +79,7 @@ after = "Count: 9\n2"
 name = "click"
 what = "a click handler"
 use = "use roop.{{button, text, test_app, use_state, Do}}"
-events = 'Do.Click("#add")'
+events = 'Do.Click(target: "#add")'
 body = '''
 button(id: "add", on_click: () => {
         {writes.code}
@@ -86,7 +89,7 @@ button(id: "add", on_click: () => {
 name = "double-click"
 what = "a double-click handler"
 use = "use roop.{{button, text, test_app, use_state, Do}}"
-events = 'Do.DoubleClick("#add")'
+events = 'Do.DoubleClick(target: "#add")'
 body = '''
 button(id: "add", on_double_click: () => {
         {writes.code}
@@ -96,7 +99,7 @@ button(id: "add", on_double_click: () => {
 name = "bubbled-click"
 what = "a parent's click handler that the click bubbles to"
 use = "use roop.{{div, p, text, test_app, use_state, Do}}"
-events = 'Do.Click("#label")'
+events = 'Do.Click(target: "#label")'
 body = '''
 div(id: "panel", on_click: () => {
         {writes.code}

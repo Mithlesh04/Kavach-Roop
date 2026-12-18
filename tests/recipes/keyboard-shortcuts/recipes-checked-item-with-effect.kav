@@ -10,7 +10,7 @@
 // expect output: word wrap true
 
 use roop
-use roop.{div, p, menu_bar, menu, menu_item, text, use_state, use_effect, test_app, Do}
+use roop.{div, p, menu_bar, menu, menu_item, text, use_state, use_effect, test_app, Do, App}
 
 fn editor() -> roop.Node {
     const wrap = use_state(false)
@@ -26,8 +26,10 @@ fn editor() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Notes", events: [Do.Menu("View/Word wrap")])
-    while app.wait() {
-        app.show(editor(key: "root"))
+    const app = test_app(title: "Notes", events: [Do.Menu(path: "View/Word wrap")])
+    provide App = app {
+        while app.wait() {
+            app.show(editor(key: "root"))
+        }
     }
 }

@@ -32,9 +32,9 @@ fn main() {
 expect_output = ["{shown}"]
 columns = ["id", "event", "what", "events", "shown"]
 rows = [
-  ["select",           "Select", "picking an option calls the select's on_change with its value", 'Do.Select("#size", "large")',                          "size large\ndone"],
-  ["reader-click",     "Reader", "a screen reader's click calls on_click",                         'Do.Reader("#save", roop.ReaderAction.Click)',              "click save\ndone"],
-  ["reader-focus",     "Reader", "a screen reader's focus moves focus there",                      'Do.Reader("#save", roop.ReaderAction.Focus)',              "focus save true\ndone"],
-  ["reader-increment", "Reader", "increment steps a range up by its step, 1 by default",           'Do.Reader("#volume", roop.ReaderAction.Increment)',        "volume 51\ndone"],
-  ["reader-decrement", "Reader", "decrement steps a range down by its step",                       'Do.Reader("#volume", roop.ReaderAction.Decrement)',        "volume 49\ndone"],
+  ["select",           "Select", "picking an option calls the select's on_change with its value", 'Do.Select(target: "#size", value: "large")',                          "size large\ndone"],
+  ["reader-click",     "Reader", "a screen reader's click calls on_click",                         'Do.Reader(target: "#save", action: roop.ReaderAction.Click)',              "click save\ndone"],
+  ["reader-focus",     "Reader", "a screen reader's focus moves focus there",                      'Do.Reader(target: "#save", action: roop.ReaderAction.Focus)',              "focus save true\ndone"],
+  ["reader-increment", "Reader", "increment steps a range up by its step, 1 by default",           'Do.Reader(target: "#volume", action: roop.ReaderAction.Increment)',        "volume 51\ndone"],
+  ["reader-decrement", "Reader", "decrement steps a range down by its step",                       'Do.Reader(target: "#volume", action: roop.ReaderAction.Decrement)',        "volume 49\ndone"],
 ]

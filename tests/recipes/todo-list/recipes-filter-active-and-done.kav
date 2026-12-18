@@ -27,7 +27,7 @@
 // expect output: Done
 
 use roop
-use roop.{InputKind, div, ul, li, span, input, button, text, sheet, use_state, test_app, Do}
+use roop.{InputKind, div, ul, li, span, input, button, text, sheet, use_state, test_app, Do, App}
 
 type Todo {
     id: Int
@@ -71,9 +71,11 @@ fn todo_app() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Todos", styles: [todo_styles], events: [Do.Click("#done-1"), Do.Click("#show-done"), Do.Click("#show-active")])
-    while app.wait() {
-        app.show(todo_app(key: "root"))
-        print(app.text())
+    const app = test_app(title: "Todos", styles: [todo_styles], events: [Do.Click(target: "#done-1"), Do.Click(target: "#show-done"), Do.Click(target: "#show-active")])
+    provide App = app {
+        while app.wait() {
+            app.show(todo_app(key: "root"))
+            print(app.text())
+        }
     }
 }

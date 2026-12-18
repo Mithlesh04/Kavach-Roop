@@ -25,7 +25,7 @@ fn drop_zone() -> roop.Node {
 
 fn main() {
     const dropped = [Dropped.File(path: "/fake/notes.txt"), Dropped.Text(value: "buy tea")]
-    const app = test_app(events: [Do.Drop("#zone", dropped)])
+    const app = test_app(events: [Do.Drop(target: "#zone", items: dropped)])
     while app.wait() {
         app.show(drop_zone())
     }

@@ -55,7 +55,7 @@ renders = "never by itself; a state write in run renders once per round of effec
 sample = "roop.use_effect(query, log_search, cleanup: stop_search)"
 
 # work(inputs) starts in a task after the render, when inputs changed. A
-# panic in work gives Load.Panicked(message), whatever E is. When inputs
+# panic in work gives Load.Panicked(message: message), whatever E is. When inputs
 # change before the task ends, its result is dropped and never shown.
 [[hook]]
 name = "use_task"

@@ -11,7 +11,7 @@
 // expect output: saved language hi
 
 use roop
-use roop.{div, select, option, text, use_state, use_effect, test_app, Do}
+use roop.{div, select, option, text, use_state, use_effect, test_app, Do, App}
 
 type Language {
     code: String
@@ -35,8 +35,10 @@ fn language_setting() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Settings", events: [Do.Select("#language", "hi")])
-    while app.wait() {
-        app.show(language_setting(key: "root"))
+    const app = test_app(title: "Settings", events: [Do.Select(target: "#language", value: "hi")])
+    provide App = app {
+        while app.wait() {
+            app.show(language_setting(key: "root"))
+        }
     }
 }

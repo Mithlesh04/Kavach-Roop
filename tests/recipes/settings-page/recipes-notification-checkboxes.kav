@@ -15,7 +15,7 @@
 // expect output:   text "Weekly digest"
 
 use roop
-use roop.{InputKind, div, span, input, text, use_state, test_app, Do}
+use roop.{InputKind, div, span, input, text, use_state, test_app, Do, App}
 
 fn option_row(id: String, caption: String, value: roop.State<Bool>) -> roop.Node {
     div(children: [
@@ -36,9 +36,11 @@ fn notifications() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Settings", events: [Do.Click("#push-alerts"), Do.Click("#email-updates")])
-    while app.wait() {
-        app.show(notifications(key: "root"))
+    const app = test_app(title: "Settings", events: [Do.Click(target: "#push-alerts"), Do.Click(target: "#email-updates")])
+    provide App = app {
+        while app.wait() {
+            app.show(notifications(key: "root"))
+        }
     }
     print(app.a11y())
 }

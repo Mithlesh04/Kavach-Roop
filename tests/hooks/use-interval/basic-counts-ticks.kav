@@ -9,7 +9,7 @@
 // expect output: Ticks 3
 
 use roop
-use roop.{p, text, test_app, use_state, use_interval, Do}
+use roop.{p, text, test_app, use_state, use_interval, Do, App}
 
 fn ticker() -> roop.Node {
     const ticks = use_state(0)
@@ -18,9 +18,11 @@ fn ticker() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Wait(1000)])
-    while app.wait() {
-        app.show(ticker(key: "root"))
+    const app = test_app(events: [Do.Wait(ms: 1000)])
+    provide App = app {
+        while app.wait() {
+            app.show(ticker(key: "root"))
+        }
     }
     print(app.text())
 }

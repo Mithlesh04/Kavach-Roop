@@ -10,7 +10,7 @@
 // expect output: tea
 // expect output: rice
 
-use roop.{div, form, ul, li, input, button, text, use_state, test_app, Do, Node}
+use roop.{div, form, ul, li, input, button, text, use_state, test_app, Do, Node, App}
 
 const no_items: [String] = []
 
@@ -31,11 +31,13 @@ fn shopping_list() -> Node {
 
 fn main() {
     const app = test_app(events: [
-        Do.Type("#item", "tea"), Do.Key("Enter"),
-        Do.Type("#item", "rice"), Do.Key("Enter"),
+        Do.Type(target: "#item", text: "tea"), Do.Key(key: "Enter"),
+        Do.Type(target: "#item", text: "rice"), Do.Key(key: "Enter"),
     ])
-    while app.wait() {
-        app.show(shopping_list(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(shopping_list(key: "root"))
+        }
     }
     print(app.text())
 }

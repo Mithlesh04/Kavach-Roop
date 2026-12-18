@@ -8,7 +8,7 @@ source = "ai"
 uses = "roop.handler.on_change, roop.use_state, roop.State.set, roop.Do.Click, roop.Do.Focus, roop.Do.Key, roop.Do.Tab, roop.App.focused"
 template = '''
 use roop
-use roop.{div, input, InputKind, button, text, test_app, use_state, Do}
+use roop.{div, input, InputKind, button, text, test_app, use_state, Do, App}
 
 fn size_picker() -> roop.Node {
     const size = use_state("medium")
@@ -28,8 +28,10 @@ fn size_picker() -> roop.Node {
 
 fn main() {
     const app = test_app(events: [{script}])
-    while app.wait() {
-        app.show(size_picker(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(size_picker(key: "root"))
+        }
     }
     print(app.focused())
 }
@@ -37,13 +39,13 @@ fn main() {
 expect_output = ["{out}{focused}"]
 columns = ["name", "script", "out", "focused", "about"]
 rows = [
-  ["click-other",        'Do.Click("#small")',                           "small true\n",               "body > div > input#small",  "a click on Small calls only Small's on_change, with true."],
-  ["click-checked",      'Do.Click("#medium")',                          "",                           "body > div > input#medium", "a click on the radio already checked changes nothing."],
-  ["arrow-down",         'Do.Focus("#medium"), Do.Key("ArrowDown")',     "large true\n",               "body > div > input#large",  "ArrowDown moves focus to the next radio and checks it, as on the web."],
-  ["arrow-right",        'Do.Focus("#medium"), Do.Key("ArrowRight")',    "large true\n",               "body > div > input#large",  "ArrowRight does what ArrowDown does."],
-  ["arrow-up",           'Do.Focus("#medium"), Do.Key("ArrowUp")',       "small true\n",               "body > div > input#small",  "ArrowUp checks the radio before."],
-  ["arrow-down-wraps",   'Do.Focus("#large"), Do.Key("ArrowDown")',      "small true\n",               "body > div > input#small",  "ArrowDown on the last radio wraps to the first."],
-  ["tab-enters-checked", 'Do.Focus("#back"), Do.Tab',                    "",                           "body > div > input#medium", "Tab into the group focuses its checked radio and checks nothing new."],
-  ["shift-tab-skips-rest", 'Do.Focus("#large"), Do.ShiftTab',            "",                           "body > div > button#back",  "The group is one stop in the Tab order, so Shift+Tab from Large leaves it for the button."],
-  ["space-on-checked",   'Do.Focus("#medium"), Do.Key(" ")',             "",                           "body > div > input#medium", "Space on the checked radio changes nothing."],
+  ["click-other",        'Do.Click(target: "#small")',                           "small true\n",               "body > div > input#small",  "a click on Small calls only Small's on_change, with true."],
+  ["click-checked",      'Do.Click(target: "#medium")',                          "",                           "body > div > input#medium", "a click on the radio already checked changes nothing."],
+  ["arrow-down",         'Do.Focus(target: "#medium"), Do.Key(key: "ArrowDown")',     "large true\n",               "body > div > input#large",  "ArrowDown moves focus to the next radio and checks it, as on the web."],
+  ["arrow-right",        'Do.Focus(target: "#medium"), Do.Key(key: "ArrowRight")',    "large true\n",               "body > div > input#large",  "ArrowRight does what ArrowDown does."],
+  ["arrow-up",           'Do.Focus(target: "#medium"), Do.Key(key: "ArrowUp")',       "small true\n",               "body > div > input#small",  "ArrowUp checks the radio before."],
+  ["arrow-down-wraps",   'Do.Focus(target: "#large"), Do.Key(key: "ArrowDown")',      "small true\n",               "body > div > input#small",  "ArrowDown on the last radio wraps to the first."],
+  ["tab-enters-checked", 'Do.Focus(target: "#back"), Do.Tab',                    "",                           "body > div > input#medium", "Tab into the group focuses its checked radio and checks nothing new."],
+  ["shift-tab-skips-rest", 'Do.Focus(target: "#large"), Do.ShiftTab',            "",                           "body > div > button#back",  "The group is one stop in the Tab order, so Shift+Tab from Large leaves it for the button."],
+  ["space-on-checked",   'Do.Focus(target: "#medium"), Do.Key(key: " ")',             "",                           "body > div > input#medium", "Space on the checked radio changes nothing."],
 ]

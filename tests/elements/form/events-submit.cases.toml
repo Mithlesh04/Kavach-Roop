@@ -7,7 +7,7 @@ since = "0.1.0"
 source = "ai"
 uses = "roop.form, roop.input, roop.button, roop.text, roop.use_state, roop.test_app, roop.Do.Type, roop.Do.Key, roop.Do.Click, roop.Do.Focus"
 template = '''
-use roop.{form, input, button, text, use_state, test_app, Do, {imports}Node}
+use roop.{form, input, button, text, use_state, test_app, Do, {imports, App}Node}
 
 fn sign_in() -> Node {
     const email = use_state("")
@@ -19,8 +19,10 @@ fn sign_in() -> Node {
 
 fn main() {
     const app = test_app(events: [{events}])
-    while app.wait() {
-        app.show(sign_in(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(sign_in(key: "root"))
+        }
     }
     print("done")
 }
@@ -32,11 +34,11 @@ fn main() {
 expect_output = ["{output}"]
 columns = ["id", "button_word", "imports", "button", "events", "what", "result", "output"]
 rows = [
-  ["enter-in-field",   "a submit button", "",            'button(id: "go", children: [text("Continue")])',                          'Do.Type("#email", "anna@example.com"), Do.Key("Enter")', "typing and Enter in the field", "runs",            "submitted\ndone"],
-  ["click-submit",     "a submit button", "",            'button(id: "go", children: [text("Continue")])',                          'Do.Click("#go")',                                        "a click on the button",         "runs",            "submitted\ndone"],
-  ["enter-on-button",  "a submit button", "",            'button(id: "go", children: [text("Continue")])',                          'Do.Focus("#go"), Do.Key("Enter")',                       "Enter on the focused button",   "runs",            "submitted\ndone"],
-  ["click-plain",      "ButtonKind.Button", "ButtonKind, ", 'button(id: "go", kind: ButtonKind.Button, children: [text("Continue")])', 'Do.Click("#go")',                                     "a click on the button",         "doesn't run",     "done"],
-  ["enter-plain",      "ButtonKind.Button", "ButtonKind, ", 'button(id: "go", kind: ButtonKind.Button, children: [text("Continue")])', 'Do.Type("#email", "anna@example.com"), Do.Key("Enter")', "typing and Enter in the field", "runs",    "submitted\ndone"],
-  ["click-disabled",   "a disabled submit button", "",   'button(id: "go", disabled: true, children: [text("Continue")])',          'Do.Click("#go")',                                        "a click on the button",         "doesn't run",     "done"],
-  ["typing-only",      "a submit button", "",            'button(id: "go", children: [text("Continue")])',                          'Do.Type("#email", "anna@example.com")',                  "typing alone",                  "doesn't run",     "done"],
+  ["enter-in-field",   "a submit button", "",            'button(id: "go", children: [text("Continue")])',                          'Do.Type(target: "#email", text: "anna@example.com"), Do.Key(key: "Enter")', "typing and Enter in the field", "runs",            "submitted\ndone"],
+  ["click-submit",     "a submit button", "",            'button(id: "go", children: [text("Continue")])',                          'Do.Click(target: "#go")',                                        "a click on the button",         "runs",            "submitted\ndone"],
+  ["enter-on-button",  "a submit button", "",            'button(id: "go", children: [text("Continue")])',                          'Do.Focus(target: "#go"), Do.Key(key: "Enter")',                       "Enter on the focused button",   "runs",            "submitted\ndone"],
+  ["click-plain",      "ButtonKind.Button", "ButtonKind, ", 'button(id: "go", kind: ButtonKind.Button, children: [text("Continue")])', 'Do.Click(target: "#go")',                                     "a click on the button",         "doesn't run",     "done"],
+  ["enter-plain",      "ButtonKind.Button", "ButtonKind, ", 'button(id: "go", kind: ButtonKind.Button, children: [text("Continue")])', 'Do.Type(target: "#email", text: "anna@example.com"), Do.Key(key: "Enter")', "typing and Enter in the field", "runs",    "submitted\ndone"],
+  ["click-disabled",   "a disabled submit button", "",   'button(id: "go", disabled: true, children: [text("Continue")])',          'Do.Click(target: "#go")',                                        "a click on the button",         "doesn't run",     "done"],
+  ["typing-only",      "a submit button", "",            'button(id: "go", children: [text("Continue")])',                          'Do.Type(target: "#email", text: "anna@example.com")',                  "typing alone",                  "doesn't run",     "done"],
 ]

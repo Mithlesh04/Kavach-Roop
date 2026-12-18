@@ -26,10 +26,10 @@ expect_output = ["{shown}"]
 columns = ["id", "what", "events", "shown"]
 rows = [
   ["nothing",      "no event",                              "",                                 "rgb(255, 255, 255)"],
-  ["clicked",      "a click on the field",                  'Do.Click("#query")',               "rgb(254, 249, 195)"],
+  ["clicked",      "a click on the field",                  'Do.Click(target: "#query")',               "rgb(254, 249, 195)"],
   ["tabbed",       "one Tab, which reaches the field first", "Do.Tab",                           "rgb(254, 249, 195)"],
   ["tabbed-past",  "two Tabs, the second to the button",    "Do.Tab, Do.Tab",                   "rgb(255, 255, 255)"],
-  ["by-script",    "Do.Focus on the field",                 'Do.Focus("#query")',               "rgb(254, 249, 195)"],
-  ["blurred",      "a click on the field, then Blur",       'Do.Click("#query"), Do.Blur',      "rgb(255, 255, 255)"],
-  ["typed",        "typing into the field",                 'Do.Type("#query", "tea")',         "rgb(254, 249, 195)"],
+  ["by-script",    "Do.Focus on the field",                 'Do.Focus(target: "#query")',               "rgb(254, 249, 195)"],
+  ["blurred",      "a click on the field, then Blur",       'Do.Click(target: "#query"), Do.Blur',      "rgb(255, 255, 255)"],
+  ["typed",        "typing into the field",                 'Do.Type(target: "#query", text: "tea")',         "rgb(254, 249, 195)"],
 ]

@@ -10,7 +10,7 @@
 // expect output: Likes 0
 
 use roop
-use roop.{button, text, test_app, use_state, Do}
+use roop.{button, text, test_app, use_state, Do, App}
 
 fn like_button() -> roop.Node {
     const likes = use_state(0)
@@ -18,13 +18,15 @@ fn like_button() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#like")])
+    const app = test_app(events: [Do.Click(target: "#like")])
     let passes = 0
-    while app.wait() {
-        if passes == 0 {
-            app.show(like_button(key: "root"))
+    provide App = app {
+        while app.wait() {
+            if passes == 0 {
+                app.show(like_button(key: "root"))
+            }
+            passes += 1
         }
-        passes += 1
     }
     print(app.renders())
     print(app.text())

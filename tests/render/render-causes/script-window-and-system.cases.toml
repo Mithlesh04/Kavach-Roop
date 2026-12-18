@@ -28,12 +28,12 @@ fn main() {
 expect_output = ["{renders}"]
 columns = ["id", "what", "event_name", "event", "result", "renders"]
 rows = [
-  ["resize",                 "A new window size",               "Resize", "Do.Resize(500, 300)",                 "needs a render",   "2"],
-  ["resize-to-the-same-size", "A resize to the size it has",     "Resize", "Do.Resize(400, 300)",                 "changes nothing",  "1"],
-  ["scale",                  "A new screen scale",              "Scale",  "Do.Scale(2.0)",                       "needs a render",   "2"],
-  ["scale-unchanged",        "The scale it has",                "Scale",  "Do.Scale(1.0)",                       "changes nothing",  "1"],
-  ["prefs-dark",             "The system turning dark",         "Prefs",  "Do.Prefs(roop.Prefs(dark: true))",      "needs a render",   "2"],
-  ["prefs-unchanged",        "The default settings again",      "Prefs",  "Do.Prefs(roop.Prefs())",                "changes nothing",  "1"],
-  ["wait-nothing-running",   "Moving the clock with nothing running", "Wait", "Do.Wait(500)",                    "changes nothing",  "1"],
-  ["resize-twice",           "Two resizes",                     "Resize", "Do.Resize(500, 300), Do.Resize(600, 300)", "each need a render", "3"],
+  ["resize",                 "A new window size",               "Resize", "Do.Resize(width: 500, height: 300)",                 "needs a render",   "2"],
+  ["resize-to-the-same-size", "A resize to the size it has",     "Resize", "Do.Resize(width: 400, height: 300)",                 "changes nothing",  "1"],
+  ["scale",                  "A new screen scale",              "Scale",  "Do.Scale(factor: 2.0)",                       "needs a render",   "2"],
+  ["scale-unchanged",        "The scale it has",                "Scale",  "Do.Scale(factor: 1.0)",                       "changes nothing",  "1"],
+  ["prefs-dark",             "The system turning dark",         "Prefs",  "Do.Prefs(prefs: roop.Prefs(dark: true))",      "needs a render",   "2"],
+  ["prefs-unchanged",        "The default settings again",      "Prefs",  "Do.Prefs(prefs: roop.Prefs())",                "changes nothing",  "1"],
+  ["wait-nothing-running",   "Moving the clock with nothing running", "Wait", "Do.Wait(ms: 500)",                    "changes nothing",  "1"],
+  ["resize-twice",           "Two resizes",                     "Resize", "Do.Resize(width: 500, height: 300), Do.Resize(width: 600, height: 300)", "each need a render", "3"],
 ]

@@ -8,7 +8,7 @@ since = "0.1.0"
 source = "ai"
 template = '''
 use roop
-use roop.{p, text, test_app, use_effect}
+use roop.{p, text, test_app, use_effect, App}
 {top}
 fn order_view() -> roop.Node {
     use_effect({inputs}, value => print(value))
@@ -17,8 +17,10 @@ fn order_view() -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(order_view(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(order_view(key: "root"))
+        }
     }
 }
 '''

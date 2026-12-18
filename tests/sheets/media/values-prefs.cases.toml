@@ -22,10 +22,10 @@ fn main() {
 expect_output = ["{before}", "{after}"]
 columns = ["id", "query", "event", "before_word", "after_word", "before", "after"]
 rows = [
-  ["dark",             "(prefers-color-scheme: dark)",            "Do.Prefs(Prefs(dark: true))",           "doesn't match", "matches",       "rgb(0, 0, 0)",     "rgb(37, 99, 235)"],
-  ["light",            "(prefers-color-scheme: light)",           "Do.Prefs(Prefs(dark: true))",           "matches",       "doesn't match", "rgb(37, 99, 235)", "rgb(0, 0, 0)"],
-  ["reduce-motion",    "(prefers-reduced-motion: reduce)",        "Do.Prefs(Prefs(reduced_motion: true))", "doesn't match", "matches",       "rgb(0, 0, 0)",     "rgb(37, 99, 235)"],
-  ["motion-allowed",   "(prefers-reduced-motion: no-preference)", "Do.Prefs(Prefs(reduced_motion: true))", "matches",       "doesn't match", "rgb(37, 99, 235)", "rgb(0, 0, 0)"],
-  ["more-contrast",    "(prefers-contrast: more)",                "Do.Prefs(Prefs(high_contrast: true))",  "doesn't match", "matches",       "rgb(0, 0, 0)",     "rgb(37, 99, 235)"],
-  ["no-contrast-pref", "(prefers-contrast: no-preference)",       "Do.Prefs(Prefs(high_contrast: true))",  "matches",       "doesn't match", "rgb(37, 99, 235)", "rgb(0, 0, 0)"],
+  ["dark",             "(prefers-color-scheme: dark)",            "Do.Prefs(prefs: Prefs(dark: true))",           "doesn't match", "matches",       "rgb(0, 0, 0)",     "rgb(37, 99, 235)"],
+  ["light",            "(prefers-color-scheme: light)",           "Do.Prefs(prefs: Prefs(dark: true))",           "matches",       "doesn't match", "rgb(37, 99, 235)", "rgb(0, 0, 0)"],
+  ["reduce-motion",    "(prefers-reduced-motion: reduce)",        "Do.Prefs(prefs: Prefs(reduced_motion: true))", "doesn't match", "matches",       "rgb(0, 0, 0)",     "rgb(37, 99, 235)"],
+  ["motion-allowed",   "(prefers-reduced-motion: no-preference)", "Do.Prefs(prefs: Prefs(reduced_motion: true))", "matches",       "doesn't match", "rgb(37, 99, 235)", "rgb(0, 0, 0)"],
+  ["more-contrast",    "(prefers-contrast: more)",                "Do.Prefs(prefs: Prefs(high_contrast: true))",  "doesn't match", "matches",       "rgb(0, 0, 0)",     "rgb(37, 99, 235)"],
+  ["no-contrast-pref", "(prefers-contrast: no-preference)",       "Do.Prefs(prefs: Prefs(high_contrast: true))",  "matches",       "doesn't match", "rgb(37, 99, 235)", "rgb(0, 0, 0)"],
 ]

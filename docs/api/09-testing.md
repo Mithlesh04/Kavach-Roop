@@ -15,7 +15,7 @@ It is `roop.test_app`. It gives an `App`, the same type `roop.open` gives, so th
 use roop.{test_app, Do}
 
 fn main() {
-    const app = test_app(events: [Do.Click("#plus"), Do.Click("#plus")])
+    const app = test_app(events: [Do.Click(target: "#plus"), Do.Click(target: "#plus")])
     while app.wait() {
         app.show(counter(key: "root"))
     }
@@ -71,7 +71,7 @@ A target is a selector, in the syntax style sheets take (2.3): `"#plus"`, `"butt
 A pointer event whose target's centre is outside the window is a panic: `"#row-3000" is outside the window`. Scroll it into view first.
 
 ```kavach
-const app = test_app(events: [Do.Type("#qty", "2"), Do.Select("#size", "m"), Do.Reader("#volume", ReaderAction.Increment)])
+const app = test_app(events: [Do.Type(target: "#qty", text: "2"), Do.Select(target: "#size", value: "m"), Do.Reader(target: "#volume", action: ReaderAction.Increment)])
 ```
 
 ## 9.3 Dumps

@@ -8,7 +8,7 @@ source = "ai"
 uses = "roop.input, roop.use_state, roop.State.set, roop.Do.Type, roop.Do.Key, roop.Do.Paste, roop.Do.Compose, roop.Do.Commit, roop.Do.CancelCompose"
 template = '''
 use roop
-use roop.{input, test_app, use_state, Do}
+use roop.{input, test_app, use_state, Do, App}
 
 fn note_field() -> roop.Node {
     const draft = use_state("")
@@ -20,8 +20,10 @@ fn note_field() -> roop.Node {
 
 fn main() {
     const app = test_app(events: [{script}])
-    while app.wait() {
-        app.show(note_field(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(note_field(key: "root"))
+        }
     }
     print("done")
 }
@@ -29,17 +31,17 @@ fn main() {
 expect_output = ["{out}done"]
 columns = ["name", "script", "out", "about"]
 rows = [
-  ["type-two-letters",     'Do.Type("#note", "ok")',                              "input o\ninput ok\n",            "Each typed letter calls on_input with the whole new text."],
-  ["type-then-backspace",  'Do.Type("#note", "ok"), Do.Key("Backspace")',         "input o\ninput ok\ninput o\n",   "Backspace changes the text, so it calls on_input."],
-  ["paste",                'Do.Paste("#note", "cherry tea")',                     "input cherry tea\n",             "A paste calls on_input once with the whole new text."],
-  ["commit",               'Do.Compose("#note", "चाय"), Do.Commit',               "input चाय\n",                    "Composed text calls on_input once, when it is committed."],
-  ["focus-only",           'Do.Focus("#note")',                                   "",                               "Focus changes no text, so on_input isn't called."],
-  ["click",                'Do.Click("#note")',                                   "",                               "A click changes no text."],
-  ["arrow-key",            'Do.Focus("#note"), Do.Key("ArrowLeft")',              "",                               "A caret move changes no text."],
-  ["backspace-on-empty",   'Do.Focus("#note"), Do.Key("Backspace")',              "",                               "Backspace in an empty field changes nothing, so on_input isn't called."],
-  ["delete-at-end",        'Do.Type("#note", "ok"), Do.Key("Delete")',            "input o\ninput ok\n",            "Delete with nothing after the caret changes nothing."],
-  ["enter",                'Do.Focus("#note"), Do.Key("Enter")',                  "",                               "Enter doesn't change a one-line field's text."],
-  ["composing",            'Do.Compose("#note", "चाय")',                          "",                               "While text is being composed, on_input isn't called."],
-  ["cancelled",            'Do.Compose("#note", "चाय"), Do.CancelCompose',        "",                               "A cancelled composition never calls on_input."],
-  ["blur",                 'Do.Type("#note", "ok"), Do.Blur',                     "input o\ninput ok\n",            "Losing focus changes no text."],
+  ["type-two-letters",     'Do.Type(target: "#note", text: "ok")',                              "input o\ninput ok\n",            "Each typed letter calls on_input with the whole new text."],
+  ["type-then-backspace",  'Do.Type(target: "#note", text: "ok"), Do.Key(key: "Backspace")',         "input o\ninput ok\ninput o\n",   "Backspace changes the text, so it calls on_input."],
+  ["paste",                'Do.Paste(target: "#note", text: "cherry tea")',                     "input cherry tea\n",             "A paste calls on_input once with the whole new text."],
+  ["commit",               'Do.Compose(target: "#note", text: "चाय"), Do.Commit',               "input चाय\n",                    "Composed text calls on_input once, when it is committed."],
+  ["focus-only",           'Do.Focus(target: "#note")',                                   "",                               "Focus changes no text, so on_input isn't called."],
+  ["click",                'Do.Click(target: "#note")',                                   "",                               "A click changes no text."],
+  ["arrow-key",            'Do.Focus(target: "#note"), Do.Key(key: "ArrowLeft")',              "",                               "A caret move changes no text."],
+  ["backspace-on-empty",   'Do.Focus(target: "#note"), Do.Key(key: "Backspace")',              "",                               "Backspace in an empty field changes nothing, so on_input isn't called."],
+  ["delete-at-end",        'Do.Type(target: "#note", text: "ok"), Do.Key(key: "Delete")',            "input o\ninput ok\n",            "Delete with nothing after the caret changes nothing."],
+  ["enter",                'Do.Focus(target: "#note"), Do.Key(key: "Enter")',                  "",                               "Enter doesn't change a one-line field's text."],
+  ["composing",            'Do.Compose(target: "#note", text: "चाय")',                          "",                               "While text is being composed, on_input isn't called."],
+  ["cancelled",            'Do.Compose(target: "#note", text: "चाय"), Do.CancelCompose',        "",                               "A cancelled composition never calls on_input."],
+  ["blur",                 'Do.Type(target: "#note", text: "ok"), Do.Blur',                     "input o\ninput ok\n",            "Losing focus changes no text."],
 ]

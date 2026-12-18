@@ -10,7 +10,7 @@ template = '''
 use roop.{div, css, test_app, Do}
 
 fn main() {
-    const app = test_app(events: [Do.Resize(600, 200)])
+    const app = test_app(events: [Do.Resize(width: 600, height: 200)])
     while app.wait() {
         app.show(div(id: "hero", style: css"{decl}"))
         print(app.layout())

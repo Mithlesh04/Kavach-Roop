@@ -20,7 +20,7 @@
 // expect output:   button "Next" focused
 
 use roop
-use roop.{div, p, button, text, sheet, use_state, test_app, Do}
+use roop.{div, p, button, text, sheet, use_state, test_app, Do, App}
 
 const orders = ["Order 1", "Order 2", "Order 3", "Order 4", "Order 5", "Order 6", "Order 7"]
 const page_size = 3
@@ -41,9 +41,11 @@ fn order_pages() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Orders", styles: [pager_styles], events: [Do.Click("#next")])
-    while app.wait() {
-        app.show(order_pages(key: "root"))
+    const app = test_app(title: "Orders", styles: [pager_styles], events: [Do.Click(target: "#next")])
+    provide App = app {
+        while app.wait() {
+            app.show(order_pages(key: "root"))
+        }
     }
     print(app.a11y())
 }

@@ -11,7 +11,7 @@
 // expect output: 2
 
 use roop
-use roop.{p, text, test_app, use_task, Load}
+use roop.{p, text, test_app, use_task, Load, App}
 
 type PriceError = Missing(id: Int)
 
@@ -34,10 +34,12 @@ fn order_summary(order_id: Int) -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        const before = app.renders()
-        app.show(order_summary(3, key: "root"))
-        print(`{before}: {app.text()}`)
+    provide App = app {
+        while app.wait() {
+            const before = app.renders()
+            app.show(order_summary(3, key: "root"))
+            print(`{before}: {app.text()}`)
+        }
     }
     print(app.renders())
 }

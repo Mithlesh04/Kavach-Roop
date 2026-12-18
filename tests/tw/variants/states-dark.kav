@@ -12,7 +12,7 @@
 use roop.{div, text, tw, test_app, Prefs, Do}
 
 fn main() {
-    const app = test_app(events: [Do.Prefs(Prefs(dark: true))])
+    const app = test_app(events: [Do.Prefs(prefs: Prefs(dark: true))])
     while app.wait() {
         app.show(div(children: [div(id: "sun", style: tw"dark:hidden", children: [text("Light mode")])]))
         print(app.style("#sun", "display"))

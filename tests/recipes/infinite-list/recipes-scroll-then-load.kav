@@ -11,7 +11,7 @@
 // expect output: -540.0
 
 use roop
-use roop.{div, button, text, sheet, use_state, test_app, Do}
+use roop.{div, button, text, sheet, use_state, test_app, Do, App}
 
 const feed_styles = sheet"* { margin: 0; padding: 0; border: 0 } #feed { height: 260px; overflow: auto }"
 
@@ -28,9 +28,11 @@ fn feed() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Feed", styles: [feed_styles], events: [Do.Scroll("#feed", 0.0, 1000.0), Do.Click("#more")])
-    while app.wait() {
-        app.show(feed(key: "root"))
-        print(app.box("#row-0").y)
+    const app = test_app(title: "Feed", styles: [feed_styles], events: [Do.Scroll(target: "#feed", dx: 0.0, dy: 1000.0), Do.Click(target: "#more")])
+    provide App = app {
+        while app.wait() {
+            app.show(feed(key: "root"))
+            print(app.box("#row-0").y)
+        }
     }
 }

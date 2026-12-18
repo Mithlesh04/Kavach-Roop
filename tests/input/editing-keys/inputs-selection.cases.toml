@@ -8,7 +8,7 @@ source = "ai"
 uses = "roop.input, roop.handler.on_input, roop.use_state, roop.State.set, roop.Do.Type, roop.Do.Key, roop.Do.Shortcut, roop.App.a11y"
 template = '''
 use roop
-use roop.{input, test_app, use_state, Do}
+use roop.{input, test_app, use_state, Do, App}
 
 fn note_field() -> roop.Node {
     const draft = use_state("")
@@ -16,9 +16,11 @@ fn note_field() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Type("#note", "{start}"), {keys}])
-    while app.wait() {
-        app.show(note_field(key: "root"))
+    const app = test_app(events: [Do.Type(target: "#note", text: "{start}"), {keys}])
+    provide App = app {
+        while app.wait() {
+            app.show(note_field(key: "root"))
+        }
     }
     print(app.a11y())
 }
@@ -26,15 +28,15 @@ fn main() {
 expect_output = ['window "Test"', '  textbox "Note" focused value="{result}"']
 columns = ["name", "start", "keys", "result", "about"]
 rows = [
-  ["shift-left-type",        "soda", 'Do.Key("ArrowLeft", shift: true), Do.Key("x")',                                                "chax", "selecting one letter with Shift+ArrowLeft and typing x over it"],
-  ["shift-left-twice-type",  "soda", 'Do.Key("ArrowLeft", shift: true), Do.Key("ArrowLeft", shift: true), Do.Key("x")',              "chx",  "selecting two letters and typing x over them"],
-  ["shift-left-backspace",   "soda", 'Do.Key("ArrowLeft", shift: true), Do.Key("ArrowLeft", shift: true), Do.Key("Backspace")',      "ch",   "selecting two letters and pressing Backspace"],
-  ["shift-left-delete",      "soda", 'Do.Key("ArrowLeft", shift: true), Do.Key("ArrowLeft", shift: true), Do.Key("Delete")',         "ch",   "selecting two letters and pressing Delete"],
-  ["collapse-left",          "soda", 'Do.Key("ArrowLeft", shift: true), Do.Key("ArrowLeft", shift: true), Do.Key("ArrowLeft"), Do.Key("x")', "chxai", "selecting two letters, ArrowLeft to the selection's start, then x"],
-  ["collapse-right",         "soda", 'Do.Key("ArrowLeft", shift: true), Do.Key("ArrowLeft", shift: true), Do.Key("ArrowRight"), Do.Key("x")', "chaix", "selecting two letters, ArrowRight to the selection's end, then x"],
-  ["shift-back",             "soda", 'Do.Key("ArrowLeft", shift: true), Do.Key("ArrowLeft", shift: true), Do.Key("ArrowRight", shift: true), Do.Key("x")', "chax", "selecting two letters, giving one back with Shift+ArrowRight, then x"],
-  ["shift-right-at-end",     "soda", 'Do.Key("ArrowRight", shift: true), Do.Key("x")',                                               "chaix", "Shift+ArrowRight at the end, which selects nothing, then x"],
-  ["select-all-type",        "soda", 'Do.Shortcut("Ctrl+A"), Do.Key("x")',                                                           "x",    "select all, then x over it"],
-  ["select-all-left",        "soda", 'Do.Shortcut("Ctrl+A"), Do.Key("ArrowLeft"), Do.Key("x")',                                     "xchai", "select all, ArrowLeft to the start, then x"],
-  ["select-all-right",       "soda", 'Do.Shortcut("Ctrl+A"), Do.Key("ArrowRight"), Do.Key("x")',                                    "chaix", "select all, ArrowRight to the end, then x"],
+  ["shift-left-type",        "soda", 'Do.Key(key: "ArrowLeft", shift: true), Do.Key(key: "x")',                                                "chax", "selecting one letter with Shift+ArrowLeft and typing x over it"],
+  ["shift-left-twice-type",  "soda", 'Do.Key(key: "ArrowLeft", shift: true), Do.Key(key: "ArrowLeft", shift: true), Do.Key(key: "x")',              "chx",  "selecting two letters and typing x over them"],
+  ["shift-left-backspace",   "soda", 'Do.Key(key: "ArrowLeft", shift: true), Do.Key(key: "ArrowLeft", shift: true), Do.Key(key: "Backspace")',      "ch",   "selecting two letters and pressing Backspace"],
+  ["shift-left-delete",      "soda", 'Do.Key(key: "ArrowLeft", shift: true), Do.Key(key: "ArrowLeft", shift: true), Do.Key(key: "Delete")',         "ch",   "selecting two letters and pressing Delete"],
+  ["collapse-left",          "soda", 'Do.Key(key: "ArrowLeft", shift: true), Do.Key(key: "ArrowLeft", shift: true), Do.Key(key: "ArrowLeft"), Do.Key(key: "x")', "chxai", "selecting two letters, ArrowLeft to the selection's start, then x"],
+  ["collapse-right",         "soda", 'Do.Key(key: "ArrowLeft", shift: true), Do.Key(key: "ArrowLeft", shift: true), Do.Key(key: "ArrowRight"), Do.Key(key: "x")', "chaix", "selecting two letters, ArrowRight to the selection's end, then x"],
+  ["shift-back",             "soda", 'Do.Key(key: "ArrowLeft", shift: true), Do.Key(key: "ArrowLeft", shift: true), Do.Key(key: "ArrowRight", shift: true), Do.Key(key: "x")', "chax", "selecting two letters, giving one back with Shift+ArrowRight, then x"],
+  ["shift-right-at-end",     "soda", 'Do.Key(key: "ArrowRight", shift: true), Do.Key(key: "x")',                                               "chaix", "Shift+ArrowRight at the end, which selects nothing, then x"],
+  ["select-all-type",        "soda", 'Do.Shortcut(keys: "Ctrl+A"), Do.Key(key: "x")',                                                           "x",    "select all, then x over it"],
+  ["select-all-left",        "soda", 'Do.Shortcut(keys: "Ctrl+A"), Do.Key(key: "ArrowLeft"), Do.Key(key: "x")',                                     "xchai", "select all, ArrowLeft to the start, then x"],
+  ["select-all-right",       "soda", 'Do.Shortcut(keys: "Ctrl+A"), Do.Key(key: "ArrowRight"), Do.Key(key: "x")',                                    "chaix", "select all, ArrowRight to the end, then x"],
 ]

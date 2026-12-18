@@ -14,7 +14,7 @@
 // expect output:   button "Next" focused
 
 use roop
-use roop.{div, p, button, text, use_state, test_app, Do}
+use roop.{div, p, button, text, use_state, test_app, Do, App}
 
 type Contact {
     name: String
@@ -38,9 +38,11 @@ fn address_book() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Contacts", events: [Do.Click("#contact-1"), Do.Click("#next")])
-    while app.wait() {
-        app.show(address_book(key: "root"))
+    const app = test_app(title: "Contacts", events: [Do.Click(target: "#contact-1"), Do.Click(target: "#next")])
+    provide App = app {
+        while app.wait() {
+            app.show(address_book(key: "root"))
+        }
     }
     print(app.a11y())
 }

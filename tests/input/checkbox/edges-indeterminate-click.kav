@@ -12,7 +12,7 @@
 use roop.{input, InputKind, test_app, Do}
 
 fn main() {
-    const app = test_app(events: [Do.Click("#all")])
+    const app = test_app(events: [Do.Click(target: "#all")])
     while app.wait() {
         app.show(input(id: "all", kind: InputKind.Checkbox, label: "Select all", checked: false, indeterminate: true,
             on_change: c => print(`change {c.checked}`)))

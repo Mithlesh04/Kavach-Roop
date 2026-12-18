@@ -8,7 +8,7 @@ source = "ai"
 uses = "roop.use_state, roop.sheet, roop.Do.Click, roop.App.text, list.sort_by, list.slice, union, match"
 template = '''
 use roop
-use roop.{{div, p, span, button, text, sheet, use_state, test_app, Do}}
+use roop.{{div, p, span, button, text, sheet, use_state, test_app, Do, App}}
 
 type Dish {
     name: String
@@ -58,8 +58,10 @@ fn menu_table() -> roop.Node {
 
 fn main() {
     const app = test_app(title: "Menu", styles: [table_styles], events: [{events}])
-    while app.wait() {
-        app.show(menu_table(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(menu_table(key: "root"))
+        }
     }
     print(app.text())
 }
@@ -68,8 +70,8 @@ expect_output = ["{output}"]
 columns = ["id", "events", "output", "about"]
 rows = [
   ["unsorted-at-start", "", "Sort: none\n\nDish\nPrice\nTea\n40\nDal\n120\nRice\n65", "no click: the rows in the order they were written"],
-  ["by-name", 'Do.Click("#sort-name")', "Sort: name up\n\nDish\nPrice\nDal\n120\nRice\n65\nTea\n40", "one click on Dish: A to Z"],
-  ["by-name-twice", 'Do.Click("#sort-name"), Do.Click("#sort-name")', "Sort: name down\n\nDish\nPrice\nTea\n40\nRice\n65\nDal\n120", "a second click on Dish: Z to A"],
-  ["by-price-twice", 'Do.Click("#sort-price"), Do.Click("#sort-price")', "Sort: price down\n\nDish\nPrice\nDal\n120\nRice\n65\nTea\n40", "two clicks on Price: dearest first"],
-  ["name-then-price", 'Do.Click("#sort-name"), Do.Click("#sort-name"), Do.Click("#sort-price")', "Sort: price up\n\nDish\nPrice\nTea\n40\nRice\n65\nDal\n120", "a new column starts from up again, whatever the last one was"],
+  ["by-name", 'Do.Click(target: "#sort-name")', "Sort: name up\n\nDish\nPrice\nDal\n120\nRice\n65\nTea\n40", "one click on Dish: A to Z"],
+  ["by-name-twice", 'Do.Click(target: "#sort-name"), Do.Click(target: "#sort-name")', "Sort: name down\n\nDish\nPrice\nTea\n40\nRice\n65\nDal\n120", "a second click on Dish: Z to A"],
+  ["by-price-twice", 'Do.Click(target: "#sort-price"), Do.Click(target: "#sort-price")', "Sort: price down\n\nDish\nPrice\nDal\n120\nRice\n65\nTea\n40", "two clicks on Price: dearest first"],
+  ["name-then-price", 'Do.Click(target: "#sort-name"), Do.Click(target: "#sort-name"), Do.Click(target: "#sort-price")', "Sort: price up\n\nDish\nPrice\nTea\n40\nRice\n65\nDal\n120", "a new column starts from up again, whatever the last one was"],
 ]

@@ -11,7 +11,7 @@
 // expect output: 2
 
 use roop
-use roop.{button, div, p, text, test_app, use_effect, use_state, Do}
+use roop.{button, div, p, text, test_app, use_effect, use_state, Do, App}
 
 fn chat_panel() -> roop.Node {
     use_effect("chat", name => print(`{name} opened`), cleanup: name => print(`{name} closed`))
@@ -28,9 +28,11 @@ fn page() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#toggle")])
-    while app.wait() {
-        app.show(page(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#toggle")])
+    provide App = app {
+        while app.wait() {
+            app.show(page(key: "root"))
+        }
     }
     print(app.renders())
 }

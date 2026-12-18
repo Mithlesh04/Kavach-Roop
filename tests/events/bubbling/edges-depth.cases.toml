@@ -8,7 +8,7 @@ source = "ai"
 uses = "roop.handler.on_click, roop.use_state, roop.State.update, roop.Do.Click, roop.App.text"
 template = '''
 use roop
-use roop.{div, p, text, test_app, use_state, Do}
+use roop.{div, p, text, test_app, use_state, Do, App}
 
 fn nest(level: Int, depth: Int, log: roop.State<[String]>) -> roop.Node {
     const inside = if level == depth { text("Save") } else { nest(level + 1, depth, log) }
@@ -25,9 +25,11 @@ fn panel() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#{target}")])
-    while app.wait() {
-        app.show(panel(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#{target}")])
+    provide App = app {
+        while app.wait() {
+            app.show(panel(key: "root"))
+        }
     }
     print(app.text())
 }

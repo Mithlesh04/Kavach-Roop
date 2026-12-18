@@ -10,7 +10,7 @@
 // expect output: Paid 100
 
 use roop
-use roop.{button, text, test_app, use_effect, use_state, Do}
+use roop.{button, text, test_app, use_effect, use_state, Do, App}
 
 fn receipt() -> roop.Node {
     const paid = use_state(0)
@@ -24,9 +24,11 @@ fn receipt() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#pay"), Do.Click("#pay")])
-    while app.wait() {
-        app.show(receipt(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#pay"), Do.Click(target: "#pay")])
+    provide App = app {
+        while app.wait() {
+            app.show(receipt(key: "root"))
+        }
     }
     print(app.text())
 }

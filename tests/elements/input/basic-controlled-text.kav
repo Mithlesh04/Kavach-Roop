@@ -11,7 +11,7 @@
 // expect output:   paragraph
 // expect output:     text "Hello, Anna"
 
-use roop.{div, input, p, text, use_state, test_app, Do, Node}
+use roop.{div, input, p, text, use_state, test_app, Do, Node, App}
 
 fn greeter() -> Node {
     const name = use_state("")
@@ -22,9 +22,11 @@ fn greeter() -> Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Type("#name", "Anna")])
-    while app.wait() {
-        app.show(greeter(key: "root"))
+    const app = test_app(events: [Do.Type(target: "#name", text: "Anna")])
+    provide App = app {
+        while app.wait() {
+            app.show(greeter(key: "root"))
+        }
     }
     print(app.a11y())
 }

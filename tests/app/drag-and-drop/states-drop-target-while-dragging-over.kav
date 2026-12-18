@@ -22,7 +22,7 @@ fn drop_zone() -> roop.Node {
 
 fn main() {
     const photos = [Dropped.File(path: "/fake/beach.png")]
-    const app = test_app(styles: [zone_styles], events: [Do.DragOver("#zone", photos), Do.Drop("#zone", photos)])
+    const app = test_app(styles: [zone_styles], events: [Do.DragOver(target: "#zone", items: photos), Do.Drop(target: "#zone", items: photos)])
     while app.wait() {
         app.show(drop_zone())
         print(app.style("#zone", "background-color"))

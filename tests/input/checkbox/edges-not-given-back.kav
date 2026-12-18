@@ -14,7 +14,7 @@
 // expect output:     text "Asked 2 times"
 
 use roop
-use roop.{div, p, input, InputKind, text, test_app, use_state, Do}
+use roop.{div, p, input, InputKind, text, test_app, use_state, Do, App}
 
 fn newsletter() -> roop.Node {
     const asked = use_state(0)
@@ -28,9 +28,11 @@ fn newsletter() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#news"), Do.Click("#news")])
-    while app.wait() {
-        app.show(newsletter(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#news"), Do.Click(target: "#news")])
+    provide App = app {
+        while app.wait() {
+            app.show(newsletter(key: "root"))
+        }
     }
     print(app.a11y())
 }

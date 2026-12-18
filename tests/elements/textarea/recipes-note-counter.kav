@@ -11,7 +11,7 @@
 // expect output:   paragraph
 // expect output:     text "30 characters left"
 
-use roop.{div, textarea, p, text, use_state, test_app, Do, Node}
+use roop.{div, textarea, p, text, use_state, test_app, Do, Node, App}
 
 fn note_field(limit: Int) -> Node {
     const note = use_state("")
@@ -22,9 +22,11 @@ fn note_field(limit: Int) -> Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Type("#note", "Ring twice")])
-    while app.wait() {
-        app.show(note_field(40, key: "root"))
+    const app = test_app(events: [Do.Type(target: "#note", text: "Ring twice")])
+    provide App = app {
+        while app.wait() {
+            app.show(note_field(40, key: "root"))
+        }
     }
     print(app.a11y())
 }

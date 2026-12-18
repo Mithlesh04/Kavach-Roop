@@ -11,7 +11,7 @@
 use roop.{div, text, test_app, Do}
 
 fn main() {
-    const app = test_app(events: [Do.RightClick("#invoice")])
+    const app = test_app(events: [Do.RightClick(target: "#invoice")])
     while app.wait() {
         app.show(div(id: "invoice", on_context_menu: place => print(`{place.x} {place.y}`), children: [text("invoice-42.pdf")]))
     }

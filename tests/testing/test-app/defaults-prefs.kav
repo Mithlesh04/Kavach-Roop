@@ -11,7 +11,7 @@
 // expect output: reduced motion false
 // expect output: text scale 1.0
 
-use roop.{div, text, test_app}
+use roop.{div, text, test_app, App}
 use roop
 
 fn settings() -> roop.Node {
@@ -26,8 +26,10 @@ fn settings() -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(settings())
+    provide App = app {
+        while app.wait() {
+            app.show(settings())
+        }
     }
     print(app.text())
 }

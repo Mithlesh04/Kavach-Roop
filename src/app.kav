@@ -1,0 +1,190 @@
+// The app and its render loop (API 4.1 and 9.1).
+
+use core.{Core, Prefs, flush, warn}
+use a11y
+use css_sheet.{Sheet}
+use dumps
+use layout.{lay_out}
+use layout_place.{corners}
+use model.{Dropped, Node}
+use play
+use script.{Do}
+use scroll
+use tree.{View, build}
+
+/// An open app: its window, or a test app's script.
+pub(out) type App {
+    pub core: Shared<Core>
+
+    /// Whether to render again: `false` when the app is over.
+    pub fn wait(self) -> Bool {
+        const core = self.core
+        if core.get().over { return false }
+        if not core.get().started {
+            core.update(c => c with { started: true, rendering: true, shown: false })
+            return true
+        }
+        core.update(c => c with { rendering: false })
+        while true {
+            if core.get().settle { settle(core) }
+            const changed = flush(core)
+            if changed or core.get().dirty {
+                core.update(c => c with { rendering: true, shown: false, dirty: false, order: [], reached: Set.of(0), effects: [] })
+                return true
+            }
+            const events = core.get().events
+            if events.is_empty() { break }
+            core.update(c => c with { events: c.events[1:] })
+            play.play(core, events[0])
+        }
+        finish(core)
+        false
+    }
+
+    /// Lays `node` out and shows it.
+    pub fn show(self, node: Node) {
+        const core = self.core
+        if not core.get().started { panic("show was called before wait") }
+        if core.get().shown or not core.get().rendering { panic("show was called twice for one render") }
+        core.update(c => c with { node: node, renders: c.renders + 1 })
+        draw(core)
+        // The state of hooks this render didn't reach is dropped.
+        const left = core.get().slots.keys().filter(id => not core.get().reached.contains(id))
+        core.update(c => c with { rendering: false, shown: true, settle: true, timers: c.timers.filter(t => c.reached.contains(t.id)), jobs: c.jobs.filter(j => c.reached.contains(j.id)) })
+        drop_slots(core, left)
+    }
+
+    /// New style sheets, from the next render on.
+    pub fn set_styles(self, styles: [Sheet]) {
+        if self.core.get().rendering and not self.core.get().shown and self.core.get().renders > 0 and not self.core.get().order.is_empty() { panic("set_styles was called while rendering") }
+        self.core.update(c => c with { sheets: styles, dirty: true })
+    }
+
+    pub fn text(self) -> String { dumps.text(self.core.get()) }
+    pub fn layout(self, window: String = "") -> String { dumps.layout(self.core.get(), window) }
+    pub fn tree(self) -> String { dumps.tree(self.core.get()) }
+    pub fn a11y(self, window: String = "") -> String { a11y.dump(self.core.get(), window) }
+    pub fn style(self, target: String, property: String) -> String { dumps.style(self.core.get(), target, property) }
+    pub fn box(self, target: String) -> Rect { dumps.box(self.core.get(), target) }
+    pub fn focused(self) -> String { dumps.focused(self.core.get()) }
+    pub fn renders(self) -> Int { self.core.get().renders }
+    pub fn windows(self) -> [String] { [self.core.get().title] }
+    pub fn warnings(self) -> [String] { self.core.get().warnings }
+    pub fn links(self) -> [String] { self.core.get().links }
+    pub fn dragged_out(self) -> [Dropped] { self.core.get().out }
+}
+
+pub(out) type Rect {
+    pub x: Float
+    pub y: Float
+    pub width: Float
+    pub height: Float
+}
+
+/// A font of the program's own (API 7.4).
+pub(out) type Font {
+    pub family: String
+    pub data: Bytes
+}
+
+/// An app with no window, whose `wait` plays `events` (API 9.1).
+pub(out) fn test_app(title: String = "Test", width: Int = 400, height: Int = 300, events: [Do] = [], styles: [Sheet] = [], fonts: [Font] = [], prefs: Prefs = Prefs(), scale: Float = 1.0, finish_tasks: Bool = true, on_link: (fn(String))? = none) -> App {
+    const _ = fonts.len()            // every family is the test font (API 3.4)
+    const view = view_of(Float(width), Float(height), prefs)
+    App(core: Shared(Core(title: title, view: view, sheets: styles, prefs: prefs, scale: scale, events: events, finish_tasks: finish_tasks, on_link: on_link)))
+}
+
+pub fn view_of(width: Float, height: Float, p: Prefs) -> View {
+    View(width: width, height: height, dark: p.dark, contrast: p.high_contrast, still: p.reduced_motion, text_scale: p.text_scale)
+}
+
+/// Builds the tree of the node on show, and lays it out.
+pub fn draw(core: Shared<Core>) {
+    const c = core.get()
+    const node = c.node ?? return
+    const tree = build(node, c.sheets, c.view, c.doing)
+    const els = lay_out(tree.els, c.view)
+    // What isn't there any more can't have focus.
+    let doing = c.doing
+    const held = els.find(e => e.key == doing.focus)
+    if doing.focus != "" and (held == none or (held?.disabled ?? false)) { doing = doing with { focus: "", by_keys: false } }
+    const scrolled = scroll.kept_scroll(els, c.scrolled)
+    core.update(k => k with { els: els, corners: corners(els, scrolled), doing: doing, scrolled: scrolled, edit: scroll.kept_edit(els, k.edit, doing) })
+    for w in tree.warnings { warn(core, w) }
+    for w in a11y.mistakes(core.get()) { warn(core, w) }
+}
+
+fn drop_slots(core: Shared<Core>, ids: [Int]) {
+    for id in ids[::-1] {
+        if let slot = core.get().slots[id] { slot.end() }
+        core.update(c => {
+            let slots = c.slots
+            slots.remove(id)
+            c with { slots: slots }
+        })
+    }
+}
+
+/// What follows a render: its effects, then the tasks that were started.
+fn settle(core: Shared<Core>) {
+    const effects = core.get().effects
+    core.update(c => c with { settle: false, effects: [] })
+    for id in children_first(effects.map(.id)) {
+        for e in effects { if e.id == id { e.go() } }
+    }
+    if core.get().finish_tasks { finish_jobs(core) }
+}
+
+pub fn finish_jobs(core: Shared<Core>) {
+    const jobs = core.get().jobs
+    if jobs.is_empty() { return }
+    core.update(c => c with { jobs: [], dirty: true })
+    for j in jobs { j.finish() }
+}
+
+/// Hook ids so that a component's children come before it. An id is its
+/// component's id times 1_000_003 plus a small number (Kavach spec 3.11), which
+/// tells which hooks share a component and which component holds another.
+pub fn children_first(ids: [Int]) -> [Int] {
+    let groups: [[Int]] = []
+    for id in ids {
+        const n = groups.len()
+        if n > 0 and near(groups[n - 1][0], id) { groups[n - 1].push(id) } else { groups.push([id]) }
+    }
+    // Groups come parents first, each followed by those inside it.
+    let out: [Int] = []
+    let open: [[Int]] = []
+    for g in groups {
+        while not open.is_empty() and not inside(open[#1][0], g[0], open.len() == 1) { out += open.pop() ?? [] }
+        open.push(g)
+    }
+    while not open.is_empty() { out += open.pop() ?? [] }
+    out
+}
+
+const step = 1_000_003
+const most = 100_000                 // more call places than a program has
+
+fn near(a: Int, b: Int) -> Bool {
+    const d = b.wrapping_sub(a)
+    d > -most and d < most
+}
+
+/// Whether a hook of id `inner` is in a component that `outer`'s holds.
+fn inside(outer: Int, inner: Int, root: Bool) -> Bool {
+    let scale = outer
+    for _ in 0..3 {
+        scale = scale.wrapping_mul(step)
+        const d = inner.wrapping_sub(scale)
+        if d > -most * step and d < most * step { return true }
+    }
+    root                              // a key hides the link: the root holds all
+}
+
+/// The end: every effect still there is undone, children first.
+fn finish(core: Shared<Core>) {
+    const ids = children_first(core.get().order)
+    core.update(c => c with { over: true })
+    drop_slots(core, ids[::-1])
+    core.update(c => c with { slots: {:}, effects: [], jobs: [], timers: [], queue: [] })
+}

@@ -9,7 +9,7 @@
 // expect output: Saved 1
 
 use roop
-use roop.{button, text, test_app, use_state, use_interval, Do}
+use roop.{button, text, test_app, use_state, use_interval, Do, App}
 
 fn autosave() -> roop.Node {
     const saves = use_state(0)
@@ -18,9 +18,11 @@ fn autosave() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Wait(1500), Do.Click("#save")])
-    while app.wait() {
-        app.show(autosave(key: "root"))
+    const app = test_app(events: [Do.Wait(ms: 1500), Do.Click(target: "#save")])
+    provide App = app {
+        while app.wait() {
+            app.show(autosave(key: "root"))
+        }
     }
     print(app.text())
 }

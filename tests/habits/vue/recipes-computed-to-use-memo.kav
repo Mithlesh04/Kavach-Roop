@@ -14,7 +14,7 @@
 // expect output:   button "Add rice" focused
 
 use roop
-use roop.{div, p, button, text, use_state, use_memo, test_app, Do}
+use roop.{div, p, button, text, use_state, use_memo, test_app, Do, App}
 
 fn total(prices: [Int]) -> Int {
     print(`adding up {prices.len()} prices`)
@@ -31,9 +31,11 @@ fn cart() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Cart", events: [Do.Click("#add")])
-    while app.wait() {
-        app.show(cart(key: "root"))
+    const app = test_app(title: "Cart", events: [Do.Click(target: "#add")])
+    provide App = app {
+        while app.wait() {
+            app.show(cart(key: "root"))
+        }
     }
     print(app.a11y())
 }

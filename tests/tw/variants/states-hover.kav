@@ -12,7 +12,7 @@
 use roop.{div, button, text, tw, test_app, Do}
 
 fn main() {
-    const app = test_app(events: [Do.Hover("#save")])
+    const app = test_app(events: [Do.Hover(target: "#save")])
     while app.wait() {
         app.show(div(children: [
             button(id: "save", style: tw"hover:opacity-50", children: [text("Save")]),

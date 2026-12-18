@@ -10,7 +10,7 @@ template = '''
 use roop.{a, text, test_app, Do}
 
 fn main() {
-    const app = test_app(events: [Do.Focus("#menu"), Do.Key("{key}")])
+    const app = test_app(events: [Do.Focus(target: "#menu"), Do.Key(key: "{key}")])
     while app.wait() {
         app.show(a(id: "menu", href: "/menu", children: [text("Menu")]))
     }

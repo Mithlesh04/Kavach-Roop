@@ -16,7 +16,7 @@
 // expect output: Next
 
 use roop
-use roop.{div, p, img, button, text, sheet, use_state, test_app, Do}
+use roop.{div, p, img, button, text, sheet, use_state, test_app, Do, App}
 use std.image
 
 type Photo {
@@ -54,15 +54,17 @@ fn gallery() -> roop.Node {
 
 fn main() {
     const app = test_app(title: "Gallery", styles: [gallery_styles], events: [
-        Do.Click("#prev"),
-        Do.Click("#next"),
-        Do.Click("#next"),
-        Do.Click("#next"),
+        Do.Click(target: "#prev"),
+        Do.Click(target: "#next"),
+        Do.Click(target: "#next"),
+        Do.Click(target: "#next"),
     ])
-    while app.wait() {
-        app.show(gallery(key: "root"))
-        if app.renders() == 2 or app.renders() == 5 {
-            print(app.text())
+    provide App = app {
+        while app.wait() {
+            app.show(gallery(key: "root"))
+            if app.renders() == 2 or app.renders() == 5 {
+                print(app.text())
+            }
         }
     }
 }

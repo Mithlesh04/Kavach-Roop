@@ -11,7 +11,7 @@
 // expect output: rgb(238, 238, 238)
 
 use roop
-use roop.{div, h1, button, text, sheet, use_state, test_app, Do}
+use roop.{div, h1, button, text, sheet, use_state, test_app, Do, App}
 
 type Theme {
     dark: Bool
@@ -39,9 +39,11 @@ fn app_root() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Mail", styles: [theme_styles], events: [Do.Click("#toggle")])
-    while app.wait() {
-        app.show(app_root(key: "root"))
-        print(app.style("#title", "color"))
+    const app = test_app(title: "Mail", styles: [theme_styles], events: [Do.Click(target: "#toggle")])
+    provide App = app {
+        while app.wait() {
+            app.show(app_root(key: "root"))
+            print(app.style("#title", "color"))
+        }
     }
 }

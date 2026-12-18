@@ -10,7 +10,7 @@
 // expect output:   checkbox "I agree" focused checked
 
 use roop
-use roop.{input, InputKind, test_app, use_state, Do}
+use roop.{input, InputKind, test_app, use_state, Do, App}
 
 fn terms() -> roop.Node {
     const agreed = use_state(false)
@@ -18,9 +18,11 @@ fn terms() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#agree")])
-    while app.wait() {
-        app.show(terms(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#agree")])
+    provide App = app {
+        while app.wait() {
+            app.show(terms(key: "root"))
+        }
     }
     print(app.a11y())
 }

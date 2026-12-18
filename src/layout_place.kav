@@ -1,0 +1,203 @@
+// Boxes out of the flow, `position: relative`, scrolling, and where every box
+// ends up in the window (API 3.2).
+
+use layout.{Lay, Space, asked, borders, content_widths, frame, is_auto, is_field, lay_box, limited, margins, out_of_flow, put, ratio_of, scrolls}
+use layout_grid
+use layout_inline
+use tree.{El}
+
+/// The corner of `id` in the window, before any scrolling.
+fn corner(l: Lay, id: Int) -> (Float, Float) {
+    let x = 0.0
+    let y = 0.0
+    let at = id
+    while at > 0 {
+        const el = l.els[at]
+        if el.tag != "#text" and el.display != "contents" {
+            x += el.x
+            y += el.y
+        }
+        at = el.rel
+    }
+    (x, y)
+}
+
+/// The element a placed box is measured from: the nearest placed ancestor, or
+/// the window.
+fn holder(l: Lay, id: Int) -> Int {
+    if l.els[id].css.word("position") == "fixed" { return 0 }
+    let up = l.els[id].parent
+    while up > 0 and l.els[up].css.word("position") == "static" and l.els[up].css.word("transform") == "none" { up = l.els[up].parent }
+    up
+}
+
+/// Moves `relative` boxes, and lays out `absolute` and `fixed` ones.
+pub fn lay_placed(inout l: Lay) {
+    for id in 1..l.els.len() {
+        const el = l.els[id]
+        if el.tag == "#text" { continue }
+        if el.laid and el.css.word("position") == "relative" { nudge(l, id) }
+        if out_of_flow(el.css) and el.display != "none" and shown(l, id) { lay_absolute(l, id) }
+    }
+}
+
+fn shown(l: Lay, id: Int) -> Bool {
+    const up = l.els[id].parent
+    up == 0 or l.els[up].laid or l.els[up].display == "contents" or l.els[up].display == "inline"
+}
+
+fn nudge(inout l: Lay, id: Int) {
+    const c = l.els[id].css
+    const (w, h) = inner_of(l, l.els[id].parent)
+    const left = c.px("left", w)
+    const right = c.px("right", w)
+    const top = c.px("top", h)
+    const bottom = c.px("bottom", h)
+    const rtl = l.els[l.els[id].parent].css.word("direction") == "rtl"
+    const dx = if rtl { if let r = right { -r } else { left ?? 0.0 } } else { left ?? -(right ?? 0.0) }
+    const dy = top ?? -(bottom ?? 0.0)
+    if l.els[id].display == "inline" and not is_field(l.els[id]) { move_inline(l, id, dx, dy) } else {
+        l.els[id].x += dx
+        l.els[id].y += dy
+    }
+}
+
+/// Moves an inline's boxes, and those of everything in it.
+fn move_inline(inout l: Lay, id: Int, dx: Float, dy: Float) {
+    const rel = l.els[id].rel
+    l.els[id].frags = l.els[id].frags.map(q => q with { x: q.x + dx, y: q.y + dy })
+    l.els[id].x += dx
+    l.els[id].y += dy
+    for k in l.els[id].kids {
+        if l.els[k].rel == rel and l.els[k].laid {
+            if l.els[k].frags.is_empty() {
+                l.els[k].x += dx
+                l.els[k].y += dy
+            } else {
+                move_inline(l, k, dx, dy)
+            }
+        }
+    }
+}
+
+fn inner_of(l: Lay, id: Int) -> (Float, Float) {
+    let at = id
+    while at > 0 and (l.els[at].display == "inline" or l.els[at].display == "contents") { at = l.els[at].parent }
+    const el = l.els[at]
+    const f = frame(el.css, el.w)
+    (el.w - f.across(), el.h - f.down())
+}
+
+fn lay_absolute(inout l: Lay, id: Int) {
+    const c = l.els[id].css
+    const by = holder(l, id)
+    const b = borders(l.els[by].css)
+    let (x0, y0, w, h) = (b.left, b.top, l.els[by].w - b.across(), l.els[by].h - b.down())
+    if ["grid", "inline-grid"].contains(l.els[by].display) {
+        if let (gx, gy, gw, gh) = layout_grid.area_for(l, by, id) { (x0, y0, w, h) = (gx, gy, gw, gh) }
+    }
+    const m = margins(c, w)
+    const f = frame(c, w)
+    const left = c.px("left", w)
+    const right = c.px("right", w)
+    const top = c.px("top", h)
+    const bottom = c.px("bottom", h)
+    // Where it would have been in the flow.
+    const (hx, hy) = corner(l, by)
+    const (sx, sy) = corner(l, l.els[id].rel)
+    const flow_x = sx + l.els[id].x - hx - x0
+    const flow_y = sy + l.els[id].y - hy - y0
+    const avail = (w - (left ?? 0.0) - (right ?? 0.0) - m.across()).max(0.0)
+    const ratio = ratio_of(c)
+    let wide = 0.0
+    if let n = asked(l, id, "width", w, f.across(), avail) { wide = n } else if is_field(l.els[id]) {
+        wide = layout_inline.field_size(l.els[id]).0 + f.across()
+    } else if left != none and right != none and not (ratio != none and not is_auto(c, "height")) { wide = avail } else if ratio != none and (not is_auto(c, "height") or (top != none and bottom != none)) {
+        const tall = asked(l, id, "height", h, f.down(), 0.0) ?? (h - (top ?? 0.0) - (bottom ?? 0.0) - m.down())
+        wide = tall * (ratio ?? 1.0)
+    } else {
+        const (low, high) = content_widths(l, id)
+        const reach = if left == none and right == none { (w - flow_x - m.across()).max(0.0) } else { avail }
+        wide = high.min(low.max(reach))
+    }
+    wide = limited(l, id, "width", wide, w, f.across(), avail)
+    let tall = asked(l, id, "height", h, f.down(), 0.0)
+    if tall == none and top != none and bottom != none and ratio == none { tall = (h - (top ?? 0.0) - (bottom ?? 0.0) - m.down()).max(0.0) }
+    if let n = tall { tall = limited(l, id, "height", n, h, f.down(), 0.0) }
+    const _ = lay_box(l, id, Space(w: w, h: h, fixed_w: wide, fixed_h: tall))
+    const high = l.els[id].h
+    let x = flow_x + m.left
+    let y = flow_y + m.top
+    const rtl = l.els[l.els[id].parent].css.word("direction") == "rtl"
+    if left != none or right != none {
+        const spare = w - (left ?? 0.0) - (right ?? 0.0) - wide - m.across()
+        if left != none and right != none {
+            const a = is_auto(c, "margin-left")
+            const z = is_auto(c, "margin-right")
+            x = (left ?? 0.0) + m.left
+            if a and z { x += spare.max(0.0) / 2.0 } else if a { x += spare } else if rtl and not z { x += spare }
+        } else if let n = left { x = n + m.left } else { x = w - (right ?? 0.0) - m.right - wide }
+    }
+    if top != none or bottom != none {
+        const spare = h - (top ?? 0.0) - (bottom ?? 0.0) - high - m.down()
+        if top != none and bottom != none {
+            const a = is_auto(c, "margin-top")
+            const z = is_auto(c, "margin-bottom")
+            y = (top ?? 0.0) + m.top
+            if a and z { y += spare / 2.0 } else if a { y += spare }
+        } else if let n = top { y = n + m.top } else { y = h - (bottom ?? 0.0) - m.bottom - high }
+    }
+    put(l, id, by, x0 + x, y0 + y)
+}
+
+/// Every box's corner in the window, `scrolled` telling how far each
+/// scroller has moved, by key.
+pub fn corners(els: [El], scrolled: {String: (Float, Float)}) -> [(Float, Float)] {
+    let out: [(Float, Float)] = []
+    for el in els {
+        if el.id == 0 {
+            out.push((0.0, 0.0))
+            continue
+        }
+        // `rel` may be a later element only for boxes never laid out.
+        let (x, y) = if el.rel < out.len() { out[el.rel] } else { (0.0, 0.0) }
+        const fixed = el.css.word("position") == "fixed"
+        if let (dx, dy) = scrolled[els[el.rel].key] {
+            if not fixed {
+                x -= dx
+                y -= dy
+            }
+        }
+        if el.frags.is_empty() {
+            x += el.x
+            y += el.y
+        }
+        if el.css.word("position") == "sticky" and el.tag != "#text" { (x, y) = stuck(els, out, el, x, y, scrolled) }
+        out.push((x, y))
+    }
+    out
+}
+
+/// A sticky box kept inside its scroller, as far as its parent lets it.
+fn stuck(els: [El], done: [(Float, Float)], el: El, x: Float, y: Float, scrolled: {String: (Float, Float)}) -> (Float, Float) {
+    let up = el.parent
+    while up > 0 and not scrolls(els[up].css) { up = els[up].parent }
+    const s = els[up]
+    const c = el.css
+    const b = borders(s.css)
+    const (sx, sy) = if up == 0 { (0.0, 0.0) } else { done[up] }
+    const _ = scrolled
+    let nx = x
+    let ny = y
+    if let n = c.px("top", s.h) { ny = ny.max(sy + b.top + n) }
+    if let n = c.px("bottom", s.h) { if c.px("top", s.h) == none { ny = ny.min(sy + s.h - b.bottom - n - el.h) } }
+    if let n = c.px("left", s.w) { nx = nx.max(sx + b.left + n) }
+    if let n = c.px("right", s.w) { if c.px("left", s.w) == none { nx = nx.min(sx + s.w - b.right - n - el.w) } }
+    const p = els[el.parent]
+    const (px, py) = done[el.parent]
+    const pad = frame(p.css, p.w)
+    const m = margins(c, p.w)
+    if ny != y { ny = ny.clamp(y.min(py + pad.top + m.top), (py + p.h - pad.bottom - m.bottom - el.h).max(y.min(py + pad.top + m.top))) }
+    if nx != x { nx = nx.clamp(x.min(px + pad.left + m.left), (px + p.w - pad.right - m.right - el.w).max(x.min(px + pad.left + m.left))) }
+    (nx, ny)
+}

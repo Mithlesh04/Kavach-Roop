@@ -12,7 +12,7 @@
 // expect output: done
 
 use roop
-use roop.{p, text, test_app, use_task, Load}
+use roop.{p, text, test_app, use_task, Load, App}
 
 type RateError = Unknown(code: String)
 
@@ -38,9 +38,11 @@ fn rate_line(currency: String) -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(rate_line("", key: "root"))
-        print(app.text())
+    provide App = app {
+        while app.wait() {
+            app.show(rate_line("", key: "root"))
+            print(app.text())
+        }
     }
     print("done")
 }

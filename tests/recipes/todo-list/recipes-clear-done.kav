@@ -12,7 +12,7 @@
 // expect output: 1 left
 
 use roop
-use roop.{InputKind, div, ul, li, span, input, button, p, text, sheet, use_state, test_app, Do}
+use roop.{InputKind, div, ul, li, span, input, button, p, text, sheet, use_state, test_app, Do, App}
 
 type Todo {
     id: Int
@@ -45,9 +45,11 @@ fn todo_app() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Todos", styles: [todo_styles], events: [Do.Click("#done-1"), Do.Click("#done-3"), Do.Click("#clear")])
-    while app.wait() {
-        app.show(todo_app(key: "root"))
+    const app = test_app(title: "Todos", styles: [todo_styles], events: [Do.Click(target: "#done-1"), Do.Click(target: "#done-3"), Do.Click(target: "#clear")])
+    provide App = app {
+        while app.wait() {
+            app.show(todo_app(key: "root"))
+        }
     }
     print(app.text())
 }

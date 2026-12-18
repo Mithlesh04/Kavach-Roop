@@ -8,7 +8,7 @@ source = "ai"
 uses = "roop.input, roop.handler.on_input, roop.use_state, roop.State.set, roop.Do.Type, roop.Do.Compose, roop.Do.Commit, roop.Do.CancelCompose, roop.Do.Shortcut, roop.App.a11y"
 template = '''
 use roop
-use roop.{input, test_app, use_state, Do}
+use roop.{input, test_app, use_state, Do, App}
 
 fn note_field() -> roop.Node {
     const draft = use_state("")
@@ -19,9 +19,11 @@ fn note_field() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Type("#note", "tea"), {script}])
-    while app.wait() {
-        app.show(note_field(key: "root"))
+    const app = test_app(events: [Do.Type(target: "#note", text: "tea"), {script}])
+    provide App = app {
+        while app.wait() {
+            app.show(note_field(key: "root"))
+        }
     }
     print(app.a11y())
 }
@@ -29,10 +31,10 @@ fn main() {
 expect_output = ["input t", "input te", "input tea", "{out}window \"Test\"", "  textbox \"Note\" focused value=\"{value}\""]
 columns = ["name", "script", "out", "value", "about"]
 rows = [
-  ["commit-japanese",   'Do.Compose("#note", "かな"), Do.Commit',                              "input teaかな\n",                "teaかな",   "a committed Japanese composition calls on_input once, with the whole new text."],
-  ["commit-devanagari", 'Do.Compose("#note", "नमस्ते"), Do.Commit',                            "input teaनमस्ते\n",              "teaनमस्ते", "a committed Devanagari composition calls on_input once."],
-  ["cancel",            'Do.Compose("#note", "かな"), Do.CancelCompose',                       "",                               "tea",       "a cancelled composition never calls on_input, and the field shows what it had before."],
-  ["two-commits",       'Do.Compose("#note", "に"), Do.Commit, Do.Compose("#note", "ほん"), Do.Commit', "input teaに\ninput teaにほん\n", "teaにほん", "each commit calls on_input once."],
-  ["commit-then-type",  'Do.Compose("#note", "茶"), Do.Commit, Do.Key("!")',                   "input tea茶\ninput tea茶!\n",    "tea茶!",    "typing after a commit goes on at the caret after the committed text."],
-  ["over-selection",    'Do.Shortcut("Ctrl+A"), Do.Compose("#note", "茶"), Do.Commit',         "input 茶\n",                     "茶",        "a composition over a select-all replaces the text when committed."],
+  ["commit-japanese",   'Do.Compose(target: "#note", text: "かな"), Do.Commit',                              "input teaかな\n",                "teaかな",   "a committed Japanese composition calls on_input once, with the whole new text."],
+  ["commit-devanagari", 'Do.Compose(target: "#note", text: "नमस्ते"), Do.Commit',                            "input teaनमस्ते\n",              "teaनमस्ते", "a committed Devanagari composition calls on_input once."],
+  ["cancel",            'Do.Compose(target: "#note", text: "かな"), Do.CancelCompose',                       "",                               "tea",       "a cancelled composition never calls on_input, and the field shows what it had before."],
+  ["two-commits",       'Do.Compose(target: "#note", text: "に"), Do.Commit, Do.Compose(target: "#note", text: "ほん"), Do.Commit', "input teaに\ninput teaにほん\n", "teaにほん", "each commit calls on_input once."],
+  ["commit-then-type",  'Do.Compose(target: "#note", text: "茶"), Do.Commit, Do.Key(key: "!")',                   "input tea茶\ninput tea茶!\n",    "tea茶!",    "typing after a commit goes on at the caret after the committed text."],
+  ["over-selection",    'Do.Shortcut(keys: "Ctrl+A"), Do.Compose(target: "#note", text: "茶"), Do.Commit',         "input 茶\n",                     "茶",        "a composition over a select-all replaces the text when committed."],
 ]

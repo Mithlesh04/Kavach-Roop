@@ -10,7 +10,7 @@
 // expect output: 3
 // expect output: 1
 
-use roop.{div, button, text, sheet, test_app, use_state, Do, Node}
+use roop.{div, button, text, sheet, test_app, use_state, Do, Node, App}
 
 const page_styles = sheet".card { padding: 8px }"
 
@@ -22,9 +22,11 @@ fn likes() -> Node {
 }
 
 fn main() {
-    const app = test_app(styles: [page_styles], events: [Do.Click("#like"), Do.Click("#like")])
-    while app.wait() {
-        app.show(likes(key: "root"))
+    const app = test_app(styles: [page_styles], events: [Do.Click(target: "#like"), Do.Click(target: "#like")])
+    provide App = app {
+        while app.wait() {
+            app.show(likes(key: "root"))
+        }
     }
     print(app.renders())
     print(app.warnings().len())

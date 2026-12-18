@@ -8,7 +8,7 @@ since = "0.1.0"
 source = "ai"
 template = '''
 use roop
-use roop.{p, text, test_app, use_memo}
+use roop.{p, text, test_app, use_memo, App}
 {top}
 fn summary(names: [String]) -> roop.Node {
     const result = use_memo(names, {compute})
@@ -18,8 +18,10 @@ fn summary(names: [String]) -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(summary(["tea", "milk", "rice"], key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(summary(["tea", "milk", "rice"], key: "root"))
+        }
     }
 }
 '''

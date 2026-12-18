@@ -10,7 +10,7 @@
 // expect output:
 // expect output: panel 1 save 1
 
-use roop.{div, button, p, text, css, use_state, test_app, Do, Node}
+use roop.{div, button, p, text, css, use_state, test_app, Do, Node, App}
 
 fn panel() -> Node {
     const panel_clicks = use_state(0)
@@ -22,9 +22,11 @@ fn panel() -> Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#save")])
-    while app.wait() {
-        app.show(panel(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#save")])
+    provide App = app {
+        while app.wait() {
+            app.show(panel(key: "root"))
+        }
     }
     print(app.text())
 }

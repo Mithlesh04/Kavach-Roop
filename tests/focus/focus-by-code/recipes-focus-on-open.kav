@@ -9,7 +9,7 @@
 // expect output: body > div > input#search
 
 use roop
-use roop.{div, h1, input, InputKind, text, test_app, use_effect}
+use roop.{div, h1, input, InputKind, text, test_app, use_effect, App}
 
 fn search_page() -> roop.Node {
     use_effect(0, _ => {
@@ -23,8 +23,10 @@ fn search_page() -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(search_page(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(search_page(key: "root"))
+        }
     }
     print(app.focused())
 }

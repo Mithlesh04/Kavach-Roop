@@ -26,7 +26,7 @@ fn close_on_escape(k: roop.KeyPress) -> roop.Handled {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#save"), Do.Key("Escape")])
+    const app = test_app(events: [Do.Click(target: "#save"), Do.Key(key: "Escape")])
     while app.wait() {
         app.show(div(on_key: close_on_escape, children: [
             button(id: "save", on_click: save_draft, children: [text("Save")]),

@@ -1,0 +1,380 @@
+// Flex containers, by the steps of CSS Flexible Box Layout, section 9.
+
+use css_compute.{Computed, to_px}
+use css_value.{parts_of, word_of}
+use layout.{Edges, Lay, Space, asked, box_kids, frame, is_auto, lay_box, limited, margins, out_of_flow, outer_widths, put, ratio_of, scrolls}
+use layout.content_widths as box_widths
+use layout_inline
+
+/// A flex item: a box, or a run of text with no box of its own.
+type Item {
+    id: Int
+    bare: Bool                       // a text standing alone
+    m: Edges                         // its margins
+    grow: Float = 0.0
+    shrink: Float = 1.0
+    base: Float = 0.0                // its flex base size, a border box
+    low: Float = 0.0                 // its limits along the main axis
+    high: Float = 1e30
+    main: Float = 0.0
+    cross: Float = 0.0
+    frozen: Bool = false
+    up: Float = 0.0                  // its baseline below its top margin edge
+}
+
+type Row {
+    items: [Item]
+    cross: Float = 0.0
+    up: Float = 0.0
+}
+
+fn is_row(c: Computed) -> Bool { c.word("flex-direction").starts_with("row") }
+
+fn items_of(l: Lay, id: Int) -> [Int] {
+    const kids = box_kids(l, id).filter(k => not out_of_flow(l.els[k].css) and not (l.els[k].tag == "#text" and layout_inline.is_blank(l, k)))
+    kids.sort_by(k => if l.els[k].tag == "#text" { 0.0 } else { l.els[k].css.number("order") })
+}
+
+/// The content widths of a flex container, its own padding left out.
+pub fn flex_widths(inout l: Lay, id: Int) -> (Float, Float) {
+    const c = l.els[id].css
+    const row = is_row(c)
+    const gap = c.px("column-gap", 0.0) ?? 0.0
+    let low = 0.0
+    let high = 0.0
+    const kids = items_of(l, id)
+    for k in kids {
+        const (a, b) = if l.els[k].tag == "#text" { layout_inline.widths(l, id, [k]) } else { outer_widths(l, k) }
+        if row {
+            low = if c.word("flex-wrap") == "nowrap" { low + a } else { low.max(a) }
+            high += b
+        } else {
+            low = low.max(a)
+            high = high.max(b)
+        }
+    }
+    if row and kids.len() > 1 {
+        const gaps = gap * Float(kids.len() - 1)
+        high += gaps
+        if c.word("flex-wrap") == "nowrap" { low += gaps }
+    }
+    (low, high.max(low))
+}
+
+/// How an item sits across its line: `align-self`, or its parent's
+/// `align-items`.
+pub fn align_of(c: Computed, up: Computed) -> String {
+    const own = keyword(c, "align-self")
+    const word = if own == "auto" { keyword(up, "align-items") } else { own }
+    if word == "normal" { "stretch" } else { word }
+}
+
+/// An alignment's keyword, without `safe` or `unsafe`.
+pub fn keyword(c: Computed, name: String) -> String {
+    const parts = parts_of(c.get(name))
+    const w = word_of(parts[#1])
+    if w == "last baseline" { "end" } else { w }
+}
+
+/// Lays out one item with its border box `w` wide, and `h` tall when given.
+/// Gives its border-box height.
+fn lay_item(inout l: Lay, id: Int, it: Item, w: Float, h: Float?, space: Space) -> Float {
+    if it.bare { return layout_inline.lay_lines(l, id, [it.id], w, 0.0, 0.0) }
+    const _ = lay_box(l, it.id, Space(w: space.w, h: space.h, fixed_w: w, fixed_h: h))
+    l.els[it.id].h
+}
+
+/// Lays out a flex container's items. Gives the content's height.
+pub fn lay_flex(inout l: Lay, id: Int, w: Float, h: Float?, f: Edges) -> Float {
+    const c = l.els[id].css
+    const row = is_row(c)
+    const rtl = c.word("direction") == "rtl"
+    const back = c.word("flex-direction").ends_with("reverse")
+    const wrap = c.word("flex-wrap")
+    const main_gap = c.px(if row { "column-gap" } else { "row-gap" }, if row { w } else { h ?? 0.0 }) ?? 0.0
+    const cross_gap = c.px(if row { "row-gap" } else { "column-gap" }, if row { h ?? 0.0 } else { w }) ?? 0.0
+    const space = Space(w: w, h: h)
+    const room: Float? = if row { w } else { h }
+    let items: [Item] = []
+    for k in items_of(l, id) { items.push(measure(l, id, k, row, space)) }
+    // Lines.
+    let rows: [Row] = []
+    let now: [Item] = []
+    let used = 0.0
+    for it in items {
+        const size = it.base.max(it.low).min(it.high.max(it.low)) + along(it.m, row)
+        if wrap != "nowrap" and not now.is_empty() and used + main_gap + size > (room ?? 1e30) + 0.001 {
+            rows.push(Row(items: now))
+            now = []
+            used = 0.0
+        }
+        used += size + (if now.is_empty() { 0.0 } else { main_gap })
+        now.push(it)
+    }
+    if not now.is_empty() { rows.push(Row(items: now)) }
+    // Sizes along the main axis.
+    let widest = 0.0
+    for r in rows { widest = widest.max(line_size(r.items, row, main_gap)) }
+    let main_room = room ?? widest
+    if not row and h == none {
+        const extra = f.down()
+        main_room = limited(l, id, "height", widest + extra, none, extra, 0.0) - extra
+    }
+    for i in 0..rows.len() { rows[i].items = flexed(rows[i].items, main_room - main_gap * Float(rows[i].items.len() - 1), row) }
+    // Sizes across.
+    const cross_room: Float? = if row { h } else { w }
+    for i in 0..rows.len() {
+        let above = 0.0
+        let below = 0.0
+        let tall = 0.0
+        for j in 0..rows[i].items.len() {
+            let it = rows[i].items[j]
+            if row {
+                it.cross = lay_item(l, id, it, it.main, none, space)
+                const base = if it.bare { 0.8 * c.size } else { l.els[it.id].first_base ?? it.cross }
+                it.up = it.m.top + base
+                if not it.bare and align_of(l.els[it.id].css, c) == "baseline" {
+                    above = above.max(it.up)
+                    below = below.max(it.cross + it.m.down() - it.up)
+                }
+            } else {
+                it.cross = cross_width(l, id, it, w, rows.len() == 1 and wrap == "nowrap")
+                const _ = lay_item(l, id, it, it.cross, it.main, space)
+            }
+            tall = tall.max(it.cross + across(it.m, row))
+            rows[i].items[j] = it
+        }
+        rows[i].cross = tall.max(above + below)
+        rows[i].up = above
+    }
+    if wrap == "nowrap" and rows.len() == 1 {
+        if let n = cross_room { rows[0].cross = n } else {
+            const extra = f.down()
+            rows[0].cross = limited(l, id, "height", rows[0].cross + extra, none, extra, 0.0) - extra
+        }
+    }
+    let total = rows.sum(.cross) + cross_gap * Float((rows.len() - 1).max(0))
+    let start = 0.0
+    let between = cross_gap
+    if let n = cross_room {
+        const spare = n - total
+        const how = if wrap == "nowrap" { "stretch" } else { keyword(c, "align-content") }
+        if (how == "normal" or how == "stretch") and spare > 0.0 and not rows.is_empty() {
+            for i in 0..rows.len() { rows[i].cross += if wrap == "nowrap" { 0.0 } else { spare / Float(rows.len()) } }
+        } else {
+            const (a, b) = spread(how, spare, rows.len())
+            start = a
+            between += b
+        }
+    }
+    // Places.
+    const flip_main = if row { back != rtl } else { back }
+    const flip_cross = (wrap == "wrap-reverse") != (not row and rtl)
+    const cross_all = cross_room ?? total
+    let at = start
+    for r in rows {
+        place_row(l, id, r, f, Frame(row: row, main: main_room, cross: cross_all, at: at, gap: main_gap, flip_main: flip_main, flip_cross: flip_cross), space)
+        at += r.cross + between
+    }
+    for k in box_kids(l, id).filter(k => out_of_flow(l.els[k].css)) { put(l, k, id, f.left, f.top) }
+    if let k = items.first() {
+        if not k.bare {
+            if let b = l.els[k.id].first_base { l.els[id].first_base = l.els[k.id].y + b }
+            l.els[id].last_base = l.els[id].first_base ?? l.els[k.id].y + l.els[k.id].h
+        }
+    }
+    if row { total } else { main_room.min(widest).max(if h == none { main_room } else { widest }) }
+}
+
+type Frame {
+    row: Bool
+    main: Float
+    cross: Float
+    at: Float
+    gap: Float
+    flip_main: Bool
+    flip_cross: Bool
+}
+
+fn along(m: Edges, row: Bool) -> Float { if row { m.across() } else { m.down() } }
+fn across(m: Edges, row: Bool) -> Float { if row { m.down() } else { m.across() } }
+
+fn line_size(items: [Item], row: Bool, gap: Float) -> Float {
+    items.sum(it => it.base.min(it.high).max(it.low) + along(it.m, row)) + gap * Float((items.len() - 1).max(0))
+}
+
+/// An item's base size and limits along the main axis.
+fn measure(inout l: Lay, id: Int, k: Int, row: Bool, space: Space) -> Item {
+    const el = l.els[k]
+    if el.tag == "#text" {
+        const (low, high) = layout_inline.widths(l, id, [k])
+        if row { return Item(id: k, bare: true, m: Edges(), base: high, low: low) }
+        const tall = layout_inline.lay_lines(l, id, [k], space.w, 0.0, 0.0)
+        return Item(id: k, bare: true, m: Edges(), base: tall, low: tall)
+    }
+    const c = el.css
+    const fr = frame(c, space.w)
+    const extra = if row { fr.across() } else { fr.down() }
+    const m = margins(c, space.w)
+    const axis = if row { "width" } else { "height" }
+    const base_of: Float? = if row { space.w } else { space.h }
+    const avail = space.w - m.across()
+    const own = asked(l, k, axis, base_of, extra, avail)
+    const basis = word_of(c.get("flex-basis"))
+    let base: Float? = none
+    if basis == "auto" { base = own } else if basis == "" {
+        if let n = to_px(c.get("flex-basis"), base_of) { base = if c.word("box-sizing") == "border-box" { n.max(extra) } else { n + extra } }
+    }
+    if base == none {
+        if let r = ratio_of(c) {
+            const other = asked(l, k, if row { "height" } else { "width" }, if row { space.h } else { space.w }, if row { fr.down() } else { fr.across() }, avail)
+            if let o = other { base = if row { o * r } else { o / r } }
+        }
+    }
+    let content = 0.0
+    const needs = base == none or (word_of(c.get(`min-{axis}`)) == "auto" and not scrolls(c))
+    let least = 0.0
+    if needs {
+        if row {
+            const (low, high) = box_widths(l, k)
+            content = high
+            least = low
+        } else {
+            const wide = cross_width(l, id, Item(id: k, bare: false, m: m), space.w, true)
+            const _ = lay_box(l, k, Space(w: space.w, fixed_w: wide))
+            content = l.els[k].inner_h + extra
+            if not ["flex", "grid"].contains(el.display) or own == none { content = content.max(extra) }
+            least = content
+        }
+    }
+    const high = asked(l, k, `max-{axis}`, base_of, extra, avail) ?? 1e30
+    let low = extra
+    if let n = asked(l, k, `min-{axis}`, base_of, extra, avail) { low = n } else if not scrolls(c) {
+        low = least.min(high)
+        if let n = own { low = low.min(n) }
+    }
+    Item(id: k, bare: false, m: m, grow: c.number("flex-grow"), shrink: c.number("flex-shrink"), base: base ?? content, low: low.max(extra), high: high)
+}
+
+/// The width of a column's item.
+fn cross_width(inout l: Lay, id: Int, it: Item, w: Float, _alone: Bool) -> Float {
+    if it.bare { return w }
+    const c = l.els[it.id].css
+    const extra = frame(c, w).across()
+    const avail = (w - it.m.across()).max(0.0)
+    let wide = 0.0
+    if let n = asked(l, it.id, "width", w, extra, avail) { wide = n } else {
+        const auto = is_auto(c, "margin-left") or is_auto(c, "margin-right")
+        const (low, high) = box_widths(l, it.id)
+        wide = if align_of(c, l.els[id].css) == "stretch" and not auto { avail } else { high.min(low.max(avail)) }
+    }
+    limited(l, it.id, "width", wide, w, extra, avail)
+}
+
+/// Section 9.7: growing into the room left, or shrinking into what there is.
+fn flexed(given: [Item], room: Float, row: Bool) -> [Item] {
+    let items = given
+    const hypothetical = (it: Item) => it.base.min(it.high).max(it.low)
+    const grows = items.sum(it => hypothetical(it) + along(it.m, row)) < room
+    for i in 0..items.len() {
+        const it = items[i]
+        const factor = if grows { it.grow } else { it.shrink }
+        items[i].main = hypothetical(it)
+        items[i].frozen = factor == 0.0 or (if grows { it.base > hypothetical(it) } else { it.base < hypothetical(it) })
+    }
+    const unused = (all: [Item]) => room - all.sum(it => (if it.frozen { it.main } else { it.base }) + along(it.m, row))
+    const first = unused(items)
+    while items.any(it => not it.frozen) {
+        let left = unused(items)
+        const factors = items.filter(it => not it.frozen).sum(it => if grows { it.grow } else { it.shrink })
+        if factors < 1.0 and (first * factors).abs() < left.abs() { left = first * factors }
+        const weights = items.filter(it => not it.frozen).sum(it => it.shrink * it.base)
+        let over = 0.0
+        let targets: [Float] = []
+        for it in items {
+            let size = it.main
+            if not it.frozen {
+                size = it.base
+                if left != 0.0 {
+                    if grows { size += left * it.grow / factors } else if weights > 0.0 { size += left * it.shrink * it.base / weights }
+                }
+                over += size.min(it.high).max(it.low) - size
+            }
+            targets.push(size)
+        }
+        for i in 0..items.len() {
+            if items[i].frozen { continue }
+            const held = targets[i].min(items[i].high).max(items[i].low)
+            items[i].main = held
+            items[i].frozen = over.abs() < 0.0001 or (over > 0.0 and held > targets[i]) or (over < 0.0 and held < targets[i])
+        }
+    }
+    items
+}
+
+/// The space before the first and the extra between, for `spare` room.
+pub fn spread(how: String, spare: Float, count: Int) -> (Float, Float) {
+    const n = Float(count)
+    match how {
+        "center" => (spare / 2.0, 0.0),
+        "end" => (spare, 0.0),
+        "flex-end" => (spare, 0.0),
+        "right" => (spare, 0.0),
+        "space-between" => if spare > 0.0 and count > 1 { (0.0, spare / (n - 1.0)) } else { (0.0, 0.0) },
+        "space-around" => if spare > 0.0 and count > 0 { (spare / n / 2.0, spare / n) } else { (0.0, 0.0) },
+        "space-evenly" => if spare > 0.0 { (spare / (n + 1.0), spare / (n + 1.0)) } else { (0.0, 0.0) },
+        _ => (0.0, 0.0),
+    }
+}
+
+fn place_row(inout l: Lay, id: Int, r: Row, f: Edges, q: Frame, space: Space) {
+    const c = l.els[id].css
+    const used = r.items.sum(it => it.main + along(it.m, q.row)) + q.gap * Float((r.items.len() - 1).max(0))
+    const spare = q.main - used
+    const sides = if q.row { ("margin-left", "margin-right") } else { ("margin-top", "margin-bottom") }
+    const ends = if q.row { ("margin-top", "margin-bottom") } else { ("margin-left", "margin-right") }
+    const css_of = (it: Item) => l.els[it.id].css
+    const autos = r.items.filter(it => not it.bare).sum(it => (if is_auto(css_of(it), sides.0) { 1.0 } else { 0.0 }) + (if is_auto(css_of(it), sides.1) { 1.0 } else { 0.0 }))
+    const share = if autos > 0.0 { spare.max(0.0) / autos } else { 0.0 }
+    let how = keyword(c, "justify-content")
+    // `start`, `end`, `left` and `right` don't turn with the direction.
+    if q.flip_main {
+        const turned = c.word("flex-direction").ends_with("reverse")
+        if how == "left" or (how == "start" and turned) { how = "flex-end" } else if how == "right" or (how == "end" and turned) { how = "flex-start" }
+    }
+    const (before, more) = if autos > 0.0 { (0.0, 0.0) } else { spread(how, spare, r.items.len()) }
+    let x = before
+    for it in r.items {
+        const ic = if it.bare { c } else { l.els[it.id].css }
+        const auto_a = not it.bare and is_auto(ic, sides.0)
+        const auto_b = not it.bare and is_auto(ic, sides.1)
+        const first = if q.flip_main { auto_b } else { auto_a }
+        const lead = (if q.row { if q.flip_main { it.m.right } else { it.m.left } } else { if q.flip_main { it.m.bottom } else { it.m.top } }) + (if first { share } else { 0.0 })
+        const total = it.main + along(it.m, q.row) + (if auto_a { share } else { 0.0 }) + (if auto_b { share } else { 0.0 })
+        // Across the line.
+        const align = if it.bare { align_of(c, c) } else { align_of(ic, c) }
+        const start_auto = not it.bare and is_auto(ic, ends.0)
+        const end_auto = not it.bare and is_auto(ic, ends.1)
+        let cross = it.cross
+        const free_axis = if q.row { "height" } else { "width" }
+        if align == "stretch" and not it.bare and not start_auto and not end_auto and is_auto(ic, free_axis) and q.row {
+            const extra = frame(ic, space.w).down()
+            cross = limited(l, it.id, "height", (r.cross - it.m.down()).max(0.0), space.h, extra, 0.0)
+            if cross != it.cross { const _ = lay_item(l, id, it, it.main, cross, space) }
+        }
+        const room = r.cross - cross - across(it.m, q.row)
+        let y = if q.row { it.m.top } else { it.m.left }
+        if start_auto and end_auto { y += room.max(0.0) / 2.0 } else if start_auto { y += room.max(0.0) } else if not end_auto {
+            const far = align == "end" or align == "self-end" or align == "flex-end"
+            const near = align == "start" or align == "self-start" or align == "flex-start" or align == "stretch"
+            const flexes = align.starts_with("flex") or align == "stretch"
+            if align == "center" { y += room / 2.0 } else if align == "baseline" and q.row { y += r.up - it.up } else if far != (q.flip_cross and flexes) and (far or near) { y += room }
+        }
+        const main_at = if q.flip_main { q.main - x - lead - it.main } else { x + lead }
+        const line_at = if q.flip_cross { q.cross - q.at - r.cross } else { q.at }
+        const left = f.left + (if q.row { main_at } else { line_at + y })
+        const top = f.top + (if q.row { line_at + y } else { main_at })
+        if it.bare { const _ = layout_inline.lay_lines(l, id, [it.id], if q.row { it.main } else { cross }, left, top) } else { put(l, it.id, id, left, top) }
+        x += total + q.gap + more
+    }
+}

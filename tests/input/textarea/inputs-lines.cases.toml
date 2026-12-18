@@ -8,7 +8,7 @@ source = "ai"
 uses = "roop.handler.on_input, roop.handler.on_change, roop.use_state, roop.State.set, roop.Do.Type, roop.Do.Key, roop.Do.Blur"
 template = '''
 use roop
-use roop.{textarea, test_app, use_state, Do}
+use roop.{textarea, test_app, use_state, Do, App}
 
 fn bio_field() -> roop.Node {
     const bio = use_state("")
@@ -20,8 +20,10 @@ fn bio_field() -> roop.Node {
 
 fn main() {
     const app = test_app(events: [{script}])
-    while app.wait() {
-        app.show(bio_field(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(bio_field(key: "root"))
+        }
     }
     print("done")
 }
@@ -29,10 +31,10 @@ fn main() {
 expect_output = ["{out}done"]
 columns = ["name", "script", "out", "about"]
 rows = [
-  ["type",          'Do.Type("#bio", "hi")',                                         "input h\ninput hi\n",                        "Typing calls on_input with the whole text."],
-  ["enter-breaks",  'Do.Type("#bio", "a"), Do.Key("Enter"), Do.Key("b")',            "input a\ninput a|\ninput a|b\n",             "Enter puts a line break into the text and calls on_input."],
-  ["enter-no-change", 'Do.Type("#bio", "hi"), Do.Key("Enter")',                      "input h\ninput hi\ninput hi|\n",             "Enter in a textarea is typing, so it never calls on_change."],
-  ["blur",          'Do.Type("#bio", "hi"), Do.Blur',                                "input h\ninput hi\nchange hi\n",             "Losing focus after a change calls on_change."],
-  ["paste-lines",   'Do.Paste("#bio", "one\ntwo")',                                  "input one|two\n",                            "Pasted text keeps its line break."],
-  ["backspace-joins", 'Do.Type("#bio", "a"), Do.Key("Enter"), Do.Key("Backspace")',  "input a\ninput a|\ninput a\n",              "Backspace after a line break removes it."],
+  ["type",          'Do.Type(target: "#bio", text: "hi")',                                         "input h\ninput hi\n",                        "Typing calls on_input with the whole text."],
+  ["enter-breaks",  'Do.Type(target: "#bio", text: "a"), Do.Key(key: "Enter"), Do.Key(key: "b")',            "input a\ninput a|\ninput a|b\n",             "Enter puts a line break into the text and calls on_input."],
+  ["enter-no-change", 'Do.Type(target: "#bio", text: "hi"), Do.Key(key: "Enter")',                      "input h\ninput hi\ninput hi|\n",             "Enter in a textarea is typing, so it never calls on_change."],
+  ["blur",          'Do.Type(target: "#bio", text: "hi"), Do.Blur',                                "input h\ninput hi\nchange hi\n",             "Losing focus after a change calls on_change."],
+  ["paste-lines",   'Do.Paste(target: "#bio", text: "one\ntwo")',                                  "input one|two\n",                            "Pasted text keeps its line break."],
+  ["backspace-joins", 'Do.Type(target: "#bio", text: "a"), Do.Key(key: "Enter"), Do.Key(key: "Backspace")',  "input a\ninput a|\ninput a\n",              "Backspace after a line break removes it."],
 ]

@@ -13,7 +13,7 @@
 use roop.{div, css, test_app, Do}
 
 fn main() {
-    const app = test_app(events: [Do.Scroll("#strip", 120.0, 0.0)])
+    const app = test_app(events: [Do.Scroll(target: "#strip", dx: 120.0, dy: 0.0)])
     while app.wait() {
         app.show(div(id: "strip", style: css"width: 200px; overflow-x: auto", children: [
             div(id: "tiles", style: css"width: 600px; height: 50px"),

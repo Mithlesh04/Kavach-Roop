@@ -7,7 +7,7 @@ since = "0.1.0"
 source = "ai"
 uses = "roop.details, roop.summary, roop.p, roop.text, roop.css, roop.use_state, roop.test_app, roop.Do.Click, roop.Do.Focus, roop.Do.Key, roop.App.text"
 template = '''
-use roop.{details, summary, p, text, css, use_state, test_app, Do, Node}
+use roop.{details, summary, p, text, css, use_state, test_app, Do, Node, App}
 
 fn faq() -> Node {
     const open = use_state({first})
@@ -19,8 +19,10 @@ fn faq() -> Node {
 
 fn main() {
     const app = test_app(events: [{events}])
-    while app.wait() {
-        app.show(faq(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(faq(key: "root"))
+        }
     }
     print(app.text())
 }
@@ -32,11 +34,11 @@ fn main() {
 expect_output = ["{shown}"]
 columns = ["id", "first", "first_word", "handler", "events", "what", "shown"]
 rows = [
-  ["click-opens",      "false", "closed", "now => open.set(now)", 'Do.Click("#question")',                     "a click on its summary",          "Do you deliver?\n\nYes, within 3 km."],
-  ["not-given-back",   "false", "closed", "now => print(now)",    'Do.Click("#question")',                     "a click, when open isn't given back", "true\nDo you deliver?"],
-  ["click-twice",      "false", "closed", "now => open.set(now)", 'Do.Click("#question"), Do.Click("#question")', "two clicks on its summary",     "Do you deliver?"],
-  ["enter",            "false", "closed", "now => open.set(now)", 'Do.Focus("#question"), Do.Key("Enter")',   "Enter on its focused summary",    "Do you deliver?\n\nYes, within 3 km."],
-  ["space",            "false", "closed", "now => open.set(now)", 'Do.Focus("#question"), Do.Key(" ")',       "Space on its focused summary",    "Do you deliver?\n\nYes, within 3 km."],
-  ["open-asks-close",  "true",  "open",   "now => print(now)",    'Do.Click("#question")',                     "a click, when open isn't given back", "false\nDo you deliver?\n\nYes, within 3 km."],
-  ["answer-click",     "true",  "open",   "now => open.set(now)", 'Do.Click("#answer")',                       "a click on the answer, not the summary", "Do you deliver?\n\nYes, within 3 km."],
+  ["click-opens",      "false", "closed", "now => open.set(now)", 'Do.Click(target: "#question")',                     "a click on its summary",          "Do you deliver?\n\nYes, within 3 km."],
+  ["not-given-back",   "false", "closed", "now => print(now)",    'Do.Click(target: "#question")',                     "a click, when open isn't given back", "true\nDo you deliver?"],
+  ["click-twice",      "false", "closed", "now => open.set(now)", 'Do.Click(target: "#question"), Do.Click(target: "#question")', "two clicks on its summary",     "Do you deliver?"],
+  ["enter",            "false", "closed", "now => open.set(now)", 'Do.Focus(target: "#question"), Do.Key(key: "Enter")',   "Enter on its focused summary",    "Do you deliver?\n\nYes, within 3 km."],
+  ["space",            "false", "closed", "now => open.set(now)", 'Do.Focus(target: "#question"), Do.Key(key: " ")',       "Space on its focused summary",    "Do you deliver?\n\nYes, within 3 km."],
+  ["open-asks-close",  "true",  "open",   "now => print(now)",    'Do.Click(target: "#question")',                     "a click, when open isn't given back", "false\nDo you deliver?\n\nYes, within 3 km."],
+  ["answer-click",     "true",  "open",   "now => open.set(now)", 'Do.Click(target: "#answer")',                       "a click on the answer, not the summary", "Do you deliver?\n\nYes, within 3 km."],
 ]

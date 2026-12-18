@@ -16,7 +16,7 @@ fn footer() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Focus("a"), Do.Key("Enter")])
+    const app = test_app(events: [Do.Focus(target: "a"), Do.Key(key: "Enter")])
     while app.wait() {
         app.show(footer())
     }

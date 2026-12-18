@@ -14,7 +14,7 @@
 // expect output: Remove
 
 use roop
-use roop.{div, p, span, button, text, sheet, use_state, test_app, Do}
+use roop.{div, p, span, button, text, sheet, use_state, test_app, Do, App}
 
 const upload_styles = sheet".file { display: flex; gap: 8px }"
 
@@ -46,12 +46,14 @@ fn uploads() -> roop.Node {
 
 fn main() {
     const app = test_app(title: "Upload", styles: [upload_styles], events: [
-        Do.Drop("#drop-zone", [roop.Dropped.File(path: "notes.txt"), roop.Dropped.File(path: "plan.md")]),
-        Do.Drop("#drop-zone", [roop.Dropped.File(path: "photo.png")]),
-        Do.Click("#remove-1"),
+        Do.Drop(target: "#drop-zone", items: [roop.Dropped.File(path: "notes.txt"), roop.Dropped.File(path: "plan.md")]),
+        Do.Drop(target: "#drop-zone", items: [roop.Dropped.File(path: "photo.png")]),
+        Do.Click(target: "#remove-1"),
     ])
-    while app.wait() {
-        app.show(uploads(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(uploads(key: "root"))
+        }
     }
     print(app.text())
 }

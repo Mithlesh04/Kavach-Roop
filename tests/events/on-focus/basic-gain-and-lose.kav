@@ -12,7 +12,7 @@
 use roop.{input, test_app, Do}
 
 fn main() {
-    const app = test_app(events: [Do.Focus("#city"), Do.Blur])
+    const app = test_app(events: [Do.Focus(target: "#city"), Do.Blur])
     while app.wait() {
         app.show(input(id: "city", label: "City", on_focus: gained => print(`focused {gained}`)))
     }

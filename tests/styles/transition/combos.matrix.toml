@@ -19,7 +19,7 @@ const base = sheet"#area { height: 300px } #box { {prop.name}: {prop.from}; tran
 const hovered = sheet"#area:hover #box { {prop.name}: {prop.to} }"
 
 fn main() {
-    const app = test_app(styles: [base, hovered], events: [Do.Hover("#area"), Do.Wait({at})])
+    const app = test_app(styles: [base, hovered], events: [Do.Hover(target: "#area"), Do.Wait(ms: {at})])
     while app.wait() {
         app.show(div(id: "area", children: [div(id: "box", children: [text("ab")])]))
     }

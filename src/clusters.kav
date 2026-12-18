@@ -1,0 +1,35 @@
+// Grapheme clusters: what a person sees as one character (a short form of
+// Unicode's UAX 29, as Kavach's std.text has none).
+
+fn extends(c: Char) -> Bool {
+    (c >= '\u{300}' and c <= '\u{36f}') or (c >= '\u{591}' and c <= '\u{5c7}') or (c >= '\u{610}' and c <= '\u{61a}') or (c >= '\u{64b}' and c <= '\u{65f}') or (c >= '\u{900}' and c <= '\u{903}') or (c >= '\u{93a}' and c <= '\u{94f}' and c != '\u{93d}') or (c >= '\u{e31}' and c <= '\u{e3a}') or (c >= '\u{e47}' and c <= '\u{e4e}') or (c >= '\u{1ab0}' and c <= '\u{1aff}') or (c >= '\u{1dc0}' and c <= '\u{1dff}') or c == '\u{200d}' or (c >= '\u{20d0}' and c <= '\u{20ff}') or (c >= '\u{fe00}' and c <= '\u{fe0f}') or (c >= '\u{fe20}' and c <= '\u{fe2f}') or (c >= '\u{1f3fb}' and c <= '\u{1f3ff}') or (c >= '\u{e0020}' and c <= '\u{e007f}')
+}
+
+fn is_flag(c: Char) -> Bool { c >= '\u{1f1e6}' and c <= '\u{1f1ff}' }
+
+fn is_jamo_tail(c: Char) -> Bool { c >= '\u{1160}' and c <= '\u{11ff}' }
+
+/// `s` as its clusters, in order.
+pub fn clusters(s: String) -> [String]
+    example clusters("ab") == ["a", "b"]
+    example clusters(`e\u{301}x`).len() == 2
+{
+    let out: [String] = []
+    let now = ""
+    let before = ' '
+    let flags = 0
+    for c in s.chars() {
+        const pair = is_flag(c) and is_flag(before) and flags % 2 == 1
+        const line_end = c == '\n' and before == '\r'
+        const joined = now != "" and (extends(c) or before == '\u{200d}' or pair or is_jamo_tail(c) or line_end)
+        if joined { now += String(c) } else {
+            if now != "" { out.push(now) }
+            now = String(c)
+            flags = 0
+        }
+        if is_flag(c) { flags += 1 }
+        before = c
+    }
+    if now != "" { out.push(now) }
+    out
+}

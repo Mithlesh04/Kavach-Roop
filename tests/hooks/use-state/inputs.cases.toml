@@ -8,7 +8,7 @@ source = "ai"
 uses = "roop.State.update, roop.Do.Click"
 template = '''
 use roop
-use roop.{button, text, test_app, use_state, Do}
+use roop.{button, text, test_app, use_state, Do, App}
 {top}
 fn quantity_picker(step: Int) -> roop.Node {
     const quantity = use_state({first})
@@ -17,9 +17,11 @@ fn quantity_picker(step: Int) -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#more")])
-    while app.wait() {
-        app.show(quantity_picker(2, key: "root"))
+    const app = test_app(events: [Do.Click(target: "#more")])
+    provide App = app {
+        while app.wait() {
+            app.show(quantity_picker(2, key: "root"))
+        }
     }
 }
 '''

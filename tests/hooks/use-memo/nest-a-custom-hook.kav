@@ -12,7 +12,7 @@
 // expect output: Books 600
 
 use roop
-use roop.{div, p, text, test_app, use_memo}
+use roop.{div, p, text, test_app, use_memo, App}
 
 fn use_total(prices: [Int]) -> Int {
     use_memo(prices, list => list.sum(price => price))
@@ -29,8 +29,10 @@ fn carts() -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(carts(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(carts(key: "root"))
+        }
     }
     print(app.text())
 }

@@ -15,7 +15,7 @@
 // expect output: 2
 
 use roop
-use roop.{div, p, text, test_app, use_state, Do}
+use roop.{div, p, text, test_app, use_state, Do, App}
 
 fn task_row(n: Int) -> roop.Node {
     const done = use_state(false)
@@ -35,9 +35,11 @@ fn task_list() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#row-3")])
-    while app.wait() {
-        app.show(task_list(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#row-3")])
+    provide App = app {
+        while app.wait() {
+            app.show(task_list(key: "root"))
+        }
     }
     print(app.renders())
 }

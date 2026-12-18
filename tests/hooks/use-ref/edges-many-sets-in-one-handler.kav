@@ -9,7 +9,7 @@
 // expect output: 4
 
 use roop
-use roop.{button, text, test_app, use_ref, Do}
+use roop.{button, text, test_app, use_ref, Do, App}
 
 fn pager() -> roop.Node {
     const page = use_ref(0)
@@ -22,8 +22,10 @@ fn pager() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#last")])
-    while app.wait() {
-        app.show(pager(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#last")])
+    provide App = app {
+        while app.wait() {
+            app.show(pager(key: "root"))
+        }
     }
 }

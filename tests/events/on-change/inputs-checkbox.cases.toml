@@ -8,7 +8,7 @@ source = "ai"
 uses = "roop.input, roop.use_state, roop.State.set, roop.Do.Click, roop.Do.Key"
 template = '''
 use roop
-use roop.{input, InputKind, test_app, use_state, Do}
+use roop.{input, InputKind, test_app, use_state, Do, App}
 
 fn terms() -> roop.Node {
     const agreed = use_state(false)
@@ -20,8 +20,10 @@ fn terms() -> roop.Node {
 
 fn main() {
     const app = test_app(events: [{script}])
-    while app.wait() {
-        app.show(terms(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(terms(key: "root"))
+        }
     }
     print("done")
 }
@@ -29,10 +31,10 @@ fn main() {
 expect_output = ["{out}done"]
 columns = ["name", "script", "out", "about"]
 rows = [
-  ["click",          'Do.Click("#agree")',                         "change true\n",               "A click on an unchecked box calls on_change with true."],
-  ["click-twice",    'Do.Click("#agree"), Do.Click("#agree")',     "change true\nchange false\n", "A second click calls on_change with false."],
-  ["space",          'Do.Focus("#agree"), Do.Key(" ")',            "change true\n",               "Space on a focused box toggles it, as on the web."],
-  ["enter",          'Do.Focus("#agree"), Do.Key("Enter")',        "",                            "Enter doesn't toggle a checkbox."],
-  ["focus",          'Do.Focus("#agree")',                         "",                            "Focus alone changes nothing."],
-  ["right-click",    'Do.RightClick("#agree")',                    "",                            "The secondary button doesn't toggle it."],
+  ["click",          'Do.Click(target: "#agree")',                         "change true\n",               "A click on an unchecked box calls on_change with true."],
+  ["click-twice",    'Do.Click(target: "#agree"), Do.Click(target: "#agree")',     "change true\nchange false\n", "A second click calls on_change with false."],
+  ["space",          'Do.Focus(target: "#agree"), Do.Key(key: " ")',            "change true\n",               "Space on a focused box toggles it, as on the web."],
+  ["enter",          'Do.Focus(target: "#agree"), Do.Key(key: "Enter")',        "",                            "Enter doesn't toggle a checkbox."],
+  ["focus",          'Do.Focus(target: "#agree")',                         "",                            "Focus alone changes nothing."],
+  ["right-click",    'Do.RightClick(target: "#agree")',                    "",                            "The secondary button doesn't toggle it."],
 ]

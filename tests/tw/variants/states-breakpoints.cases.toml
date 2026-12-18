@@ -10,7 +10,7 @@ template = '''
 use roop.{div, text, tw, test_app, Do}
 
 fn main() {
-    const app = test_app(width: 400, height: 300, events: [Do.Resize({width}, 300)])
+    const app = test_app(width: 400, height: 300, events: [Do.Resize(width: {width}, height: 300)])
     while app.wait() {
         app.show(div(children: [div(id: "panel", style: tw"{bp}:p-4", children: [text("Orders")])]))
     }

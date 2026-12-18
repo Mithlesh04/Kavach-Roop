@@ -12,7 +12,7 @@
 // expect output:   checkbox "Two-step sign-in" checked
 
 use roop
-use roop.{InputKind, div, p, button, input, text, use_state, test_app, Do}
+use roop.{InputKind, div, p, button, input, text, use_state, test_app, Do, App}
 
 fn security_panel(shown: Bool) -> roop.Node {
     const two_step = use_state(false)
@@ -35,13 +35,15 @@ fn account_tabs() -> roop.Node {
 
 fn main() {
     const app = test_app(title: "Account", events: [
-        Do.Click("#tab-1"),
-        Do.Click("#two-step"),
-        Do.Click("#tab-0"),
-        Do.Click("#tab-1"),
+        Do.Click(target: "#tab-1"),
+        Do.Click(target: "#two-step"),
+        Do.Click(target: "#tab-0"),
+        Do.Click(target: "#tab-1"),
     ])
-    while app.wait() {
-        app.show(account_tabs(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(account_tabs(key: "root"))
+        }
     }
     print(app.a11y())
 }

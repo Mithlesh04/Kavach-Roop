@@ -10,7 +10,7 @@
 // expect output:   textbox "Name" focused value="Anna"
 
 use roop
-use roop.{input, test_app, use_state, Do}
+use roop.{input, test_app, use_state, Do, App}
 
 fn name_field() -> roop.Node {
     const name = use_state("")
@@ -18,9 +18,11 @@ fn name_field() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Type("#name", "Anna")])
-    while app.wait() {
-        app.show(name_field(key: "root"))
+    const app = test_app(events: [Do.Type(target: "#name", text: "Anna")])
+    provide App = app {
+        while app.wait() {
+            app.show(name_field(key: "root"))
+        }
     }
     print(app.a11y())
 }

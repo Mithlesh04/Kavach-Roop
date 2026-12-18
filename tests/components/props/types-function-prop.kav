@@ -16,7 +16,7 @@ fn save_button(on_save: fn()) -> Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#save")])
+    const app = test_app(events: [Do.Click(target: "#save")])
     while app.wait() {
         app.show(save_button(on_save: () => print("saved the draft")))
     }

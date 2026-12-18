@@ -23,7 +23,7 @@ fn editor() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Menu("File/Save"), Do.Shortcut("Ctrl+S")])
+    const app = test_app(events: [Do.Menu(path: "File/Save"), Do.Shortcut(keys: "Ctrl+S")])
     while app.wait() {
         app.show(editor())
     }

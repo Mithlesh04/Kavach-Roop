@@ -39,8 +39,8 @@ fn root() -> roop.Node {
 - `menu(label: String, children: [...])` holds `menu_item(label, shortcut: String = "", disabled: Bool = false, checked: Bool? = none, on_click: fn())`, `menu_separator()` and nested `menu`s.
 - A shortcut is written `"Ctrl+S"`. `Ctrl` means Cmd on macOS. It works while any window of the app has focus.
 - A `menu_item` with `disabled: true` is shown greyed; picking it calls nothing.
-- `context_menu(children: [menu_item...], target: roop.Node)` lays out `target` in its own place, as if `context_menu` weren't there, and shows the menu where the secondary button was released over `target`. In a test app, `Do.RightClick` on the target opens it and `Do.Menu("<label>")` picks from it (9.2).
-- `tray(icon: Bytes, tooltip: String, children: [menu_item...], on_click: fn())` is an icon in the system tray (the menu bar's right side on macOS). In a test app, `Do.Tray` clicks it and `Do.Menu("tray/<label>")` picks from its menu.
+- `context_menu(children: [menu_item...], target: roop.Node)` lays out `target` in its own place, as if `context_menu` weren't there, and shows the menu where the secondary button was released over `target`. In a test app, `Do.RightClick` on the target opens it and `Do.Menu(path: "<label>")` picks from it (9.2).
+- `tray(icon: Bytes, tooltip: String, children: [menu_item...], on_click: fn())` is an icon in the system tray (the menu bar's right side on macOS). In a test app, `Do.Tray` clicks it and `Do.Menu(path: "tray/<label>")` picks from its menu.
 - A `window` with `modal: true` blocks its owner: pointer and key events on the owner reach no handler while it is open, as an `inert` page on the web.
 
 ## 6.4 Dialogs, files and the clipboard
@@ -60,7 +60,7 @@ Text fields cut, copy and paste with the system's shortcuts by themselves (5.5),
 
 ## 6.5 Drag and drop
 
-`on_drop: fn([roop.Dropped])` on any element takes files or text dropped from other apps: `type Dropped = File(path: String) | Text(value: String)`. While something is dragged over the element, it matches the `:drop-target` selector, the one selector the framework adds to CSS. Dragging from the app to other apps is `drag_source(data: roop.Dropped, children: [...])`. It has no box of its own and no role: its children are laid out in its place, as with `display: contents`. In a test app, `Do.DragOver(target, items)` holds items over an element, `Do.Drop` drops them, and `Do.DragOut(target)` drags a `drag_source` out of the window, which `app.dragged_out()` then lists.
+`on_drop: fn([roop.Dropped])` on any element takes files or text dropped from other apps: `type Dropped = File(path: String) | Text(value: String)`. While something is dragged over the element, it matches the `:drop-target` selector, the one selector the framework adds to CSS. Dragging from the app to other apps is `drag_source(data: roop.Dropped, children: [...])`. It has no box of its own and no role: its children are laid out in its place, as with `display: contents`. In a test app, `Do.DragOver(target: target, items: items)` holds items over an element, `Do.Drop` drops them, and `Do.DragOut(target: target)` drags a `drag_source` out of the window, which `app.dragged_out()` then lists.
 
 A platform case (tier `platform`) runs a real window; its runner closes the main window after the case's script, so `app.wait()` gives `false`.
 

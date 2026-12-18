@@ -11,7 +11,7 @@
 // expect output: Send
 
 use roop
-use roop.{div, p, input, button, text, sheet, use_state, test_app, Do}
+use roop.{div, p, input, button, text, sheet, use_state, test_app, Do, App}
 
 type Message {
     id: Int
@@ -42,9 +42,11 @@ fn chat() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Chat", styles: [chat_styles], events: [Do.Click("#send"), Do.Click("#send")])
-    while app.wait() {
-        app.show(chat(key: "root"))
+    const app = test_app(title: "Chat", styles: [chat_styles], events: [Do.Click(target: "#send"), Do.Click(target: "#send")])
+    provide App = app {
+        while app.wait() {
+            app.show(chat(key: "root"))
+        }
     }
     print(app.text())
 }

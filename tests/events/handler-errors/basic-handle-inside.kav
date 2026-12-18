@@ -12,7 +12,7 @@
 // expect output: Save
 
 use roop
-use roop.{div, p, button, text, test_app, use_state, Do}
+use roop.{div, p, button, text, test_app, use_state, Do, App}
 
 type SaveError = Offline | Full(limit: Int)
 
@@ -36,9 +36,11 @@ fn checkout() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#save")])
-    while app.wait() {
-        app.show(checkout(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#save")])
+    provide App = app {
+        while app.wait() {
+            app.show(checkout(key: "root"))
+        }
     }
     print(app.text())
 }

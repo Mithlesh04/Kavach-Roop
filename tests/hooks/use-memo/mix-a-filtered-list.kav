@@ -10,7 +10,7 @@
 // expect output: ["milk", "rice"]
 
 use roop
-use roop.{button, text, test_app, use_memo, use_state, Do}
+use roop.{button, text, test_app, use_memo, use_state, Do, App}
 
 fn product_list(names: [String]) -> roop.Node {
     const min_length = use_state(0)
@@ -20,8 +20,10 @@ fn product_list(names: [String]) -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#long")])
-    while app.wait() {
-        app.show(product_list(["tea", "milk", "rice"], key: "root"))
+    const app = test_app(events: [Do.Click(target: "#long")])
+    provide App = app {
+        while app.wait() {
+            app.show(product_list(["tea", "milk", "rice"], key: "root"))
+        }
     }
 }

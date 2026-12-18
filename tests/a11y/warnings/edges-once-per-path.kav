@@ -11,7 +11,7 @@
 // expect output: renders: 4
 
 use roop
-use roop.{div, p, input, button, text, test_app, use_state, Do}
+use roop.{div, p, input, button, text, test_app, use_state, Do, App}
 
 fn checkout() -> roop.Node {
     const total = use_state(100)
@@ -23,9 +23,11 @@ fn checkout() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#add"), Do.Click("#add"), Do.Click("#add")])
-    while app.wait() {
-        app.show(checkout(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#add"), Do.Click(target: "#add"), Do.Click(target: "#add")])
+    provide App = app {
+        while app.wait() {
+            app.show(checkout(key: "root"))
+        }
     }
     print(`warnings: {app.warnings().len()}`)
     print(`renders: {app.renders()}`)

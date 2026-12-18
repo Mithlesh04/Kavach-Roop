@@ -1,6 +1,6 @@
 // Item: roop.tray
 // Category: events
-// About: Do.Tray clicks the tray icon and calls its on_click; Do.Menu("tray/Quit") picks from the tray's menu.
+// About: Do.Tray clicks the tray icon and calls its on_click; Do.Menu(path: "tray/Quit") picks from the tray's menu.
 // Api: 6.3, 9.2
 // Since: 0.1.0
 // Source: ai
@@ -26,7 +26,7 @@ fn timer_app() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Tray, Do.Menu("tray/Quit")])
+    const app = test_app(events: [Do.Tray, Do.Menu(path: "tray/Quit")])
     while app.wait() {
         app.show(timer_app())
     }

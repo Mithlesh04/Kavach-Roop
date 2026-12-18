@@ -13,7 +13,7 @@
 // expect output: south 1
 
 use roop
-use roop.{button, div, h2, text, test_app, use_state, Do}
+use roop.{button, div, h2, text, test_app, use_state, Do, App}
 
 fn stock_counter(shop: String) -> roop.Node {
     const count = use_state(0)
@@ -30,8 +30,10 @@ fn shops() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#add-south")])
-    while app.wait() {
-        app.show(shops(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#add-south")])
+    provide App = app {
+        while app.wait() {
+            app.show(shops(key: "root"))
+        }
     }
 }

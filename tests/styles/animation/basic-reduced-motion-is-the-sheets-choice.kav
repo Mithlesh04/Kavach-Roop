@@ -16,7 +16,7 @@ const bars = sheet"#spinner { height: 10px; animation: grow 200ms linear } #load
 const calm = sheet"@media (prefers-reduced-motion: reduce) { #loader { animation: none } }"
 
 fn main() {
-    const app = test_app(styles: [motion, bars, calm], prefs: Prefs(reduced_motion: true), events: [Do.Wait(100)])
+    const app = test_app(styles: [motion, bars, calm], prefs: Prefs(reduced_motion: true), events: [Do.Wait(ms: 100)])
     while app.wait() {
         app.show(div(children: [div(id: "spinner"), div(id: "loader")]))
     }

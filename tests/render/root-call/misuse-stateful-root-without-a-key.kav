@@ -12,7 +12,7 @@
 // expect compile error
 
 use roop
-use roop.{button, text, test_app, use_state}
+use roop.{button, text, test_app, use_state, App}
 
 fn counter() -> roop.Node {
     const count = use_state(0)
@@ -21,7 +21,9 @@ fn counter() -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(counter())     // error: wrong-place
+    provide App = app {
+        while app.wait() {
+            app.show(counter())     // error: wrong-place
+        }
     }
 }

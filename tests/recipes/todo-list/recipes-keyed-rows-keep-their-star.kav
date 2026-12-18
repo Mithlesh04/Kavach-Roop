@@ -15,7 +15,7 @@
 // expect output: Delete
 
 use roop
-use roop.{ul, li, span, button, text, sheet, use_state, test_app, Do}
+use roop.{ul, li, span, button, text, sheet, use_state, test_app, Do, App}
 
 type Todo {
     id: Int
@@ -53,9 +53,11 @@ fn todo_app() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Todos", styles: [todo_styles], events: [Do.Click("#star-2"), Do.Click("#delete-1")])
-    while app.wait() {
-        app.show(todo_app(key: "root"))
+    const app = test_app(title: "Todos", styles: [todo_styles], events: [Do.Click(target: "#star-2"), Do.Click(target: "#delete-1")])
+    provide App = app {
+        while app.wait() {
+            app.show(todo_app(key: "root"))
+        }
     }
     print(app.text())
 }

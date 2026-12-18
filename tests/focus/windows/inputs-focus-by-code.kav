@@ -9,16 +9,18 @@
 // expect output: true
 
 use roop
-use roop.{div, window, input, button, text, test_app, Do}
+use roop.{div, window, input, button, text, test_app, Do, App}
 
 fn main() {
-    const app = test_app(events: [Do.Click("#jump")])
-    while app.wait() {
-        app.show(div(children: [
-            button(id: "jump", on_click: () => print(roop.focus("theme")), children: [text("Change theme")]),
-            window(title: "Settings", width: 300, height: 200, on_close: () => print("closed"), children: [
-                input(id: "theme", label: "Theme"),
-            ]),
-        ]))
+    const app = test_app(events: [Do.Click(target: "#jump")])
+    provide App = app {
+        while app.wait() {
+            app.show(div(children: [
+                button(id: "jump", on_click: () => print(roop.focus("theme")), children: [text("Change theme")]),
+                window(title: "Settings", width: 300, height: 200, on_close: () => print("closed"), children: [
+                    input(id: "theme", label: "Theme"),
+                ]),
+            ]))
+        }
     }
 }

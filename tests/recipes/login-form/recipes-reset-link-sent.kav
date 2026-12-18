@@ -11,7 +11,7 @@
 // expect output:     text "Sent to liam@mail.in"
 
 use roop
-use roop.{InputKind, div, p, input, button, text, use_state, test_app, Do}
+use roop.{InputKind, div, p, input, button, text, use_state, test_app, Do, App}
 
 fn reset_form() -> roop.Node {
     const email = use_state("")
@@ -27,9 +27,11 @@ fn reset_form() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Reset password", events: [Do.Type("#email", "liam@mail.in"), Do.Click("#send")])
-    while app.wait() {
-        app.show(reset_form(key: "root"))
+    const app = test_app(title: "Reset password", events: [Do.Type(target: "#email", text: "liam@mail.in"), Do.Click(target: "#send")])
+    provide App = app {
+        while app.wait() {
+            app.show(reset_form(key: "root"))
+        }
     }
     print(app.a11y())
 }

@@ -14,7 +14,7 @@
 // expect output: rgb(17, 17, 17)
 
 use roop
-use roop.{InputKind, div, p, span, input, text, sheet, use_state, test_app, Do}
+use roop.{InputKind, div, p, span, input, text, sheet, use_state, test_app, Do, App}
 
 type ThemeChoice = System | Light | Dark
 
@@ -54,9 +54,11 @@ fn theme_setting() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Settings", styles: [page_styles], prefs: roop.Prefs(dark: true), events: [Do.Click("#theme-light")])
-    while app.wait() {
-        app.show(theme_setting(key: "root"))
+    const app = test_app(title: "Settings", styles: [page_styles], prefs: roop.Prefs(dark: true), events: [Do.Click(target: "#theme-light")])
+    provide App = app {
+        while app.wait() {
+            app.show(theme_setting(key: "root"))
+        }
     }
     print(app.text())
     print(app.style("#page", "color"))

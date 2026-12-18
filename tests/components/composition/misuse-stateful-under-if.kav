@@ -17,7 +17,7 @@
 //     }
 // expect compile error
 
-use roop.{div, text, use_state, test_app, Node}
+use roop.{div, text, use_state, test_app, Node, App}
 
 fn counter(name: String) -> Node {
     const count = use_state(0)
@@ -34,8 +34,10 @@ fn scoreboard(show_away: Bool) -> Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(scoreboard(true, key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(scoreboard(true, key: "root"))
+        }
     }
     print(app.text())
 }

@@ -27,13 +27,13 @@ fn main() {
 expect_output = ["[{focused}]"]
 columns = ["name", "script", "focused", "about"]
 rows = [
-  ["click-button",          'Do.Click("#save")',                        "body > div > button#save", "A click on a button focuses it."],
-  ["click-field",           'Do.Click("#name")',                        "body > div > input#name",  "A click on a text field focuses it."],
-  ["click-tab-index-zero",  'Do.Click("#card")',                        "body > div > div#card",    "A click on an element with tab_index 0 focuses it."],
-  ["click-tab-index-minus-one", 'Do.Click("#note")',                    "body > div > div#note",    "A click on an element with tab_index -1 focuses it, as on the web; -1 only keeps it out of the Tab order."],
-  ["click-inside-button",   'Do.Click("#save-label")',                  "body > div > button#save", "A click on text inside a button focuses the button."],
-  ["click-text-from-none",  'Do.Click("#intro")',                       "",                         "A click on plain text, with nothing focused, focuses nothing."],
-  ["click-text-keeps",      'Do.Focus("#name"), Do.Click("#intro")',    "body > div > input#name",  "A click on plain text leaves focus where it was."],
-  ["click-disabled-keeps",  'Do.Focus("#name"), Do.Click("#off")',      "body > div > input#name",  "A click on a disabled button leaves focus where it was."],
-  ["click-moves",           'Do.Focus("#name"), Do.Click("#card")',     "body > div > div#card",    "A click on another focusable element moves focus to it."],
+  ["click-button",          'Do.Click(target: "#save")',                        "body > div > button#save", "A click on a button focuses it."],
+  ["click-field",           'Do.Click(target: "#name")',                        "body > div > input#name",  "A click on a text field focuses it."],
+  ["click-tab-index-zero",  'Do.Click(target: "#card")',                        "body > div > div#card",    "A click on an element with tab_index 0 focuses it."],
+  ["click-tab-index-minus-one", 'Do.Click(target: "#note")',                    "body > div > div#note",    "A click on an element with tab_index -1 focuses it, as on the web; -1 only keeps it out of the Tab order."],
+  ["click-inside-button",   'Do.Click(target: "#save-label")',                  "body > div > button#save", "A click on text inside a button focuses the button."],
+  ["click-text-from-none",  'Do.Click(target: "#intro")',                       "",                         "A click on plain text, with nothing focused, focuses nothing."],
+  ["click-text-keeps",      'Do.Focus(target: "#name"), Do.Click(target: "#intro")',    "body > div > input#name",  "A click on plain text leaves focus where it was."],
+  ["click-disabled-keeps",  'Do.Focus(target: "#name"), Do.Click(target: "#off")',      "body > div > input#name",  "A click on a disabled button leaves focus where it was."],
+  ["click-moves",           'Do.Focus(target: "#name"), Do.Click(target: "#card")',     "body > div > div#card",    "A click on another focusable element moves focus to it."],
 ]

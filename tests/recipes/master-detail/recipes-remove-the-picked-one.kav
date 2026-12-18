@@ -13,7 +13,7 @@
 // expect output:     text "Pick a contact"
 
 use roop
-use roop.{div, p, button, text, use_state, test_app, Do}
+use roop.{div, p, button, text, use_state, test_app, Do, App}
 
 type Contact {
     id: Int
@@ -42,9 +42,11 @@ fn address_book() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Contacts", events: [Do.Click("#contact-2"), Do.Click("#remove")])
-    while app.wait() {
-        app.show(address_book(key: "root"))
+    const app = test_app(title: "Contacts", events: [Do.Click(target: "#contact-2"), Do.Click(target: "#remove")])
+    provide App = app {
+        while app.wait() {
+            app.show(address_book(key: "root"))
+        }
     }
     print(app.a11y())
 }

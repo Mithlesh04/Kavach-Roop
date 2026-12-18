@@ -10,15 +10,17 @@
 // expect output: body > div > input#email
 
 use roop
-use roop.{div, input, InputKind, button, text, test_app, Do}
+use roop.{div, input, InputKind, button, text, test_app, Do, App}
 
 fn main() {
-    const app = test_app(events: [Do.Click("#edit")])
-    while app.wait() {
-        app.show(div(children: [
-            button(id: "edit", on_click: () => print(roop.focus("email")), children: [text("Edit email")]),
-            input(id: "email", kind: InputKind.Email, label: "Email"),
-        ]))
+    const app = test_app(events: [Do.Click(target: "#edit")])
+    provide App = app {
+        while app.wait() {
+            app.show(div(children: [
+                button(id: "edit", on_click: () => print(roop.focus("email")), children: [text("Edit email")]),
+                input(id: "email", kind: InputKind.Email, label: "Email"),
+            ]))
+        }
     }
     print(app.focused())
 }

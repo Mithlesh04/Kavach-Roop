@@ -1,0 +1,439 @@
+// Lines: pieces put side by side until the line is full, then lined up on
+// their baselines (API 3.3).
+
+use css_compute.{Computed, to_px}
+use css_value.{Value, word_of}
+use inline_items.{Item, ItemKind, char_width, pieces, spaces_of, text_width, widths_of}
+use layout.{Edges, Lay, box_kids, frame, is_field, margins, out_of_flow, put, scrolls}
+use model.{InputKind}
+use tree.{El, Frag, types_text}
+
+type Line {
+    items: [Item] = []
+    w: Float = 0.0
+    forced: Bool = false             // ended by a line break, so not justified
+}
+
+/// Whether a child alone makes no line: only white space that collapses.
+pub fn is_blank(l: Lay, id: Int) -> Bool {
+    const el = l.els[id]
+    if el.tag == "#text" {
+        const how = spaces_of(el.css)
+        return el.node.text.chars().all(c => (c == ' ' and not how.keeps) or (c == '\t' and not how.keeps) or (c == '\n' and not how.lines))
+    }
+    if out_of_flow(el.css) { return false }
+    if el.display != "inline" or is_field(el) or el.tag == "br" { return false }
+    const edge = frame(el.css, 0.0).across() != 0.0 or margins(el.css, 0.0).across() != 0.0
+    not edge and box_kids(l, id).all(k => is_blank(l, k))
+}
+
+pub fn widths(inout l: Lay, id: Int, kids: [Int]) -> (Float, Float) {
+    const items = pieces(l, kids, -1.0)
+    const (low, high) = widths_of(l, items)
+    const indent = l.els[id].css.len("text-indent", 0.0)
+    (low + indent, high + indent)
+}
+
+// Breaking --------------------------------------------------------------------
+
+/// The pieces as lines no wider than `room`, `indent` less for the first.
+fn break_lines(l: Lay, items: [Item], room: Float, indent: Float) -> [Line] {
+    let out: [Line] = []
+    let line: [Item] = []
+    let line_w = 0.0                 // with its spaces
+    let part: [Item] = []            // since the last place to break
+    let part_w = 0.0
+    let tail = 0.0                   // the part's spaces at its end
+    let ready = false                // a break may come before the next piece
+    let space = room - indent
+    const stop = Item(kind: ItemKind.Break, el: -1)
+    for it in items + [stop] {
+        const starts = it.kind == ItemKind.Word or it.kind == ItemKind.Open or it.kind == ItemKind.Box or it.kind == ItemKind.Break
+        const before_box = it.kind == ItemKind.Box and it.wraps and not part.is_empty() and part.any(x => x.kind == ItemKind.Word or x.kind == ItemKind.Box)
+        if (ready and starts) or before_box or it.kind == ItemKind.Break {
+            if line.any(x => x.kind != ItemKind.Open and x.kind != ItemKind.Hole) and line_w + part_w - tail > space + 0.001 {
+                out.push(finish(line, false))
+                line = []
+                line_w = 0.0
+                space = room
+                while not part.is_empty() and part[0].drops { part_w -= part.remove(0).w }
+            }
+            // A word too long for the line is cut where it may be.
+            for x in part {
+                const c = if x.el >= 0 { l.els[x.el].css } else { l.els[0].css }
+                const cuts = x.kind == ItemKind.Word and (c.word("overflow-wrap") != "normal" or c.word("word-break") == "break-word") and spaces_of(c).wraps
+                if cuts and line_w + x.w > space + 0.001 and part_w - tail > space {
+                    let text = ""
+                    let w = 0.0
+                    for ch in x.text.chars() {
+                        const one = char_width(c, ch)
+                        if line_w + w + one > space + 0.001 and (text != "" or not line.is_empty()) {
+                            if text != "" { line.push(x with { text: text, w: w }) }
+                            out.push(finish(line, false))
+                            line = []
+                            line_w = 0.0
+                            space = room
+                            text = ""
+                            w = 0.0
+                        }
+                        text += String(ch)
+                        w += one
+                    }
+                    line.push(x with { text: text, w: w })
+                    line_w += w
+                } else {
+                    line.push(x)
+                    line_w += x.w
+                }
+            }
+            part = []
+            part_w = 0.0
+            tail = 0.0
+            ready = false
+        }
+        if it.kind == ItemKind.Break {
+            if it.el >= 0 {
+                line.push(it)
+                out.push(finish(line, true))
+            } else if line.any(x => x.kind != ItemKind.Break) {
+                out.push(finish(line, true))
+            }
+            line = []
+            line_w = 0.0
+            space = room
+            continue
+        }
+        if it.drops and line.all(x => x.kind == ItemKind.Open or x.kind == ItemKind.Hole) and part.all(x => x.kind == ItemKind.Open or x.kind == ItemKind.Hole) { continue }
+        part.push(it)
+        part_w += it.w
+        if it.hangs { tail += it.w } else if it.kind != ItemKind.Close and it.kind != ItemKind.Hole { tail = 0.0 }
+        if it.kind != ItemKind.Open and it.kind != ItemKind.Hole and it.kind != ItemKind.Close { ready = it.wraps }
+    }
+    out
+}
+
+/// A line without the collapsed space at its end.
+fn finish(items: [Item], forced: Bool) -> Line {
+    let kept = items
+    let i = kept.len() - 1
+    while i >= 0 and [ItemKind.Close, ItemKind.Hole, ItemKind.Break].contains(kept[i].kind) { i -= 1 }
+    while i >= 0 and kept[i].drops {
+        kept.remove(i)
+        i -= 1
+        while i >= 0 and (kept[i].kind == ItemKind.Close or kept[i].kind == ItemKind.Hole) { i -= 1 }
+    }
+    let w = 0.0
+    let tail = 0.0
+    for it in kept {
+        if it.hangs { tail += it.w } else if it.kind == ItemKind.Word or it.kind == ItemKind.Box {
+            w += tail + it.w
+            tail = 0.0
+        } else {
+            w += it.w
+        }
+    }
+    Line(items: kept, w: w, forced: forced)
+}
+
+// Lining up ---------------------------------------------------------------------
+
+/// How far above and below its baseline an inline's line box reaches.
+fn reach(c: Computed) -> (Float, Float) {
+    const tall = line_height(c)
+    const half = (tall - c.size) / 2.0
+    (0.8 * c.size + half, 0.2 * c.size + half)
+}
+
+pub fn line_height(c: Computed) -> Float {
+    match c.get("line-height") {
+        Value.Num(n) => n * c.size,
+        Value.Dim(n, unit: _) => n,
+        _ => c.size,
+    }
+}
+
+/// How far up `vertical-align` moves a box `above` and `below` its baseline,
+/// from its parent's.
+fn raise(c: Computed, up: Computed, above: Float, below: Float) -> Float {
+    const v = c.get("vertical-align")
+    match word_of(v) {
+        "sub" => -0.2 * up.size,
+        "super" => up.size / 3.0,
+        "text-top" => 0.8 * up.size - above,
+        "text-bottom" => below - 0.2 * up.size,
+        "middle" => 0.4 * up.size - (above - below) / 2.0,
+        "" => to_px(v, line_height(c)) ?? 0.0,
+        _ => 0.0,
+    }
+}
+
+/// Where a box's baseline is, from the top of its margin box.
+fn baseline(l: Lay, id: Int, m: Edges) -> Float {
+    const el = l.els[id]
+    if let b = el.last_base {
+        if not (scrolls(el.css) and not is_field(el)) { return m.top + b }
+    }
+    m.top + el.h + m.bottom
+}
+
+/// Lays `kids` out as lines in the content box of `id`, `left` and `top`
+/// from its corner. Gives their height together.
+pub fn lay_lines(inout l: Lay, id: Int, kids: [Int], room: Float, left: Float, top: Float) -> Float {
+    const c = l.els[id].css
+    const indent = c.len("text-indent", room)
+    const items = pieces(l, kids, room)
+    let lines = break_lines(l, items, room, indent)
+    if c.word("text-overflow") == "ellipsis" and c.word("overflow-x") != "visible" { lines = lines.map(q => cut(l, q, room, c)) }
+    let y = top
+    let open: [Int] = []
+    const strut = reach(c)
+    for (n, line) in lines.enumerate() {
+        y += lay_line(l, id, line, room, left, y, if n == 0 { indent } else { 0.0 }, n == lines.len() - 1, open, strut)
+        for it in line.items {
+            if it.kind == ItemKind.Open { open.push(it.el) }
+            if it.kind == ItemKind.Close { open = open.filter(o => o != it.el) }
+        }
+    }
+    y - top
+}
+
+/// A line too long for its box, cut with an ellipsis.
+fn cut(l: Lay, line: Line, room: Float, c: Computed) -> Line {
+    if line.w <= room + 0.001 { return line }
+    const dots = c.size
+    let out: [Item] = []
+    let x = 0.0
+    for it in line.items {
+        if x + it.w <= room - dots or it.kind == ItemKind.Close {
+            out.push(it)
+            x += it.w
+            continue
+        }
+        if it.kind == ItemKind.Word or it.kind == ItemKind.Gap {
+            const own = l.els[it.el].css
+            let text = ""
+            let w = 0.0
+            for ch in it.text.chars() {
+                if x + w + char_width(own, ch) > room - dots + 0.001 { break }
+                text += String(ch)
+                w += char_width(own, ch)
+            }
+            out.push(it with { text: text + "…", w: w + dots, hangs: false, drops: false })
+            x += w + dots
+        }
+        break
+    }
+    Line(items: out, w: x, forced: line.forced)
+}
+
+/// One line's pieces at their places. Gives its height.
+fn lay_line(inout l: Lay, id: Int, line: Line, room: Float, left: Float, y: Float, indent: Float, last: Bool, opened: [Int], strut: (Float, Float)) -> Float {
+    const c = l.els[id].css
+    const rtl = c.word("direction") == "rtl"
+    // Up and down: how far the line reaches from the block's baseline.
+    let shifts: {Int: Float} = {:}
+    shifts[id] = 0.0
+    let (above, below) = strut
+    let late: [(Float, Bool)] = []             // heights of boxes set to the line's top or bottom
+    for k in opened { (above, below) = inline_reach(l, k, id, shifts, above, below) }
+    for it in line.items {
+        match it.kind {
+            ItemKind.Open => (above, below) = inline_reach(l, it.el, id, shifts, above, below),
+            ItemKind.Box => {
+                const b = l.els[it.el]
+                const m = margins(b.css, room)
+                const up = baseline(l, it.el, m)
+                const down = m.top + b.h + m.bottom - up
+                const word = b.css.word("vertical-align")
+                if word == "top" or word == "bottom" {
+                    late.push((up + down, word == "top"))
+                } else {
+                    const base = shifts[inline_parent(l, it.el, id)] ?? 0.0
+                    const s = base + raise(b.css, l.els[b.parent].css, up, down)
+                    shifts[it.el] = s
+                    above = above.max(up + s)
+                    below = below.max(down - s)
+                }
+            },
+            _ => {},
+        }
+    }
+    for (tall, at_top) in late {
+        const more = tall - above - below
+        if more > 0.0 { if at_top { below += more } else { above += more } }
+    }
+    const base_y = y + above
+    // Across.
+    const spare = room - indent - line.w
+    const align = alignment(c, rtl, line.forced or last)
+    const gaps = line.items.count(x => x.kind == ItemKind.Gap and not x.hangs_at_end(line.items))
+    const widen = if align == "justify" and spare > 0.0 and gaps > 0 { spare / Float(gaps) } else { 0.0 }
+    let x = left + (if rtl { 0.0 } else { indent })
+    if align == "right" { x += spare } else if align == "center" { x += spare / 2.0 }
+    if rtl and align == "justify" { x += if widen == 0.0 { spare } else { 0.0 } }
+    const order = visual(line.items, rtl)
+    let from: {Int: Float} = {:}               // where each open inline's box starts
+    for k in opened { from[k] = x }
+    for it in order {
+        const parent = if it.el >= 0 and it.kind != ItemKind.Open and it.kind != ItemKind.Close { l.els[it.el].parent } else { id }
+        match it.kind {
+            ItemKind.Open => {
+                from[it.el] = x + margins(l.els[it.el].css, room).left
+                x += it.w
+            },
+            ItemKind.Close => {
+                const right = margins(l.els[it.el].css, room).right
+                x += it.w
+                inline_box(l, it.el, id, from[it.el] ?? x, x - right, base_y - (shifts[it.el] ?? 0.0), room)
+                from.remove(it.el)
+            },
+            ItemKind.Box => {
+                const b = l.els[it.el]
+                const m = margins(b.css, room)
+                const word = b.css.word("vertical-align")
+                const at = if word == "top" { y + m.top } else if word == "bottom" { y + above + below - b.h - m.bottom } else { base_y - (shifts[it.el] ?? 0.0) - baseline(l, it.el, m) + m.top }
+                put(l, it.el, id, x + m.left, at)
+                x += it.w
+            },
+            ItemKind.Hole => put(l, it.el, id, x, y),
+            ItemKind.Break => {
+                if line.items.all(q => q.kind == ItemKind.Break or q.kind == ItemKind.Open or q.kind == ItemKind.Close) {
+                    const tc = l.els[parent].css
+                    const s = shifts[inline_parent(l, it.el, id)] ?? 0.0
+                    add_frag(l, it.el, id, Frag(x: x, y: base_y - s - 0.8 * tc.size, w: 0.0, h: tc.size))
+                }
+            },
+            _ => {
+                const w = it.w + (if it.kind == ItemKind.Gap { widen } else { 0.0 })
+                const tc = l.els[it.el].css
+                const s = shifts[inline_parent(l, it.el, id)] ?? 0.0
+                add_frag(l, it.el, id, Frag(x: x, y: base_y - s - 0.8 * tc.size, w: w, h: tc.size, text: it.text))
+                x += w
+            },
+        }
+    }
+    for (k, start) in from { inline_box(l, k, id, start, x, base_y - (shifts[k] ?? 0.0), room) }
+    if l.els[id].first_base == none { l.els[id].first_base = base_y }
+    l.els[id].last_base = base_y
+    above + below
+}
+
+extend Item {
+    /// Whether it is a space with nothing but spaces after it.
+    fn hangs_at_end(self, all: [Item]) -> Bool {
+        if not self.hangs { return false }
+        const at = all.index_of(self) ?? 0
+        all[at:].all(x => x.hangs or x.kind == ItemKind.Close)
+    }
+}
+
+/// The nearest inline around `k` that has a place of its own on the line.
+fn inline_parent(l: Lay, k: Int, block: Int) -> Int {
+    let up = l.els[k].parent
+    while up != block and l.els[up].display == "contents" { up = l.els[up].parent }
+    up
+}
+
+fn inline_reach(l: Lay, k: Int, block: Int, inout shifts: {Int: Float}, above: Float, below: Float) -> (Float, Float) {
+    const c = l.els[k].css
+    const (a, b) = reach(c)
+    const up = inline_parent(l, k, block)
+    const s = (shifts[up] ?? 0.0) + raise(c, l.els[l.els[k].parent].css, a, b)
+    shifts[k] = s
+    (above.max(a + s), below.max(b - s))
+}
+
+/// One line's part of an inline element's box.
+fn inline_box(inout l: Lay, k: Int, block: Int, from: Float, to: Float, base: Float, room: Float) {
+    const c = l.els[k].css
+    const f = frame(c, room)
+    add_frag(l, k, block, Frag(x: from, y: base - 0.8 * c.size - f.top, w: to - from, h: c.size + f.down()))
+}
+
+/// Adds a piece to a text or inline, joined to the one right before it.
+fn add_frag(inout l: Lay, k: Int, rel: Int, q: Frag) {
+    let frags = l.els[k].frags
+    const n = frags.len()
+    const joins = n > 0 and q.text != "" and frags[n - 1].text != "" and frags[n - 1].y == q.y and (frags[n - 1].x + frags[n - 1].w - q.x).abs() < 0.001
+    if joins { frags[n - 1] = frags[n - 1] with { w: frags[n - 1].w + q.w, text: frags[n - 1].text + q.text } } else { frags.push(q) }
+    l.els[k].frags = frags
+    l.els[k].rel = rel
+    l.els[k].laid = true
+    const low_x = frags.map(.x).min() ?? 0.0
+    const low_y = frags.map(.y).min() ?? 0.0
+    l.els[k].x = low_x
+    l.els[k].y = low_y
+    l.els[k].w = (frags.map(a => a.x + a.w).max() ?? 0.0) - low_x
+    l.els[k].h = (frags.map(a => a.y + a.h).max() ?? 0.0) - low_y
+}
+
+fn alignment(c: Computed, rtl: Bool, ends: Bool) -> String {
+    const start = if rtl { "right" } else { "left" }
+    match c.word("text-align") {
+        "start" => start,
+        "end" => if rtl { "left" } else { "right" },
+        "justify" => if ends { start } else { "justify" },
+        "justify-all" => "justify",
+        _ => c.word("text-align"),
+    }
+}
+
+/// The pieces in the order they are seen, left to right: a run against the
+/// line's direction is turned round (a short form of the Unicode algorithm).
+fn visual(items: [Item], rtl: Bool) -> [Item] {
+    if not rtl and not items.any(.rtl) { return items }
+    const levels = items.enumerate().map(pair => {
+        const (i, it) = pair
+        if it.kind == ItemKind.Word { return if it.rtl { 1 } else if rtl { 2 } else { 0 } }
+        // A space or box takes the direction both its neighbours share.
+        const before = items[:i].filter(x => x.kind == ItemKind.Word)
+        const after = items[i + 1:].filter(x => x.kind == ItemKind.Word)
+        const base = if rtl { 1 } else { 0 }
+        if before.is_empty() or after.is_empty() { return base }
+        if before[#1].rtl == after[0].rtl { if before[#1].rtl { 1 } else if rtl { 2 } else { 0 } } else { base }
+    })
+    let order = [for i in 0..items.len() { i }]
+    for level in [2, 1] {
+        let i = 0
+        while i < order.len() {
+            if levels[order[i]] < level {
+                i += 1
+                continue
+            }
+            let j = i
+            while j < order.len() and levels[order[j]] >= level { j += 1 }
+            order = order[:i] + order[i:j][::-1] + order[j:]
+            i = j
+        }
+    }
+    order.map(i => items[i])
+}
+
+// Fields ---------------------------------------------------------------------------
+
+/// The content size of a form field or picture with no size given.
+pub fn field_size(el: El) -> (Float, Float) {
+    const c = el.css
+    const tall = line_height(c)
+    match el.tag {
+        "input" => match el.node.input_kind() {
+            InputKind.Checkbox => (13.0, 13.0),
+            InputKind.Radio => (13.0, 13.0),
+            InputKind.Range => (129.0, 16.0),
+            _ => (20.0 * c.size, tall),
+        },
+        "textarea" => (20.0 * c.size, tall * (el.node.real_attr("rows") ?? 2.0)),
+        "select" => (el.node.children.map(o => text_width(c, o.all_text())).max() ?? 0.0, tall),
+        "canvas" => (el.node.real_attr("width") ?? 300.0, el.node.real_attr("height") ?? 150.0),
+        "video" => (300.0, 150.0),
+        _ => (el.node.real_attr("width") ?? 0.0, el.node.real_attr("height") ?? 0.0),
+    }
+}
+
+/// A field's baseline: its text's, or its bottom for a box or picture.
+pub fn lay_field(inout l: Lay, id: Int, _w: Float, f: Edges) {
+    const el = l.els[id]
+    const box = ["img", "canvas", "video", "progress", "meter"].contains(el.tag) or (el.tag == "input" and not types_text(el))
+    l.els[id].last_base = if box { none } else { f.top + 0.8 * el.css.size + (line_height(el.css) - el.css.size) / 2.0 }
+    l.els[id].first_base = l.els[id].last_base
+}

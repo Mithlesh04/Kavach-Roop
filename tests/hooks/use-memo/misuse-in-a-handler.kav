@@ -17,7 +17,7 @@
 // expect compile error
 
 use roop
-use roop.{button, text, test_app, use_memo, use_state}
+use roop.{button, text, test_app, use_memo, use_state, App}
 
 fn cart_total(prices: [Int]) -> roop.Node {
     const open = use_state(false)
@@ -29,7 +29,9 @@ fn cart_total(prices: [Int]) -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(cart_total([120, 40], key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(cart_total([120, 40], key: "root"))
+        }
     }
 }

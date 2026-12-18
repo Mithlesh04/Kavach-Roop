@@ -8,7 +8,7 @@
 // Uses: css.position, roop.use_state, roop.Do.Click
 // expect output: dialog 1 backdrop 0
 
-use roop.{div, p, text, css, use_state, test_app, Do, Node}
+use roop.{div, p, text, css, use_state, test_app, Do, Node, App}
 
 fn screen() -> Node {
     const dialog_clicks = use_state(0)
@@ -23,9 +23,11 @@ fn screen() -> Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#backdrop")])
-    while app.wait() {
-        app.show(screen(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#backdrop")])
+    provide App = app {
+        while app.wait() {
+            app.show(screen(key: "root"))
+        }
     }
     print(app.text())
 }

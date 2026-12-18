@@ -21,7 +21,7 @@ fn note_card() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.DragOut("#note")])
+    const app = test_app(events: [Do.DragOut(target: "#note")])
     while app.wait() {
         app.show(note_card())
     }

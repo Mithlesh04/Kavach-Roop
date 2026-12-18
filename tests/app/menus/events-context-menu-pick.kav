@@ -20,7 +20,7 @@ fn note() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.RightClick("#note"), Do.Menu("Copy")])
+    const app = test_app(events: [Do.RightClick(target: "#note"), Do.Menu(path: "Copy")])
     while app.wait() {
         app.show(note())
     }

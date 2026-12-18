@@ -11,7 +11,7 @@
 use roop.{a, text, test_app, Do}
 
 fn main() {
-    const app = test_app(events: [Do.Click("#menu")])
+    const app = test_app(events: [Do.Click(target: "#menu")])
     while app.wait() {
         app.show(a(id: "menu", href: "/menu", children: [text("Menu")]))
     }

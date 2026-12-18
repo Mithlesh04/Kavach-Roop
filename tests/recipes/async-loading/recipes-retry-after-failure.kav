@@ -17,7 +17,7 @@
 // expect output: Rice
 
 use roop
-use roop.{div, p, button, text, use_state, use_task, Load, test_app, Do}
+use roop.{div, p, button, text, use_state, use_task, Load, test_app, Do, App}
 
 type LoadError = Offline
 
@@ -43,9 +43,11 @@ fn orders_page() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Orders", events: [Do.Click("#retry")])
-    while app.wait() {
-        app.show(orders_page(key: "root"))
-        print(app.text())
+    const app = test_app(title: "Orders", events: [Do.Click(target: "#retry")])
+    provide App = app {
+        while app.wait() {
+            app.show(orders_page(key: "root"))
+            print(app.text())
+        }
     }
 }

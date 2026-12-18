@@ -10,7 +10,7 @@ template = '''
 use roop.{input, InputKind, test_app, Do}
 
 fn main() {
-    const app = test_app(events: [Do.Click("#choice")])
+    const app = test_app(events: [Do.Click(target: "#choice")])
     while app.wait() {
         app.show(input(id: "choice", kind: InputKind.{kind}, label: "Extra sugar", checked: {checked}, on_change: change => print(`on_change {{change.checked}}`)))
     }

@@ -1,5 +1,18 @@
 // Roop: a UI framework for Kavach, written the way the web is written.
 // What a program may use is named here; docs/api/ says what each thing does.
 
+pub(out) use css_sheet.{Sheet, sheet}
 pub(out) use css_tags.{Style, css}
 pub(out) use css_value.{Value, Decl}
+pub(out) use gen_container.{div, section, article, aside, header, footer, nav, form, fieldset, ul, ol, li, details, summary, dialog}
+pub(out) use gen_container.main_area as main        // only a program's entry file may declare `main`
+pub(out) use gen_text.{p, h1, h2, h3, h4, h5, h6, pre, blockquote, label, legend}
+pub(out) use gen_inline.{span, a, b, strong, i, em, code, small, mark, sub, sup, kbd}
+pub(out) use gen_control.{button, input, textarea, select, option, progress, meter}
+pub(out) use gen_void.{br, hr}
+pub(out) use gen_roles.{Role}
+pub(out) use model.{Node, PointerKind, Pointer, Point, Wheel, KeyPress, Handled, Change, Dropped, Dir, ButtonKind, InputKind, text, fragment, nothing}
+pub(out) use app.{App, Font, Rect, test_app}
+pub(out) use core.{Prefs}
+pub(out) use hooks.{State, Ref, Load, use_state, use_ref, use_memo, use_effect, use_task, use_interval}
+pub(out) use script.{Do, ReaderAction}

@@ -1,0 +1,206 @@
+// The accessibility tree: what a screen reader is given (API 8), by the rules
+// of WAI-ARIA, HTML-AAM and AccName.
+
+use core.{Core}
+use dumps.{number, quoted}
+use edit
+use gen_facts.{facts}
+use gen_roles.{role_names}
+use inline_items.{transformed}
+use model.{InputKind, Node, Val}
+use tree.{El, is_control, types_text}
+
+/// Roles whose text only names them, so it isn't shown as their child.
+const whole = ["button", "checkbox", "radio", "switch", "img", "option", "progressbar", "meter", "slider", "separator", "scrollbar", "tab", "menuitemcheckbox", "menuitemradio", "textbox", "searchbox", "combobox", "spinbutton"]
+const named_by_content = ["button", "checkbox", "radio", "switch", "link", "heading", "option", "tab", "menuitem", "menuitemcheckbox", "menuitemradio", "cell", "columnheader", "rowheader", "row", "tooltip", "treeitem"]
+const never_named = ["generic", "paragraph", "emphasis", "strong", "code", "mark", "subscript", "superscript", "deletion", "insertion", "caption", "none", "presentation"]
+const unseen = ["code", "mark", "subscript", "superscript", "", "generic", "none", "presentation"]
+
+/// An element's role, by its WAI-ARIA name; `""` for one that is left out.
+pub fn role_of(c: Core, e: El) -> String {
+    if let given = e.node.attr("role") {
+        match given {
+            Val.Word(name) => return role_names[name] ?? "",
+            _ => {},
+        }
+    }
+    const n = e.node
+    const named = n.text_attr("label") != "" or n.text_attr("title") != ""
+    match e.tag {
+        "input" => facts[`input:{n.input_kind().name()}`]?.role ?? "",
+        "a" => if n.attr("href") != none { "link" } else { "" },
+        "section" => if named { "region" } else { "" },
+        "form" => if named { "form" } else { "" },
+        "img" => if n.text_attr("alt") == "" and not named { "" } else { "img" },
+        "canvas" => if named { "img" } else { "" },
+        "summary" => if c.els[e.parent].tag == "details" { "button" } else { "" },
+        "header" => if top_level(c, e) { "banner" } else { "" },
+        "footer" => if top_level(c, e) { "contentinfo" } else { "" },
+        "li" => if ["ul", "ol"].contains(c.els[e.parent].tag) { "listitem" } else { "" },
+        _ => facts[e.tag]?.role ?? "",
+    }
+}
+
+const sections = ["article", "aside", "main", "nav", "section"]
+
+fn top_level(c: Core, e: El) -> Bool {
+    let up = e.parent
+    while up > 0 {
+        if sections.contains(c.els[up].tag) { return false }
+        up = c.els[up].parent
+    }
+    true
+}
+
+fn left_out(e: El) -> Bool { e.display == "none" or e.node.flag("hidden_from_readers") }
+
+/// The name a reader says (API 8.2).
+pub fn name_of(c: Core, e: El, role: String) -> String {
+    if never_named.contains(role) { return "" }
+    const n = e.node
+    const label = squeezed(n.text_attr("label"))
+    if label != "" { return label }
+    if is_control(e.tag) and e.tag != "button" or e.tag == "button" or e.tag == "progress" or e.tag == "meter" {
+        const own = labels_of(c, e).map(k => squeezed(content(c, k, e.id))).filter(s => s != "").join(" ")
+        if own != "" { return own }
+    }
+    if e.tag == "img" and n.text_attr("alt") != "" { return n.text_attr("alt") }
+    if e.tag == "fieldset" {
+        if let k = e.kids.find(k => c.els[k].tag == "legend") { return squeezed(content(c, c.els[k], -1)) }
+    }
+    if named_by_content.contains(role) {
+        const said = squeezed(content(c, e, -1))
+        if said != "" { return said }
+    }
+    const title = squeezed(n.text_attr("title"))
+    if title != "" { return title }
+    if types_text(e) { squeezed(n.text_attr("placeholder")) } else { "" }
+}
+
+/// The `label` elements that name a control: by `for_id`, or around it.
+fn labels_of(c: Core, e: El) -> [El] {
+    c.els.filter(k => {
+        if k.tag != "label" { return false }
+        const id = k.node.text_attr("for_id")
+        if id != "" { return id == e.node.id }
+        let up = e.parent
+        while up > 0 {
+            if up == k.id { return true }
+            up = c.els[up].parent
+        }
+        false
+    })
+}
+
+fn squeezed(s: String) -> String { s.words().join(" ") }
+
+/// The text inside `e` as a name: pictures by their `alt`, fields by what they
+/// hold, `skip` left out.
+fn content(c: Core, e: El, skip: Int) -> String {
+    let out = ""
+    for k in e.kids {
+        const kid = c.els[k]
+        if k == skip or left_out(kid) { continue }
+        if kid.tag == "#text" {
+            if kid.css.word("visibility") == "visible" { out += kid.node.text }
+            continue
+        }
+        const label = kid.node.text_attr("label")
+        const said = if label != "" { label } else if kid.tag == "img" { kid.node.text_attr("alt") } else if types_text(kid) or kid.tag == "select" { edit.value_of(kid) } else if kid.tag == "br" { " " } else { content(c, kid, skip) }
+        out += if kid.display == "inline" { said } else { ` {said} ` }
+    }
+    out
+}
+
+pub fn dump(c: Core, _window: String) -> String {
+    let lines = [`window {quoted(c.title)}`]
+    kids(c, 0, 1, false, lines)
+    lines.join(`\n`)
+}
+
+fn kids(c: Core, id: Int, depth: Int, _in_button: Bool, inout lines: [String]) {
+    for k in c.els[id].kids { one(c, k, depth, lines) }
+}
+
+fn one(c: Core, id: Int, depth: Int, inout lines: [String]) {
+    const e = c.els[id]
+    const pad = "  ".repeat(depth)
+    const visible = e.css.word("visibility") == "visible"
+    if e.tag == "#text" {
+        const said = squeezed(transformed(e.css, e.node.text))
+        if visible and said != "" { lines.push(`{pad}text {quoted(said)}`) }
+        return
+    }
+    if left_out(e) { return }
+    const role = role_of(c, e)
+    if unseen.contains(role) or not visible {
+        kids(c, id, depth, false, lines)
+        return
+    }
+    let line = pad + role
+    const name = name_of(c, e, role)
+    if name != "" { line += ` {quoted(name)}` }
+    for s in states(c, e) { line += ` {s}` }
+    const value = value_of(e, role)
+    if value != "" { line += ` value={quoted(value)}` }
+    if role == "heading" { line += ` level={level(e)}` }
+    lines.push(line)
+    if not whole.contains(role) { kids(c, id, depth + 1, false, lines) }
+}
+
+fn level(e: El) -> String { if e.tag.starts_with("h") and e.tag.len() == 2 { e.tag[1:] } else { "2" } }
+
+fn on(n: Node, name: String) -> Bool { n.flag(name) }
+
+fn states(c: Core, e: El) -> [String] {
+    const n = e.node
+    let out: [String] = []
+    if c.doing.focus == e.key and c.doing.focus != "" { out.push("focused") }
+    if e.disabled { out.push("disabled") }
+    if on(n, "indeterminate") { out.push("mixed") } else if on(n, "checked") { out.push("checked") }
+    const opened = e.tag == "summary" and on(c.els[e.parent].node, "open")
+    if on(n, "expanded") or opened { out.push("expanded") }
+    if on(n, "selected") { out.push("selected") }
+    if on(n, "required") { out.push("required") }
+    if on(n, "invalid") { out.push("invalid") }
+    if on(n, "readonly") { out.push("readonly") }
+    if e.tag == "input" and n.input_kind() == InputKind.Password { out.push("protected") }
+    out
+}
+
+/// What a control holds, as its line shows it.
+fn value_of(e: El, role: String) -> String {
+    match e.tag {
+        "input" => match e.node.input_kind() {
+            InputKind.Password => "",
+            InputKind.Checkbox => "",
+            InputKind.Radio => "",
+            InputKind.Range => edit.plain_number(edit.range_value(e)),
+            _ => e.node.text_attr("value"),
+        },
+        "textarea" => e.node.text_attr("value"),
+        "select" => {
+            const now = edit.value_of(e)
+            const found = e.node.children.find(o => o.tag == "option" and edit.option_value(o) == now)
+            if let o = found { squeezed(o.all_text()) } else { "" }
+        },
+        _ => if role == "progressbar" or role == "meter" { if let n = e.node.real_attr("value") { number(n) } else { "" } } else { "" },
+    }
+}
+
+/// Mistakes in what is on show (API 8.5), as warnings.
+pub fn mistakes(c: Core) -> [String] {
+    let out: [String] = []
+    for e in c.els {
+        if e.tag == "label" {
+            const id = e.node.text_attr("for_id")
+            if id != "" and not c.els.any(k => k.node.id == id) { out.push(`roop: label for "{id}" names no element`) }
+        }
+        if not is_control(e.tag) or e.display == "none" { continue }
+        if e.tag == "input" and e.node.input_kind() == InputKind.Hidden { continue }
+        const role = role_of(c, e)
+        const placeholder_only = e.node.text_attr("placeholder") != "" and name_of(c, e, role) == squeezed(e.node.text_attr("placeholder"))
+        if name_of(c, e, role) == "" or placeholder_only { out.push(`roop: the {e.tag} at {e.path} has no name`) }
+    }
+    out
+}

@@ -9,7 +9,7 @@ only = "windows, linux"
 uses = "roop.option, roop.handler.on_change, roop.use_state, roop.State.set, roop.Do.Focus, roop.Do.Key"
 template = '''
 use roop
-use roop.{select, option, text, test_app, use_state, Do}
+use roop.{select, option, text, test_app, use_state, Do, App}
 
 fn drink_picker() -> roop.Node {
     const drink = use_state("tea")
@@ -24,9 +24,11 @@ fn drink_picker() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Focus("#drink"), {keys}])
-    while app.wait() {
-        app.show(drink_picker(key: "root"))
+    const app = test_app(events: [Do.Focus(target: "#drink"), {keys}])
+    provide App = app {
+        while app.wait() {
+            app.show(drink_picker(key: "root"))
+        }
     }
     print("done")
 }
@@ -34,10 +36,10 @@ fn main() {
 expect_output = ["{out}done"]
 columns = ["name", "keys", "out", "about"]
 rows = [
-  ["arrow-down",        'Do.Key("ArrowDown")',                          "change coffee\n",               "ArrowDown picks the next option and calls on_change with its value."],
-  ["arrow-down-twice",  'Do.Key("ArrowDown"), Do.Key("ArrowDown")',     "change coffee\nchange juice\n", "Each ArrowDown is its own change."],
-  ["arrow-up-at-first", 'Do.Key("ArrowUp")',                            "",                              "ArrowUp on the first option changes nothing."],
-  ["end",               'Do.Key("End")',                                "change juice\n",                "End picks the last option."],
-  ["type-ahead",        'Do.Key("j")',                                  "change juice\n",                "A letter picks the first option whose text starts with it."],
-  ["letter-no-match",   'Do.Key("x")',                                  "",                              "A letter no option starts with changes nothing."],
+  ["arrow-down",        'Do.Key(key: "ArrowDown")',                          "change coffee\n",               "ArrowDown picks the next option and calls on_change with its value."],
+  ["arrow-down-twice",  'Do.Key(key: "ArrowDown"), Do.Key(key: "ArrowDown")',     "change coffee\nchange juice\n", "Each ArrowDown is its own change."],
+  ["arrow-up-at-first", 'Do.Key(key: "ArrowUp")',                            "",                              "ArrowUp on the first option changes nothing."],
+  ["end",               'Do.Key(key: "End")',                                "change juice\n",                "End picks the last option."],
+  ["type-ahead",        'Do.Key(key: "j")',                                  "change juice\n",                "A letter picks the first option whose text starts with it."],
+  ["letter-no-match",   'Do.Key(key: "x")',                                  "",                              "A letter no option starts with changes nothing."],
 ]

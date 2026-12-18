@@ -1,0 +1,140 @@
+// What an open app keeps between renders: the picture on show, hooks' state,
+// writes waiting to be made, and what a person is doing.
+
+use css_sheet.{Sheet}
+use model.{Dropped, Node}
+use script.{Do}
+use tree.{Doing, El, View}
+
+/// What a hook keeps for its call's id.
+pub interface Slot {
+    /// Lets go of it when its component leaves the tree.
+    fn end(self)
+}
+
+/// A state write: `run` makes it, `commit` shows it and says if it changed
+/// anything.
+pub type Write {
+    pub run: fn()
+    pub commit: fn() -> Bool
+}
+
+/// An effect of the last render.
+pub type Effect {
+    pub id: Int
+    pub go: fn()
+}
+
+pub type Timer {
+    pub id: Int
+    pub every: Int
+    pub next: Int
+    pub run: fn()
+}
+
+/// Work a `use_task` started: `finish` waits for it and keeps its result.
+pub type Job {
+    pub id: Int
+    pub finish: fn()
+}
+
+/// A text field being edited.
+pub type Edit {
+    pub key: String = ""
+    pub text: String = ""
+    pub caret: Int = 0               // in characters
+    pub anchor: Int = 0              // the selection's other end
+    pub start: String = ""           // its value when it got focus, for on_change
+    pub composing: String? = none    // an input method's text, not in `text` yet
+    pub past: [(String, Int)] = []   // for undo
+}
+
+/// The system's settings (API 6.6).
+pub(out) type Prefs {
+    pub dark: Bool = false
+    pub high_contrast: Bool = false
+    pub reduced_motion: Bool = false
+    pub text_scale: Float = 1.0
+}
+
+pub type Core {
+    pub title: String = ""
+    pub view: View = View()
+    pub sheets: [Sheet] = []
+    pub prefs: Prefs = Prefs()
+    pub scale: Float = 1.0
+    // The render loop.
+    pub started: Bool = false
+    pub rendering: Bool = false      // between `wait` and `show`
+    pub shown: Bool = false          // `show` ran since the last `wait`
+    pub over: Bool = false
+    pub dirty: Bool = false          // something besides a state needs a render
+    pub renders: Int = 0
+    pub settle: Bool = false         // effects and tasks of the last render wait
+    // The picture.
+    pub node: Node? = none
+    pub els: [El] = []
+    pub corners: [(Float, Float)] = []
+    pub doing: Doing = Doing()
+    pub pointer: (Float, Float)? = none
+    pub scrolled: {String: (Float, Float)} = {:}
+    pub edit: Edit = Edit()
+    // Hooks.
+    pub slots: {Int: Slot} = {:}
+    pub reached: Set<Int> = Set.of(0)
+    pub order: [Int] = []            // hook ids in the order this render called them
+    pub queue: [Write] = []
+    pub effects: [Effect] = []
+    pub jobs: [Job] = []
+    pub timers: [Timer] = []
+    // A test app.
+    pub events: [Do] = []
+    pub finish_tasks: Bool = true
+    pub now: Int = 0                 // the clock, in ms
+    pub clip: String = ""
+    pub links: [String] = []
+    pub on_link: (fn(String))? = none
+    pub out: [Dropped] = []
+    pub warnings: [String] = []
+}
+
+pub fn warn(core: Shared<Core>, text: String) {
+    if core.get().warnings.contains(text) { return }
+    core.update(c => c with { warnings: c.warnings + [text] })
+    debug(text)
+}
+
+/// Runs a handler or an effect apart: a panic in it is reported and the writes
+/// it queued are dropped, and the program goes on (API 5.1).
+pub fn contained(core: Shared<Core>, name: String, path: String, run: fn()) {
+    const before = core.get().queue.len()
+    const t = spawn run()
+    let failed = ""
+    t.wait() catch e => {
+        failed = `{e}`
+    }
+    if failed == "" { return }
+    core.update(c => c with { queue: c.queue[:before] })
+    const of = if name.starts_with("use_") { "at" } else { "of" }
+    const line = `roop: panic in {name} {of} {path}: {panic_text(failed)}`
+    core.update(c => c with { warnings: c.warnings + [line] })
+    debug(line)
+}
+
+/// The panic's own words: `panicked: … at src/main.kav:10` without the ends.
+pub fn panic_text(e: String) -> String {
+    const said = e.remove_prefix("panicked: ")
+    const at = said.last_index_of(" at ") ?? said.len()
+    if said[at:].contains(".kav:") { said[:at] } else { said }
+}
+
+/// Makes the queued writes, in order. Gives whether any value changed.
+pub fn flush(core: Shared<Core>) -> Bool {
+    const writes = core.get().queue
+    if writes.is_empty() { return false }
+    core.update(c => c with { queue: [] })
+    for w in writes { w.run() }
+    let changed = false
+    for w in writes { if w.commit() { changed = true } }
+    changed
+}

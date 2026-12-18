@@ -10,7 +10,7 @@
 //     window(title: "Settings", width: 300, height: 200, on_close: () => settings_open.set(false), children: [
 // expect compile error
 
-use roop.{div, window, text, use_state, test_app}
+use roop.{div, window, text, use_state, test_app, App}
 use roop
 
 fn root() -> roop.Node {
@@ -26,7 +26,9 @@ fn root() -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(root(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(root(key: "root"))
+        }
     }
 }

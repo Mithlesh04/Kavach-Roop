@@ -1,0 +1,126 @@
+// The element tree a program builds: nodes, their attributes and handlers,
+// and the values handlers get (API 1 and 5).
+
+use css_tags.{Style}
+
+/// An element, a text or a group of nodes. Making one draws nothing.
+pub(out) type Node {
+    pub(read) tag: String            // "#text" for a text, "#group" for a fragment
+    pub(read) text: String = ""
+    pub(read) id: String = ""
+    pub(read) classes: [String] = []
+    pub(read) style: Style = Style()
+    pub(read) attrs: [Attr] = []     // those that aren't their default, in the catalog's order
+    pub(read) on: Handlers = Handlers()
+    pub(read) children: [Node] = []
+}
+
+/// One attribute as it was given.
+pub type Attr {
+    pub name: String
+    pub value: Val
+}
+
+pub type Val = Word(name: String) | Text(s: String) | Flag(on: Bool) | Whole(n: Int) | Real(n: Float) | Other
+
+pub type Handlers {
+    pub click: (fn())? = none
+    pub double_click: (fn())? = none
+    pub context_menu: (fn(Point))? = none
+    pub pointer: (fn(Pointer))? = none
+    pub wheel: (fn(Wheel))? = none
+    pub key: (fn(KeyPress) -> Handled)? = none
+    pub focus: (fn(Bool))? = none
+    pub drop: (fn([Dropped]))? = none
+    pub input: (fn(String))? = none
+    pub change: (fn(Change))? = none
+    pub submit: (fn())? = none
+    pub toggle: (fn(Bool))? = none
+    pub close: (fn())? = none
+}
+
+pub(out) type PointerKind = Down | Up | Move | Enter | Leave
+pub(out) type Pointer {
+    pub kind: PointerKind
+    pub button: Int
+    pub x: Float
+    pub y: Float
+    pub ctrl: Bool
+    pub shift: Bool
+    pub alt: Bool
+    pub meta: Bool
+}
+pub(out) type Point {
+    pub x: Float
+    pub y: Float
+}
+pub(out) type Wheel {
+    pub dx: Float
+    pub dy: Float
+    pub ctrl: Bool
+    pub shift: Bool
+    pub alt: Bool
+    pub meta: Bool
+}
+pub(out) type KeyPress {
+    pub key: String
+    pub code: String
+    pub ctrl: Bool
+    pub shift: Bool
+    pub alt: Bool
+    pub meta: Bool
+    pub repeat: Bool
+}
+pub(out) type Handled = Yes | No
+pub(out) type Change {
+    pub value: String
+    pub checked: Bool
+}
+pub(out) type Dropped = File(path: String) | Text(value: String)
+pub(out) type Dir = Ltr | Rtl | Auto
+pub(out) type ButtonKind = Submit | Button
+pub(out) type InputKind = Text | Search | Email | Password | Url | Tel | Number | Checkbox | Radio | Range | Hidden
+
+pub fn make(tag: String, id: String, class: String, style: Style, attrs: [Attr], on: Handlers, children: [Node]) -> Node {
+    Node(tag: tag, id: id, classes: class.words().unique(), style: style, attrs: attrs, on: on, children: children)
+}
+
+/// A run of text, shown exactly as given (API 1.2).
+pub(out) fn text(value: String) -> Node { Node(tag: "#text", text: value) }
+
+/// Its children, with no element of its own (API 1.4).
+pub(out) fn fragment(children: [Node] = []) -> Node { Node(tag: "#group", children: children) }
+
+/// A node that shows nothing.
+pub(out) fn nothing() -> Node { fragment() }
+
+extend Node {
+    /// The attribute `name`, or `none` when it has its default.
+    pub fn attr(self, name: String) -> Val? { self.attrs.find(a => a.name == name)?.value }
+
+    pub fn flag(self, name: String) -> Bool { self.attr(name) == Val.Flag(on: true) }
+
+    pub fn text_attr(self, name: String) -> String {
+        match self.attr(name) ?? Val.Other {
+            Val.Text(s) => s,
+            Val.Word(name: w) => w,
+            _ => "",
+        }
+    }
+
+    pub fn real_attr(self, name: String) -> Float? {
+        match self.attr(name) ?? Val.Other {
+            Val.Real(n) => n,
+            Val.Whole(n) => Float(n),
+            _ => none,
+        }
+    }
+
+    /// The kind of an `input`, `Text` when it isn't given.
+    pub fn input_kind(self) -> InputKind { InputKind.parse(self.text_attr("kind")) ?? InputKind.Text }
+
+    /// Its own text and that of everything inside it.
+    pub fn all_text(self) -> String {
+        if self.tag == "#text" { self.text } else { self.children.map(c => c.all_text()).join("") }
+    }
+}

@@ -14,7 +14,7 @@
 // expect output:   paragraph
 // expect output:     text "Anna, Rome"
 
-use roop.{div, fieldset, input, p, text, use_state, test_app, Do, Node}
+use roop.{div, fieldset, input, p, text, use_state, test_app, Do, Node, App}
 
 fn address_form() -> Node {
     const city = use_state("")
@@ -31,9 +31,11 @@ fn address_form() -> Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Type("#city", "Rome")])
-    while app.wait() {
-        app.show(address_form(key: "root"))
+    const app = test_app(events: [Do.Type(target: "#city", text: "Rome")])
+    provide App = app {
+        while app.wait() {
+            app.show(address_form(key: "root"))
+        }
     }
     print(app.a11y())
 }

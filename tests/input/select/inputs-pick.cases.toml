@@ -8,7 +8,7 @@ source = "ai"
 uses = "roop.option, roop.handler.on_change, roop.Change, roop.use_state, roop.State.set, roop.Do.Select"
 template = '''
 use roop
-use roop.{select, option, text, test_app, use_state, Do}
+use roop.{select, option, text, test_app, use_state, Do, App}
 
 fn drink_picker() -> roop.Node {
     const drink = use_state("Tea")
@@ -24,8 +24,10 @@ fn drink_picker() -> roop.Node {
 
 fn main() {
     const app = test_app(events: [{script}])
-    while app.wait() {
-        app.show(drink_picker(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(drink_picker(key: "root"))
+        }
     }
     print("done")
 }
@@ -33,8 +35,8 @@ fn main() {
 expect_output = ["{out}done"]
 columns = ["name", "script", "out", "about"]
 rows = [
-  ["pick",           'Do.Select("#drink", "Coffee")',                          "change Coffee\n",           "Do.Select picks an option by its value, on every system; an option with no value takes its text."],
-  ["pick-by-value",  'Do.Select("#drink", "oj")',                              "change oj\n",               "An option's own value is what on_change gets, not its text."],
-  ["pick-twice",     'Do.Select("#drink", "Coffee"), Do.Select("#drink", "oj")', "change Coffee\nchange oj\n", "Each pick is its own change."],
-  ["pick-current",   'Do.Select("#drink", "Tea")',                             "",                          "Picking the option already shown changes nothing, as on the web."],
+  ["pick",           'Do.Select(target: "#drink", value: "Coffee")',                          "change Coffee\n",           "Do.Select picks an option by its value, on every system; an option with no value takes its text."],
+  ["pick-by-value",  'Do.Select(target: "#drink", value: "oj")',                              "change oj\n",               "An option's own value is what on_change gets, not its text."],
+  ["pick-twice",     'Do.Select(target: "#drink", value: "Coffee"), Do.Select(target: "#drink", value: "oj")', "change Coffee\nchange oj\n", "Each pick is its own change."],
+  ["pick-current",   'Do.Select(target: "#drink", value: "Tea")',                             "",                          "Picking the option already shown changes nothing, as on the web."],
 ]

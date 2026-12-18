@@ -17,7 +17,7 @@
 // expect output: Next
 
 use roop
-use roop.{div, p, button, text, test_app, use_state, use_task, Load, Do}
+use roop.{div, p, button, text, test_app, use_state, use_task, Load, Do, App}
 
 type PriceError = Missing(id: Int)
 
@@ -43,9 +43,11 @@ fn order_view() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(finish_tasks: false, events: [Do.Click("#next"), Do.FinishTasks])
-    while app.wait() {
-        app.show(order_view(key: "root"))
-        print(app.text())
+    const app = test_app(finish_tasks: false, events: [Do.Click(target: "#next"), Do.FinishTasks])
+    provide App = app {
+        while app.wait() {
+            app.show(order_view(key: "root"))
+            print(app.text())
+        }
     }
 }

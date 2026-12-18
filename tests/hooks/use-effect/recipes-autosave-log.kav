@@ -10,7 +10,7 @@
 // expect output: saved "Buy milk"
 
 use roop
-use roop.{button, div, text, test_app, use_effect, use_state, Do}
+use roop.{button, div, text, test_app, use_effect, use_state, Do, App}
 
 fn note_editor() -> roop.Node {
     const draft = use_state("")
@@ -23,8 +23,10 @@ fn note_editor() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#bigger"), Do.Click("#fill"), Do.Click("#bigger")])
-    while app.wait() {
-        app.show(note_editor(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#bigger"), Do.Click(target: "#fill"), Do.Click(target: "#bigger")])
+    provide App = app {
+        while app.wait() {
+            app.show(note_editor(key: "root"))
+        }
     }
 }

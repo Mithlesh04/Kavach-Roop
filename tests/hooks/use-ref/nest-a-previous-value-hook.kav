@@ -12,7 +12,7 @@
 // expect output: now 2, before 1
 
 use roop
-use roop.{button, text, test_app, use_effect, use_ref, use_state, Do}
+use roop.{button, text, test_app, use_effect, use_ref, use_state, Do, App}
 
 fn use_previous(value: Int) -> Int {
     const kept = use_ref(value)
@@ -28,8 +28,10 @@ fn counter() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#plus"), Do.Click("#plus")])
-    while app.wait() {
-        app.show(counter(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#plus"), Do.Click(target: "#plus")])
+    provide App = app {
+        while app.wait() {
+            app.show(counter(key: "root"))
+        }
     }
 }

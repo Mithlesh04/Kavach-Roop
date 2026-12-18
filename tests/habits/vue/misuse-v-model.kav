@@ -12,7 +12,7 @@
 // expect compile error
 
 use roop
-use roop.{input, use_state, test_app}
+use roop.{input, use_state, test_app, App}
 
 fn name_field() -> roop.Node {
     const name = use_state("")
@@ -21,7 +21,9 @@ fn name_field() -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(name_field(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(name_field(key: "root"))
+        }
     }
 }

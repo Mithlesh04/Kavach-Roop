@@ -28,7 +28,7 @@ div(label: "Cart", children: [...])  // generic: the label is ignored
 
 States: `focused`, `disabled`, `checked`, `mixed`, `expanded`, `selected`, `required`, `invalid`, `readonly`, `protected` (a password field), and a control's `value` (never a password's). The attributes `expanded`, `selected` (1.3), `required`, `readonly`, `invalid` and `indeterminate` (5.3, which gives `mixed`) set them.
 
-Actions a screen reader may take: `click` (calls what a click calls), `focus`, `set_value` (as typing it would), `scroll_into_view`, `increment` and `decrement` for a range. A test plays them with `Do.Reader(target, action)`, `action` a `roop.ReaderAction`: `Click`, `Focus`, `SetValue(value: String)`, `ScrollIntoView`, `Increment`, `Decrement` (9.2).
+Actions a screen reader may take: `click` (calls what a click calls), `focus`, `set_value` (as typing it would), `scroll_into_view`, `increment` and `decrement` for a range. A test plays them with `Do.Reader(target: target, action: action)`, `action` a `roop.ReaderAction`: `Click`, `Focus`, `SetValue(value: String)`, `ScrollIntoView`, `Increment`, `Decrement` (9.2).
 
 ## 8.5 Mistakes
 

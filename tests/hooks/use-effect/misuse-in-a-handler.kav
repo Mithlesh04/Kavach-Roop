@@ -16,7 +16,7 @@
 // expect compile error
 
 use roop
-use roop.{button, text, test_app, use_effect, use_state}
+use roop.{button, text, test_app, use_effect, use_state, App}
 
 fn save_button() -> roop.Node {
     const saved = use_state(0)
@@ -28,7 +28,9 @@ fn save_button() -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(save_button(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(save_button(key: "root"))
+        }
     }
 }

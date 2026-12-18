@@ -1,0 +1,15 @@
+// Grid containers (CSS Grid Layout).
+
+use layout.{Edges, Lay}
+
+pub fn grid_widths(inout l: Lay, _id: Int) -> (Float, Float) {
+    const _ = l.els.len()
+    (0.0, 0.0)
+}
+
+pub fn lay_grid(inout l: Lay, _id: Int, _w: Float, _h: Float?, _f: Edges) -> Float {
+    const _ = l.els.len()
+    0.0
+}
+
+pub fn area_for(_l: Lay, _by: Int, _id: Int) -> (Float, Float, Float, Float)? { none }

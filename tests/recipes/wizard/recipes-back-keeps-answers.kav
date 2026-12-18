@@ -17,7 +17,7 @@
 // expect output:   button "Next"
 
 use roop
-use roop.{InputKind, div, p, span, label, input, button, text, sheet, use_state, test_app, Do}
+use roop.{InputKind, div, p, span, label, input, button, text, sheet, use_state, test_app, Do, App}
 
 type Plan = Free | Pro
 
@@ -69,15 +69,17 @@ fn signup() -> roop.Node {
 
 fn main() {
     const app = test_app(title: "Sign up", styles: [wizard_styles], events: [
-        Do.Type("#name", "Anna"),
-        Do.Click("#next"),
-        Do.Click("#plan-pro"),
-        Do.Click("#next"),
-        Do.Click("#back"),
-        Do.Click("#plan-pro"),
+        Do.Type(target: "#name", text: "Anna"),
+        Do.Click(target: "#next"),
+        Do.Click(target: "#plan-pro"),
+        Do.Click(target: "#next"),
+        Do.Click(target: "#back"),
+        Do.Click(target: "#plan-pro"),
     ])
-    while app.wait() {
-        app.show(signup(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(signup(key: "root"))
+        }
     }
     print(app.a11y())
 }

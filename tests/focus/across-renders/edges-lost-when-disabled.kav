@@ -11,7 +11,7 @@
 // expect output:   button "Send" disabled
 
 use roop
-use roop.{button, text, test_app, use_state, Do}
+use roop.{button, text, test_app, use_state, Do, App}
 
 fn send_button() -> roop.Node {
     const sending = use_state(false)
@@ -19,9 +19,11 @@ fn send_button() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#send")])
-    while app.wait() {
-        app.show(send_button(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#send")])
+    provide App = app {
+        while app.wait() {
+            app.show(send_button(key: "root"))
+        }
     }
     print(`[{app.focused()}]`)
     print(app.a11y())

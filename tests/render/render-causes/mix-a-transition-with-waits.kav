@@ -13,7 +13,7 @@
 // expect output: 4
 
 use roop
-use roop.{button, div, p, sheet, text, test_app, use_state, Do}
+use roop.{button, div, p, sheet, text, test_app, use_state, Do, App}
 
 fn notice() -> roop.Node {
     const faded = use_state(false)
@@ -25,10 +25,12 @@ fn notice() -> roop.Node {
 
 fn main() {
     const styles = sheet"#panel { transition: opacity 200ms linear } .faded { opacity: 0 }"
-    const app = test_app(styles: [styles], events: [Do.Click("#fade"), Do.Wait(100), Do.Wait(100), Do.Wait(100)])
-    while app.wait() {
-        app.show(notice(key: "root"))
-        print(app.style("#panel", "opacity"))
+    const app = test_app(styles: [styles], events: [Do.Click(target: "#fade"), Do.Wait(ms: 100), Do.Wait(ms: 100), Do.Wait(ms: 100)])
+    provide App = app {
+        while app.wait() {
+            app.show(notice(key: "root"))
+            print(app.style("#panel", "opacity"))
+        }
     }
     print(app.renders())
 }

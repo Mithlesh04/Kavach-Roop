@@ -35,7 +35,7 @@ fn counter() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Counter", events: [Do.Click("#plus"), Do.Click("#plus")])
+    const app = test_app(title: "Counter", events: [Do.Click(target: "#plus"), Do.Click(target: "#plus")])
     while app.wait() {
         app.show(counter())
     }

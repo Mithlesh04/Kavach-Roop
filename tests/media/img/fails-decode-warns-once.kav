@@ -18,7 +18,7 @@ fn photo() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Resize(300, 200)])
+    const app = test_app(events: [Do.Resize(width: 300, height: 200)])
     while app.wait() {
         app.show(photo())
     }

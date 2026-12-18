@@ -13,7 +13,7 @@
 // expect output: after the loop
 
 use roop
-use roop.{div, p, text, test_app, use_effect}
+use roop.{div, p, text, test_app, use_effect, App}
 
 fn cart_badge() -> roop.Node {
     use_effect("badge", name => print(`{name} on`), cleanup: name => print(`{name} off`))
@@ -27,8 +27,10 @@ fn cart_page() -> roop.Node {
 
 fn main() {
     const app = test_app()
-    while app.wait() {
-        app.show(cart_page(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(cart_page(key: "root"))
+        }
     }
     print("after the loop")
 }

@@ -10,7 +10,7 @@ template = '''
 use roop
 
 fn main() {
-    const app = roop.test_app(events: [roop.Do.Click("#target")])
+    const app = roop.test_app(events: [roop.Do.Click(target: "#target")])
     while app.wait() {
         app.show(roop.{elem}(id: "target", on_click: () => print("clicked {elem}"), children: [roop.text("Go")]))
     }

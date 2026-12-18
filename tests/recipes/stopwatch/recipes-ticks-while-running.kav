@@ -12,7 +12,7 @@
 // expect output: Start
 
 use roop
-use roop.{div, p, button, text, nothing, use_state, use_interval, test_app, Do}
+use roop.{div, p, button, text, nothing, use_state, use_interval, test_app, Do, App}
 
 fn ticker(seconds: roop.State<Int>) -> roop.Node {
     use_interval(1000, () => seconds.update(s => s + 1))
@@ -30,9 +30,11 @@ fn stopwatch() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Stopwatch", events: [Do.Click("#toggle"), Do.Wait(3000), Do.Click("#toggle"), Do.Wait(2000)])
-    while app.wait() {
-        app.show(stopwatch(key: "root"))
+    const app = test_app(title: "Stopwatch", events: [Do.Click(target: "#toggle"), Do.Wait(ms: 3000), Do.Click(target: "#toggle"), Do.Wait(ms: 2000)])
+    provide App = app {
+        while app.wait() {
+            app.show(stopwatch(key: "root"))
+        }
     }
     print(app.text())
 }

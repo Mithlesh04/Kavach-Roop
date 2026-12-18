@@ -10,7 +10,7 @@
 // expect output: 2
 
 use roop
-use roop.{p, text, test_app, use_ref, Do}
+use roop.{p, text, test_app, use_ref, Do, App}
 
 fn draw_counter() -> roop.Node {
     const drawn = use_ref(0)
@@ -19,9 +19,11 @@ fn draw_counter() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Resize(500, 300)])
-    while app.wait() {
-        app.show(draw_counter(key: "root"))
+    const app = test_app(events: [Do.Resize(width: 500, height: 300)])
+    provide App = app {
+        while app.wait() {
+            app.show(draw_counter(key: "root"))
+        }
     }
     print(app.text())
     print(app.renders())

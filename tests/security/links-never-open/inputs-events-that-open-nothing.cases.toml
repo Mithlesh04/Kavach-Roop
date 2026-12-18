@@ -26,10 +26,10 @@ expect_output = ["0"]
 columns = ["id", "what", "events"]
 rows = [
   ["shown",        "showing it",                       ''],
-  ["hover",        "the pointer resting on it",        'roop.Do.Hover("a"), roop.Do.Wait(1000)'],
-  ["focus",        "focusing it",                      'roop.Do.Focus("a")'],
+  ["hover",        "the pointer resting on it",        'roop.Do.Hover(target: "a"), roop.Do.Wait(ms: 1000)'],
+  ["focus",        "focusing it",                      'roop.Do.Focus(target: "a")'],
   ["tab",          "reaching it with Tab",             'roop.Do.Tab'],
-  ["right-click",  "a right-click",                    'roop.Do.RightClick("a")'],
-  ["pointer-down", "a press with no release",          'roop.Do.PointerDown("a")'],
-  ["other-key",    "a key other than Enter while it has focus", 'roop.Do.Focus("a"), roop.Do.Key("ArrowDown")'],
+  ["right-click",  "a right-click",                    'roop.Do.RightClick(target: "a")'],
+  ["pointer-down", "a press with no release",          'roop.Do.PointerDown(target: "a")'],
+  ["other-key",    "a key other than Enter while it has focus", 'roop.Do.Focus(target: "a"), roop.Do.Key(key: "ArrowDown")'],
 ]

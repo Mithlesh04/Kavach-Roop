@@ -1,0 +1,406 @@
+// Style sheets: rules, their selectors, `@media` and `@keyframes` (API 2.3).
+
+use css_decls.{read_decls}
+use css_value.{Decl, Token, TokenKind, problem, tokens}
+
+/// Rules read while the program is compiled.
+pub(out) type Sheet {
+    pub rules: [Rule] = []
+    pub frames: [Frames] = []
+}
+
+pub(out) type Rule {
+    pub selectors: [Selector]
+    pub decls: [Decl]
+    pub media: [Condition]
+}
+
+/// `.menu > .item:hover::placeholder`: compounds, outermost first.
+pub(out) type Selector {
+    pub parts: [Compound]
+    pub part_of: String = ""         // "placeholder" after `::`
+}
+
+pub(out) type Compound {
+    pub tag: String = ""             // "" for any element
+    pub id: String = ""
+    pub classes: [String] = []
+    pub pseudos: [Pseudo] = []
+    pub child: Bool = false          // right inside the compound before it, as `>` says
+}
+
+pub(out) type Pseudo {
+    pub name: String
+    pub step: Int = 0                // an + b of :nth-child
+    pub start: Int = 0
+    pub inner: [Compound] = []       // what :not() holds
+}
+
+pub(out) type Condition {
+    pub feature: String
+    pub word: String = ""
+    pub px: Float = 0.0
+}
+
+pub(out) type Frames {
+    pub name: String
+    pub steps: [Step]
+}
+
+pub(out) type Step {
+    pub at: Float                    // 0.0 to 1.0
+    pub decls: [Decl]
+}
+
+const pseudo_names = [
+    "hover", "active", "focus", "focus-visible", "focus-within", "disabled", "checked", "first-child", "last-child",
+    "root", "nth-child", "not", "drop-target",
+]
+
+pub(out) literal sheet: Sheet check read_sheet language "css"
+
+type Reader {
+    ts: [Token]
+    i: Int = 0
+    problems: [LiteralProblem] = []
+    rules: [Rule] = []
+    frames: [Frames] = []
+}
+
+fn skip_space(inout r: Reader) {
+    while r.ts[r.i].kind == TokenKind.Space { r.i += 1 }
+}
+
+pub fn read_sheet(text: String) -> Sheet ! [LiteralProblem] {
+    let r = Reader(ts: tokens(text))
+    read_rules(r, [])
+    if r.ts[r.i].kind != TokenKind.End and r.problems.is_empty() {
+        r.problems.push(problem(r.ts[r.i].at, r.ts[r.i].end, "css-syntax", "} has no { before it"))
+    }
+    if not r.problems.is_empty() { fail r.problems }
+    Sheet(rules: r.rules, frames: r.frames)
+}
+
+fn read_rules(inout r: Reader, media: [Condition]) {
+    while true {
+        skip_space(r)
+        const t = r.ts[r.i]
+        if t.kind == TokenKind.End or t.text == "}" { return }
+        if t.text == "@" { read_at_rule(r, media) } else { read_rule(r, media) }
+    }
+}
+
+/// The token of the next `{`, or the end.
+fn find_open(r: Reader) -> Int {
+    let i = r.i
+    while r.ts[i].kind != TokenKind.End and r.ts[i].text != "{" and r.ts[i].text != "}" { i += 1 }
+    i
+}
+
+/// Steps over a block's closing `}`, or says that it is missing.
+fn close(inout r: Reader, open: Int) {
+    if r.ts[r.i].text == "}" {
+        r.i += 1
+    } else {
+        r.problems.push(problem(r.ts[open].at, r.ts[open].end, "css-syntax", "{ is never closed: write }"))
+    }
+}
+
+fn read_rule(inout r: Reader, media: [Condition]) {
+    const open = find_open(r)
+    const start = r.i
+    if r.ts[open].text != "{" {
+        r.problems.push(problem(r.ts[start].at, r.ts[(open - 1).max(start)].end, "css-syntax", "a rule needs { and } with its declarations"))
+        r.i = open
+        if r.ts[open].text == "}" { r.i += 1 }
+        return
+    }
+    let ok = true
+    const selectors = read_selectors(r.ts[start:open]) catch e => {
+        r.problems += e
+        ok = false
+        []
+    }
+    const read = read_decls(r.ts, open + 1)
+    r.problems += read.problems
+    r.i = read.next
+    close(r, open)
+    if ok { r.rules.push(Rule(selectors: selectors, decls: read.decls, media: media)) }
+}
+
+fn read_at_rule(inout r: Reader, media: [Condition]) {
+    const at = r.ts[r.i]
+    const name = r.ts[r.i + 1].text.lower()
+    const open = find_open(r)
+    const head = r.ts[r.i + 2:open]
+    if name == "media" and r.ts[open].text == "{" {
+        const more = read_media(head) catch e => {
+            r.problems += e
+            []
+        }
+        r.i = open + 1
+        read_rules(r, media + more)
+        close(r, open)
+        return
+    }
+    if name == "keyframes" and r.ts[open].text == "{" {
+        r.i = open + 1
+        read_frames(r, head.find(t => t.kind != TokenKind.Space)?.text ?? "")
+        close(r, open)
+        return
+    }
+    const say = match name {
+        "import" => "give the sheets to roop.open(styles: [base, app_styles])",
+        "layer" => "put the sheets in order in roop.open(styles: [...])",
+        "font-face" => "give fonts to roop.open(fonts: [...])",
+        "container" => "use @media on the window's width",
+        _ => "only @media and @keyframes are",
+    }
+    r.problems.push(problem(at.at, r.ts[r.i + 1].end, "css-unsupported", `@{name} isn't supported: {say}`))
+    // Over its block, or to its semicolon.
+    let depth = 0
+    while r.ts[r.i].kind != TokenKind.End {
+        const t = r.ts[r.i].text
+        r.i += 1
+        if t == "{" { depth += 1 }
+        if t == "}" { depth -= 1 }
+        if (t == ";" or t == "}") and depth <= 0 { break }
+    }
+}
+
+const ranges = ["min-width", "max-width", "min-height", "max-height"]
+const choices: {String: [String]} = {
+    "prefers-color-scheme": ["dark", "light"],
+    "prefers-reduced-motion": ["reduce", "no-preference"],
+    "prefers-contrast": ["more", "less", "no-preference"],
+}
+
+fn read_media(head: [Token]) -> [Condition] ! [LiteralProblem] {
+    const ts = head.filter(t => t.kind != TokenKind.Space)
+    let out: [Condition] = []
+    let i = 0
+    while i < ts.len() {
+        const t = ts[i]
+        if t.text.lower() == "and" and not out.is_empty() {
+            i += 1
+            continue
+        }
+        // ( feature : value )
+        if t.text != "(" and t.text.lower() != "and" or i + 4 >= ts.len() {
+            fail [problem(t.at, t.end, "css-unsupported", `@media {t.text} isn't supported: write (min-width: 600px), (prefers-color-scheme: dark) and the like, joined by and`)]
+        }
+        const feature = ts[i + 1].text.lower()
+        const value = ts[i + 3]
+        if ranges.contains(feature) {
+            const px = match value.unit {
+                "px" => value.n,
+                _ if value.unit == "em" or value.unit == "rem" => value.n * 16.0,
+                _ => -1.0,
+            }
+            if px < 0.0 { fail [problem(value.at, value.end, "css-bad-value", `{feature} takes a length in px, em or rem`)] }
+            out.push(Condition(feature: feature, px: px))
+        } else if let words = choices[feature] {
+            const word = value.text.lower()
+            if not words.contains(word) { fail [problem(value.at, value.end, "css-bad-value", `{feature} takes {words.join(", ")}`)] }
+            out.push(Condition(feature: feature, word: word))
+        } else {
+            fail [problem(ts[i + 1].at, ts[i + 1].end, "css-unsupported", `the media feature {feature} isn't supported: write min-width, max-width, min-height, max-height, prefers-color-scheme, prefers-reduced-motion or prefers-contrast`)]
+        }
+        i += 5
+    }
+    out
+}
+
+fn read_frames(inout r: Reader, name: String) {
+    let steps: [Step] = []
+    while true {
+        skip_space(r)
+        if r.ts[r.i].kind == TokenKind.End or r.ts[r.i].text == "}" { break }
+        const open = find_open(r)
+        let places: [Float] = []
+        for t in r.ts[r.i:open] {
+            const word = t.text.lower()
+            if word == "from" { places.push(0.0) } else if word == "to" { places.push(1.0) } else if t.kind == TokenKind.Number and t.unit == "%" { places.push(t.n / 100.0) } else if t.kind != TokenKind.Space and word != "," {
+                r.problems.push(problem(t.at, t.end, "css-syntax", "a keyframe is from, to or a percentage"))
+            }
+        }
+        if r.ts[open].text != "{" {
+            r.i = open
+            break
+        }
+        const read = read_decls(r.ts, open + 1)
+        r.problems += read.problems
+        r.i = read.next
+        close(r, open)
+        for at in places { steps.push(Step(at: at, decls: read.decls)) }
+    }
+    r.frames.push(Frames(name: name, steps: steps.sort_by(.at)))
+}
+
+// Selectors ----------------------------------------------------------------
+
+/// Reads `a, b > c` up to the end of `ts`.
+pub fn read_selectors(ts: [Token]) -> [Selector] ! [LiteralProblem] {
+    let out: [Selector] = []
+    let parts: [Compound] = []
+    let part_of = ""
+    let now = Compound()
+    let used = false
+    let child = false
+    let i = 0
+    const last = if ts.is_empty() { 0 } else { ts[#1].end }
+    while i <= ts.len() {
+        const t = if i < ts.len() { ts[i] } else { Token(kind: TokenKind.End, text: ",", at: last, end: last) }
+        const name_next = if i + 1 < ts.len() { ts[i + 1].text } else { "" }
+        if t.kind == TokenKind.Space or t.text == "," or t.text == ">" {
+            if used {
+                parts.push(now with { child: child })
+                now = Compound()
+                used = false
+                child = false
+            }
+            if t.text == ">" {
+                if parts.is_empty() or child { fail [problem(t.at, t.end, "css-syntax", "> needs a selector on each side")] }
+                child = true
+            }
+            if t.text == "," {
+                if parts.is_empty() or child { fail [problem(t.at, t.end.max(t.at + 1), "css-syntax", "a selector goes here, as .btn")] }
+                out.push(Selector(parts: parts, part_of: part_of))
+                parts = []
+                part_of = ""
+            }
+            i += 1
+            continue
+        }
+        if part_of != "" { fail [problem(t.at, t.end, "css-unsupported-selector", `nothing can come after ::{part_of}`)] }
+        used = true
+        if t.text == "." and name_next != "" {
+            now.classes.push(name_next)
+            i += 2
+        } else if t.kind == TokenKind.Hash {
+            now.id = t.text
+            i += 1
+        } else if t.text == "*" {
+            i += 1
+        } else if t.kind == TokenKind.Ident and now == Compound() {
+            now.tag = t.text.lower()
+            i += 1
+        } else if t.text == ":" and name_next == ":" {
+            const name = if i + 2 < ts.len() { ts[i + 2].text.lower() } else { "" }
+            if name != "placeholder" and name != "backdrop" { fail [problem(t.at, (if i + 2 < ts.len() { ts[i + 2].end } else { t.end }), "css-unsupported-selector", `::{name} isn't supported: put an element in the tree instead`)] }
+            part_of = name
+            i += 3
+        } else if t.text == ":" {
+            const (pseudo, after) = try read_pseudo(ts, i + 1)
+            now.pseudos.push(pseudo)
+            i = after
+        } else {
+            const say = if t.text == "+" or t.text == "~" { `{t.text} isn't supported: use a class on the second element` } else if t.text == "[" { "attribute selectors aren't supported: use a class" } else { `{t.text} can't be in a selector` }
+            const kind = if ["+", "~", "["].contains(t.text) { "css-unsupported-selector" } else { "css-syntax" }
+            fail [problem(t.at, t.end, kind, say)]
+        }
+    }
+    out
+}
+
+fn read_pseudo(ts: [Token], from: Int) -> (Pseudo, Int) ! [LiteralProblem] {
+    if from >= ts.len() { fail [problem(ts[#1].at, ts[#1].end, "css-syntax", "a name goes after :")] }
+    const t = ts[from]
+    const name = t.text.lower()
+    if not pseudo_names.contains(name) {
+        fail [problem(t.at - 1, t.end, "css-unsupported-selector", `:{name} isn't supported`)]
+    }
+    if t.kind != TokenKind.Open {
+        if name == "not" or name == "nth-child" { fail [problem(t.at, t.end, "css-syntax", `:{name} needs ( )`)] }
+        return (Pseudo(name: name), from + 1)
+    }
+    let end = from + 1
+    while end < ts.len() and ts[end].text != ")" { end += 1 }
+    if end == ts.len() { fail [problem(t.at, t.end, "css-syntax", `:{name}( is never closed`)] }
+    const inside = ts[from + 1:end]
+    if name == "not" {
+        const inner = try read_selectors(inside)
+        if inner.any(s => s.parts.len() != 1) { fail [problem(t.at, ts[end].end, "css-unsupported-selector", ":not() takes simple selectors")] }
+        return (Pseudo(name: name, inner: inner.map(s => s.parts[0])), end + 1)
+    }
+    if name == "nth-child" {
+        const text = inside.map(.text).join("").replace(" ", "").lower()
+        if let (step, start) = nth(text) { return (Pseudo(name: name, step: step, start: start), end + 1) }
+        fail [problem(t.at, ts[end].end, "css-syntax", ":nth-child() takes 2n + 1, odd, even or a number")]
+    }
+    fail [problem(t.at, t.end, "css-unsupported-selector", `:{name}() isn't supported`)]
+}
+
+/// `2n+1` as (2, 1).
+fn nth(text: String) -> (Int, Int)? {
+    if text == "odd" { return (2, 1) }
+    if text == "even" { return (2, 0) }
+    const at = text.index_of("n") ?? -1
+    if at < 0 {
+        const only = Int(text) catch _ => return none
+        return (0, only)
+    }
+    const before = text[:at]
+    const step = match before {
+        "" => 1,
+        "+" => 1,
+        "-" => -1,
+        _ => Int(before.remove_prefix("+")) catch _ => return none,
+    }
+    const after = text[at + 1:].remove_prefix("+")
+    const start = if after == "" { 0 } else { Int(after) catch _ => return none }
+    (step, start)
+}
+
+/// How strong a selector is: ids, then classes, then element names.
+pub fn strength(s: Selector) -> (Int, Int, Int) {
+    let ids = 0
+    let classes = 0
+    let tags = if s.part_of == "" { 0 } else { 1 }
+    for part in s.parts {
+        const (a, b, c) = compound_strength(part)
+        ids += a
+        classes += b
+        tags += c
+    }
+    (ids, classes, tags)
+}
+
+fn compound_strength(c: Compound) -> (Int, Int, Int) {
+    let ids = if c.id == "" { 0 } else { 1 }
+    let classes = c.classes.len()
+    let tags = if c.tag == "" { 0 } else { 1 }
+    for p in c.pseudos {
+        if p.name == "not" {
+            const (a, b, t) = p.inner.map(compound_strength).max() ?? (0, 0, 0)
+            ids += a
+            classes += b
+            tags += t
+        } else {
+            classes += 1
+        }
+    }
+    (ids, classes, tags)
+}
+
+/// Every class name a sheet's selectors use.
+pub fn classes_of(s: Sheet) -> [String] {
+    let out: [String] = []
+    for r in s.rules {
+        for sel in r.selectors {
+            for part in sel.parts {
+                out += part.classes
+                for p in part.pseudos {
+                    for c in p.inner { out += c.classes }
+                }
+            }
+        }
+    }
+    out
+}
+
+/// One selector read while the program runs, as a script's target (API 9.2).
+pub fn target_selector(text: String) -> [Selector] {
+    const ts = tokens(text)
+    read_selectors(ts[:ts.len() - 1]) catch e => panic(`"{text}" is not a selector: {e[0].message}`)
+}

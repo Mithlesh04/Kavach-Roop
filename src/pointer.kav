@@ -1,0 +1,249 @@
+// The pointer: what is under it, the handlers it reaches inside out, and what
+// a click does by itself (API 5.1 and 5.2).
+
+use core.{Core, contained}
+use css_sheet.{target_selector}
+use edit
+use focus.{can_focus, focus}
+use model.{ButtonKind, Change, Dropped, InputKind, Pointer, PointerKind, Point}
+use tree.{El, holds, is_control, matches}
+
+pub type Mods {
+    pub ctrl: Bool = false
+    pub shift: Bool = false
+    pub alt: Bool = false
+    pub meta: Bool = false
+}
+
+pub const plain = Mods()
+
+/// The first element `target` names.
+pub fn find(c: Core, target: String) -> El {
+    const sels = target_selector(target)
+    c.els.find(e => e.tag != "#text" and sels.any(s => matches(s, e, c.els, c.doing))) ?? panic(`no element matches "{target}"`)
+}
+
+pub fn rect(c: Core, e: El) -> (Float, Float, Float, Float) {
+    const (x, y) = c.corners[e.id]
+    if e.frags.is_empty() { (x, y, e.w, e.h) } else { (x + e.x, y + e.y, e.w, e.h) }
+}
+
+/// The middle of `target`, which must be in the window.
+pub fn point_of(core: Shared<Core>, target: String) -> (Float, Float) {
+    const c = core.get()
+    const el = find(c, target)
+    const (x, y, w, h) = rect(c, el)
+    const at = (x + w / 2.0, y + h / 2.0)
+    if at.0 < 0.0 or at.1 < 0.0 or at.0 > c.view.width or at.1 > c.view.height { panic(`"{target}" is outside the window`) }
+    at
+}
+
+/// The key of the topmost element at a point.
+pub fn under(c: Core, at: (Float, Float)) -> String {
+    let best = ""
+    let best_rank = (-1, -1)
+    const modal = c.els.find(e => e.tag == "dialog" and e.node.flag("open") and e.node.flag("modal"))
+    for e in c.els {
+        if e.id == 0 or e.tag == "#text" or not e.laid { continue }
+        if e.css.word("pointer-events") == "none" or e.css.word("visibility") != "visible" { continue }
+        if let m = modal { if not holds(m.key, e.key) { continue } }
+        if not hit(c, e, at) or clipped(c, e, at) { continue }
+        const rank = (layer(c, e), e.id)
+        if rank > best_rank {
+            best = e.key
+            best_rank = rank
+        }
+    }
+    best
+}
+
+fn hit(c: Core, e: El, at: (Float, Float)) -> Bool {
+    const (px, py) = at
+    const (x, y) = c.corners[e.id]
+    if e.frags.is_empty() { return px >= x and px < x + e.w.max(0.01) and py >= y and py < y + e.h.max(0.01) }
+    e.frags.any(q => px >= x + q.x and px < x + q.x + q.w and py >= y + q.y and py < y + q.y + q.h)
+}
+
+/// How high an element is stacked: its own z-index or an ancestor's, placed
+/// boxes over the rest.
+fn layer(c: Core, e: El) -> Int {
+    let up = e.id
+    let top = 0
+    while up > 0 {
+        const k = c.els[up]
+        if k.css.word("position") != "static" {
+            const z = if k.css.word("z-index") == "auto" { 0.0 } else { k.css.number("z-index") }
+            top = Int(z) * 2 + 1
+        }
+        up = k.parent
+    }
+    top
+}
+
+fn clipped(c: Core, e: El, at: (Float, Float)) -> Bool {
+    let up = e.parent
+    while up > 0 {
+        const k = c.els[up]
+        if k.css.word("overflow-x") != "visible" and not hit(c, k, at) { return true }
+        up = k.parent
+    }
+    false
+}
+
+pub fn by_key(c: Core, key: String) -> El? {
+    if key == "" { none } else { c.els.find(e => e.key == key) }
+}
+
+pub fn focused(c: Core) -> El? { by_key(c, c.doing.focus) }
+
+/// `el` and everything around it, innermost first, the window's body left out.
+pub fn chain(c: Core, key: String) -> [El] {
+    let out: [El] = []
+    let at = by_key(c, key)?.id ?? 0
+    while at > 0 {
+        out.push(c.els[at])
+        at = c.els[at].parent
+    }
+    out
+}
+
+fn pointer_at(c: Core, e: El, kind: PointerKind, at: (Float, Float), button: Int) -> Pointer {
+    const (x, y, _, _) = rect(c, e)
+    Pointer(kind: kind, button: button, x: at.0 - x, y: at.1 - y, ctrl: false, shift: false, alt: false, meta: false)
+}
+
+fn tell_pointer(core: Shared<Core>, e: El, p: Pointer) {
+    if let h = e.node.on.pointer { contained(core, "on_pointer", e.path, () => h(p)) }
+}
+
+/// Moves the pointer: elements it leaves and enters are told, then those it is
+/// over.
+pub fn move_to(core: Shared<Core>, at: (Float, Float)) {
+    const c = core.get()
+    const to = under(c, at)
+    const from = c.doing.hover
+    if c.pointer == at and to == from { return }
+    for e in chain(c, from) { if not holds(e.key, to) { tell_pointer(core, e, pointer_at(c, e, PointerKind.Leave, at, 0)) } }
+    for e in chain(c, to)[::-1] { if not holds(e.key, from) { tell_pointer(core, e, pointer_at(c, e, PointerKind.Enter, at, 0)) } }
+    core.update(k => k with { pointer: at, doing: k.doing with { hover: to } })
+    pointer(core, PointerKind.Move, at, 0)
+}
+
+pub fn leave(core: Shared<Core>) {
+    const c = core.get()
+    const at = (-1.0, -1.0)
+    for e in chain(c, c.doing.hover) { tell_pointer(core, e, pointer_at(c, e, PointerKind.Leave, at, 0)) }
+    core.update(k => k with { pointer: none, doing: k.doing with { hover: "" } })
+}
+
+/// Tells the element at `at`, then those around it.
+pub fn pointer(core: Shared<Core>, kind: PointerKind, at: (Float, Float), button: Int) {
+    const c = core.get()
+    const on = chain(c, c.doing.hover)
+    if on.any(.disabled) { return }
+    for e in on { tell_pointer(core, e, pointer_at(c, e, kind, at, button)) }
+}
+
+pub fn press(core: Shared<Core>, at: (Float, Float)) {
+    const c = core.get()
+    const key = c.doing.hover
+    core.update(k => k with { doing: k.doing with { active: key } })
+    pointer(core, PointerKind.Down, at, 0)
+    const target = chain(c, key).find(e => can_focus(c, e))
+    if let el = target {
+        if c.doing.focus != el.key { focus(core, el.key, false) } else { core.update(k => k with { doing: k.doing with { by_keys: false } }) }
+    }
+}
+
+pub fn release(core: Shared<Core>, at: (Float, Float), mods: Mods, count: Int) {
+    const pressed = core.get().doing.active
+    pointer(core, PointerKind.Up, at, 0)
+    const on = core.get().doing.hover
+    core.update(k => k with { doing: k.doing with { active: "" } })
+    // A click is on the nearest element that holds both ends.
+    const both = chain(core.get(), on).find(e => holds(e.key, pressed))
+    if let el = both { if pressed != "" { activate(core, el.key, mods, count) } }
+}
+
+pub fn click(core: Shared<Core>, at: (Float, Float), mods: Mods, count: Int) {
+    move_to(core, at)
+    press(core, at)
+    release(core, at, mods, count)
+}
+
+/// A click on `key`, by pointer, keyboard or reader: handlers inside out, then
+/// what the element itself does.
+pub fn activate(core: Shared<Core>, key: String, _mods: Mods, count: Int) {
+    const on = chain(core.get(), key)
+    if on.any(e => e.disabled and e.tag != "fieldset") { return }
+    for e in on { if let h = e.node.on.click { contained(core, "on_click", e.path, h) } }
+    for e in on { if act(core, e, on) { break } }
+    if count == 2 { for e in on { if let h = e.node.on.double_click { contained(core, "on_double_click", e.path, h) } } }
+}
+
+/// The element's own action for a click. Gives whether it has one.
+fn act(core: Shared<Core>, e: El, on: [El]) -> Bool {
+    match e.tag {
+        "button" => {
+            if e.node.text_attr("kind") != ButtonKind.Button.name() { submit(core, on) }
+            true
+        },
+        "input" => {
+            const checked = e.node.flag("checked")
+            match e.node.input_kind() {
+                InputKind.Checkbox => change(core, e, Change(value: edit.value_of(e), checked: not checked)),
+                InputKind.Radio => if not checked { change(core, e, Change(value: edit.value_of(e), checked: true)) },
+                _ => {},
+            }
+            true
+        },
+        "a" => {
+            const href = e.node.text_attr("href")
+            if e.node.attr("href") == none { return false }
+            if let h = core.get().on_link { contained(core, "on_link", e.path, () => h(href)) } else { core.update(c => c with { links: c.links + [href] }) }
+            true
+        },
+        "summary" => {
+            const up = core.get().els[e.parent]
+            if up.tag != "details" { return false }
+            if let h = up.node.on.toggle { contained(core, "on_toggle", up.path, () => h(not up.node.flag("open"))) }
+            true
+        },
+        "label" => {
+            const id = e.node.text_attr("for_id")
+            const c = core.get()
+            const inside = c.els.find(k => is_control(k.tag) and holds(e.key, k.key))
+            const found = if id != "" { c.els.find(k => k.node.id == id) } else { inside }
+            if let k = found {
+                if k.disabled { return true }
+                if can_focus(c, k) { focus(core, k.key, false) }
+                activate(core, k.key, plain, 1)
+            }
+            true
+        },
+        _ => false,
+    }
+}
+
+pub fn submit(core: Shared<Core>, on: [El]) {
+    if let form = on.find(e => e.tag == "form") { if let h = form.node.on.submit { contained(core, "on_submit", form.path, h) } }
+}
+
+pub fn change(core: Shared<Core>, e: El, value: Change) {
+    if let h = e.node.on.change { contained(core, "on_change", e.path, () => h(value)) }
+}
+
+pub fn context_menu(core: Shared<Core>, key: String, at: (Float, Float)) {
+    const c = core.get()
+    const on = chain(c, key)
+    if on.any(.disabled) { return }
+    for e in on {
+        const (x, y, _, _) = rect(c, e)
+        if let h = e.node.on.context_menu { contained(core, "on_context_menu", e.path, () => h(Point(x: at.0 - x, y: at.1 - y))) }
+    }
+}
+
+pub fn drop_on(core: Shared<Core>, key: String, items: [Dropped]) {
+    const taker = chain(core.get(), key).find(e => e.node.on.drop != none)
+    if let e = taker { if let h = e.node.on.drop { contained(core, "on_drop", e.path, () => h(items)) } }
+}

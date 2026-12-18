@@ -9,7 +9,7 @@ strength = "full"
 uses = "roop.handler.on_click, roop.use_state, roop.State.update, roop.Do.Click, roop.App.text"
 template = '''
 use roop
-use roop.{div{kind.import}, p, text, test_app, use_state, Do}
+use roop.{div{kind.import, App}, p, text, test_app, use_state, Do}
 
 fn note(log: roop.State<[String]>, name: String) -> fn() {
     () => log.update(l => l + [name])
@@ -30,9 +30,11 @@ fn panel() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#inner")])
-    while app.wait() {
-        app.show(panel(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#inner")])
+    provide App = app {
+        while app.wait() {
+            app.show(panel(key: "root"))
+        }
     }
     print(app.text())
 }

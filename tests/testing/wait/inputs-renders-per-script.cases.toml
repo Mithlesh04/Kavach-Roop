@@ -7,7 +7,7 @@ since = "0.1.0"
 source = "ai"
 uses = "roop.use_state, roop.Do.Click, roop.App.renders"
 template = '''
-use roop.{div, p, text, use_state, test_app}
+use roop.{div, p, text, use_state, test_app, App}
 use roop
 
 fn counter() -> roop.Node {
@@ -21,8 +21,10 @@ fn counter() -> roop.Node {
 
 fn main() {
     const app = test_app(events: [{events}])
-    while app.wait() {
-        app.show(counter(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(counter(key: "root"))
+        }
     }
     print(app.renders())
 }
@@ -31,12 +33,12 @@ expect_output = ["{renders}"]
 columns = ["id", "what", "events", "renders"]
 rows = [
   ["none",            "no events",                                      '',                                                                        "1"],
-  ["one-click",       "one click that adds one",                        'roop.Do.Click("#plus")',                                                    "2"],
-  ["two-clicks",      "two clicks that add one",                        'roop.Do.Click("#plus"), roop.Do.Click("#plus")',                              "3"],
-  ["five-clicks",     "five clicks that add one",                       'roop.Do.Click("#plus"), roop.Do.Click("#plus"), roop.Do.Click("#plus"), roop.Do.Click("#plus"), roop.Do.Click("#plus")', "6"],
-  ["no-handler",      "a click on text with no handler",                'roop.Do.Click("#label")',                                                   "1"],
-  ["same-value",      "a click that sets the value it already has",     'roop.Do.Click("#reset")',                                                   "1"],
-  ["add-then-reset",  "a click that adds one and a click that resets",  'roop.Do.Click("#plus"), roop.Do.Click("#reset")',                             "3"],
-  ["wait",            "the clock moving with nothing running",          'roop.Do.Wait(500)',                                                         "1"],
-  ["resize",          "the window changing size",                       'roop.Do.Resize(300, 200)',                                                  "2"],
+  ["one-click",       "one click that adds one",                        'roop.Do.Click(target: "#plus")',                                                    "2"],
+  ["two-clicks",      "two clicks that add one",                        'roop.Do.Click(target: "#plus"), roop.Do.Click(target: "#plus")',                              "3"],
+  ["five-clicks",     "five clicks that add one",                       'roop.Do.Click(target: "#plus"), roop.Do.Click(target: "#plus"), roop.Do.Click(target: "#plus"), roop.Do.Click(target: "#plus"), roop.Do.Click(target: "#plus")', "6"],
+  ["no-handler",      "a click on text with no handler",                'roop.Do.Click(target: "#label")',                                                   "1"],
+  ["same-value",      "a click that sets the value it already has",     'roop.Do.Click(target: "#reset")',                                                   "1"],
+  ["add-then-reset",  "a click that adds one and a click that resets",  'roop.Do.Click(target: "#plus"), roop.Do.Click(target: "#reset")',                             "3"],
+  ["wait",            "the clock moving with nothing running",          'roop.Do.Wait(ms: 500)',                                                         "1"],
+  ["resize",          "the window changing size",                       'roop.Do.Resize(width: 300, height: 200)',                                                  "2"],
 ]

@@ -12,7 +12,7 @@
 // expect output: 3
 
 use roop
-use roop.{button, text, test_app, use_effect, use_state, Do}
+use roop.{button, text, test_app, use_effect, use_state, Do, App}
 
 fn seat_picker() -> roop.Node {
     const seats = use_state(0)
@@ -26,9 +26,11 @@ fn seat_picker() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#five")])
-    while app.wait() {
-        app.show(seat_picker(key: "root"))
+    const app = test_app(events: [Do.Click(target: "#five")])
+    provide App = app {
+        while app.wait() {
+            app.show(seat_picker(key: "root"))
+        }
     }
     print(app.renders())
 }

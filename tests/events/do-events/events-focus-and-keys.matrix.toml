@@ -34,14 +34,14 @@ expect_output = ["{event.out}done"]
 
 [axes]
 event = [
-  { name = "Focus",      script = 'Do.Focus("#target")',               out = "focus true\n",                     says = "it gains focus" },
-  { name = "Blur",       script = 'Do.Focus("#target"), Do.Blur',      out = "focus true\nfocus false\n",        says = "it gains focus, then loses it" },
+  { name = "Focus",      script = 'Do.Focus(target: "#target")',               out = "focus true\n",                     says = "it gains focus" },
+  { name = "Blur",       script = 'Do.Focus(target: "#target"), Do.Blur',      out = "focus true\nfocus false\n",        says = "it gains focus, then loses it" },
   { name = "Tab",        script = 'Do.Tab',                            out = "focus true\n",                     says = "Tab from nothing focuses it" },
   { name = "ShiftTab",   script = 'Do.ShiftTab',                       out = "focus true\n",                     says = "Shift+Tab from nothing focuses it" },
-  { name = "Click",      script = 'Do.Click("#target")',               out = "focus true\n",                     says = "a click focuses it" },
-  { name = "Key",        script = 'Do.Focus("#target"), Do.Key("F2")', out = "focus true\nkey F2\n",             says = "a key reaches it once it has focus" },
-  { name = "Type",       script = 'Do.Type("#target", "ok")',          out = "focus true\nkey o\nkey k\n",       says = "it gains focus, then gets one key press per grapheme" },
-  { name = "Hover",      script = 'Do.Hover("#target"), Do.Unhover',   out = "",                                 says = "nothing, as hovering doesn't focus" },
+  { name = "Click",      script = 'Do.Click(target: "#target")',               out = "focus true\n",                     says = "a click focuses it" },
+  { name = "Key",        script = 'Do.Focus(target: "#target"), Do.Key(key: "F2")', out = "focus true\nkey F2\n",             says = "a key reaches it once it has focus" },
+  { name = "Type",       script = 'Do.Type(target: "#target", text: "ok")',          out = "focus true\nkey o\nkey k\n",       says = "it gains focus, then gets one key press per grapheme" },
+  { name = "Hover",      script = 'Do.Hover(target: "#target"), Do.Unhover',   out = "",                                 says = "nothing, as hovering doesn't focus" },
 ]
 elem = [
   { name = "button",     imports = "button, text", code = 'button(id: "target", on_focus: seen, on_key: pressed, children: [text("Save")]),' },

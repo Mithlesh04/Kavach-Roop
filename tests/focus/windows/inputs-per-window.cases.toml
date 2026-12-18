@@ -27,9 +27,9 @@ fn main() {
 expect_output = ["[{focused}]"]
 columns = ["name", "script", "focused", "about"]
 rows = [
-  ["click-in-window",      'Do.Click("#theme")',                                         "body > input#theme",         "A click in the window focuses the field there, and app.focused() looks in that window, whose content is its own body."],
-  ["tab-in-window",        'Do.Click("#theme"), Do.Tab',                                 "body > button#apply",        "Tab moves within the window that has focus."],
-  ["tab-stays-in-window",  'Do.Click("#theme"), Do.Tab, Do.Tab',                         "body > input#theme",         "Tab after the window's last element wraps to its first; it never leaves the window."],
-  ["back-to-main",         'Do.Click("#theme"), Do.Click("#name")',                      "body > div > input#name",    "A click in the main window makes it the window last focused."],
-  ["main-kept-its-focus",  'Do.Click("#name"), Do.Click("#theme"), Do.Click("#intro")',  "body > div > input#name",    "Each window keeps its own focus: back in the main window, its field still has focus."],
+  ["click-in-window",      'Do.Click(target: "#theme")',                                         "body > input#theme",         "A click in the window focuses the field there, and app.focused() looks in that window, whose content is its own body."],
+  ["tab-in-window",        'Do.Click(target: "#theme"), Do.Tab',                                 "body > button#apply",        "Tab moves within the window that has focus."],
+  ["tab-stays-in-window",  'Do.Click(target: "#theme"), Do.Tab, Do.Tab',                         "body > input#theme",         "Tab after the window's last element wraps to its first; it never leaves the window."],
+  ["back-to-main",         'Do.Click(target: "#theme"), Do.Click(target: "#name")',                      "body > div > input#name",    "A click in the main window makes it the window last focused."],
+  ["main-kept-its-focus",  'Do.Click(target: "#name"), Do.Click(target: "#theme"), Do.Click(target: "#intro")',  "body > div > input#name",    "Each window keeps its own focus: back in the main window, its field still has focus."],
 ]

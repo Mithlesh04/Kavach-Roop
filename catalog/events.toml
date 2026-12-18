@@ -15,7 +15,7 @@
 # One [[do]] per variant of roop.Do:
 #   name    the variant: Click
 #   fields  its fields as name: Type, with defaults; "" when it has none
-#   sample  one event as Kavach code: roop.Do.Click(`#plus`), with text in
+#   sample  one event as Kavach code: roop.Do.Click(target: `#plus`), with text in
 #           backtick templates and no double quote
 # A target is a selector (API 2.3) naming the first element that matches;
 # none matching is a panic: no element matches "#plu". A pointer event
@@ -139,32 +139,32 @@ when = "The video reaches its end"
 [[do]]
 name = "Click"
 fields = "target: String"
-sample = "roop.Do.Click(`#save`)"
+sample = "roop.Do.Click(target: `#save`)"
 
 [[do]]
 name = "DoubleClick"
 fields = "target: String"
-sample = "roop.Do.DoubleClick(`#note`)"
+sample = "roop.Do.DoubleClick(target: `#note`)"
 
 [[do]]
 name = "RightClick"
 fields = "target: String"
-sample = "roop.Do.RightClick(`#order-row`)"
+sample = "roop.Do.RightClick(target: `#order-row`)"
 
 [[do]]
 name = "PointerDown"
 fields = "target: String"
-sample = "roop.Do.PointerDown(`#save`)"
+sample = "roop.Do.PointerDown(target: `#save`)"
 
 [[do]]
 name = "PointerUp"
 fields = "target: String"
-sample = "roop.Do.PointerUp(`#save`)"
+sample = "roop.Do.PointerUp(target: `#save`)"
 
 [[do]]
 name = "Hover"
 fields = "target: String"
-sample = "roop.Do.Hover(`.btn`)"
+sample = "roop.Do.Hover(target: `.btn`)"
 
 [[do]]
 name = "Unhover"
@@ -174,17 +174,17 @@ sample = "roop.Do.Unhover"
 [[do]]
 name = "Type"
 fields = "target: String, text: String"
-sample = "roop.Do.Type(`#name`, `Anna`)"
+sample = "roop.Do.Type(target: `#name`, text: `Anna`)"
 
 [[do]]
 name = "Key"
 fields = "key: String, ctrl: Bool = false, shift: Bool = false, alt: Bool = false, meta: Bool = false"
-sample = "roop.Do.Key(`Enter`)"
+sample = "roop.Do.Key(key: `Enter`)"
 
 [[do]]
 name = "Shortcut"
 fields = "keys: String"
-sample = "roop.Do.Shortcut(`Ctrl+S`)"
+sample = "roop.Do.Shortcut(keys: `Ctrl+S`)"
 
 [[do]]
 name = "Tab"
@@ -199,7 +199,7 @@ sample = "roop.Do.ShiftTab"
 [[do]]
 name = "Focus"
 fields = "target: String"
-sample = "roop.Do.Focus(`#email`)"
+sample = "roop.Do.Focus(target: `#email`)"
 
 [[do]]
 name = "Blur"
@@ -209,7 +209,7 @@ sample = "roop.Do.Blur"
 [[do]]
 name = "Compose"
 fields = "target: String, text: String"
-sample = "roop.Do.Compose(`#name`, `nihon`)"
+sample = "roop.Do.Compose(target: `#name`, text: `nihon`)"
 
 [[do]]
 name = "Commit"
@@ -225,60 +225,60 @@ sample = "roop.Do.CancelCompose"
 [[do]]
 name = "Scroll"
 fields = "target: String, dx: Float, dy: Float"
-sample = "roop.Do.Scroll(`#log`, 0, 120)"
+sample = "roop.Do.Scroll(target: `#log`, dx: 0, dy: 120)"
 
 [[do]]
 name = "Resize"
 fields = "width: Int, height: Int"
-sample = "roop.Do.Resize(600, 400)"
+sample = "roop.Do.Resize(width: 600, height: 400)"
 
 [[do]]
 name = "Scale"
 fields = "factor: Float"
-sample = "roop.Do.Scale(1.5)"
+sample = "roop.Do.Scale(factor: 1.5)"
 
 [[do]]
 name = "Wait"
 fields = "ms: Int"
-sample = "roop.Do.Wait(100)"
+sample = "roop.Do.Wait(ms: 100)"
 
 [[do]]
 name = "Prefs"
 fields = "prefs: roop.Prefs"
-sample = "roop.Do.Prefs(roop.Prefs(dark: true))"
+sample = "roop.Do.Prefs(prefs: roop.Prefs(dark: true))"
 
 [[do]]
 name = "Paste"
 fields = "target: String, text: String"
-sample = "roop.Do.Paste(`#note`, `less sugar`)"
+sample = "roop.Do.Paste(target: `#note`, text: `less sugar`)"
 
 # Picks the option whose value is `value`, on every system.
 [[do]]
 name = "Select"
 fields = "target: String, value: String"
-sample = "roop.Do.Select(`#size`, `m`)"
+sample = "roop.Do.Select(target: `#size`, value: `m`)"
 
 # A screen-reader action (API 8.4). roop.ReaderAction = Click | Focus |
 # SetValue(value: String) | ScrollIntoView | Increment | Decrement.
 [[do]]
 name = "Reader"
 fields = "target: String, action: roop.ReaderAction"
-sample = "roop.Do.Reader(`#volume`, roop.ReaderAction.Increment)"
+sample = "roop.Do.Reader(target: `#volume`, action: roop.ReaderAction.Increment)"
 
 [[do]]
 name = "DragOver"
 fields = "target: String, items: [roop.Dropped]"
-sample = "roop.Do.DragOver(`#inbox`, [roop.Dropped.Text(value: `ORD-42`)])"
+sample = "roop.Do.DragOver(target: `#inbox`, items: [roop.Dropped.Text(value: `ORD-42`)])"
 
 [[do]]
 name = "Drop"
 fields = "target: String, items: [roop.Dropped]"
-sample = "roop.Do.Drop(`#inbox`, [roop.Dropped.File(path: `orders.csv`)])"
+sample = "roop.Do.Drop(target: `#inbox`, items: [roop.Dropped.File(path: `orders.csv`)])"
 
 [[do]]
 name = "DragOut"
 fields = "target: String"
-sample = "roop.Do.DragOut(`#ticket`)"
+sample = "roop.Do.DragOut(target: `#ticket`)"
 
 # A path names a menu-bar item (File/Open), an item of the open context
 # menu (Copy) or the tray's menu (tray/Quit); naming none is a panic:
@@ -286,7 +286,7 @@ sample = "roop.Do.DragOut(`#ticket`)"
 [[do]]
 name = "Menu"
 fields = "path: String"
-sample = "roop.Do.Menu(`File/Open`)"
+sample = "roop.Do.Menu(path: `File/Open`)"
 
 [[do]]
 name = "Tray"
@@ -302,4 +302,4 @@ sample = "roop.Do.FinishTasks"
 [[do]]
 name = "CloseWindow"
 fields = "title: String"
-sample = "roop.Do.CloseWindow(`Settings`)"
+sample = "roop.Do.CloseWindow(title: `Settings`)"

@@ -11,7 +11,7 @@
 // expect output: Sign out
 
 use roop
-use roop.{InputKind, form, div, h1, p, label, input, button, text, sheet, use_state, test_app, Do}
+use roop.{InputKind, form, div, h1, p, label, input, button, text, sheet, use_state, test_app, Do, App}
 
 const login_styles = sheet".field { display: flex; flex-direction: column }"
 
@@ -63,14 +63,16 @@ fn login() -> roop.Node {
 
 fn main() {
     const app = test_app(title: "Sign in", styles: [login_styles], events: [
-        Do.Focus("#email"),
-        Do.Key("Enter"),
-        Do.Type("#email", "liam@mail.in"),
-        Do.Type("#password", "kavach123"),
-        Do.Key("Enter"),
+        Do.Focus(target: "#email"),
+        Do.Key(key: "Enter"),
+        Do.Type(target: "#email", text: "liam@mail.in"),
+        Do.Type(target: "#password", text: "kavach123"),
+        Do.Key(key: "Enter"),
     ])
-    while app.wait() {
-        app.show(login(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(login(key: "root"))
+        }
     }
     print(app.text())
 }

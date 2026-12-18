@@ -1,0 +1,75 @@
+// Focus, and the order Tab goes in (API 5.4).
+
+use core.{Core, contained}
+use edit
+use model.{InputKind, Val}
+use pointer.{by_key, focused}
+use tree.{El, holds, is_control}
+
+/// Whether a click or `roop.focus` can focus `e`.
+pub fn can_focus(c: Core, e: El) -> Bool {
+    if e.disabled or not shown(c, e) { return false }
+    natural(c, e) or e.node.attr("tab_index") != none
+}
+
+pub fn natural(c: Core, e: El) -> Bool {
+    if e.tag == "input" { return e.node.input_kind() != InputKind.Hidden }
+    if is_control(e.tag) { return true }
+    if e.tag == "a" { return e.node.attr("href") != none }
+    e.tag == "summary" and c.els[e.parent].tag == "details"
+}
+
+fn shown(_c: Core, e: El) -> Bool { e.display != "none" and e.css.word("visibility") == "visible" }
+
+/// The elements Tab stops at, in its order.
+fn stops(c: Core) -> [El] {
+    const modal = c.els.find(e => e.tag == "dialog" and e.node.flag("open") and e.node.flag("modal"))
+    const all = c.els.filter(e => {
+        if e.tag == "#text" or e.id == 0 or not can_focus(c, e) { return false }
+        if let m = modal { if not holds(m.key, e.key) { return false } }
+        if tab_index(e) < 0 { return false }
+        // Of a group of radio buttons, the checked one, or the first.
+        if e.tag == "input" and e.node.input_kind() == InputKind.Radio and e.node.text_attr("name") != "" and not e.node.flag("checked") {
+            const group = radios(c, e)
+            return not group.any(r => r.node.flag("checked")) and group[0].id == e.id
+        }
+        true
+    })
+    all.filter(e => tab_index(e) > 0).sort_by(tab_index) + all.filter(e => tab_index(e) == 0)
+}
+
+pub fn tab_index(e: El) -> Int {
+    match e.node.attr("tab_index") ?? Val.Other {
+        Val.Whole(n) => n,
+        _ => 0,
+    }
+}
+
+pub fn radios(c: Core, e: El) -> [El] {
+    const name = e.node.text_attr("name")
+    c.els.filter(r => r.tag == "input" and r.node.input_kind() == InputKind.Radio and r.node.text_attr("name") == name and not r.disabled)
+}
+
+/// Moves focus to `key`, or nowhere for `""`.
+pub fn focus(core: Shared<Core>, key: String, by_keys: Bool) {
+    const old = focused(core.get())
+    if (old?.key ?? "") == key { return }
+    if let e = old {
+        edit.leave(core, e)
+        if let h = e.node.on.focus { contained(core, "on_focus", e.path, () => h(false)) }
+    }
+    core.update(c => c with { doing: c.doing with { focus: key, by_keys: by_keys }, dirty: true })
+    if let e = by_key(core.get(), key) {
+        edit.enter(core, e)
+        if let h = e.node.on.focus { contained(core, "on_focus", e.path, () => h(true)) }
+    }
+}
+
+pub fn step_focus(core: Shared<Core>, back: Bool) {
+    const all = stops(core.get())
+    if all.is_empty() { return }
+    const n = all.len()
+    const at = all.find_index(e => e.key == core.get().doing.focus)
+    const next = if let i = at { (i + (if back { n - 1 } else { 1 })) % n } else if back { n - 1 } else { 0 }
+    focus(core, all[next].key, true)
+}

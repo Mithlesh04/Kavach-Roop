@@ -22,7 +22,7 @@ fn root() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.CloseWindow("Unsaved changes")])
+    const app = test_app(events: [Do.CloseWindow(title: "Unsaved changes")])
     while app.wait() {
         app.show(root())
     }

@@ -1,0 +1,348 @@
+// The element tree of one window: each element with its computed style, as the
+// cascade gives it (API 2.4). Layout then fills in the boxes.
+
+use css_compute.{Computed, compute, use_text}
+use css_sheet.{Compound, Condition, Pseudo, Selector, Sheet, classes_of, strength}
+use css_value.{Decl, Value, word_of}
+use gen_facts.{facts}
+use css_tags.{Style}
+use model.{Handlers, InputKind, Node, Val, make}
+
+/// One element, text or the window's body.
+pub type El {
+    pub id: Int
+    pub parent: Int
+    pub tag: String                  // "body", an element's name, or "#text"
+    pub node: Node
+    pub key: String                  // the same element's name in the next render
+    pub path: String                 // for messages: body > div > button#save
+    pub css: Computed
+    pub display: String
+    pub disabled: Bool = false
+    pub nth: Int = 1                 // its place among its parent's elements
+    pub of: Int = 1                  // how many elements its parent has
+    pub kids: [Int] = []
+    // Filled in by layout: a border box from the corner of element `rel`.
+    pub rel: Int = 0
+    pub x: Float = 0.0
+    pub y: Float = 0.0
+    pub w: Float = 0.0
+    pub h: Float = 0.0
+    pub frags: [Frag] = []           // an inline's boxes, or a text's lines
+    pub laid: Bool = false
+    pub first_base: Float? = none    // its first and last baselines, from its top
+    pub last_base: Float? = none
+    pub inner_w: Float = 0.0         // how far its content reaches, for scrolling
+    pub inner_h: Float = 0.0
+}
+
+pub type Frag {
+    pub x: Float
+    pub y: Float
+    pub w: Float
+    pub h: Float
+    pub text: String = ""
+}
+
+/// What a person is doing, by element keys.
+pub type Doing {
+    pub hover: String = ""
+    pub active: String = ""
+    pub focus: String = ""
+    pub by_keys: Bool = false        // focus came from the keyboard or code
+    pub drop: String = ""
+}
+
+/// What media queries and units ask of the window.
+pub type View {
+    pub width: Float = 400.0
+    pub height: Float = 300.0
+    pub dark: Bool = false
+    pub contrast: Bool = false
+    pub still: Bool = false          // reduced motion
+    pub text_scale: Float = 1.0
+}
+
+pub type Tree {
+    pub els: [El] = []
+    pub warnings: [String] = []
+}
+
+type Maker {
+    els: [El] = []
+    rules: [Ready] = []
+    doing: Doing
+    env: View
+    known: Set<String>
+    sheets: Bool
+    warnings: [String] = []
+}
+
+/// A rule's selector, with how strong it is, whose media match now.
+type Ready {
+    selector: Selector
+    decls: [Decl]
+    rank: (Int, Int, Int, Int)
+}
+
+const ua: {String: [Decl]} = read_ua()
+const font_inherit = "font-family: inherit; font-size: inherit; font-style: inherit; font-weight: inherit; line-height: inherit"
+
+fn read_ua() -> {String: [Decl]} {
+    let out: {String: [Decl]} = {:}
+    for (tag, fact) in facts {
+        out[tag] = use_text(fact.style.replace("font: inherit", font_inherit).replace("list-style: disclosure-closed inside", "list-style-type: disclosure-closed"))
+    }
+    out
+}
+
+const controls = ["button", "input", "textarea", "select"]
+
+pub fn is_control(tag: String) -> Bool { controls.contains(tag) }
+
+/// Whether `outer` is the element `inner` or holds it, by their keys.
+pub fn holds(outer: String, inner: String) -> Bool {
+    inner == outer or (inner != "" and inner.starts_with(`{outer}/`))
+}
+
+pub fn media_ok(all: [Condition], env: View) -> Bool {
+    all.all(c => match c.feature {
+        "min-width" => env.width >= c.px,
+        "max-width" => env.width <= c.px,
+        "min-height" => env.height >= c.px,
+        "max-height" => env.height <= c.px,
+        "prefers-color-scheme" => (c.word == "dark") == env.dark,
+        "prefers-contrast" => (c.word == "more") == env.contrast and c.word != "less",
+        "prefers-reduced-motion" => (c.word == "reduce") == env.still,
+        _ => false,
+    })
+}
+
+/// The tree of what `show` was given.
+pub fn build(root: Node, sheets: [Sheet], env: View, doing: Doing) -> Tree {
+    let rules: [Ready] = []
+    let names: Set<String> = Set.of("")
+    let order = 0
+    for s in sheets {
+        for name in classes_of(s) { names.add(name) }
+        for r in s.rules {
+            order += 1
+            if not media_ok(r.media, env) { continue }
+            for sel in r.selectors {
+                const (a, b, c) = strength(sel)
+                rules.push(Ready(selector: sel, decls: r.decls, rank: (a, b, c, order)))
+            }
+        }
+    }
+    const size = 16.0 * env.text_scale
+    let m = Maker(rules: rules.sort_by(.rank), doing: doing, env: env, known: names, sheets: not sheets.is_empty())
+    const top = Computed(size: size, root: size, view: (env.width, env.height))
+    const body = make("body", "", "", Style(), [], Handlers(), [root])
+    let first = El(id: 0, parent: -1, tag: "body", node: body, key: "", path: "body", css: top, display: "block")
+    first.css = compute(top, use_text("display: block; font-size: 1rem") + matched(m, first, ""))
+    m.els.push(first)
+    add_kids(m, 0, [root], false)
+    Tree(els: m.els, warnings: m.warnings)
+}
+
+/// Children with fragments' children in their place.
+pub fn flat(nodes: [Node]) -> [Node] {
+    if nodes.all(n => n.tag != "#group") { return nodes }
+    let out: [Node] = []
+    for n in nodes {
+        if n.tag == "#group" { out += flat(n.children) } else { out.push(n) }
+    }
+    out
+}
+
+const no_box = ["window", "menu_bar", "tray"]
+
+fn add_kids(inout m: Maker, parent: Int, children: [Node], off: Bool) {
+    const nodes = flat(children).filter(n => not no_box.contains(n.tag))
+    const count = nodes.count(n => n.tag != "#text")
+    let nth = 0
+    let same: {String: Int} = {:}
+    let ids: Set<String> = Set.of("")
+    for n in nodes {
+        if n.id != "" {
+            if ids.contains(n.id) { panic(`two siblings have the id "{n.id}"`) }
+            ids.add(n.id)
+        }
+        const label = if n.id == "" { n.tag } else { `#{n.id}` }
+        const seen = same[label] ?? 0
+        same[label] = seen + 1
+        if n.tag != "#text" { nth += 1 }
+        add(m, n, parent, if n.id == "" { `{label}:{seen}` } else { label }, nth, count, off)
+    }
+}
+
+fn add(inout m: Maker, n: Node, parent: Int, name: String, nth: Int, of: Int, off: Bool) {
+    const up = m.els[parent]
+    const id = m.els.len()
+    const key = `{up.key}/{name}`
+    if n.tag == "#text" {
+        const css = up.css.for_child()
+        m.els.push(El(id: id, parent: parent, tag: n.tag, node: n, key: key, path: up.path, css: css, display: "inline"))
+        m.els[parent].kids.push(id)
+        return
+    }
+    const path = if n.id == "" { `{up.path} > {n.tag}` } else { `{up.path} > {n.tag}#{n.id}` }
+    const disabled = (n.flag("disabled") or off) and (is_control(n.tag) or n.tag == "option" or n.tag == "fieldset")
+    let el = El(id: id, parent: parent, tag: n.tag, node: n, key: key, path: path, css: up.css, display: "block", disabled: disabled, nth: nth, of: of)
+    const kind = if n.tag == "input" { `input:{n.input_kind().name()}` } else { n.tag }
+    let decls = (ua[kind] ?? []) + html_rules(n, up, m.env) + matched(m, el, "")
+    decls += n.style.decls.filter(d => d.when == "" or when_ok(m, el, d.when)).map(d => d with { when: "" })
+    if n.flag("hidden") { decls.push(Decl(name: "display", value: Value.Word(name: "none"))) }
+    el.css = compute(up.css, decls)
+    const out_of_flow = ["absolute", "fixed"].contains(el.css.word("position"))
+    const item = ["flex", "inline-flex", "grid", "inline-grid"].contains(up.display)
+    el.display = el.css.word("display")
+    if out_of_flow or item {
+        const block = blockified(el.display)
+        if block != el.display {
+            el.css = el.css.set("display", Value.Word(name: block))
+            el.display = block
+        }
+    }
+    for c in n.classes {
+        if not m.known.contains(c) {
+            m.known.add(c)
+            m.warnings.push(`roop: no style sheet has the class "{c}"`)
+        }
+    }
+    m.els.push(el)
+    m.els[parent].kids.push(id)
+    if el.display == "none" or ["select", "textarea", "input"].contains(n.tag) { return }
+    const closed = n.tag == "details" and not n.flag("open")
+    const kids = if closed { flat(n.children).filter(k => k.tag == "summary")[:1] } else { n.children }
+    add_kids(m, id, kids, off or (n.tag == "fieldset" and disabled))
+}
+
+pub fn blockified(display: String) -> String {
+    match display {
+        "inline" => "block",
+        "inline-block" => "block",
+        "inline-flex" => "flex",
+        "inline-grid" => "grid",
+        _ => display,
+    }
+}
+
+/// What HTML's attributes say of an element's style, below any sheet.
+fn html_rules(n: Node, up: El, env: View) -> [Decl] {
+    let text = ""
+    if let d = n.attr("dir") {
+        text += match d {
+            Val.Word(name) => match name {
+                "Rtl" => "direction: rtl; unicode-bidi: isolate;",
+                "Ltr" => "direction: ltr; unicode-bidi: isolate;",
+                _ => `direction: {first_direction(n.all_text())}; unicode-bidi: plaintext;`,
+            },
+            _ => "",
+        }
+    }
+    if n.tag == "dialog" and n.flag("open") {
+        text += "display: block; position: absolute; inset-inline-start: 0; inset-inline-end: 0; width: fit-content; height: fit-content; margin: auto; padding: 1em; border: solid; background-color: Canvas; color: CanvasText;"
+        if n.flag("modal") { text += "position: fixed; top: 0; bottom: 0; max-width: calc(100% - 6px - 2em); max-height: calc(100% - 6px - 2em); overflow: auto;" }
+    }
+    if n.tag == "input" and n.input_kind() == InputKind.Range { text += `width: {129.0 * env.text_scale}px;` }
+    if (n.tag == "ul" or n.tag == "ol") and (up.tag == "li") and n.tag == "ul" { text += "list-style-type: circle;" }
+    if text == "" { [] } else { use_text(text) }
+}
+
+/// `rtl` when the first letter with a direction is Hebrew or Arabic.
+pub fn first_direction(text: String) -> String {
+    for c in text.chars() {
+        if (c >= '\u{590}' and c <= '\u{8ff}') or (c >= '\u{fb1d}' and c <= '\u{fefc}') { return "rtl" }
+        if (c >= 'a' and c <= 'z') or (c >= 'A' and c <= 'Z') or c >= '\u{c0}' { return "ltr" }
+    }
+    "ltr"
+}
+
+/// The declarations of the rules that match `el`, weakest first.
+fn matched(m: Maker, el: El, part: String) -> [Decl] {
+    let out: [Decl] = []
+    for r in m.rules {
+        if r.selector.part_of == part and matches(r.selector, el, m.els, m.doing) { out += r.decls }
+    }
+    out
+}
+
+/// Whether the whole selector matches `el`, whose ancestors are in `els`.
+pub fn matches(s: Selector, el: El, els: [El], doing: Doing) -> Bool {
+    chain(s.parts, s.parts.len() - 1, el, els, doing)
+}
+
+fn chain(parts: [Compound], at: Int, el: El, els: [El], doing: Doing) -> Bool {
+    if not fits(parts[at], el, doing) { return false }
+    if at == 0 { return true }
+    let up = el.parent
+    while up >= 0 {
+        if chain(parts, at - 1, els[up], els, doing) { return true }
+        if parts[at].child { return false }
+        up = els[up].parent
+    }
+    false
+}
+
+fn fits(c: Compound, el: El, doing: Doing) -> Bool {
+    if el.tag == "#text" { return false }
+    if c.tag != "" and c.tag != el.tag { return false }
+    if c.id != "" and c.id != el.node.id { return false }
+    c.classes.all(name => el.node.classes.contains(name)) and c.pseudos.all(p => state_ok(p, el, doing))
+}
+
+fn state_ok(p: Pseudo, el: El, doing: Doing) -> Bool {
+    match p.name {
+        "hover" => holds(el.key, doing.hover) and doing.hover != "",
+        "active" => holds(el.key, doing.active) and doing.active != "",
+        "focus" => el.key == doing.focus and doing.focus != "",
+        "focus-visible" => el.key == doing.focus and doing.focus != "" and (doing.by_keys or types_text(el)),
+        "focus-within" => holds(el.key, doing.focus) and doing.focus != "",
+        "drop-target" => holds(el.key, doing.drop) and doing.drop != "",
+        "disabled" => el.disabled,
+        "checked" => el.node.flag("checked") or (el.tag == "option" and el.node.flag("selected")),
+        "root" => el.parent < 0,
+        "first-child" => el.parent >= 0 and el.nth == 1,
+        "last-child" => el.parent >= 0 and el.nth == el.of,
+        "nth-child" => {
+            const d = el.nth - p.start
+            el.parent >= 0 and (if p.step == 0 { d == 0 } else { d % p.step == 0 and d / p.step >= 0 })
+        },
+        "not" => not p.inner.any(c => fits(c, el, doing)),
+        _ => false,
+    }
+}
+
+/// Whether `el` is a field a person types text in.
+pub fn types_text(el: El) -> Bool {
+    if el.tag == "textarea" { return true }
+    el.tag == "input" and not [InputKind.Checkbox, InputKind.Radio, InputKind.Range, InputKind.Hidden].contains(el.node.input_kind())
+}
+
+/// Whether a `tw` variant holds now: `hover`, `focus`, `disabled`, `dark`, `sm`…
+fn when_ok(m: Maker, el: El, when: String) -> Bool {
+    when.split(":").all(w => match w {
+        "dark" => m.env.dark,
+        "sm" => m.env.width >= 640.0,
+        "md" => m.env.width >= 768.0,
+        "lg" => m.env.width >= 1024.0,
+        _ => state_ok(Pseudo(name: w), el, m.doing),
+    })
+}
+
+/// A rule's value for `::placeholder` of `el`, over the text's own colour.
+pub fn placeholder_css(el: El, els: [El], sheets: [Sheet], env: View, doing: Doing) -> Computed {
+    let found: [((Int, Int, Int), [Decl])] = []
+    for s in sheets {
+        for r in s.rules {
+            if not media_ok(r.media, env) { continue }
+            for sel in r.selectors {
+                if sel.part_of == "placeholder" and matches(sel, el, els, doing) { found.push((strength(sel), r.decls)) }
+            }
+        }
+    }
+    let decls = use_text("color: GrayText")
+    for (_, d) in found.sort_by(f => f.0) { decls += d }
+    compute(el.css, decls)
+}

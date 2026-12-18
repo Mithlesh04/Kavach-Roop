@@ -1,0 +1,270 @@
+// Editing the text of a field, and the values of ranges and selects
+// (API 5.3 and 5.5). Carets and selections never split a grapheme cluster.
+
+use clusters.{clusters}
+use core.{Core, Edit, contained}
+use model.{Change, InputKind, Node}
+use pointer.{Mods}
+use std.math
+use tree.{El, types_text}
+
+/// The value a control shows: as it was given at the last render.
+pub fn value_of(el: El) -> String {
+    const given = el.node.text_attr("value")
+    if el.tag == "option" and el.node.attr("value") == none { return el.node.all_text() }
+    if el.tag == "select" and el.node.attr("value") == none {
+        const options = el.node.children.filter(o => o.tag == "option")
+        const picked = options.find(o => o.flag("selected")) ?? options.first()
+        return if let o = picked { option_value(o) } else { "" }
+    }
+    given
+}
+
+pub fn option_value(o: Node) -> String {
+    if o.attr("value") == none { o.all_text() } else { o.text_attr("value") }
+}
+
+pub fn can(el: El) -> Bool { types_text(el) and not el.disabled and not el.node.flag("readonly") }
+
+/// The caret place one cluster before or after `at`.
+fn beside(s: String, at: Int, back: Bool) -> Int {
+    let place = 0
+    for g in clusters(s) {
+        const next = place + g.len()
+        if back and next >= at { return place }
+        if not back and place >= at { return next }
+        place = next
+    }
+    if back { 0 } else { s.len() }
+}
+
+fn beside_word(s: String, at: Int, back: Bool) -> Int {
+    const cs = s.chars()
+    let i = at
+    if back {
+        while i > 0 and cs[i - 1] == ' ' { i -= 1 }
+        while i > 0 and cs[i - 1] != ' ' { i -= 1 }
+    } else {
+        while i < cs.len() and cs[i] != ' ' { i += 1 }
+        while i < cs.len() and cs[i] == ' ' { i += 1 }
+    }
+    i
+}
+
+pub fn enter(core: Shared<Core>, el: El) {
+    const value = value_of(el)
+    core.update(c => c with { edit: Edit(key: el.key, text: value, caret: value.len(), anchor: value.len(), start: value) })
+}
+
+/// After a render: the value given, with the caret where it was when the text
+/// typed was given back (API 5.3).
+pub fn shown(e: Edit, el: El) -> Edit {
+    const value = value_of(el)
+    if value == e.text { return e }
+    e with { text: value, caret: e.caret.min(value.len()), anchor: e.anchor.min(value.len()) }
+}
+
+/// Focus leaves: `on_change` when the value isn't what it was.
+pub fn leave(core: Shared<Core>, el: El) { settle(core, el) }
+
+pub fn settle(core: Shared<Core>, el: El) {
+    const e = core.get().edit
+    if not types_text(el) or e.key != el.key or e.text == e.start { return }
+    core.update(c => c with { edit: c.edit with { start: e.text } })
+    if let h = el.node.on.change { contained(core, "on_change", el.path, () => h(Change(value: e.text, checked: false))) }
+}
+
+/// The field's text and caret are now these; `on_input` is told.
+fn write(core: Shared<Core>, el: El, value: String, caret: Int, undoable: Bool) {
+    const old = core.get().edit
+    if value == old.text {
+        core.update(c => c with { edit: c.edit with { caret: caret, anchor: caret } })
+        return
+    }
+    const past = if undoable { old.past + [(old.text, old.caret)] } else { old.past }
+    core.update(c => c with { dirty: true, edit: c.edit with { text: value, caret: caret, anchor: caret, past: past } })
+    if let h = el.node.on.input { contained(core, "on_input", el.path, () => h(value)) }
+}
+
+fn utf16(s: String) -> Int { s.chars().sum(c => if c > '\u{ffff}' { 2 } else { 1 }) }
+
+/// Puts `added` in place of the selection, as much as `max_length` lets in.
+pub fn insert(core: Shared<Core>, el: El, added: String) {
+    if not can(el) { return }
+    const e = core.get().edit
+    const (from, to) = (e.caret.min(e.anchor), e.caret.max(e.anchor))
+    const before = e.text[:from]
+    const after = e.text[to:]
+    let text = if el.tag == "input" { added.replace(`\r`, "").replace(`\n`, "") } else { added }
+    if let most = el.node.real_attr("max_length") {
+        const room = Int(most) - utf16(before) - utf16(after)
+        let kept = ""
+        for g in clusters(text) {
+            if utf16(kept + g) > room { break }
+            kept += g
+        }
+        text = kept
+    }
+    if text == "" and from == to { return }
+    write(core, el, before + text + after, from + text.len(), true)
+}
+
+/// Types each cluster of `s` as a key press.
+pub fn type_text(core: Shared<Core>, el: El, s: String) {
+    for g in clusters(s) { insert(core, el, g) }
+}
+
+pub fn set_value(core: Shared<Core>, el: El, value: String) {
+    if el.node.flag("readonly") { return }
+    if let h = el.node.on.input { contained(core, "on_input", el.path, () => h(value)) }
+    if let h = el.node.on.change { contained(core, "on_change", el.path, () => h(Change(value: value, checked: false))) }
+    core.update(c => c with { dirty: true, edit: if c.edit.key == el.key { c.edit with { text: value, start: value } } else { c.edit } })
+}
+
+fn move_caret(core: Shared<Core>, to: Int, hold: Bool) {
+    core.update(c => c with { edit: c.edit with { caret: to, anchor: if hold { c.edit.anchor } else { to } } })
+}
+
+fn erase(core: Shared<Core>, el: El, from: Int, to: Int) {
+    if not can(el) or from == to { return }
+    const s = core.get().edit.text
+    write(core, el, s[:from] + s[to:], from, true)
+}
+
+/// A key in a text field.
+pub fn key(core: Shared<Core>, el: El, name: String, m: Mods) {
+    const e = core.get().edit
+    const s = e.text
+    const (from, to) = (e.caret.min(e.anchor), e.caret.max(e.anchor))
+    const picked = from != to
+    const command = m.ctrl or m.meta
+    match name {
+        "ArrowLeft" => move_caret(core, if picked and not m.shift { from } else if command { beside_word(s, e.caret, true) } else { beside(s, e.caret, true) }, m.shift),
+        "ArrowRight" => move_caret(core, if picked and not m.shift { to } else if command { beside_word(s, e.caret, false) } else { beside(s, e.caret, false) }, m.shift),
+        "Home" => move_caret(core, if command { 0 } else { line_start(s, e.caret) }, m.shift),
+        "End" => move_caret(core, if command { s.len() } else { line_end(s, e.caret) }, m.shift),
+        "ArrowUp" => if el.tag == "input" { step_number(core, el, 1.0) } else { move_caret(core, line_above(s, e.caret), m.shift) },
+        "ArrowDown" => if el.tag == "input" { step_number(core, el, -1.0) } else { move_caret(core, line_below(s, e.caret), m.shift) },
+        "Backspace" => if picked { erase(core, el, from, to) } else { erase(core, el, if command { beside_word(s, from, true) } else { beside(s, from, true) }, from) },
+        "Delete" => if picked { erase(core, el, from, to) } else { erase(core, el, from, if command { beside_word(s, from, false) } else { beside(s, from, false) }) },
+        "Enter" => insert(core, el, `\n`),
+        _ => {
+            if command {
+                command_key(core, el, name.lower(), s[from:to], m.shift)
+            } else if clusters(name).len() == 1 and not m.alt {
+                insert(core, el, name)
+            }
+        },
+    }
+}
+
+fn command_key(core: Shared<Core>, el: El, name: String, chosen: String, _shift: Bool) {
+    const e = core.get().edit
+    match name {
+        "a" => core.update(c => c with { edit: c.edit with { anchor: 0, caret: e.text.len() } }),
+        "c" => if chosen != "" and not secret_field(el) { core.update(c => c with { clip: chosen }) },
+        "x" => if chosen != "" and not secret_field(el) {
+            core.update(c => c with { clip: chosen })
+            insert_over(core, el)
+        },
+        "v" => insert(core, el, core.get().clip),
+        "z" => if let (old, caret) = e.past.last() {
+            core.update(c => c with { edit: c.edit with { past: e.past[:e.past.len() - 1] } })
+            write(core, el, old, caret, false)
+        },
+        _ => {},
+    }
+}
+
+fn insert_over(core: Shared<Core>, el: El) {
+    const e = core.get().edit
+    erase(core, el, e.caret.min(e.anchor), e.caret.max(e.anchor))
+}
+
+fn secret_field(el: El) -> Bool { el.tag == "input" and el.node.input_kind() == InputKind.Password }
+
+fn line_start(s: String, at: Int) -> Int { if let i = s[:at].last_index_of(`\n`) { i + 1 } else { 0 } }
+fn line_end(s: String, at: Int) -> Int { if let i = s[at:].index_of(`\n`) { at + i } else { s.len() } }
+
+fn line_above(s: String, at: Int) -> Int {
+    const start = line_start(s, at)
+    if start == 0 { return 0 }
+    const above = line_start(s, start - 1)
+    (above + at - start).min(start - 1)
+}
+
+fn line_below(s: String, at: Int) -> Int {
+    const end = line_end(s, at)
+    if end == s.len() { return end }
+    (end + 1 + at - line_start(s, at)).min(line_end(s, end + 1))
+}
+
+// Numbers, ranges and selects -----------------------------------------------------
+
+fn limits(el: El) -> (Float, Float, Float) {
+    const range = el.node.input_kind() == InputKind.Range
+    const low = el.node.real_attr("min") ?? (if range { 0.0 } else { -1e300 })
+    const high = el.node.real_attr("max") ?? (if range { 100.0 } else { 1e300 })
+    (low, high, el.node.real_attr("step") ?? 1.0)
+}
+
+/// A number as a field holds it: `50`, `0.5`.
+pub fn plain_number(n: Float) -> String {
+    String(math.round(n * 1e9) / 1e9).remove_suffix(".0")
+}
+
+/// The number a range shows: its value within its limits, or the middle.
+pub fn range_value(el: El) -> Float {
+    const (low, high, step) = limits(el)
+    const given = Float(value_of(el)) catch _ => low + (high - low) / 2.0
+    const held = given.clamp(low, high.max(low))
+    if step <= 0.0 { return held }
+    (low + math.round((held - low) / step) * step).min(high.max(low))
+}
+
+pub fn range_key(core: Shared<Core>, el: El, name: String) {
+    const (low, high, step) = limits(el)
+    const now = range_value(el)
+    const big = ((high - low) / 10.0).max(step)
+    const next = match name {
+        "ArrowUp" => now + step,
+        "ArrowRight" => now + step,
+        "ArrowDown" => now - step,
+        "ArrowLeft" => now - step,
+        "PageUp" => now + big,
+        "PageDown" => now - big,
+        "Home" => low,
+        "End" => high,
+        _ => now,
+    }.clamp(low, high)
+    if next == now { return }
+    const value = plain_number(next)
+    if let h = el.node.on.input { contained(core, "on_input", el.path, () => h(value)) }
+    if let h = el.node.on.change { contained(core, "on_change", el.path, () => h(Change(value: value, checked: false))) }
+}
+
+fn step_number(core: Shared<Core>, el: El, by: Float) {
+    if el.node.input_kind() != InputKind.Number or not can(el) { return }
+    const (low, high, step) = limits(el)
+    const now = Float(core.get().edit.text) catch _ => 0.0
+    const value = plain_number((now + by * step).clamp(low, high))
+    write(core, el, value, value.len(), true)
+}
+
+pub fn select_key(core: Shared<Core>, el: El, name: String) {
+    const options = el.node.children.filter(o => o.tag == "option" and not o.flag("disabled"))
+    if options.is_empty() { return }
+    const now = value_of(el)
+    const at = options.find_index(o => option_value(o) == now) ?? 0
+    const next = match name {
+        "ArrowDown" => at + 1,
+        "ArrowRight" => at + 1,
+        "ArrowUp" => at - 1,
+        "ArrowLeft" => at - 1,
+        "Home" => 0,
+        "End" => options.len() - 1,
+        _ => at,
+    }.clamp(0, options.len() - 1)
+    const value = option_value(options[next])
+    if value != now { if let h = el.node.on.change { contained(core, "on_change", el.path, () => h(Change(value: value, checked: false))) } }
+}

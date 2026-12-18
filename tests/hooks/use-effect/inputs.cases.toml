@@ -8,7 +8,7 @@ source = "ai"
 uses = "roop.use_state, roop.Do.Click"
 template = '''
 use roop
-use roop.{button, text, test_app, use_effect, use_state, Do}
+use roop.{button, text, test_app, use_effect, use_state, Do, App}
 
 fn counter(shop: String) -> roop.Node {
     const count = use_state(0)
@@ -17,9 +17,11 @@ fn counter(shop: String) -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Click("#plus"), Do.Click("#plus")])
-    while app.wait() {
-        app.show(counter("north", key: "root"))
+    const app = test_app(events: [Do.Click(target: "#plus"), Do.Click(target: "#plus")])
+    provide App = app {
+        while app.wait() {
+            app.show(counter("north", key: "root"))
+        }
     }
 }
 '''

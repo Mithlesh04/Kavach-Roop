@@ -10,7 +10,7 @@
 // expect test pass
 
 use std.app
-use roop.{div, button, p, text, use_state, test_app, Do}
+use roop.{div, button, p, text, use_state, test_app, Do, App}
 use roop
 
 fn opener() -> roop.Node {
@@ -22,9 +22,11 @@ fn opener() -> roop.Node {
 }
 
 test "a cancelled file dialog shows in the label" uses Window with Window = fake {
-    const notes_app = test_app(events: [Do.Click("#open")])
-    while notes_app.wait() {
-        notes_app.show(opener(key: "root"))
+    const notes_app = test_app(events: [Do.Click(target: "#open")])
+    provide App = notes_app {
+        while notes_app.wait() {
+            notes_app.show(opener(key: "root"))
+        }
     }
     assert notes_app.text().ends_with("cancelled")
 }

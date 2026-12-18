@@ -10,7 +10,7 @@ template = '''
 use roop.{button, text, test_app, Do}
 
 fn main() {
-    const app = test_app(events: [Do.Focus("#save"), Do.Key("{key}")])
+    const app = test_app(events: [Do.Focus(target: "#save"), Do.Key(key: "{key}")])
     while app.wait() {
         app.show(button(id: "save", on_click: () => print("saved"), children: [text("Save")]))
     }

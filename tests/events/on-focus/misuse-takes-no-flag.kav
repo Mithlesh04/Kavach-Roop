@@ -1,0 +1,20 @@
+// Item: roop.handler.on_focus
+// Category: misuse
+// About: on_focus gives a Bool; a handler that takes a String is refused.
+// Api: 5.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.input
+// Fix:
+//     app.show(input(id: "city", label: "City", on_focus: gained => print(gained)))
+// expect compile error
+
+use roop.{input, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(input(id: "city", label: "City", on_focus: (how: String) => print(how)))     // error: type-mismatch
+    }
+}

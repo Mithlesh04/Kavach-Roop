@@ -1,0 +1,31 @@
+// Item: roop.handler.on_key
+// Category: basic
+// About: on_key on a focused board gets each key's name; ArrowRight moves a marker and the handler says it handled the key.
+// Api: 5.1, 5.2, 5.4, 4.3, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.Handled, roop.KeyPress, roop.use_state, roop.Do.Focus, roop.Do.Key, roop.App.text
+// expect output: Column 2
+
+use roop
+use roop.{div, text, test_app, use_state, Do}
+
+fn board() -> roop.Node {
+    const column = use_state(0)
+    div(id: "board", tab_index: 0, on_key: k => {
+        if k.key == "ArrowRight" {
+            column.update(n => n + 1)
+            return roop.Handled.Yes
+        }
+        roop.Handled.No
+    }, children: [text(`Column {column.get()}`)])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Focus("#board"), Do.Key("ArrowRight"), Do.Key("ArrowDown"), Do.Key("ArrowRight")])
+    while app.wait() {
+        app.show(board(key: "root"))
+    }
+    print(app.text())
+}

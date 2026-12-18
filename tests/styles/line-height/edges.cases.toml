@@ -1,0 +1,33 @@
+schema = 1
+item = "css.line-height"
+category = "edges"
+about = "line-height: {value} with 16px text computes to {shown}, and the one-line div is {height} tall."
+api = "2.1, 3.1, 3.4, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.App.box"
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "note", style: css"line-height: {value}", children: [text("ab")]))
+    }
+    print(app.style("#note", "line-height"))
+    print(app.box("#note").height)
+}
+'''
+expect_output = ["{shown}", "{height}"]
+columns = ["name", "value", "shown", "height"]
+rows = [
+  ["normal",        "normal",              "normal",  "16.0"],
+  ["zero",          "0",                   "0px",     "0.0"],
+  ["one",           "1",                   "16px",    "16.0"],
+  ["one-and-half",  "1.5",                 "24px",    "24.0"],
+  ["px",            "24px",                "24px",    "24.0"],
+  ["percent",       "150%",                "24px",    "24.0"],
+  ["em",            "2em",                 "32px",    "32.0"],
+  ["calc",          "calc(1em + 4px)",     "20px",    "20.0"],
+  ["huge",          "100",                 "1600px",  "1600.0"],
+]

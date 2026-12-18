@@ -1,0 +1,38 @@
+schema = 1
+item = "ui.style"
+category = "forms"
+about = "css\"{css}\" == style({code}) is {same}: the two forms give equal values for the same declarations."
+api = "2.1, 2.2"
+since = "0.1.0"
+source = "ai"
+uses = "ui.css"
+template = '''
+use roop
+
+fn main() {
+    print(roop.css"{css}" == roop.style({code}))
+}
+'''
+expect_output = ["{same}"]
+columns = ["name", "css", "code", "same"]
+rows = [
+  ["width-px",           "width: 4px",                     'width: roop.px(4)',                          "true"],
+  ["width-percent",      "width: 50%",                     'width: roop.pct(50)',                        "true"],
+  ["width-em",           "width: 2em",                     'width: roop.em(2)',                          "true"],
+  ["width-rem",          "width: 2rem",                    'width: roop.rem(2)',                         "true"],
+  ["width-vw",           "width: 10vw",                    'width: roop.vw(10)',                         "true"],
+  ["width-vh",           "width: 10vh",                    'width: roop.vh(10)',                         "true"],
+  ["width-auto",         "width: auto",                    'width: roop.auto()',                         "true"],
+  ["fraction",           "width: 12.5px",                  'width: roop.px(12.5)',                       "true"],
+  ["color-rgb",          "color: rgb(30, 140, 60)",        'color: roop.rgb(30, 140, 60)',               "true"],
+  ["color-hex",          "color: #1e8c3c",                 'color: roop.hex("#1e8c3c")',                 "true"],
+  ["color-rgba",         "color: rgba(0, 0, 0, 0.5)",      'color: roop.rgba(0, 0, 0, 0.5)',             "true"],
+  ["keyword",            "display: flex",                  'display: roop.Display.Flex',                 "true"],
+  ["two-declarations",   "width: 4px; height: 2px",        'width: roop.px(4), height: roop.px(2)',        "true"],
+  ["dashed-name",        "border-radius: 6px",             'border_radius: roop.px(6)',                  "true"],
+  ["written-twice",      "width: 4px; width: 8px",         'width: roop.px(8)',                          "true"],
+  ["other-value",        "width: 4px",                     'width: roop.px(5)',                          "false"],
+  ["other-unit",         "width: 4px",                     'width: roop.em(4)',                          "false"],
+  ["other-property",     "width: 4px",                     'height: roop.px(4)',                         "false"],
+  ["one-missing",        "width: 4px; height: 2px",        'width: roop.px(4)',                          "false"],
+]

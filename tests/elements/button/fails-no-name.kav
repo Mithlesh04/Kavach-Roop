@@ -1,0 +1,20 @@
+// Item: roop.button
+// Category: fails
+// About: A button with no text, label or title has no name, and the framework warns once on standard error.
+// Api: 8.2, 8.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.test_app, roop.App.warnings
+// expect output: 1
+// expect stderr: roop: the button at body > div > button#close has no name
+
+use roop.{div, button, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [button(id: "close", on_click: () => print("closed"))]))
+    }
+    print(app.warnings().len())
+}

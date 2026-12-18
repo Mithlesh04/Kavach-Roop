@@ -1,0 +1,34 @@
+// Item: roop.menu_item
+// Category: basic
+// About: Picking File, then Save, in the window's menu bar calls the Save item's on_click.
+// Api: 6.3, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.menu_bar, roop.menu, roop.menu_separator, roop.Do.Menu
+// expect output: saved
+// expect output: done
+
+use roop.{div, p, menu_bar, menu, menu_item, menu_separator, text, test_app, Do}
+use roop
+
+fn editor() -> roop.Node {
+    div(children: [
+        menu_bar(children: [
+            menu(label: "File", children: [
+                menu_item(label: "Save", shortcut: "Ctrl+S", on_click: () => print("saved")),
+                menu_separator(),
+                menu_item(label: "Quit", on_click: () => print("quit")),
+            ]),
+        ]),
+        p(children: [text("Dear diary")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Menu("File/Save")])
+    while app.wait() {
+        app.show(editor())
+    }
+    print("done")
+}

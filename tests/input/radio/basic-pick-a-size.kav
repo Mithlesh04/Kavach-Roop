@@ -1,0 +1,36 @@
+// Item: roop.input
+// Category: basic
+// About: Three radios share the name "size"; a click on Large calls only Large's on_change, with true, and the program's state checks it alone.
+// Api: 5.3, 8.4, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.InputKind, roop.handler.on_change, roop.use_state, roop.State.set, roop.Do.Click, roop.App.a11y
+// expect output: large true
+// expect output: window "Test"
+// expect output:   radio "Small"
+// expect output:   radio "Medium"
+// expect output:   radio "Large" focused checked
+
+use roop
+use roop.{div, input, InputKind, test_app, use_state, Do}
+
+fn size_picker() -> roop.Node {
+    const size = use_state("medium")
+    div(children: [
+        input(id: "small", kind: InputKind.Radio, name: "size", label: "Small", checked: size.get() == "small", on_change: c => print(`small {c.checked}`)),
+        input(id: "medium", kind: InputKind.Radio, name: "size", label: "Medium", checked: size.get() == "medium", on_change: c => print(`medium {c.checked}`)),
+        input(id: "large", kind: InputKind.Radio, name: "size", label: "Large", checked: size.get() == "large", on_change: c => {
+            print(`large {c.checked}`)
+            size.set("large")
+        }),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#large")])
+    while app.wait() {
+        app.show(size_picker(key: "root"))
+    }
+    print(app.a11y())
+}

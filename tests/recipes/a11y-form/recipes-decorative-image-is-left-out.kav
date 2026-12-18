@@ -1,0 +1,31 @@
+// Item: roop.recipes.a11y-form
+// Category: recipes
+// About: An image that only decorates takes alt "", which leaves it out of the a11y tree, so a screen reader reads only the greeting.
+// Api: 7.1, 8.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.img, roop.img.alt, roop.Image.pixels, roop.App.a11y, std.image.new
+// expect output: window "Welcome"
+// expect output:   paragraph
+// expect output:     text "Hello, Anna"
+
+use roop
+use roop.{div, p, img, text, test_app}
+use std.image
+
+fn welcome() -> roop.Node {
+    const stripe = roop.Image.pixels(image.new(1, 1, [37, 99, 235, 255]))
+    div(children: [
+        img(src: stripe, alt: "", width: 400, height: 4),
+        p(children: [text("Hello, Anna")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Welcome")
+    while app.wait() {
+        app.show(welcome())
+    }
+    print(app.a11y())
+}

@@ -1,0 +1,51 @@
+schema = 1
+item = "ui.Do.FinishTasks"
+category = "script"
+about = "With finish_tasks: false, tasks end only on Do.FinishTasks: {what}."
+api = "9.1, 9.2, 4.5"
+since = "0.1.0"
+source = "ai"
+uses = "ui.test_app, roop.use_task, roop.use_state, roop.Load, roop.App.text"
+template = '''
+use roop.{button, text, use_state, use_task, test_app, Load}
+use roop
+
+type PriceError = Missing(item: String)
+
+fn price_of(item: String) -> Int ! PriceError {
+    if item == "tea" {
+        return 40
+    }
+    if item == "coffee" {
+        return 60
+    }
+    fail PriceError.Missing(item: item)
+}
+
+fn price_button() -> roop.Node {
+    const item = use_state("tea")
+    const price = use_task(item.get(), price_of)
+    const shown = match price {
+        Load.Loading => "Loading",
+        Load.Done(value) => `Price: {{value}}`,
+        Load.Failed(_) => "No such item",
+        Load.Panicked(_) => "Price unavailable",
+    }
+    button(id: "coffee", on_click: () => item.set("coffee"), children: [text(shown)])
+}
+
+fn main() {
+    const app = test_app(finish_tasks: false, events: [{events}])
+    while app.wait() {
+        app.show(price_button(key: "root"))
+        print(app.text())
+    }
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "events", "shown"]
+rows = [
+  ["never-finished", "with no FinishTasks the loop ends while the task still runs", '',                                            "Loading"],
+  ["finished",       "FinishTasks ends the task, and its end renders",              'roop.Do.FinishTasks',                           "Loading\nPrice: 40"],
+  ["inputs-change",  "a click changes the task's inputs while it runs, so the old result is dropped", 'roop.Do.Click("#coffee"), roop.Do.FinishTasks', "Loading\nLoading\nPrice: 60"],
+]

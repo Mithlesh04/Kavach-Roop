@@ -1,0 +1,20 @@
+// Item: roop.select
+// Category: misuse
+// About: A select's choices are option elements; a String among its children is refused, as text must be wrapped.
+// Api: 5.3, 1.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.option
+// Fix:
+//     app.show(select(id: "drink", label: "Drink", value: "tea", children: [option(value: "tea", children: [text("Tea")])]))
+// expect compile error
+
+use roop.{select, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(select(id: "drink", label: "Drink", value: "tea", children: ["Tea"]))     // error: type-mismatch
+    }
+}

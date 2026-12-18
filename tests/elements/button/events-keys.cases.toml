@@ -1,0 +1,28 @@
+schema = 1
+item = "ui.button"
+category = "events"
+about = "A focused button and the {name} key: {what}."
+api = "5.1, 5.4, 9.2"
+since = "0.1.0"
+source = "ai"
+uses = "ui.text, roop.test_app, roop.Do.Focus, roop.Do.Key"
+template = '''
+use roop.{button, text, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Focus("#save"), Do.Key("{key}")])
+    while app.wait() {
+        app.show(button(id: "save", on_click: () => print("saved"), children: [text("Save")]))
+    }
+    print("done")
+}
+'''
+# Enter and Space activate a focused button, as on the web (5.1); other keys don't.
+expect_output = ["{output}"]
+columns = ["name", "key", "what", "output"]
+rows = [
+  ["enter",  "Enter", "it is clicked",     "saved\ndone"],
+  ["space",  " ",     "it is clicked",     "saved\ndone"],
+  ["letter", "s",     "nothing happens",   "done"],
+  ["escape", "Escape", "nothing happens",  "done"],
+]

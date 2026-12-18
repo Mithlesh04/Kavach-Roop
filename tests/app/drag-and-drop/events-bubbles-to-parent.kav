@@ -1,0 +1,28 @@
+// Item: roop.behaviour.drop
+// Category: events
+// About: A drop on a child with no on_drop bubbles to the parent's on_drop, as every event does.
+// Api: 6.5, 5.2, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Dropped, roop.Do.Drop, roop.behaviour.bubbling
+// expect output: 1 item on the list
+// expect output: done
+
+use roop.{ul, li, text, test_app, Do, Dropped}
+use roop
+
+fn shopping_list() -> roop.Node {
+    ul(id: "list", on_drop: items => print(`{items.len()} item on the list`), children: [
+        li(id: "first", children: [text("Rice")]),
+        li(children: [text("Salt")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Drop("#first", [Dropped.Text(value: "Tea")])])
+    while app.wait() {
+        app.show(shopping_list())
+    }
+    print("done")
+}

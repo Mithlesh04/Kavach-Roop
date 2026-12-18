@@ -1,0 +1,22 @@
+// Item: roop.behaviour.line-breaks
+// Category: basic
+// About: A br between two texts puts the second on a new line, 16px down.
+// Api: 1.2, 3.3, 3.4, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.br, roop.div, roop.text, roop.App.box, roop.App.text
+// expect output: 32.0
+// expect output: tea
+// expect output: milk
+
+use roop.{div, br, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "list", children: [text("tea"), br(), text("milk")]))
+    }
+    print(app.box("#list").height)
+    print(app.text())
+}

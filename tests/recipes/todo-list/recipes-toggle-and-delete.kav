@@ -1,0 +1,60 @@
+// Item: roop.recipes.todo-list
+// Category: recipes
+// About: Ticking a task's checkbox marks it done, and its Delete button takes it out; the count of tasks left follows.
+// Api: 4.3, 5.3, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.input.checked, roop.input.on_change, roop.Do.Click, roop.App.text, with, list.filter
+// expect output: Bread
+// expect output: Delete
+// expect output: Eggs
+// expect output: Delete
+// expect output:
+// expect output: 1 left
+
+use roop
+use roop.{InputKind, div, ul, li, span, input, button, p, text, sheet, use_state, test_app, Do}
+
+type Todo {
+    id: Int
+    title: String
+    done: Bool = false
+}
+
+const todo_styles = sheet"ul { list-style: none; padding: 0 } li { display: flex; gap: 8px }"
+
+fn todo_row(item: Todo, todos: roop.State<[Todo]>) -> roop.Node {
+    li(id: `todo-{item.id}`, children: [
+        input(
+            id: `done-{item.id}`,
+            kind: InputKind.Checkbox,
+            label: item.title,
+            checked: item.done,
+            on_change: change => todos.update(items => items.map(t => if t.id == item.id { t with { done: change.checked } } else { t })),
+        ),
+        span(children: [text(item.title)]),
+        button(
+            id: `delete-{item.id}`,
+            label: `Delete {item.title}`,
+            on_click: () => todos.update(items => items.filter(t => t.id != item.id)),
+            children: [text("Delete")],
+        ),
+    ])
+}
+
+fn todo_app() -> roop.Node {
+    const todos = use_state([Todo(id: 1, title: "Milk"), Todo(id: 2, title: "Bread"), Todo(id: 3, title: "Eggs")])
+    div(children: [
+        ul(children: todos.get().map(item => todo_row(item, todos))),
+        p(id: "left", children: [text(`{todos.get().count(t => not t.done)} left`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Todos", styles: [todo_styles], events: [Do.Click("#done-2"), Do.Click("#delete-1")])
+    while app.wait() {
+        app.show(todo_app(key: "root"))
+    }
+    print(app.text())
+}

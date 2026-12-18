@@ -1,0 +1,27 @@
+// Item: roop.text
+// Category: misuse
+// About: text's one value is passed by position; written by a name the API doesn't give it, it is refused.
+// Api: 1.1, 1.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.p, roop.test_app
+// Fix:
+//     use roop.{p, text, test_app}
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(p(children: [text("Open")]))
+//         }
+//     }
+// expect compile error
+
+use roop.{p, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(p(children: [text(content: "Open")]))    // error: arguments
+    }
+}

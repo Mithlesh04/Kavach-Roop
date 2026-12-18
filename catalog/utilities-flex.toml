@@ -1,0 +1,251 @@
+# Utility classes of the `tw` tag (API 2.5), family `flex`: flexbox, order, and box
+# alignment (align-*, justify-*, place-*).
+#
+# Same schema as utilities-layout.toml (fields name, css, variants), whose
+# header gives the source (Tailwind CSS v3.4's docs) and the variants.
+
+schema = 1
+
+# --- Flex direction and wrapping ---------------------------------------------
+
+[[utility]]
+name = "flex-row"
+css = "flex-direction: row"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "flex-row-reverse"
+css = "flex-direction: row-reverse"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "flex-col"
+css = "flex-direction: column"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "flex-col-reverse"
+css = "flex-direction: column-reverse"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "flex-wrap"
+css = "flex-wrap: wrap"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "flex-wrap-reverse"
+css = "flex-wrap: wrap-reverse"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "flex-nowrap"
+css = "flex-wrap: nowrap"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+
+# --- Flex, grow, shrink, order -----------------------------------------------
+
+[[utility]]
+name = "flex-1"
+css = "flex: 1 1 0%"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "flex-auto"
+css = "flex: 1 1 auto"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "flex-initial"
+css = "flex: 0 1 auto"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "flex-none"
+css = "flex: none"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "grow"
+css = "flex-grow: 1"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "grow-0"
+css = "flex-grow: 0"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "shrink"
+css = "flex-shrink: 1"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "shrink-0"
+css = "flex-shrink: 0"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "order-first"
+css = "order: -9999"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "order-last"
+css = "order: 9999"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "order-none"
+css = "order: 0"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "order-1"
+css = "order: 1"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "order-2"
+css = "order: 2"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "order-3"
+css = "order: 3"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+
+# --- align-items, align-self, align-content -----------------------------------
+
+[[utility]]
+name = "items-start"
+css = "align-items: flex-start"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "items-end"
+css = "align-items: flex-end"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "items-center"
+css = "align-items: center"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "items-baseline"
+css = "align-items: baseline"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "items-stretch"
+css = "align-items: stretch"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "self-auto"
+css = "align-self: auto"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "self-start"
+css = "align-self: flex-start"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "self-end"
+css = "align-self: flex-end"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "self-center"
+css = "align-self: center"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "self-stretch"
+css = "align-self: stretch"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "self-baseline"
+css = "align-self: baseline"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "content-start"
+css = "align-content: flex-start"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "content-end"
+css = "align-content: flex-end"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "content-center"
+css = "align-content: center"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "content-between"
+css = "align-content: space-between"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "content-around"
+css = "align-content: space-around"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "content-evenly"
+css = "align-content: space-evenly"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+
+# --- justify-content, justify-items, justify-self, place-* -------------------
+
+[[utility]]
+name = "justify-normal"
+css = "justify-content: normal"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "justify-start"
+css = "justify-content: flex-start"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "justify-end"
+css = "justify-content: flex-end"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "justify-center"
+css = "justify-content: center"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "justify-between"
+css = "justify-content: space-between"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "justify-around"
+css = "justify-content: space-around"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "justify-evenly"
+css = "justify-content: space-evenly"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "justify-stretch"
+css = "justify-content: stretch"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "justify-items-start"
+css = "justify-items: start"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "justify-items-end"
+css = "justify-items: end"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "justify-items-center"
+css = "justify-items: center"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "justify-items-stretch"
+css = "justify-items: stretch"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "justify-self-auto"
+css = "justify-self: auto"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "justify-self-start"
+css = "justify-self: start"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "justify-self-end"
+css = "justify-self: end"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "justify-self-center"
+css = "justify-self: center"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "justify-self-stretch"
+css = "justify-self: stretch"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "place-items-center"
+css = "place-items: center"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "place-content-center"
+css = "place-content: center"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "place-self-center"
+css = "place-self: center"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]

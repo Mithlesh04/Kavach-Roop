@@ -1,0 +1,34 @@
+// Item: roop.handler.on_pointer
+// Category: inputs
+// About: A click moves the pointer from outside the window to the pad's centre (Enter, then Move), presses and releases there; the next click elsewhere makes the pad's Leave. Down is at the pad's centre in its own pixels.
+// Api: 5.1, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Pointer, roop.PointerKind, roop.Do.Click
+// expect output: Enter
+// expect output: Move
+// expect output: Down 0 200.0 8.0
+// expect output: Up
+// expect output: Leave
+
+use roop
+use roop.{div, text, test_app, Do}
+
+fn show_pointer(event: roop.Pointer) {
+    if event.kind == roop.PointerKind.Down {
+        print(`Down {event.button} {event.x} {event.y}`)
+    } else {
+        print(`{event.kind}`)
+    }
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#pad"), Do.Click("#other")])
+    while app.wait() {
+        app.show(div(children: [
+            div(id: "pad", on_pointer: show_pointer, children: [text("Draw here")]),
+            div(id: "other", children: [text("Other")]),
+        ]))
+    }
+}

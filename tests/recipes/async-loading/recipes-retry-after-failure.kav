@@ -1,0 +1,51 @@
+// Item: roop.recipes.async-loading
+// Category: recipes
+// About: A Try again button counts attempts; the attempt is part of use_task's inputs, so a click starts the work again, and the second attempt succeeds.
+// Api: 4.5, 9.1, 9.2, 9.3
+// Spec: 2.6, 5.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_task, roop.use_state, roop.Load, roop.Do.Click, roop.App.text, match, tuple
+// expect output: Loading orders
+// expect output: Could not load: Offline
+// expect output:
+// expect output: Try again
+// expect output: Loading orders
+// expect output: Tea
+// expect output:
+// expect output: Rice
+
+use roop
+use roop.{div, p, button, text, use_state, use_task, Load, test_app, Do}
+
+type LoadError = Offline
+
+fn load_orders(attempt: Int) -> [String] ! LoadError {
+    if attempt == 1 {
+        fail LoadError.Offline
+    }
+    ["Tea", "Rice"]
+}
+
+fn orders_page() -> roop.Node {
+    const attempt = use_state(1)
+    const orders = use_task(attempt.get(), load_orders)
+    match orders {
+        Load.Loading => p(children: [text("Loading orders")]),
+        Load.Done(names) => div(children: names.map(n => p(children: [text(n)]))),
+        Load.Panicked(message) => p(children: [text(`Stopped: {message}`)]),
+        Load.Failed(problem) => div(children: [
+            p(children: [text(`Could not load: {problem}`)]),
+            button(id: "retry", on_click: () => attempt.update(n => n + 1), children: [text("Try again")]),
+        ]),
+    }
+}
+
+fn main() {
+    const app = test_app(title: "Orders", events: [Do.Click("#retry")])
+    while app.wait() {
+        app.show(orders_page(key: "root"))
+        print(app.text())
+    }
+}

@@ -1,0 +1,31 @@
+// Item: roop.habits.svelte
+// Category: misuse
+// About: A Svelte habit: `$: doubled = count * 2` can't be read; the component's body runs on every render, so a plain const worked out there is always current.
+// Api: 4.1, 4.3
+// Spec: 13.6
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, const
+// Fix:
+//     const doubled = count.get() * 2
+// expect compile error
+
+use roop
+use roop.{div, p, button, text, use_state, test_app}
+
+fn counter() -> roop.Node {
+    const count = use_state(1)
+    $: doubled = count.get() * 2     // error: syntax
+    div(children: [
+        p(children: [text(`Doubled: {doubled}`)]),
+        button(id: "plus", on_click: () => count.update(n => n + 1), children: [text("+1")]),
+    ])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(counter(key: "root"))
+    }
+}

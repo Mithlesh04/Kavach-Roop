@@ -1,0 +1,28 @@
+// Item: roop.habits.flutter
+// Category: misuse
+// About: A Flutter habit: a TextEditingController holds a field's text; here the text is state, given to the field as value and written back by on_input.
+// Api: 5.3
+// Spec: 13.6
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.input.value, roop.input.on_input, roop.use_state
+// Fix:
+//     const name = use_state("")
+//     input(id: "name", label: "Name", value: name.get(), on_input: v => name.set(v))
+// expect compile error
+
+use roop
+use roop.{input, test_app}
+
+fn name_field() -> roop.Node {
+    const controller = TextEditingController()     // error: unknown-name
+    input(id: "name", label: "Name", value: controller.text)
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(name_field())
+    }
+}

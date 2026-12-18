@@ -1,0 +1,36 @@
+// Item: roop.habits.react
+// Category: misuse
+// About: A React habit: use_state gives one State handle, not a [value, setter] pair, so taking it apart as a list is refused.
+// Api: 4.2, 4.3
+// Spec: 1.12, 13.6
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, destructure
+// Fix:
+//     fn counter() -> roop.Node {
+//         const count = use_state(0)
+//         div(children: [
+//             p(children: [text(`Count: {count.get()}`)]),
+//             button(id: "plus", on_click: () => count.update(n => n + 1), children: [text("+1")]),
+//         ])
+//     }
+// expect compile error
+
+use roop
+use roop.{div, p, button, text, use_state, test_app}
+
+fn counter() -> roop.Node {
+    const [count, set_count] = use_state(0)     // error: type-mismatch
+    div(children: [
+        p(children: [text(`Count: {count}`)]),
+        button(id: "plus", on_click: () => set_count(count + 1), children: [text("+1")]),
+    ])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(counter(key: "root"))
+    }
+}

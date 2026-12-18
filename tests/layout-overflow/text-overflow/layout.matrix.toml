@@ -1,0 +1,32 @@
+schema = 1
+item = "ui.behaviour.text-overflow"
+category = "layout"
+about = "A title {width} wide with text-overflow {ending}, white-space {space} and overflow {overflow}, holding {words}."
+api = "3.1, 3.3, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+strength = "pairwise"
+uses = "ui.div, roop.text, roop.css, css.text-overflow, css.white-space, css.overflow, roop.App.layout"
+expect_from = "web"
+html = '''
+<div id="title" style="width: {width}; text-overflow: {ending}; white-space: {space}; overflow: {overflow}">{words}</div>
+'''
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "title", style: css"width: {width}; text-overflow: {ending}; white-space: {space}; overflow: {overflow}", children: [text("{words}")]))
+    }
+    print(app.layout())
+}
+'''
+
+[axes]
+width = ["80px", "100px", "200px", "8px"]
+ending = ["clip", "ellipsis"]
+space = ["nowrap", "normal", "pre"]
+overflow = ["hidden", "visible", "auto", "clip"]
+words = ["Bookkeeping", "tea and toast", "ab"]

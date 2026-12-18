@@ -1,0 +1,23 @@
+// Item: roop.behaviour.block-auto-margins
+// Category: basic
+// About: margin: auto centres a block across but not down: in normal flow, auto top and bottom margins are 0.
+// Api: 3.1, 3.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.css, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   div#page 0,0 400x200
+// expect output:     div#logo 150,10 100x20
+
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "page", style: css"padding: 10px; height: 180px", children: [
+            div(id: "logo", style: css"margin: auto; width: 100px; height: 20px"),
+        ]))
+    }
+    print(app.layout())
+}

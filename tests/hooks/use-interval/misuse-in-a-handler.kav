@@ -1,0 +1,30 @@
+// Item: roop.use_interval
+// Category: misuse
+// About: use_interval is a hook, so it can't be called inside a click handler's lambda to start a timer: call it in the component's body.
+// Api: 4.2, 4.5
+// Spec: 3.11
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state
+// Fix:
+//     use_interval(1000, () => seconds.update(n => n + 1))
+//     button(id: "start", children: [text(`{seconds.get()} s`)])
+// expect compile error
+
+use roop
+use roop.{button, text, test_app, use_state, use_interval}
+
+fn timer() -> roop.Node {
+    const seconds = use_state(0)
+    button(id: "start", on_click: () => {
+        use_interval(1000, () => seconds.update(n => n + 1))     // error: wrong-place
+    }, children: [text(`{seconds.get()} s`)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(timer(key: "root"))
+    }
+}

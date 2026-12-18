@@ -1,0 +1,22 @@
+// Item: css.background-color
+// Category: basic
+// About: background-color doesn't inherit: a paragraph in a coloured card stays transparent and shows the card through it.
+// Api: 2.1, 2.4, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// expect output: rgb(254, 226, 226)
+// expect output: rgba(0, 0, 0, 0)
+
+use roop.{div, p, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "alert", style: css"background-color: #fee2e2", children: [
+            p(id: "message", children: [text("Payment failed")]),
+        ]))
+    }
+    print(app.style("#alert", "background-color"))
+    print(app.style("#message", "background-color"))
+}

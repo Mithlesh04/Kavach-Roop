@@ -1,0 +1,47 @@
+schema = 1
+item = "ui.{elem}"
+category = "a11y"
+about = "{elem} holding a text has the role HTML-AAM gives it: {what}."
+api = "8.1, 8.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.text, roop.test_app, roop.App.a11y"
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.{elem}(children: [roop.text("Fresh")]))
+    }
+    print(app.a11y())
+}
+'''
+# The element is the window's only content, so header and footer are not inside article,
+# aside, main, nav or section, and are the banner and contentinfo landmarks (HTML-AAM).
+# None of these roles takes its name from content, so each has no name. Generic elements
+# (div, span, b, i, small, pre, and section and form with no name) are left out (8.1), and
+# their text is shown in their place. Roles left to the web oracle (defaults.matrix.toml):
+# the inline ones of ARIA 1.2 (strong, emphasis, code, subscript, superscript, mark), label,
+# legend, kbd, summary and details.
+expect_output = ["window \"Test\"", "{lines}"]
+columns = ["elem", "what", "lines"]
+rows = [
+  ["p",          "a paragraph",                   "  paragraph\n    text \"Fresh\""],
+  ["nav",        "the navigation landmark",       "  navigation\n    text \"Fresh\""],
+  ["main",       "the main landmark",             "  main\n    text \"Fresh\""],
+  ["aside",      "the complementary landmark",    "  complementary\n    text \"Fresh\""],
+  ["article",    "an article",                    "  article\n    text \"Fresh\""],
+  ["header",     "the banner landmark",           "  banner\n    text \"Fresh\""],
+  ["footer",     "the contentinfo landmark",      "  contentinfo\n    text \"Fresh\""],
+  ["blockquote", "a blockquote",                  "  blockquote\n    text \"Fresh\""],
+  ["fieldset",   "a group",                       "  group\n    text \"Fresh\""],
+  ["div",        "generic, so left out",          "  text \"Fresh\""],
+  ["span",       "generic, so left out",          "  text \"Fresh\""],
+  ["b",          "generic, so left out",          "  text \"Fresh\""],
+  ["i",          "generic, so left out",          "  text \"Fresh\""],
+  ["small",      "generic, so left out",          "  text \"Fresh\""],
+  ["pre",        "generic, so left out",          "  text \"Fresh\""],
+  ["section",    "generic without a name, so left out", "  text \"Fresh\""],
+  ["form",       "generic without a name, so left out", "  text \"Fresh\""],
+]

@@ -1,0 +1,52 @@
+schema = 1
+item = "ui.behaviour.position-sticky"
+category = "layout"
+about = "A 100px feed of two sections whose titles are sticky with {side}, scrolled by {dy}px, with the titles {title.name}."
+api = "3.1, 3.2, 9.2, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+strength = "full"
+uses = "ui.div, roop.section, roop.text, roop.css, css.position, css.overflow, roop.Do.Scroll, roop.App.layout"
+expect_from = "web"
+html = '''
+<div id="feed" style="height: 100px; overflow: auto">
+  <section id="fruit">
+    <div id="fruit-title" style="position: sticky; {side}; {title.css}">fruit</div>
+    <div id="fruit-rows" style="height: 120px"></div>
+  </section>
+  <section id="greens">
+    <div id="greens-title" style="position: sticky; {side}; {title.css}">greens</div>
+    <div id="greens-rows" style="height: 200px"></div>
+  </section>
+</div>
+'''
+template = '''
+use roop.{div, section, text, css, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Scroll("#feed", 0.0, {dy}.0)])
+    while app.wait() {
+        app.show(div(id: "feed", style: css"height: 100px; overflow: auto", children: [
+            section(id: "fruit", children: [
+                div(id: "fruit-title", style: css"position: sticky; {side}; {title.css}", children: [text("fruit")]),
+                div(id: "fruit-rows", style: css"height: 120px"),
+            ]),
+            section(id: "greens", children: [
+                div(id: "greens-title", style: css"position: sticky; {side}; {title.css}", children: [text("greens")]),
+                div(id: "greens-rows", style: css"height: 200px"),
+            ]),
+        ]))
+    }
+    print(app.layout())
+}
+'''
+
+[axes]
+side = ["top: 0", "top: 10px", "bottom: 0", "top: 0; bottom: 0", "top: -10px", "top: 20%"]
+dy = ["0", "40", "110", "150", "300"]
+title = [
+  { name = "20px tall",           css = "height: 20px" },
+  { name = "with margins",        css = "height: 20px; margin: 8px 0" },
+  { name = "taller than the feed", css = "height: 140px" },
+]

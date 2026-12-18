@@ -1,0 +1,30 @@
+// Item: css.pointer-events
+// Category: basic
+// About: A button with pointer-events: none doesn't get the click; it lands on the toolbar behind it.
+// Api: 2.1, 4.3, 5.1, 5.2, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.Do.Click
+// expect output: Save
+// expect output:
+// expect output: toolbar 1 save 0
+
+use roop.{div, button, p, text, css, use_state, test_app, Do, Node}
+
+fn toolbar() -> Node {
+    const toolbar_clicks = use_state(0)
+    const save_clicks = use_state(0)
+    div(id: "toolbar", on_click: () => toolbar_clicks.update(n => n + 1), children: [
+        button(id: "save", style: css"pointer-events: none", on_click: () => save_clicks.update(n => n + 1), children: [text("Save")]),
+        p(children: [text(`toolbar {toolbar_clicks.get()} save {save_clicks.get()}`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#save")])
+    while app.wait() {
+        app.show(toolbar(key: "root"))
+    }
+    print(app.text())
+}

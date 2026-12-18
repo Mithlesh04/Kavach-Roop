@@ -1,0 +1,20 @@
+// Item: roop.Role
+// Category: misuse
+// About: HTML writes role="button" as text; here role takes a roop.Role, so a String is refused, and the element that has the role is the better fix.
+// Api: 8.1, 1.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.button
+// Fix:
+//     app.show(button(on_click: () => print("saved"), children: [text("Save")]))
+// expect compile error
+
+use roop.{div, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(role: "button", on_click: () => print("saved"), children: [text("Save")]))     // error: type-mismatch
+    }
+}

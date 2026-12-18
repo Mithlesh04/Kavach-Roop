@@ -1,0 +1,26 @@
+// Item: roop.behaviour.cascade
+// Category: basic
+// About: Two sheets set the same rule; the one given later in styles wins, and a rule only the first sets still applies.
+// Api: 2.3, 2.4, 9.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.sheet, roop.test_app, roop.App.style
+// expect output: rgb(255, 255, 255)
+// expect output: 6px
+
+use roop.{div, button, text, sheet, test_app}
+
+const base = sheet".btn { color: rgb(0, 0, 0); padding-top: 6px }"
+const brand = sheet".btn { color: rgb(255, 255, 255) }"
+
+fn main() {
+    const app = test_app(styles: [base, brand])
+    while app.wait() {
+        app.show(div(children: [
+            button(id: "save", class: "btn", children: [text("Save")]),
+        ]))
+    }
+    print(app.style("#save", "color"))
+    print(app.style("#save", "padding-top"))
+}

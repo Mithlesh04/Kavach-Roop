@@ -1,0 +1,35 @@
+schema = 1
+item = "ui.behaviour.flex-align-self"
+category = "layout"
+about = "With align-items {items}, an item with align-self {self} and no height is {h}px tall at y {y}."
+api = "3.1, 3.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.css, css.align-self, css.align-items, roop.App.layout"
+template = '''
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "chart", style: css"display: flex; align-items: {items}; height: 100px", children: [
+            div(id: "bar", style: css"width: 50px; min-height: 10px; align-self: {self}"),
+        ]))
+    }
+    print(app.layout())
+}
+'''
+expect_output = [
+  "body 0,0 400x300",
+  "  div#chart 0,0 400x100",
+  "    div#bar 0,{y} 50x{h}",
+]
+columns = ["id", "items", "self", "y", "h"]
+rows = [
+  ["auto-takes-stretch",  "stretch",    "auto",       "0",  "100"],
+  ["auto-takes-center",   "center",     "auto",       "45", "10"],
+  ["self-end",            "stretch",    "flex-end",   "90", "10"],
+  ["self-stretch",        "flex-start", "stretch",    "0",  "100"],
+  ["self-center",         "flex-end",   "center",     "45", "10"],
+  ["self-start",          "center",     "flex-start", "0",  "10"],
+]

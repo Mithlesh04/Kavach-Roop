@@ -1,0 +1,24 @@
+// Item: roop.behaviour.links
+// Category: events
+// About: Enter on a focused link opens it, as a click does.
+// Api: 6.1, 5.1, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.a, roop.Do.Focus, roop.Do.Key, roop.App.links
+// expect output: /help/returns
+
+use roop.{p, a, text, test_app, Do}
+use roop
+
+fn footer() -> roop.Node {
+    p(children: [a(href: "/help/returns", children: [text("Returns")])])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Focus("a"), Do.Key("Enter")])
+    while app.wait() {
+        app.show(footer())
+    }
+    print(app.links().join(", "))
+}

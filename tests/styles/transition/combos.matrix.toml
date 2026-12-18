@@ -1,0 +1,41 @@
+schema = 1
+item = "css.transition"
+category = "combos"
+about = "transition: {prop.name} {time} {ease}, hovered from {prop.from} to {prop.to}, read {at} ms later."
+api = "2.3, 2.6, 9.1, 9.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "css.selector.hover, roop.Do.Hover, roop.Do.Wait"
+tier = "web"
+strength = "pairwise"
+expect_from = "web"
+html = '''
+<style>#area { height: 300px } #box { {prop.name}: {prop.from}; transition: {prop.name} {time} {ease} } #area:hover #box { {prop.name}: {prop.to} }</style><div id="area"><div id="box">ab</div></div>
+'''
+template = '''
+use roop.{div, text, sheet, test_app, Do}
+
+const base = sheet"#area { height: 300px } #box { {prop.name}: {prop.from}; transition: {prop.name} {time} {ease} }"
+const hovered = sheet"#area:hover #box { {prop.name}: {prop.to} }"
+
+fn main() {
+    const app = test_app(styles: [base, hovered], events: [Do.Hover("#area"), Do.Wait({at})])
+    while app.wait() {
+        app.show(div(id: "area", children: [div(id: "box", children: [text("ab")])]))
+    }
+    print(app.style("#box", "{prop.name}"))
+}
+'''
+
+[axes]
+prop = [
+  { name = "width",            from = "100px",           to = "300px" },
+  { name = "opacity",          from = "1",               to = "0" },
+  { name = "background-color", from = "rgb(0, 0, 0)",    to = "rgb(255, 255, 255)" },
+  { name = "transform",        from = "translateX(0)",   to = "translateX(100px)" },
+  { name = "font-size",        from = "16px",            to = "32px" },
+  { name = "display",          from = "block",           to = "none" },
+]
+time = ["200ms", "1s"]
+ease = ["linear", "ease", "ease-in-out", "steps(4)", "cubic-bezier(0.1, 0.7, 1, 0.1)"]
+at = ["0", "50", "100", "200", "1000"]

@@ -1,0 +1,58 @@
+// Item: roop.recipes.async-loading
+// Category: recipes
+// About: Picking another user changes use_task's inputs, so the page shows Loading again and then that user's orders, or the error for an unknown user.
+// Api: 4.5, 9.1, 9.2, 9.3
+// Spec: 1.11, 2.6
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_task, roop.use_state, roop.Load, roop.Do.Click, roop.App.text, match, fail
+// expect output: Next user
+// expect output:
+// expect output: Loading orders
+// expect output: Next user
+// expect output:
+// expect output: Tea
+// expect output:
+// expect output: Rice
+// expect output: Next user
+// expect output:
+// expect output: Loading orders
+// expect output: Next user
+// expect output:
+// expect output: Could not load: NoUser(id: 2)
+
+use roop
+use roop.{div, p, button, text, use_state, use_task, Load, test_app, Do}
+
+type LoadError = Offline | NoUser(id: Int)
+
+fn load_orders(user: Int) -> [String] ! LoadError {
+    if user != 1 {
+        fail LoadError.NoUser(id: user)
+    }
+    ["Tea", "Rice"]
+}
+
+fn orders_page() -> roop.Node {
+    const user = use_state(1)
+    const orders = use_task(user.get(), load_orders)
+    const body = match orders {
+        Load.Loading => p(children: [text("Loading orders")]),
+        Load.Done(names) => div(children: names.map(n => p(children: [text(n)]))),
+        Load.Panicked(message) => p(children: [text(`Stopped: {message}`)]),
+        Load.Failed(problem) => p(children: [text(`Could not load: {problem}`)]),
+    }
+    div(children: [
+        button(id: "next-user", on_click: () => user.update(n => n + 1), children: [text("Next user")]),
+        body,
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Orders", events: [Do.Click("#next-user")])
+    while app.wait() {
+        app.show(orders_page(key: "root"))
+        print(app.text())
+    }
+}

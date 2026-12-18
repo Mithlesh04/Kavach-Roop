@@ -1,0 +1,39 @@
+// Item: roop.habits.vue
+// Category: recipes
+// About: Vue's computed() is a value worked out in the render; use_memo keeps it until its inputs change, so the total is worked out once per change of the cart.
+// Api: 4.2, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_memo, roop.use_state, roop.Do.Click, roop.App.a11y
+// expect output: adding up 1 prices
+// expect output: adding up 2 prices
+// expect output: window "Cart"
+// expect output:   paragraph
+// expect output:     text "Total: 60"
+// expect output:   button "Add rice" focused
+
+use roop
+use roop.{div, p, button, text, use_state, use_memo, test_app, Do}
+
+fn total(prices: [Int]) -> Int {
+    print(`adding up {prices.len()} prices`)
+    prices.sum(n => n)
+}
+
+fn cart() -> roop.Node {
+    const prices = use_state([20])
+    const sum = use_memo(prices.get(), total)
+    div(children: [
+        p(children: [text(`Total: {sum}`)]),
+        button(id: "add", on_click: () => prices.update(ps => ps + [40]), children: [text("Add rice")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Cart", events: [Do.Click("#add")])
+    while app.wait() {
+        app.show(cart(key: "root"))
+    }
+    print(app.a11y())
+}

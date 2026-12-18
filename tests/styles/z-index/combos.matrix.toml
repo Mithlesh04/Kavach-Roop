@@ -1,0 +1,33 @@
+schema = 1
+item = "css.z-index"
+category = "combos"
+about = "z-index: {z} on a box with position: {place} and opacity: {fade}, in a parent with display: {parent}: the computed z-index."
+api = "2.1, 2.4, 3.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "css.position, css.opacity, css.display"
+tier = "web"
+strength = "pairwise"
+expect_from = "web"
+html = '''
+<div style="display: {parent}"><div id="layer" style="position: {place}; z-index: {z}; opacity: {fade}">ab</div></div>
+'''
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: css"display: {parent}", children: [
+            div(id: "layer", style: css"position: {place}; z-index: {z}; opacity: {fade}", children: [text("ab")]),
+        ]))
+    }
+    print(app.style("#layer", "z-index"))
+}
+'''
+
+[axes]
+z = ["auto", "0", "1", "-1", "999"]
+place = ["static", "relative", "absolute", "fixed", "sticky"]
+fade = ["1", "0.5"]
+parent = ["block", "flex", "grid"]

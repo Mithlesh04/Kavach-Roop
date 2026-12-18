@@ -1,0 +1,28 @@
+// Item: roop.Do.Click
+// Category: fails
+// About: A scripted event whose target matches no element is a panic that names the selector, so a typo in a test can't pass silently.
+// Api: 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.test_app
+// expect output: rendering
+// expect panic: no element matches "#plu"
+
+use roop.{div, p, text, use_state, test_app, Do}
+use roop
+
+fn counter() -> roop.Node {
+    const count = use_state(0)
+    div(children: [
+        p(id: "plus", on_click: () => count.update(n => n + 1), children: [text(`Count: {count.get()}`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#plu")])
+    while app.wait() {
+        print("rendering")
+        app.show(counter(key: "root"))
+    }
+}

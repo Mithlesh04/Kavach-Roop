@@ -1,0 +1,44 @@
+schema = 1
+item = "ui.{elem.name}"
+category = "attrs"
+about = "{elem.name} with hidden: true takes no space and is left out of the layout and accessibility dumps."
+api = "1.3, 8.3, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.text, roop.test_app, roop.App.layout, roop.App.a11y"
+strength = "each"
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.div(id: "list", children: [
+            roop.{elem.name}(hidden: true),
+            roop.div(id: "after", children: [roop.text("End")]),
+        ]))
+    }
+    print(app.layout())
+    print(app.a11y())
+}
+'''
+# hidden is display: none (API 1.3), so the element's own default margins, padding and borders
+# don't count: "End" sits at the top. The divs have no default style and no role (API 8.1).
+expect_output = [
+  "body 0,0 400x300",
+  "  div#list 0,0 400x16",
+  "    div#after 0,0 400x16",
+  "      \"End\" 0,0 48x16",
+  "window \"Test\"",
+  "  text \"End\"",
+]
+
+# Every container, text, inline and control element but meter, whose value has no default
+# (answers A8). A hidden control prints no unnamed-control warning (answers B13).
+[axes]
+elem = { from = "elements-*", where = { name = [
+  "div", "section", "article", "aside", "header", "footer", "nav", "main", "form", "fieldset", "ul", "ol", "li", "details", "summary", "dialog",
+  "p", "h1", "h2", "h3", "h4", "h5", "h6", "pre", "blockquote", "label", "legend",
+  "span", "a", "b", "strong", "i", "em", "code", "small", "mark", "sub", "sup", "kbd",
+  "button", "input", "textarea", "select", "option", "progress",
+] } }

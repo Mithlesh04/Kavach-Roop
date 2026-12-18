@@ -1,0 +1,351 @@
+# Selector forms: the ones sheets and Do targets take (API 2.3, 6.5, 9.2)
+# and common ones they refuse. One [[selector]] per form:
+#   form         the form's name, as in item IDs: css.selector.<form>
+#   taken        true, or false (a css-unsupported-selector error)
+#   sample       a selector of that form, as CSS text
+#   specificity  the sample's specificity "a,b,c" (ids, classes and
+#                pseudo-classes, types and pseudo-elements), as
+#                Selectors 4 counts it
+#
+# Pseudo-classes are taken after any taken simple selector (API 2.3).
+# Why each refused form is refused, and what to write instead:
+# refused.toml. Source: https://drafts.csswg.org/selectors-4/
+
+schema = 1
+
+[[selector]]
+form = "class"
+taken = true
+sample = ".btn"
+specificity = "0,1,0"
+
+[[selector]]
+form = "classes"
+taken = true
+sample = ".btn.primary"
+specificity = "0,2,0"
+
+[[selector]]
+form = "type"
+taken = true
+sample = "button"
+specificity = "0,0,1"
+
+[[selector]]
+form = "id"
+taken = true
+sample = "#save"
+specificity = "1,0,0"
+
+[[selector]]
+form = "root"
+taken = true
+sample = ":root"
+specificity = "0,1,0"
+
+[[selector]]
+form = "universal"
+taken = true
+sample = "*"
+specificity = "0,0,0"
+
+[[selector]]
+form = "hover"
+taken = true
+sample = ".btn:hover"
+specificity = "0,2,0"
+
+[[selector]]
+form = "active"
+taken = true
+sample = ".btn:active"
+specificity = "0,2,0"
+
+[[selector]]
+form = "focus"
+taken = true
+sample = "input:focus"
+specificity = "0,1,1"
+
+[[selector]]
+form = "focus-visible"
+taken = true
+sample = "button:focus-visible"
+specificity = "0,1,1"
+
+[[selector]]
+form = "focus-within"
+taken = true
+sample = ".field:focus-within"
+specificity = "0,2,0"
+
+[[selector]]
+form = "disabled"
+taken = true
+sample = ".btn:disabled"
+specificity = "0,2,0"
+
+[[selector]]
+form = "checked"
+taken = true
+sample = "input:checked"
+specificity = "0,1,1"
+
+[[selector]]
+form = "first-child"
+taken = true
+sample = "li:first-child"
+specificity = "0,1,1"
+
+[[selector]]
+form = "last-child"
+taken = true
+sample = "li:last-child"
+specificity = "0,1,1"
+
+[[selector]]
+form = "nth-child"
+taken = true
+sample = "li:nth-child(2n+1)"
+specificity = "0,1,1"
+
+# :not() counts as its argument: here one class.
+[[selector]]
+form = "not"
+taken = true
+sample = ".item:not(.done)"
+specificity = "0,2,0"
+
+[[selector]]
+form = "placeholder"
+taken = true
+sample = "input::placeholder"
+specificity = "0,0,2"
+
+[[selector]]
+form = "descendant"
+taken = true
+sample = ".menu .item"
+specificity = "0,2,0"
+
+[[selector]]
+form = "child"
+taken = true
+sample = ".menu > .item"
+specificity = "0,2,0"
+
+# A selector list (API 2.3): each selector in it keeps its own
+# specificity; here both are 0,0,1.
+[[selector]]
+form = "list"
+taken = true
+sample = "h1, h2"
+specificity = "0,0,1"
+
+# The one selector the framework adds to CSS (API 6.5): it matches while
+# something is dragged over the element.
+[[selector]]
+form = "drop-target"
+taken = true
+sample = ".inbox:drop-target"
+specificity = "0,2,0"
+
+# --- Refused -----------------------------------------------------------------
+
+[[selector]]
+form = "next-sibling"
+taken = false
+sample = ".price + .tax"
+specificity = "0,2,0"
+
+[[selector]]
+form = "subsequent-sibling"
+taken = false
+sample = ".price ~ .note"
+specificity = "0,2,0"
+
+[[selector]]
+form = "has"
+taken = false
+sample = ".card:has(.badge)"
+specificity = "0,2,0"
+
+[[selector]]
+form = "is"
+taken = false
+sample = ":is(h1, h2)"
+specificity = "0,0,1"
+
+[[selector]]
+form = "where"
+taken = false
+sample = ":where(.btn)"
+specificity = "0,0,0"
+
+[[selector]]
+form = "not-complex"
+taken = false
+sample = ".item:not(.list .done)"
+specificity = "0,3,0"
+
+[[selector]]
+form = "nth-child-of"
+taken = false
+sample = "li:nth-child(2 of .done)"
+specificity = "0,2,1"
+
+[[selector]]
+form = "attribute"
+taken = false
+sample = "input[type='email']"
+specificity = "0,1,1"
+
+[[selector]]
+form = "attribute-present"
+taken = false
+sample = "[disabled]"
+specificity = "0,1,0"
+
+[[selector]]
+form = "before"
+taken = false
+sample = ".required::before"
+specificity = "0,1,1"
+
+[[selector]]
+form = "after"
+taken = false
+sample = ".required::after"
+specificity = "0,1,1"
+
+[[selector]]
+form = "first-line"
+taken = false
+sample = "p::first-line"
+specificity = "0,0,2"
+
+[[selector]]
+form = "first-letter"
+taken = false
+sample = "p::first-letter"
+specificity = "0,0,2"
+
+[[selector]]
+form = "selection"
+taken = false
+sample = "::selection"
+specificity = "0,0,1"
+
+[[selector]]
+form = "marker"
+taken = false
+sample = "li::marker"
+specificity = "0,0,2"
+
+[[selector]]
+form = "backdrop"
+taken = false
+sample = "dialog::backdrop"
+specificity = "0,0,2"
+
+[[selector]]
+form = "nth-of-type"
+taken = false
+sample = "li:nth-of-type(2)"
+specificity = "0,1,1"
+
+[[selector]]
+form = "first-of-type"
+taken = false
+sample = "p:first-of-type"
+specificity = "0,1,1"
+
+[[selector]]
+form = "last-of-type"
+taken = false
+sample = "p:last-of-type"
+specificity = "0,1,1"
+
+[[selector]]
+form = "only-child"
+taken = false
+sample = "li:only-child"
+specificity = "0,1,1"
+
+[[selector]]
+form = "nth-last-child"
+taken = false
+sample = "li:nth-last-child(1)"
+specificity = "0,1,1"
+
+[[selector]]
+form = "empty"
+taken = false
+sample = ".slot:empty"
+specificity = "0,2,0"
+
+[[selector]]
+form = "link"
+taken = false
+sample = "a:link"
+specificity = "0,1,1"
+
+[[selector]]
+form = "visited"
+taken = false
+sample = "a:visited"
+specificity = "0,1,1"
+
+[[selector]]
+form = "target"
+taken = false
+sample = ":target"
+specificity = "0,1,0"
+
+[[selector]]
+form = "enabled"
+taken = false
+sample = "button:enabled"
+specificity = "0,1,1"
+
+[[selector]]
+form = "invalid"
+taken = false
+sample = "input:invalid"
+specificity = "0,1,1"
+
+[[selector]]
+form = "required"
+taken = false
+sample = "input:required"
+specificity = "0,1,1"
+
+[[selector]]
+form = "read-only"
+taken = false
+sample = "input:read-only"
+specificity = "0,1,1"
+
+[[selector]]
+form = "placeholder-shown"
+taken = false
+sample = "input:placeholder-shown"
+specificity = "0,1,1"
+
+[[selector]]
+form = "indeterminate"
+taken = false
+sample = "input:indeterminate"
+specificity = "0,1,1"
+
+[[selector]]
+form = "lang"
+taken = false
+sample = ":lang(hi)"
+specificity = "0,1,0"
+
+[[selector]]
+form = "dir"
+taken = false
+sample = ":dir(rtl)"
+specificity = "0,1,0"

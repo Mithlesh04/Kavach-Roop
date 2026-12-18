@@ -1,0 +1,21 @@
+// Item: roop.habits.css
+// Category: misuse
+// About: A Tailwind habit: two utilities that set the same property; in Tailwind its stylesheet's order decides, in tw the later name in the literal wins, so p-2 p-4 pads 16px.
+// Api: 2.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.tw, tw.p-2, tw.p-4, roop.App.style
+// Fix:
+//     app.show(div(id: "card", style: tw"p-4", children: [text("Notes")]))
+// expect output: 16px
+
+use roop.{div, text, tw, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "card", style: tw"p-2 p-4", children: [text("Notes")]))
+    }
+    print(app.style("#card", "padding-top"))
+}

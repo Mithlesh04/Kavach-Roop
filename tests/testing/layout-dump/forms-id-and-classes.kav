@@ -1,0 +1,23 @@
+// Item: roop.App.layout
+// Category: forms
+// About: An element's line names its tag, then #id, then .class for each class in the order written.
+// Api: 9.3, 1.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.sheet
+// expect output: body 0,0 400x300
+// expect output:   div#cart.panel.wide 0,0 300x16
+// expect output:     "Tea" 0,0 48x16
+
+use roop.{div, text, sheet, test_app}
+
+const cart_styles = sheet".panel { margin: 0 } .wide { width: 300px }"
+
+fn main() {
+    const app = test_app(styles: [cart_styles])
+    while app.wait() {
+        app.show(div(id: "cart", class: "panel wide", children: [text("Tea")]))
+    }
+    print(app.layout())
+}

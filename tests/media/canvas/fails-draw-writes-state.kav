@@ -1,0 +1,28 @@
+// Item: roop.canvas
+// Category: fails
+// About: draw may not write state; the write is a panic, caught and printed as a panic in draw, and the program goes on.
+// Api: 7.5, 4.3, 4.5
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.State.update
+// expect stderr: roop: panic in draw at body > div > canvas: a state was written while rendering
+// expect output: done
+
+use roop.{div, canvas, use_state, test_app}
+use roop
+
+fn chart() -> roop.Node {
+    const frames = use_state(0)
+    div(children: [
+        canvas(width: 200, height: 100, label: "Sales chart", draw: _ => frames.update(n => n + 1)),
+    ])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(chart(key: "root"))
+    }
+    print("done")
+}

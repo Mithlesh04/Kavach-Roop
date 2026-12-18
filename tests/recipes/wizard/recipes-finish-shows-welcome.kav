@@ -1,0 +1,48 @@
+// Item: roop.recipes.wizard
+// Category: recipes
+// About: Finish on the review step replaces the wizard with a welcome that uses the name typed on step 1.
+// Api: 4.3, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.Do.Type, roop.Do.Click, roop.App.text, return
+// expect output: Welcome, Anna!
+
+use roop
+use roop.{div, p, label, input, button, text, sheet, use_state, test_app, Do}
+
+const wizard_styles = sheet".nav { display: flex; gap: 8px }"
+
+fn signup() -> roop.Node {
+    const step = use_state(1)
+    const name = use_state("")
+    const done = use_state(false)
+    if done.get() {
+        return p(children: [text(`Welcome, {name.get()}!`)])
+    }
+    let body = [p(id: "step", children: [text(`Step {step.get()} of 2`)])]
+    let nav: [roop.Node] = []
+    if step.get() == 1 {
+        body.push(label(for_id: "name", children: [text("Your name")]))
+        body.push(input(id: "name", value: name.get(), on_input: v => name.set(v)))
+        nav.push(button(id: "next", disabled: name.get().trim().is_empty(), on_click: () => step.set(2), children: [text("Next")]))
+    } else {
+        body.push(p(children: [text(`Name: {name.get()}`)]))
+        nav.push(button(id: "back", on_click: () => step.set(1), children: [text("Back")]))
+        nav.push(button(id: "finish", on_click: () => done.set(true), children: [text("Finish")]))
+    }
+    body.push(div(class: "nav", children: nav))
+    div(children: body)
+}
+
+fn main() {
+    const app = test_app(title: "Sign up", styles: [wizard_styles], events: [
+        Do.Type("#name", "Anna"),
+        Do.Click("#next"),
+        Do.Click("#finish"),
+    ])
+    while app.wait() {
+        app.show(signup(key: "root"))
+    }
+    print(app.text())
+}

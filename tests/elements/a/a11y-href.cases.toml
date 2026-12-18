@@ -1,0 +1,28 @@
+schema = 1
+item = "ui.a"
+category = "a11y"
+about = "An a {about}."
+api = "8.1, 8.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.text, roop.test_app, roop.App.a11y"
+template = '''
+use roop.{a, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(a({attrs}children: [text("Menu")]))
+    }
+    print(app.a11y())
+}
+'''
+# With href, a is a link named by its content (8.1, 8.2), and the text stays its child.
+# Without href it is generic and left out, so only its text shows.
+expect_output = ["window \"Test\"", "{lines}"]
+columns = ["name", "about", "attrs", "lines"]
+rows = [
+  ["with-href",    "with an href is a link named by its text",  'href: "/menu", ',                  "  link \"Menu\"\n    text \"Menu\""],
+  ["no-href",      "with no href is not a link",                 "",                                 "  text \"Menu\""],
+  ["title",        "with a title and its text takes the text",  'href: "/menu", title: "Our menu", ', "  link \"Menu\"\n    text \"Menu\""],
+]

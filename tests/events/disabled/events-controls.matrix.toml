@@ -1,0 +1,36 @@
+schema = 1
+item = "ui.behaviour.disabled"
+category = "events"
+about = "A click on a {control.name} with disabled: {state.disabled} {state.says}."
+api = "5.2, 5.1, 5.3, 9.2"
+since = "0.1.0"
+source = "ai"
+strength = "full"
+uses = "ui.handler.on_click, roop.Do.Click"
+template = '''
+use roop.{div, {control.imports}, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#target")])
+    while app.wait() {
+        app.show(div(id: "form", on_click: () => print("parent"), children: [
+            {control.code}
+        ]))
+    }
+    print("done")
+}
+'''
+expect_output = ["{state.out}done"]
+
+[axes]
+control = [
+  { name = "button",    imports = "button, text",         code = 'button(id: "target", disabled: {state.disabled}, on_click: () => print("self"), children: [text("Pay")]),' },
+  { name = "text field", imports = "input",               code = 'input(id: "target", label: "Name", disabled: {state.disabled}, on_click: () => print("self")),' },
+  { name = "checkbox",  imports = "input, InputKind",     code = 'input(id: "target", kind: InputKind.Checkbox, label: "Agree", disabled: {state.disabled}, on_click: () => print("self")),' },
+  { name = "textarea",  imports = "textarea",             code = 'textarea(id: "target", label: "Notes", disabled: {state.disabled}, on_click: () => print("self")),' },
+  { name = "select",    imports = "select, option, text", code = 'select(id: "target", label: "Size", disabled: {state.disabled}, on_click: () => print("self"), children: [option(value: "small", children: [text("Small")])]),' },
+]
+state = [
+  { name = "enabled",  disabled = "false", says = "runs its own on_click, then its parent's", out = "self\nparent\n" },
+  { name = "disabled", disabled = "true",  says = "reaches no handler, its own or its parent's", out = "" },
+]

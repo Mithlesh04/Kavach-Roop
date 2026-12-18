@@ -1,0 +1,18 @@
+// Item: roop.button
+// Category: basic
+// About: A click on a button calls its on_click once.
+// Api: 1.1, 5.1, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.text, roop.test_app, roop.Do.Click
+// expect output: saved
+
+use roop.{button, text, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#save")])
+    while app.wait() {
+        app.show(button(id: "save", on_click: () => print("saved"), children: [text("Save")]))
+    }
+}

@@ -1,0 +1,35 @@
+schema = 1
+item = "css.color"
+category = "edges"
+about = "color: {value} computes to {shown}."
+api = "2.1, 2.4, 9.3"
+since = "0.1.0"
+source = "ai"
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "label", style: css"color: {value}", children: [text("ab")]))
+    }
+    print(app.style("#label", "color"))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "value", "shown"]
+rows = [
+  ["three-digits",       "#f00",                    "rgb(255, 0, 0)"],
+  ["six-digits-upper",   "#2563EB",                 "rgb(37, 99, 235)"],
+  ["name-upper-case",    "RED",                     "rgb(255, 0, 0)"],
+  ["transparent",        "transparent",             "rgba(0, 0, 0, 0)"],
+  ["current-color",      "currentcolor",            "rgb(0, 0, 0)"],
+  ["alpha-one-dropped",  "rgba(0, 128, 0, 1)",      "rgb(0, 128, 0)"],
+  ["alpha-zero",         "rgba(0, 128, 0, 0)",      "rgba(0, 128, 0, 0)"],
+  ["space-syntax",       "rgb(0 128 0 / 50%)",      "rgba(0, 128, 0, 0.5)"],
+  ["percent-channels",   "rgb(100%, 0%, 0%)",       "rgb(255, 0, 0)"],
+  ["out-of-range",       "rgb(300, -20, 0)",        "rgb(255, 0, 0)"],
+  ["black",              "#000",                    "rgb(0, 0, 0)"],
+  ["white",              "#ffffff",                 "rgb(255, 255, 255)"],
+  ["rebeccapurple",      "rebeccapurple",           "rgb(102, 51, 153)"],
+]

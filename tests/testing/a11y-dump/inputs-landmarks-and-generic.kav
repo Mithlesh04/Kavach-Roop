@@ -1,0 +1,37 @@
+// Item: roop.App.a11y
+// Category: inputs
+// About: Top-level header, nav, main and footer are banner, navigation, main and contentinfo; div and span are left out, their children shown at their level.
+// Api: 9.3, 8.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.header, roop.nav, roop.main, roop.footer, roop.a
+// expect output: window "Shop"
+// expect output:   banner
+// expect output:     navigation "Main"
+// expect output:       link "Home"
+// expect output:         text "Home"
+// expect output:   main
+// expect output:     text "No orders yet"
+// expect output:   contentinfo
+// expect output:     paragraph
+// expect output:       text "Help"
+
+use roop.{div, span, p, a, header, nav, footer, text, test_app}
+use roop
+
+fn page() -> roop.Node {
+    div(children: [
+        header(children: [nav(label: "Main", children: [a(href: "/", children: [text("Home")])])]),
+        roop.main(children: [div(children: [span(children: [text("No orders yet")])])]),
+        footer(children: [p(children: [text("Help")])]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Shop")
+    while app.wait() {
+        app.show(page())
+    }
+    print(app.a11y())
+}

@@ -1,0 +1,37 @@
+// Item: roop.use_interval
+// Category: nest
+// About: A custom hook wraps use_state and use_interval and gives a count; two calls with different steps keep two counts and two intervals.
+// Api: 4.2, 4.5, 9.2
+// Spec: 3.11
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.Do.Wait
+// expect output: fast 0, slow 0
+// expect output: fast 4, slow 1
+
+use roop
+use roop.{p, text, test_app, use_state, use_interval, Do}
+
+fn use_ticks(step: Int) -> Int {
+    const ticks = use_state(0)
+    use_interval(step, () => ticks.update(n => n + 1))
+    ticks.get()
+}
+
+fn dashboard() -> roop.Node {
+    const fast = use_ticks(200)
+    const slow = use_ticks(500)
+    p(children: [text(`fast {fast}, slow {slow}`)])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Wait(900)])
+    while app.wait() {
+        app.show(dashboard(key: "root"))
+        if app.renders() == 1 {
+            print(app.text())
+        }
+    }
+    print(app.text())
+}

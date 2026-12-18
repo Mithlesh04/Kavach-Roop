@@ -1,0 +1,24 @@
+// Item: roop.sup
+// Category: recipes
+// About: A price with a footnote mark in a sup, and the footnote below; the text dump keeps the mark on the price's line.
+// Api: 1.1, 1.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.p, roop.small, roop.text, roop.test_app, roop.App.text
+// expect output: Soda 60 INR1
+// expect output:
+// expect output: 1 Taxes included.
+
+use roop.{div, p, sup, small, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [
+            p(id: "price", children: [text("Soda 60 EUR"), sup(children: [text("1")])]),
+            p(id: "note", children: [small(children: [text("1 Taxes included.")])]),
+        ]))
+    }
+    print(app.text())
+}

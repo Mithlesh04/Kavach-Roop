@@ -1,0 +1,30 @@
+// Item: css.letter-spacing
+// Category: misuse
+// About: letter-spacing needs a unit: 2 alone is refused when compiling, 2px is taken.
+// Api: 2.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use roop.{h2, text, css, test_app}
+//
+//     const spaced = css"letter-spacing: 2px"
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(h2(style: spaced, children: [text("Orders")]))
+//         }
+//     }
+// expect compile error
+
+use roop.{h2, text, css, test_app}
+
+const spaced = css"letter-spacing: 2"    // error: literal/css-bad-value
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(h2(style: spaced, children: [text("Orders")]))
+    }
+}

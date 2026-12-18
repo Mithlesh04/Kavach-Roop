@@ -1,0 +1,30 @@
+// Item: css.box-shadow
+// Category: misuse
+// About: A shadow needs at least two lengths, its x and y offsets; one is refused when compiling.
+// Api: 2.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use roop.{div, css, test_app}
+//
+//     const raised = css"box-shadow: 0 2px gray"
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(div(style: raised))
+//         }
+//     }
+// expect compile error
+
+use roop.{div, css, test_app}
+
+const raised = css"box-shadow: 2px gray"    // error: literal/css-bad-value
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: raised))
+    }
+}

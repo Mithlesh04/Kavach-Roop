@@ -1,0 +1,36 @@
+// Item: roop.behaviour.handler-panics
+// Category: fails
+// About: A panic in a click handler is caught and printed with the handler and element: the program goes on, the write it queued is dropped, and later clicks still count.
+// Api: 5.1, 4.3, 4.1, 9.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.handler.on_click, roop.use_state, roop.State.update, roop.App.renders, roop.App.text
+// expect stderr: roop: panic in on_click of body > div > div > button#add-ten: the price list is missing
+// expect output: Items: 2
+// expect output:
+// expect output: Add
+// expect output: Add ten
+
+use roop
+use roop.{div, p, button, text, test_app, use_state, Do}
+
+fn cart() -> roop.Node {
+    const count = use_state(0)
+    div(children: [
+        p(id: "count", children: [text(`Items: {count.get()}`)]),
+        div(children: [button(id: "add", on_click: () => count.update(n => n + 1), children: [text("Add")])]),
+        div(children: [button(id: "add-ten", on_click: () => {
+            count.update(n => n + 10)
+            panic("the price list is missing")
+        }, children: [text("Add ten")])]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#add"), Do.Click("#add-ten"), Do.Click("#add")])
+    while app.wait() {
+        app.show(cart(key: "root"))
+    }
+    print(app.text())
+}

@@ -1,0 +1,42 @@
+schema = 1
+item = "ui.behaviour.left-out"
+category = "a11y"
+about = "A {elem.name} with {way.name} is left out of the accessibility tree with its children, as on the web, so only the Keep button is there."
+api = "8.3, 1.3, 9.3"
+since = "0.1.0"
+source = "ai"
+strength = "full"
+uses = "ui.App.a11y, roop.css"
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.div(children: [
+            {elem.code}
+            roop.button(children: [roop.text("Keep")]),
+        ]))
+    }
+    print(app.a11y())
+}
+'''
+expect_output = ['window "Test"', '  button "Keep"']
+
+[axes]
+way = [
+  { name = "hidden: true",                attr = 'hidden: true, ' },
+  { name = "display: none",               attr = 'style: roop.css"display: none", ' },
+  { name = "visibility: hidden",          attr = 'style: roop.css"visibility: hidden", ' },
+  { name = "hidden_from_readers: true",   attr = 'hidden_from_readers: true, ' },
+]
+elem = [
+  { name = "button",    code = 'roop.button({way.attr}children: [roop.text("Save")]),' },
+  { name = "paragraph", code = 'roop.p({way.attr}children: [roop.text("Fresh bread daily")]),' },
+  { name = "link",      code = 'roop.a({way.attr}href: "/cart", children: [roop.text("Cart")]),' },
+  { name = "heading",   code = 'roop.h2({way.attr}children: [roop.text("Orders")]),' },
+  { name = "list",      code = 'roop.ul({way.attr}children: [roop.li(children: [roop.text("Milk")])]),' },
+  { name = "checkbox",  code = 'roop.input({way.attr}kind: roop.InputKind.Checkbox, label: "Agree"),' },
+  { name = "nav",       code = 'roop.nav({way.attr}children: [roop.a(href: "/", children: [roop.text("Home")])]),' },
+  { name = "section",   code = 'roop.section({way.attr}label: "Offers", children: [roop.button(children: [roop.text("Buy")])]),' },
+]

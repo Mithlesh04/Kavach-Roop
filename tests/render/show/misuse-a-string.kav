@@ -1,0 +1,26 @@
+// Item: roop.App.show
+// Category: misuse
+// About: show takes a node, not a String: text goes in a text node inside an element.
+// Api: 4.1, 1.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use roop.{p, text, test_app}
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(p(children: [text("Hello")]))
+//         }
+//     }
+// expect compile error
+
+use roop.{test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show("Hello")       // error: type-mismatch
+    }
+}

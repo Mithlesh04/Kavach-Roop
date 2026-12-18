@@ -1,0 +1,34 @@
+schema = 1
+item = "css.selector.focus-visible"
+category = "states"
+about = "After {what}, :focus-visible matches {which}, as browsers decide it."
+api = "2.3, 5.4, 9.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.sheet, roop.test_app, roop.Do.Click, roop.Do.Tab, roop.App.style"
+template = '''
+use roop.{div, input, button, text, sheet, test_app, Do}
+
+const ring_styles = sheet".field { color: rgb(0, 0, 0) } .field:focus-visible { color: rgb(37, 99, 235) }"
+
+fn main() {
+    const app = test_app(styles: [ring_styles], events: [{events}])
+    while app.wait() {
+        app.show(div(children: [
+            button(id: "save", class: "field", children: [text("Save")]),
+            input(id: "query", class: "field", label: "Search"),
+        ]))
+    }
+    print(app.style("#save", "color"))
+    print(app.style("#query", "color"))
+}
+'''
+expect_output = ["{save}", "{query}"]
+columns = ["id", "what", "which", "events", "save", "query"]
+rows = [
+  ["nothing",       "no event",                           "nothing",                  "",                    "rgb(0, 0, 0)",      "rgb(0, 0, 0)"],
+  ["click-button",  "a click on the button",              "nothing: focus came from the pointer", 'Do.Click("#save")', "rgb(0, 0, 0)", "rgb(0, 0, 0)"],
+  ["tab-button",    "one Tab, to the button",             "the button",               "Do.Tab",              "rgb(37, 99, 235)",  "rgb(0, 0, 0)"],
+  ["click-input",   "a click on the text field",          "the field, as a field that takes typing always shows focus", 'Do.Click("#query")', "rgb(0, 0, 0)", "rgb(37, 99, 235)"],
+  ["tab-input",     "two Tabs, to the text field",        "the field",                "Do.Tab, Do.Tab",      "rgb(0, 0, 0)",      "rgb(37, 99, 235)"],
+]

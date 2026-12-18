@@ -1,0 +1,40 @@
+schema = 1
+item = "ui.behaviour.equal-values"
+category = "edges"
+about = "Three clicks that each write {what} leave the value == to what it was: only the first click renders, as it moves focus to the button, and the writes cause none."
+api = "4.3, 4.1, 9.1"
+spec = "1.8"
+since = "0.1.0"
+source = "ai"
+uses = "ui.use_state, roop.Do.Click, roop.App.renders"
+template = '''
+use roop
+use roop.{button, text, test_app, use_state, Do}
+{top}
+fn picker() -> roop.Node {
+    const chosen = use_state{call}
+    print("render")
+    button(id: "pick", on_click: () => chosen.{write}, children: [text("Pick")])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#pick"), Do.Click("#pick"), Do.Click("#pick")])
+    while app.wait() {
+        app.show(picker(key: "root"))
+    }
+    print(app.renders())
+}
+'''
+expect_output = ["render", "render", "2"]
+columns = ["id", "what", "top", "call", "write"]
+rows = [
+  ["int-set",         "the same Int",                       "",                                         "(0)",                           "set(0)"],
+  ["int-update",      "an update that keeps the Int",       "",                                         "(0)",                           "update(n => n)"],
+  ["int-arithmetic",  "an update that works out the same Int", "",                                      "(4)",                           "update(n => n * 2 - 4)"],
+  ["text",            "the same text",                      "",                                         "(\"tea\")",                     "set(\"tea\")"],
+  ["list",            "a new list with the same items",     "",                                         "([1, 2])",                      "set([1, 2])"],
+  ["dict-reordered",  "a dict with the same entries in another order", "",                              "({\"tea\": 1, \"milk\": 2})",   "set({\"milk\": 2, \"tea\": 1})"],
+  ["record",          "a new record with the same fields",  "\ntype Size {\n    width: Int\n    height: Int\n}\n", "(Size(width: 2, height: 3))", "set(Size(width: 2, height: 3))"],
+  ["enum",            "the same variant",                   "\ntype Plan = Free | Paid\n",              "(Plan.Free)",                   "set(Plan.Free)"],
+  ["none",            "none to an optional that is none",   "",                                         "<String?>(none)",               "set(none)"],
+]

@@ -1,0 +1,27 @@
+// Item: roop.label
+// Category: misuse
+// About: React's htmlFor is not an attribute; a label names its control with for_id.
+// Api: 1.1, 8.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.input, roop.text, roop.test_app
+// Fix:
+//     use roop.{div, label, input, text, test_app}
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(div(children: [label(for_id: "city", children: [text("City")]), input(id: "city")]))
+//         }
+//     }
+// expect compile error
+
+use roop.{div, label, input, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [label(htmlFor: "city", children: [text("City")]), input(id: "city")]))    // error: arguments
+    }
+}

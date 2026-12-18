@@ -1,0 +1,35 @@
+// Item: roop.recipes.shopping-cart
+// Category: recipes
+// About: The offer code is copied from a readonly field with the system's shortcuts and pasted into the coupon field; a test app has its own clipboard, empty at start.
+// Api: 5.3, 5.5, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.input.readonly, roop.use_state, roop.Do.Focus, roop.Do.Shortcut, roop.App.text
+// expect output: Coupon: TEA10
+
+use roop
+use roop.{div, p, input, text, use_state, test_app, Do}
+
+fn checkout() -> roop.Node {
+    const coupon = use_state("")
+    div(children: [
+        input(id: "offer", label: "Offer code", value: "TEA10", readonly: true),
+        input(id: "coupon", label: "Coupon", value: coupon.get(), on_input: typed => coupon.set(typed)),
+        p(id: "applied", children: [text(`Coupon: {coupon.get()}`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Checkout", events: [
+        Do.Focus("#offer"),
+        Do.Shortcut("Ctrl+A"),
+        Do.Shortcut("Ctrl+C"),
+        Do.Focus("#coupon"),
+        Do.Shortcut("Ctrl+V"),
+    ])
+    while app.wait() {
+        app.show(checkout(key: "root"))
+    }
+    print(app.text())
+}

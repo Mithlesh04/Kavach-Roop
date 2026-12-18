@@ -1,0 +1,33 @@
+schema = 1
+item = "ui.App.a11y"
+category = "inputs"
+about = "a11y() writes {what}: states in the order focused, disabled, checked, mixed, expanded, selected, required, invalid, readonly, protected, then value=\"…\" only when the value isn't empty."
+api = "9.3, 8.4, 5.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.input, roop.InputKind"
+template = '''
+use roop.{div, input, test_app}
+use roop
+
+fn main() {
+    const app = test_app(events: [{events}])
+    while app.wait() {
+        app.show(div(children: [{node}]))
+    }
+    print(app.a11y())
+}
+'''
+expect_output = ["window \"Test\"", "  {line}"]
+columns = ["id", "what", "node", "events", "line"]
+rows = [
+  ["checked",          "a checked checkbox",                       'input(id: "gift", kind: roop.InputKind.Checkbox, label: "Gift wrap", checked: true)',                  '',                       "checkbox \"Gift wrap\" checked"],
+  ["unchecked",        "an unchecked checkbox, with no state",     'input(id: "gift", kind: roop.InputKind.Checkbox, label: "Gift wrap")',                                 '',                       "checkbox \"Gift wrap\""],
+  ["mixed",            "an indeterminate checkbox as mixed",       'input(id: "gift", kind: roop.InputKind.Checkbox, label: "Gift wrap", indeterminate: true)',            '',                       "checkbox \"Gift wrap\" mixed"],
+  ["focused-first",    "focused before checked and required",      'input(id: "gift", kind: roop.InputKind.Checkbox, label: "Gift wrap", checked: true, required: true)', 'roop.Do.Focus("#gift")',   "checkbox \"Gift wrap\" focused checked required"],
+  ["disabled-checked", "disabled before checked",                  'input(id: "gift", kind: roop.InputKind.Checkbox, label: "Gift wrap", checked: true, disabled: true)', '',                       "checkbox \"Gift wrap\" disabled checked"],
+  ["field-states",     "required, invalid, readonly, then the value", 'input(id: "city", label: "City", value: "Rome", required: true, invalid: true, readonly: true)', '',                  "textbox \"City\" required invalid readonly value=\"Rome\""],
+  ["empty-value",      "an empty field with no value=",            'input(id: "city", label: "City")',                                                                   '',                       "textbox \"City\""],
+  ["password",         "a password field as a protected textbox whose value is never shown", 'input(id: "pin", kind: roop.InputKind.Password, label: "PIN", value: "4821")', '',            "textbox \"PIN\" protected"],
+  ["range",            "a range as a slider with its value",       'input(id: "volume", kind: roop.InputKind.Range, label: "Volume", value: "30")',                        '',                       "slider \"Volume\" value=\"30\""],
+]

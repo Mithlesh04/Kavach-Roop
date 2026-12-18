@@ -1,0 +1,57 @@
+schema = 1
+item = "ui.behaviour.slots"
+category = "misuse"
+about = "{about}"
+api = "1.2, 1.5"
+spec = "3.2, 13.6"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.text, roop.nothing, roop.test_app"
+template = '''
+use roop.{div, text, nothing, test_app, Node}
+
+fn panel(title: Node, body: Node, actions: Node = nothing()) -> Node {
+    div(children: [
+        div(id: "title", children: [title]),
+        div(id: "body", children: [body]),
+        div(id: "actions", children: [actions]),
+    ])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show({call})     // error: {code}
+    }
+    print(app.text())
+}
+'''
+fix = '''
+use roop.{div, text, {fix_imports}nothing, test_app, Node}
+
+fn panel(title: Node, body: Node, actions: Node = nothing()) -> Node {
+    div(children: [
+        div(id: "title", children: [title]),
+        div(id: "body", children: [body]),
+        div(id: "actions", children: [actions]),
+    ])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show({fixed})
+    }
+    print(app.text())
+}
+'''
+expect_compile_error = true
+# fix_imports: fragment only where the fix uses it, so the fix has no unused name (K1).
+columns = ["id", "call", "code", "fixed", "fix_imports", "about"]
+rows = [
+  ["missing-slot",  'panel(title: text("Cart"))',                                   "arguments",     'panel(title: text("Cart"), body: text("Empty"))',             "",           "A slot with no default must be given."],
+  ["string-slot",   'panel(title: "Cart", body: text("Empty"))',                    "type-mismatch", 'panel(title: text("Cart"), body: text("Empty"))',             "",           "A slot takes a Node, so a String is refused; text() makes it one."],
+  ["list-slot",     'panel(title: text("Cart"), body: [text("tea"), text("rice")])', "type-mismatch", 'panel(title: text("Cart"), body: fragment(children: [text("tea"), text("rice")]))', "fragment, ", "A slot takes one Node; several go in a fragment."],
+  ["unknown-slot",  'panel(title: text("Cart"), body: text("Empty"), footer: text("Pay"))', "arguments", 'panel(title: text("Cart"), body: text("Empty"), actions: text("Pay"))', "",           "A slot the component doesn't declare is refused."],
+  ["none-slot",     'panel(title: text("Cart"), body: none)',                       "type-mismatch", 'panel(title: text("Cart"), body: nothing())',                 "",           "none is not a Node; nothing() is the node that shows nothing."],
+]

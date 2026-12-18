@@ -1,0 +1,35 @@
+// Item: roop.recipes.search-filter
+// Category: recipes
+// About: Capital letters in the search box still find the fruit, as both sides are made lower case before comparing.
+// Api: 4.3, 5.3, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.input, roop.use_state, roop.Do.Type, roop.App.a11y, string.lower
+// expect output: window "Fruit"
+// expect output:   searchbox "Search fruit" focused value="AP"
+// expect output:   paragraph
+// expect output:     text "Apple"
+
+use roop
+use roop.{InputKind, div, p, input, text, use_state, test_app, Do}
+
+const fruits = ["Apple", "Banana", "Cherry", "Lemon", "Mango", "Melon"]
+
+fn fruit_search() -> roop.Node {
+    const query = use_state("")
+    const needle = query.get().lower()
+    const shown = fruits.filter(f => f.lower().contains(needle))
+    div(children: [
+        input(id: "search", kind: InputKind.Search, label: "Search fruit", value: query.get(), on_input: v => query.set(v)),
+        div(id: "results", children: shown.map(f => p(children: [text(f)]))),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Fruit", events: [Do.Type("#search", "AP")])
+    while app.wait() {
+        app.show(fruit_search(key: "root"))
+    }
+    print(app.a11y())
+}

@@ -1,0 +1,44 @@
+schema = 1
+item = "ui.behaviour.percentages"
+category = "layout"
+about = "{prop}: {value} on a child of a parent that is {parent}, with padding {padding}."
+api = "3.1, 3.2, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+strength = "pairwise"
+uses = "ui.div, roop.text, roop.css, roop.App.layout"
+expect_from = "web"
+html = '''
+<div id="page" style="padding: 10px">
+  <div id="frame" style="{parent.css}; padding: {padding}">
+    <div id="inner" style="{prop}: {value}">tea</div>
+  </div>
+</div>
+'''
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "page", style: css"padding: 10px", children: [
+            div(id: "frame", style: css"{parent.css}; padding: {padding}", children: [
+                div(id: "inner", style: css"{prop}: {value}", children: [text("tea")]),
+            ]),
+        ]))
+    }
+    print(app.layout())
+}
+'''
+
+[axes]
+prop = ["width", "height", "min-height", "max-width", "padding-top", "padding-left", "margin-top", "margin-left"]
+value = ["10%", "50%", "100%", "150%"]
+parent = [
+  { name = "300x150",            css = "width: 300px; height: 150px" },
+  { name = "auto-sized",         css = "width: auto" },
+  { name = "300px with auto height", css = "width: 300px" },
+  { name = "border-box 300x150", css = "box-sizing: border-box; width: 300px; height: 150px" },
+]
+padding = ["0", "20px"]

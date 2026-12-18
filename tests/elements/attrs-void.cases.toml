@@ -1,0 +1,32 @@
+schema = 1
+item = "ui.{elem}"
+category = "attrs"
+about = "{elem} given {what} shows it in the tree dump."
+api = "1.3, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.test_app, roop.App.tree"
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.{elem}({code}))
+    }
+    print(app.tree())
+}
+'''
+# The void elements br and hr take the attributes of 1.3 as every element does. img is the
+# media group's. Classes need a sheet (attrs-global.matrix.toml), so they are left to it.
+expect_output = ["{elem}{shown}"]
+columns = ["name", "elem", "what", "code", "shown"]
+rows = [
+  ["br-id",       "br", "an id",         'id: "end"',        "#end"],
+  ["br-hidden",   "br", "hidden: true",  'hidden: true',     " hidden"],
+  ["br-title",    "br", "a title",       'title: "Break"',   " title=\"Break\""],
+  ["hr-id",       "hr", "an id",         'id: "split"',      "#split"],
+  ["hr-hidden",   "hr", "hidden: true",  'hidden: true',     " hidden"],
+  ["hr-title",    "hr", "a title",       'title: "Part two"', " title=\"Part two\""],
+  ["hr-label",    "hr", "a label",       'label: "Part two"', " label=\"Part two\""],
+]

@@ -1,0 +1,26 @@
+// Item: roop.behaviour.handler-panics
+// Category: fails
+// About: A panic in one click handler doesn't stop the next scripted event: the program goes on and prints after the loop.
+// Api: 5.1, 9.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.handler.on_click, roop.Do.Click
+// expect stderr: roop: panic in on_click of body > div > button#broken: this handler always fails
+// expect output: before
+// expect output: after
+// expect output: loop ended
+
+use roop.{div, button, text, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#before"), Do.Click("#broken"), Do.Click("#after")])
+    while app.wait() {
+        app.show(div(children: [
+            button(id: "before", on_click: () => print("before"), children: [text("Before")]),
+            button(id: "broken", on_click: () => panic("this handler always fails"), children: [text("Broken")]),
+            button(id: "after", on_click: () => print("after"), children: [text("After")]),
+        ]))
+    }
+    print("loop ended")
+}

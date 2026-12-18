@@ -1,0 +1,37 @@
+// Item: roop.menu
+// Category: nest
+// About: A menu inside a menu is a submenu, and a menu path names each level: File/Recent/notes.txt.
+// Api: 6.3, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.menu_bar, roop.menu_item, roop.Do.Menu
+// expect output: open notes.txt
+// expect output: open
+// expect output: done
+
+use roop.{div, p, menu_bar, menu, menu_item, text, test_app, Do}
+use roop
+
+fn editor() -> roop.Node {
+    div(children: [
+        menu_bar(children: [
+            menu(label: "File", children: [
+                menu_item(label: "Open", on_click: () => print("open")),
+                menu(label: "Recent", children: [
+                    menu_item(label: "notes.txt", on_click: () => print("open notes.txt")),
+                    menu_item(label: "todo.txt", on_click: () => print("open todo.txt")),
+                ]),
+            ]),
+        ]),
+        p(children: [text("Dear diary")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Menu("File/Recent/notes.txt"), Do.Menu("File/Open")])
+    while app.wait() {
+        app.show(editor())
+    }
+    print("done")
+}

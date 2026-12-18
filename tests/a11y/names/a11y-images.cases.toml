@@ -1,0 +1,30 @@
+schema = 1
+item = "ui.behaviour.names"
+category = "a11y"
+about = "{about}"
+api = "8.2, 8.3, 7.1, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.img, roop.Image, std.image.new, roop.App.a11y"
+template = '''
+use roop
+use std.image
+
+fn main() {
+    const dot = roop.Image.pixels(image.new(1, 1, [30, 140, 60, 255]))
+    const app = roop.test_app()
+    while app.wait() {
+        app.show({code})
+    }
+    print(app.a11y())
+}
+'''
+expect_output = ['window "Test"', "{dump}"]
+columns = ["name", "code", "dump", "about"]
+rows = [
+  ["alt",                 'roop.img(src: dot, alt: "Shop logo")',                                                       "  img \"Shop logo\"",           "An image is named by its alt."],
+  ["label-over-alt",      'roop.img(src: dot, alt: "Logo", label: "Green Leaf Tea, home")',                             "  img \"Green Leaf Tea, home\"", "label wins over alt."],
+  ["alt-over-title",      'roop.img(src: dot, alt: "Shop logo", title: "Our logo since 1998")',                         "  img \"Shop logo\"",           "alt wins over title."],
+  ["link-named-by-image", 'roop.a(href: "/", children: [roop.img(src: dot, alt: "Home")])',                                "  link \"Home\"\n    img \"Home\"", "A link holding only an image takes its name from the image's alt; the image stays its child."],
+  ["empty-alt-left-out",  'roop.div(children: [roop.img(src: dot, alt: ""), roop.button(children: [roop.text("Keep")])])',    "  button \"Keep\"",             "An image with alt \"\" only decorates, so it is left out."],
+]

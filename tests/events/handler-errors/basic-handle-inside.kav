@@ -1,0 +1,44 @@
+// Item: roop.behaviour.handler-errors
+// Category: basic
+// About: A handler can't fail, so it handles the error of the call it makes with catch, and shows what happened through a state.
+// Api: 5.1, 4.3, 9.2, 9.3
+// Spec: 5.2, 3.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.handler.on_click, roop.use_state, roop.State.set, roop.App.text
+// expect output: Cart is full
+// expect output:
+// expect output: Save
+
+use roop
+use roop.{div, p, button, text, test_app, use_state, Do}
+
+type SaveError = Offline | Full(limit: Int)
+
+fn save_cart(items: Int) -> Int ! SaveError {
+    if items > 20 {
+        fail SaveError.Full(limit: 20)
+    }
+    items
+}
+
+fn checkout() -> roop.Node {
+    const items = use_state(30)
+    const status = use_state("Not saved")
+    div(children: [
+        p(id: "status", children: [text(status.get())]),
+        div(children: [button(id: "save", on_click: () => {
+            const saved = save_cart(items.get()) catch _ => -1
+            status.set(if saved < 0 { "Cart is full" } else { `Saved {saved} items` })
+        }, children: [text("Save")])]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#save")])
+    while app.wait() {
+        app.show(checkout(key: "root"))
+    }
+    print(app.text())
+}

@@ -1,0 +1,26 @@
+// Item: roop.open
+// Category: misuse
+// About: roop.open can fail with a UiError, so its call needs `try` or `catch`.
+// Api: 6.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 5.2, 13.6
+// Fix:
+//     fn main() ! Error {
+//         const app = try roop.open(title: "Notes")
+//         while app.wait() {
+//             app.show(p(children: [text("No notes yet")]))
+//         }
+//     }
+// expect compile error
+
+use roop.{p, text}
+use roop
+
+fn main() {
+    const app = roop.open(title: "Notes")          // error: can-fail
+    while app.wait() {
+        app.show(p(children: [text("No notes yet")]))
+    }
+}

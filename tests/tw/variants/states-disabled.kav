@@ -1,0 +1,26 @@
+// Item: roop.tw
+// Category: states
+// About: disabled:opacity-50 dims the disabled button and not the enabled one with the same style.
+// Api: 2.5, 2.3, 5.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: tw.opacity-50, css.selector.disabled, roop.button.disabled, roop.test_app, roop.App.style
+// expect output: 0.5
+// expect output: 1
+
+use roop.{div, button, text, tw, test_app}
+
+const action = tw"disabled:opacity-50"
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [
+            button(id: "pay", disabled: true, style: action, children: [text("Pay")]),
+            button(id: "back", style: action, children: [text("Back")]),
+        ]))
+    }
+    print(app.style("#pay", "opacity"))
+    print(app.style("#back", "opacity"))
+}

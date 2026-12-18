@@ -1,0 +1,26 @@
+// Item: roop.input
+// Category: basic
+// About: A controlled text field: typing calls on_input, the program keeps the text in a state and gives it back as value, so the field shows it.
+// Api: 5.3, 4.3, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.handler.on_input, roop.use_state, roop.State.set, roop.Do.Type, roop.App.a11y
+// expect output: window "Test"
+// expect output:   textbox "Name" focused value="Anna"
+
+use roop
+use roop.{input, test_app, use_state, Do}
+
+fn name_field() -> roop.Node {
+    const name = use_state("")
+    input(id: "name", label: "Name", value: name.get(), on_input: v => name.set(v))
+}
+
+fn main() {
+    const app = test_app(events: [Do.Type("#name", "Anna")])
+    while app.wait() {
+        app.show(name_field(key: "root"))
+    }
+    print(app.a11y())
+}

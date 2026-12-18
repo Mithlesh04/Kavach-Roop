@@ -1,0 +1,43 @@
+// Item: roop.behaviour.task-results
+// Category: script
+// About: A task's Loading render always comes before its Done render, and the task's end is the only cause of the second render.
+// Api: 4.5, 9.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_task, roop.Load, roop.App.text, roop.App.renders
+// expect output: 0: Loading
+// expect output: 1: Total 30
+// expect output: 2
+
+use roop
+use roop.{p, text, test_app, use_task, Load}
+
+type PriceError = Missing(id: Int)
+
+fn order_total(order_id: Int) -> Int ! PriceError {
+    if order_id == 0 {
+        fail PriceError.Missing(id: order_id)
+    }
+    order_id * 10
+}
+
+fn order_summary(order_id: Int) -> roop.Node {
+    const shown = match use_task(order_id, order_total) {
+        Load.Loading => "Loading",
+        Load.Done(value) => `Total {value}`,
+        Load.Failed(error) => `Failed: {error}`,
+        Load.Panicked(message) => `Panicked: {message}`,
+    }
+    p(children: [text(shown)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        const before = app.renders()
+        app.show(order_summary(3, key: "root"))
+        print(`{before}: {app.text()}`)
+    }
+    print(app.renders())
+}

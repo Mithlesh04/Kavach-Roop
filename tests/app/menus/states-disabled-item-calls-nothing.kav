@@ -1,0 +1,31 @@
+// Item: roop.menu_item.disabled
+// Category: states
+// About: Picking a disabled menu item, or pressing its shortcut, calls nothing.
+// Api: 6.3, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.menu_bar, roop.menu, roop.Do.Menu, roop.Do.Shortcut
+// expect output: done
+
+use roop.{div, p, menu_bar, menu, menu_item, text, test_app, Do}
+use roop
+
+fn editor() -> roop.Node {
+    div(children: [
+        menu_bar(children: [
+            menu(label: "File", children: [
+                menu_item(label: "Save", shortcut: "Ctrl+S", disabled: true, on_click: () => print("saved")),
+            ]),
+        ]),
+        p(children: [text("Dear diary")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Menu("File/Save"), Do.Shortcut("Ctrl+S")])
+    while app.wait() {
+        app.show(editor())
+    }
+    print("done")
+}

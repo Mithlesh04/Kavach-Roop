@@ -1,0 +1,26 @@
+// Item: css.selector.class
+// Category: basic
+// About: A class selector styles the element whose class attribute names it, and not its sibling.
+// Api: 2.3, 1.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.sheet, roop.test_app, roop.App.style
+// expect output: rgb(37, 99, 235)
+// expect output: rgb(0, 0, 0)
+
+use roop.{div, button, text, sheet, test_app}
+
+const toolbar_styles = sheet"button { color: rgb(0, 0, 0) } .btn { color: rgb(37, 99, 235) }"
+
+fn main() {
+    const app = test_app(styles: [toolbar_styles])
+    while app.wait() {
+        app.show(div(children: [
+            button(id: "save", class: "btn", children: [text("Save")]),
+            button(id: "cancel", children: [text("Cancel")]),
+        ]))
+    }
+    print(app.style("#save", "color"))
+    print(app.style("#cancel", "color"))
+}

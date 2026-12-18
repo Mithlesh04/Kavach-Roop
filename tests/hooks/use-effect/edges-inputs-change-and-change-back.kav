@@ -1,0 +1,30 @@
+// Item: roop.use_effect
+// Category: edges
+// About: An effect compares its inputs with its last run's only, so inputs that change and change back run it each time.
+// Api: 4.5
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.Do.Click
+// expect output: tab home
+// expect output: tab cart
+// expect output: tab home
+
+use roop
+use roop.{button, div, text, test_app, use_effect, use_state, Do}
+
+fn tabs() -> roop.Node {
+    const tab = use_state("home")
+    use_effect(tab.get(), name => print(`tab {name}`))
+    div(children: [
+        button(id: "home", on_click: () => tab.set("home"), children: [text("Home")]),
+        button(id: "cart", on_click: () => tab.set("cart"), children: [text("Cart")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#cart"), Do.Click("#home")])
+    while app.wait() {
+        app.show(tabs(key: "root"))
+    }
+}

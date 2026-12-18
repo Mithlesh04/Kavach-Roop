@@ -1,0 +1,20 @@
+// Item: roop.input.max_length
+// Category: edges
+// About: max_length limits what a person types, not what the program gives: a longer value is shown whole, as on the web.
+// Api: 5.3, 8.4, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.input, roop.App.a11y
+// expect output: window "Test"
+// expect output:   textbox "Code" value="ABCDEF"
+
+use roop.{input, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(input(id: "code", label: "Code", max_length: 4, value: "ABCDEF"))
+    }
+    print(app.a11y())
+}

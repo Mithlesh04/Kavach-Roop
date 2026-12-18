@@ -1,0 +1,39 @@
+// Item: roop.h1
+// Category: recipes
+// About: A menu page with one h1, an h2 per section and an h3 per dish: the outline a screen reader walks by level.
+// Api: 1.1, 1.4, 8.1, 8.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.h2, roop.h3, roop.div, roop.text, roop.test_app, roop.App.a11y
+// expect output: window "Test"
+// expect output:   heading "Menu" level=1
+// expect output:     text "Menu"
+// expect output:   heading "Hot" level=2
+// expect output:     text "Hot"
+// expect output:   heading "Cherry soda" level=3
+// expect output:     text "Cherry soda"
+// expect output:   heading "Cold" level=2
+// expect output:     text "Cold"
+// expect output:   heading "Iced tea" level=3
+// expect output:     text "Iced tea"
+
+use roop.{div, h1, h2, h3, text, test_app, Node}
+
+type Section {
+    title: String
+    dishes: [String]
+}
+
+fn menu_section(s: Section) -> [Node] {
+    [h2(children: [text(s.title)])] + s.dishes.map(d => h3(children: [text(d)]))
+}
+
+fn main() {
+    const sections = [Section(title: "Hot", dishes: ["Cherry soda"]), Section(title: "Cold", dishes: ["Iced tea"])]
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "menu", children: [h1(children: [text("Menu")])] + sections.flat_map(menu_section)))
+    }
+    print(app.a11y())
+}

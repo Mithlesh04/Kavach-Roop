@@ -1,0 +1,32 @@
+// Item: roop.recipes.theme-provide
+// Category: recipes
+// About: With nothing provided, Theme.current() is none and the title takes the light fallback; the root keeps no state, so it takes no key.
+// Api: 2.3, 4.1, 4.8, 9.3
+// Spec: 3.12
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: provide, roop.sheet, roop.App.style, optional
+// expect output: rgb(17, 17, 17)
+
+use roop
+use roop.{h1, text, sheet, test_app}
+
+type Theme {
+    dark: Bool
+}
+
+const theme_styles = sheet".title { color: #111111 } .title-dark { color: #eeeeee }"
+
+fn page_title(words: String) -> roop.Node {
+    const theme = Theme.current() ?? Theme(dark: false)
+    h1(id: "title", class: if theme.dark { "title-dark" } else { "title" }, children: [text(words)])
+}
+
+fn main() {
+    const app = test_app(title: "Mail", styles: [theme_styles])
+    while app.wait() {
+        app.show(page_title("Inbox"))
+    }
+    print(app.style("#title", "color"))
+}

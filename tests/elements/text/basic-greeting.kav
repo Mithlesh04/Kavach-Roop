@@ -1,0 +1,26 @@
+// Item: roop.text
+// Category: basic
+// About: text() is a run of text in a tree; a template gives it values worked out while running.
+// Api: 1.1, 1.2, 9.3
+// Spec: 1.7
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.p, roop.test_app, roop.App.text, roop.App.a11y
+// expect output: Hello, Anna. 2 cups today.
+// expect output: window "Test"
+// expect output:   paragraph
+// expect output:     text "Hello, Anna. 2 cups today."
+
+use roop.{p, text, test_app}
+
+fn main() {
+    const name = "Anna"
+    const cups = 2
+    const app = test_app(width: 600)
+    while app.wait() {
+        app.show(p(children: [text(`Hello, {name}. {cups} cups today.`)]))
+    }
+    print(app.text())
+    print(app.a11y())
+}

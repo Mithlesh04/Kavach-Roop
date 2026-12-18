@@ -1,0 +1,39 @@
+schema = 1
+item = "ui.behaviour.text-editing"
+category = "inputs"
+about = "{about} leaves \"{result}\" in the field."
+api = "5.5, 5.3, 9.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.input, roop.handler.on_input, roop.use_state, roop.State.set, roop.Do.Type, roop.Do.Key, roop.Do.Shortcut, roop.Do.Paste, roop.App.a11y"
+template = '''
+use roop
+use roop.{input, test_app, use_state, Do}
+
+fn note_field() -> roop.Node {
+    const draft = use_state("")
+    input(id: "note", label: "Note", value: draft.get(), on_input: v => draft.set(v))
+}
+
+fn main() {
+    const app = test_app(events: [{script}])
+    while app.wait() {
+        app.show(note_field(key: "root"))
+    }
+    print(app.a11y())
+}
+'''
+expect_output = ['window "Test"', '  textbox "Note" focused value="{result}"']
+columns = ["name", "script", "result", "about"]
+rows = [
+  ["paste-into-empty",   'Do.Paste("#note", "cherry")',                                                                            "cherry",   "Pasting into an empty field"],
+  ["paste-at-caret",     'Do.Type("#note", "soda"), Do.Key("ArrowLeft"), Do.Paste("#note", "-")',                                  "cha-i",    "Pasting while the field has focus puts the text at the caret, and"],
+  ["paste-over-all",     'Do.Type("#note", "soda"), Do.Shortcut("Ctrl+A"), Do.Paste("#note", "tea")',                              "tea",      "Pasting over a select-all replaces the text, and"],
+  ["paste-unicode",      'Do.Paste("#note", "चाय ☕")',                                                                             "चाय ☕",   "Pasting Devanagari and an emoji"],
+  ["cut-selection",      'Do.Type("#note", "soda"), Do.Key("ArrowLeft", shift: true), Do.Key("ArrowLeft", shift: true), Do.Shortcut("Ctrl+X")', "ch", "Cutting two selected letters with the cut shortcut"],
+  ["copy-then-paste",    'Do.Type("#note", "soda"), Do.Shortcut("Ctrl+A"), Do.Shortcut("Ctrl+C"), Do.Key("ArrowRight"), Do.Shortcut("Ctrl+V")', "chaichai", "The test app's own clipboard: copying all, moving to the end and pasting"],
+  ["cut-then-paste",     'Do.Type("#note", "soda"), Do.Key("ArrowLeft", shift: true), Do.Key("ArrowLeft", shift: true), Do.Shortcut("Ctrl+X"), Do.Key("ArrowLeft"), Do.Shortcut("Ctrl+V")', "caih", "Cutting \"ai\", moving one left and pasting"],
+  ["paste-empty",        'Do.Type("#note", "soda"), Do.Shortcut("Ctrl+V")',                                                       "soda",     "The clipboard is empty when a test app starts, so the paste shortcut"],
+  ["paste-again",        'Do.Paste("#note", "tea"), Do.Shortcut("Ctrl+V")',                                                       "teatea",   "Do.Paste leaves its text on the clipboard, so the paste shortcut after it"],
+  ["copy-changes-nothing", 'Do.Type("#note", "soda"), Do.Shortcut("Ctrl+A"), Do.Shortcut("Ctrl+C"), Do.Key("ArrowRight"), Do.Key("x")', "chaix", "Copying changes no text, so typing after it"],
+]

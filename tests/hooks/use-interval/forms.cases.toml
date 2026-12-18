@@ -1,0 +1,37 @@
+schema = 1
+item = "ui.use_interval"
+category = "forms"
+about = "use_interval written {what} calls run 3 times in a Wait of 1000 ms."
+api = "4.2, 4.5, 9.2"
+spec = "3.2, 3.4"
+since = "0.1.0"
+source = "ai"
+uses = "ui.use_state, roop.Do.Wait, roop.App.text"
+template = '''
+use roop
+use roop.{names}
+
+fn ticker() -> roop.Node {
+    const ticks = use_state(0)
+    {top}
+    {call}
+    p(children: [text(`Ticks {{ticks.get()}}`)])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Wait(1000)])
+    while app.wait() {
+        app.show(ticker(key: "root"))
+    }
+    print(app.text())
+}
+'''
+expect_output = ["Ticks 3"]
+columns = ["id", "what", "names", "top", "call"]
+rows = [
+  ["positional",     "with a lambda by position",          "{p, text, test_app, use_state, use_interval, Do}", "", "use_interval(300, () => ticks.update(n => n + 1))"],
+  ["named",          "with ms: and run: by name",          "{p, text, test_app, use_state, use_interval, Do}", "", "use_interval(ms: 300, run: () => ticks.update(n => n + 1))"],
+  ["lambda-const",   "with a lambda kept in a const first", "{p, text, test_app, use_state, use_interval, Do}", "const tick = () => ticks.update(n => n + 1)", "use_interval(300, tick)"],
+  ["block-lambda",   "with a lambda whose body is a block", "{p, text, test_app, use_state, use_interval, Do}", "", "use_interval(300, () => {\n        ticks.update(n => n + 1)\n    })"],
+  ["through-module", "through the module, roop.use_interval", "{p, text, test_app, use_state, Do}",               "", "ui.use_interval(300, () => ticks.update(n => n + 1))"],
+]

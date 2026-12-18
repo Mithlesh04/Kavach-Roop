@@ -1,0 +1,89 @@
+# CSS properties of area `interaction`: the pointer's cursor, hit testing,
+# selection, scroll bars, and the colours of controls and the caret.
+#
+# Same schema as styles-layout.toml (fields name, area, values, initial,
+# inherited, applies_to, animatable, animation_type, spec, samples, bad);
+# see that file's header and catalog/README.md.
+
+schema = 1
+
+# A cursor image, url(...), is css-unsupported (API 2.1; refused.toml).
+[[property]]
+name = "cursor"
+area = "interaction"
+values = ["auto", "default", "none", "context-menu", "help", "pointer", "progress", "wait", "cell", "crosshair", "text", "vertical-text", "alias", "copy", "move", "no-drop", "not-allowed", "grab", "grabbing", "e-resize", "n-resize", "ne-resize", "nw-resize", "s-resize", "se-resize", "sw-resize", "w-resize", "ew-resize", "ns-resize", "nesw-resize", "nwse-resize", "col-resize", "row-resize", "all-scroll", "zoom-in", "zoom-out"]
+initial = "auto"
+inherited = true
+applies_to = "all elements"
+animatable = false
+animation_type = "discrete"
+spec = "https://drafts.csswg.org/css-ui-3/#cursor"
+samples = [{ name = "auto", style_value = "ui.Cursor.Auto" }, { name = "default", style_value = "ui.Cursor.Default" }, { name = "pointer", style_value = "ui.Cursor.Pointer" }, { name = "text", style_value = "ui.Cursor.Text" }, { name = "not-allowed", style_value = "ui.Cursor.NotAllowed" }, { name = "grab", style_value = "ui.Cursor.Grab" }, { name = "col-resize", style_value = "ui.Cursor.ColResize" }, { name = "wait", style_value = "ui.Cursor.Wait" }]
+bad = [{ value = "hand", kind = "css-bad-value" }, { value = "finger", kind = "css-bad-value" }, { value = "url(hand.png), pointer", kind = "css-unsupported" }]
+
+[[property]]
+name = "pointer-events"
+area = "interaction"
+values = ["auto", "none"]
+initial = "auto"
+inherited = true
+applies_to = "all elements"
+animatable = false
+animation_type = "discrete"
+spec = "https://drafts.csswg.org/css-ui-4/#pointer-events-control"
+samples = [{ name = "auto", style_value = "ui.PointerEvents.Auto" }, { name = "none", style_value = "ui.PointerEvents.None" }]
+bad = [{ value = "off", kind = "css-bad-value" }, { value = "0", kind = "css-bad-value" }]
+
+[[property]]
+name = "user-select"
+area = "interaction"
+values = ["auto", "text", "none", "contain", "all"]
+initial = "auto"
+inherited = false
+applies_to = "all elements"
+animatable = false
+animation_type = "discrete"
+spec = "https://drafts.csswg.org/css-ui-4/#content-selection"
+samples = [{ name = "auto", style_value = "ui.UserSelect.Auto" }, { name = "text", style_value = "ui.UserSelect.Text" }, { name = "none", style_value = "ui.UserSelect.None" }, { name = "all", style_value = "ui.UserSelect.All" }]
+bad = [{ value = "off", kind = "css-bad-value" }, { value = "select", kind = "css-bad-value" }]
+
+# Scroll bars are overlay bars that take no space (API 3.2); this sets
+# whether they are drawn and how thick.
+[[property]]
+name = "scrollbar-width"
+area = "interaction"
+values = ["auto", "thin", "none"]
+initial = "auto"
+inherited = false
+applies_to = "scroll containers"
+animatable = false
+animation_type = "discrete"
+spec = "https://drafts.csswg.org/css-scrollbars-1/#scrollbar-width"
+samples = [{ name = "auto", style_value = "ui.ScrollbarWidth.Auto" }, { name = "thin", style_value = "ui.ScrollbarWidth.Thin" }, { name = "none", style_value = "ui.ScrollbarWidth.None" }]
+bad = [{ value = "8px", kind = "css-bad-value" }, { value = "thick", kind = "css-bad-value" }]
+
+[[property]]
+name = "accent-color"
+area = "interaction"
+values = ["auto", "<color>"]
+initial = "auto"
+inherited = true
+applies_to = "all elements"
+animatable = true
+animation_type = "by computed value type"
+spec = "https://drafts.csswg.org/css-ui-4/#widget-accent"
+samples = [{ name = "auto", style_value = "" }, { name = "#2563eb", style_value = "ui.hex(`#2563eb`)" }, { name = "green", style_value = "ui.colors.green" }, { name = "rgb(30, 140, 60)", style_value = "ui.rgb(30, 140, 60)" }]
+bad = [{ value = "blu", kind = "css-bad-value" }, { value = "none", kind = "css-bad-value" }]
+
+[[property]]
+name = "caret-color"
+area = "interaction"
+values = ["auto", "<color>"]
+initial = "auto"
+inherited = true
+applies_to = "all elements"
+animatable = true
+animation_type = "by computed value type"
+spec = "https://drafts.csswg.org/css-ui-4/#caret-color"
+samples = [{ name = "auto", style_value = "" }, { name = "red", style_value = "ui.colors.red" }, { name = "#111827", style_value = "ui.hex(`#111827`)" }, { name = "transparent", style_value = "ui.colors.transparent" }, { name = "currentcolor", style_value = "" }]
+bad = [{ value = "#1", kind = "css-bad-value" }, { value = "blink", kind = "css-bad-value" }]

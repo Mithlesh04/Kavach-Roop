@@ -1,0 +1,40 @@
+schema = 1
+item = "ui.behaviour.grid-implicit-tracks"
+category = "layout"
+about = "A 2x1 grid with grid-auto-rows {rows} and grid-auto-columns {cols} holds four items; the last is placed at {place}."
+api = "3.1, 3.2, 3.4, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+strength = "full"
+uses = "ui.div, roop.text, roop.css, css.grid-auto-rows, css.grid-auto-columns, css.grid-column, css.grid-row, roop.App.layout"
+expect_from = "web"
+html = '''
+<div id="week" style="display: grid; grid-template-columns: 120px 120px; grid-template-rows: 40px; grid-auto-rows: {rows}; grid-auto-columns: {cols}">
+  <div id="monday">mon</div>
+  <div id="tuesday">tuesday and wednesday</div>
+  <div id="friday" style="height: 50px"></div>
+  <div id="sunday" style="{place}">sun</div>
+</div>
+'''
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "week", style: css"display: grid; grid-template-columns: 120px 120px; grid-template-rows: 40px; grid-auto-rows: {rows}; grid-auto-columns: {cols}", children: [
+            div(id: "monday", children: [text("mon")]),
+            div(id: "tuesday", children: [text("tuesday and wednesday")]),
+            div(id: "friday", style: css"height: 50px"),
+            div(id: "sunday", style: css"{place}", children: [text("sun")]),
+        ]))
+    }
+    print(app.layout())
+}
+'''
+
+[axes]
+rows = ["auto", "20px", "minmax(30px, auto)", "1fr", "min-content", "10px 30px"]
+cols = ["auto", "60px", "1fr", "max-content"]
+place = ["grid-column: auto", "grid-column: 4", "grid-column: -4", "grid-row: 4", "grid-column: 3 / span 2; grid-row: 3"]

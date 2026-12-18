@@ -1,0 +1,28 @@
+// Item: roop.recipes.settings-page
+// Category: recipes
+// About: A volume slider (a range input) moves one step per arrow key, as on the web; its value is a String, as HTML's is.
+// Api: 4.3, 5.3, 5.4, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.input, roop.input.on_input, roop.use_state, roop.Do.Focus, roop.Do.Key, roop.App.text
+// expect output: Volume: 70
+
+use roop
+use roop.{InputKind, div, p, input, text, use_state, test_app, Do}
+
+fn volume() -> roop.Node {
+    const level = use_state("50")
+    div(children: [
+        input(id: "volume", kind: InputKind.Range, label: "Volume", min: 0.0, max: 100.0, step: 10.0, value: level.get(), on_input: moved => level.set(moved)),
+        p(children: [text(`Volume: {level.get()}`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Settings", events: [Do.Focus("#volume"), Do.Key("ArrowRight"), Do.Key("ArrowRight")])
+    while app.wait() {
+        app.show(volume(key: "root"))
+    }
+    print(app.text())
+}

@@ -1,0 +1,35 @@
+schema = 1
+item = "ui.{elem}"
+category = "a11y"
+about = "{elem} is a heading of level {level}, named by its text."
+api = "8.1, 8.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.text, roop.test_app, roop.App.a11y"
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.{elem}(children: [roop.text("Opening hours")]))
+    }
+    print(app.a11y())
+}
+'''
+# A heading takes its name from its content (8.2), and its text stays its child:
+# heading is not a role whose children are presentational (WAI-ARIA).
+expect_output = [
+  "window \"Test\"",
+  "  heading \"Opening hours\" level={level}",
+  "    text \"Opening hours\"",
+]
+columns = ["elem", "level"]
+rows = [
+  ["h1", "1"],
+  ["h2", "2"],
+  ["h3", "3"],
+  ["h4", "4"],
+  ["h5", "5"],
+  ["h6", "6"],
+]

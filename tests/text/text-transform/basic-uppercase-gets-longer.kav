@@ -1,0 +1,21 @@
+// Item: roop.behaviour.text-transform
+// Category: basic
+// About: Uppercase turns ß into SS, so "straße" is laid out as the seven letters "STRASSE", 112px wide.
+// Api: 3.3, 3.4, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.text, roop.css, css.text-transform, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   div#street 0,0 400x16
+// expect output:     "STRASSE" 0,0 112x16
+
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "street", style: css"text-transform: uppercase", children: [text("straße")]))
+    }
+    print(app.layout())
+}

@@ -1,0 +1,39 @@
+schema = 1
+item = "ui.img"
+category = "attrs"
+about = "A 40 x 20 picture with {what} is laid out {size}, as HTML sizes an image."
+api = "7.1, 9.3"
+since = "0.1.0"
+source = "ai"
+spec = "14.29"
+uses = "ui.Image.pixels, std.image.new, roop.App.layout"
+template = '''
+use std.image
+use roop.{img, sheet, test_app}
+use roop
+
+const block_images = sheet"img { display: block }"
+
+fn swatch() -> roop.Node {
+    const picture = image.new(40, 20, List<UInt8, len: 3200>.filled(200))
+    img(src: roop.Image.pixels(picture), alt: "Grey swatch"{attrs})
+}
+
+fn main() {
+    const app = test_app(styles: [block_images])
+    while app.wait() {
+        app.show(swatch())
+    }
+    print(app.layout())
+}
+'''
+expect_output = ["body 0,0 400x300", "  img 0,0 {size}"]
+columns = ["id", "what", "attrs", "size"]
+rows = [
+  ["neither",      "no width or height",                     "",                        "40x20"],
+  ["width",        "only a width, so the height keeps the ratio", ", width: 80",        "80x40"],
+  ["height",       "only a height, so the width keeps the ratio", ", height: 10",       "20x10"],
+  ["both",         "a width and a height that break the ratio",   ", width: 10, height: 50", "10x50"],
+  ["own-width",    "its own width written out",              ", width: 40",             "40x20"],
+  ["zero-width",   "a width of 0",                           ", width: 0",              "0x0"],
+]

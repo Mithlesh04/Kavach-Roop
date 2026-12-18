@@ -1,0 +1,29 @@
+// Item: roop.ul
+// Category: misuse
+// About: A list of Strings is not a list of nodes; each name becomes an li holding a text.
+// Api: 1.2, 1.4
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.li, roop.text, roop.test_app
+// Fix:
+//     use roop.{ul, li, text, test_app}
+//
+//     fn main() {
+//         const teas = ["Cherry soda", "Green tea"]
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(ul(children: teas.map(t => li(children: [text(t)]))))
+//         }
+//     }
+// expect compile error
+
+use roop.{ul, test_app}
+
+fn main() {
+    const teas = ["Cherry soda", "Green tea"]
+    const app = test_app()
+    while app.wait() {
+        app.show(ul(children: teas))    // error: type-mismatch
+    }
+}

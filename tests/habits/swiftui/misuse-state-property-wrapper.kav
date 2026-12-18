@@ -1,0 +1,27 @@
+// Item: roop.habits.swiftui
+// Category: misuse
+// About: A SwiftUI habit: `@State var count = 0` can't be read; Kavach has no property wrappers, and state is a use_state handle made in the component's body.
+// Api: 4.3
+// Spec: 13.6
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state
+// Fix:
+//     const count = use_state(0)
+// expect compile error
+
+use roop
+use roop.{button, text, use_state, test_app}
+
+fn counter() -> roop.Node {
+    @State var count = 0     // error: syntax
+    button(id: "plus", children: [text(`Count: {count}`)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(counter(key: "root"))
+    }
+}

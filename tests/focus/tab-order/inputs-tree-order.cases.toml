@@ -1,0 +1,42 @@
+schema = 1
+item = "ui.behaviour.tab-order"
+category = "inputs"
+about = "{about}"
+api = "5.4, 9.2, 9.3, 8.5"
+since = "0.1.0"
+source = "ai"
+uses = "ui.Do.Tab, roop.Do.ShiftTab, roop.Do.Focus, roop.App.focused"
+template = '''
+use roop.{div, p, a, input, button, text, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [{script}])
+    while app.wait() {
+        app.show(div(children: [
+            input(id: "name", label: "Name"),
+            p(id: "intro", children: [text("Plain text")]),
+            a(id: "help", href: "/help", children: [text("Help")]),
+            a(id: "anchor", children: [text("No link")]),
+            div(id: "card", tab_index: 0, children: [text("Card")]),
+            div(id: "note", tab_index: -1, children: [text("Note")]),
+            button(id: "off", disabled: true, children: [text("Off")]),
+            button(id: "save", children: [text("Save")]),
+        ]))
+    }
+    print(app.focused())
+}
+'''
+expect_output = ["{focused}"]
+columns = ["name", "script", "focused", "about"]
+rows = [
+  ["tab-1",             'Do.Tab',                                    "body > div > input#name", "The first Tab focuses the first control in tree order."],
+  ["tab-2",             'Do.Tab, Do.Tab',                            "body > div > a#help",     "Text is skipped; a link with href is next."],
+  ["tab-3",             'Do.Tab, Do.Tab, Do.Tab',                    "body > div > div#card",   "A link with no href is skipped; an element with tab_index 0 is next."],
+  ["tab-4",             'Do.Tab, Do.Tab, Do.Tab, Do.Tab',            "body > div > button#save", "tab_index -1 and a disabled button are skipped."],
+  ["shift-tab-1",       'Do.ShiftTab',                               "body > div > button#save", "Shift+Tab from nothing focuses the last element in the order."],
+  ["shift-tab-2",       'Do.ShiftTab, Do.ShiftTab',                  "body > div > div#card",   "Shift+Tab goes back, skipping what Tab skips."],
+  ["tab-2-shift-tab-1", 'Do.Tab, Do.Tab, Do.ShiftTab',               "body > div > input#name", "Shift+Tab undoes a Tab."],
+  ["tab-wraps",         'Do.Tab, Do.Tab, Do.Tab, Do.Tab, Do.Tab',    "body > div > input#name", "Tab after the last element wraps to the first."],
+  ["shift-tab-wraps",   'Do.Tab, Do.ShiftTab',                       "body > div > button#save", "Shift+Tab before the first element wraps to the last."],
+  ["tab-from-minus-one", 'Do.Focus("#note"), Do.Tab',                "body > div > button#save", "Tab from an element focused by code goes on from its place in the tree."],
+]

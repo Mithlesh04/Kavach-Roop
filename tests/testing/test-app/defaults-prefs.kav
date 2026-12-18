@@ -1,0 +1,33 @@
+// Item: roop.test_app
+// Category: defaults
+// About: A test app given no prefs has Prefs(): light, no high contrast, motion allowed, text scale 1.0.
+// Api: 9.1, 9.4, 6.6
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.prefs, roop.App.text
+// expect output: dark false
+// expect output: high contrast false
+// expect output: reduced motion false
+// expect output: text scale 1.0
+
+use roop.{div, text, test_app}
+use roop
+
+fn settings() -> roop.Node {
+    const prefs = roop.prefs()
+    div(children: [
+        div(children: [text(`dark {prefs.dark}`)]),
+        div(children: [text(`high contrast {prefs.high_contrast}`)]),
+        div(children: [text(`reduced motion {prefs.reduced_motion}`)]),
+        div(children: [text(`text scale {prefs.text_scale}`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(settings())
+    }
+    print(app.text())
+}

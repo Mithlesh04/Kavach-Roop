@@ -1,0 +1,36 @@
+schema = 1
+item = "ui.use_ref"
+category = "forms"
+about = "use_ref written {what} keeps the count the same way."
+api = "4.2, 4.4"
+since = "0.1.0"
+source = "ai"
+uses = "ui.Ref.get, roop.Ref.set, roop.Do.Click"
+template = '''
+use roop
+use roop.{names}
+
+fn help_button() -> roop.Node {
+    {line}
+    button(id: "help", on_click: () => {
+        clicks.set(clicks.get() + 1)
+        print(clicks.get())
+    }, children: [text("Help")])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#help"), Do.Click("#help")])
+    while app.wait() {
+        app.show(help_button(key: "root"))
+    }
+}
+'''
+expect_output = ["1", "2"]
+columns = ["id", "what", "names", "line"]
+rows = [
+  ["positional",     "with its value by position", "{button, text, test_app, use_ref, Do}", "const clicks = use_ref(0)"],
+  ["named",          "with first: by name",        "{button, text, test_app, use_ref, Do}", "const clicks = use_ref(first: 0)"],
+  ["type-argument",  "with its type argument",     "{button, text, test_app, use_ref, Do}", "const clicks = use_ref<Int>(0)"],
+  ["typed-const",    "into a const with its type", "{button, text, test_app, use_ref, Do}", "const clicks: roop.Ref<Int> = use_ref(0)"],
+  ["through-module", "through the module, roop.use_ref", "{button, text, test_app, Do}",        "const clicks = roop.use_ref(0)"],
+]

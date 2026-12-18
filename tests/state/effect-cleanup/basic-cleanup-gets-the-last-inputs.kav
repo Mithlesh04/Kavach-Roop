@@ -1,0 +1,40 @@
+// Item: roop.behaviour.effect-cleanup
+// Category: basic
+// About: Before an effect runs again, the last run's cleanup runs with that run's inputs, and again when its component leaves.
+// Api: 4.5, 4.7
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_effect, roop.use_state, roop.Do.Click
+// expect output: join general
+// expect output: leave general
+// expect output: join sales
+// expect output: leave sales
+
+use roop
+use roop.{button, div, p, text, test_app, use_effect, use_state, Do}
+
+fn chat_room(room: String) -> roop.Node {
+    use_effect(room, name => print(`join {name}`), cleanup: name => print(`leave {name}`))
+    p(children: [text(`Room {room}`)])
+}
+
+fn chat() -> roop.Node {
+    const room = use_state("general")
+    const open = use_state(true)
+    let kids = [
+        button(id: "sales", on_click: () => room.set("sales"), children: [text("Sales")]),
+        button(id: "close", on_click: () => open.set(false), children: [text("Close")]),
+    ]
+    if open.get() {
+        kids.push(chat_room(room.get(), key: "room"))
+    }
+    div(children: kids)
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#sales"), Do.Click("#close")])
+    while app.wait() {
+        app.show(chat(key: "root"))
+    }
+}

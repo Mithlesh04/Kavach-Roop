@@ -1,0 +1,28 @@
+schema = 1
+item = "ui.test_app"
+category = "inputs"
+about = "A test app titled {title}, {width} x {height}, lists that title and lays its body out at that size."
+api = "9.1, 3.1, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.nothing, roop.App.windows, roop.App.layout"
+template = '''
+use roop.{nothing, test_app}
+
+fn main() {
+    const app = test_app(title: "{title}", width: {width}, height: {height})
+    while app.wait() {
+        app.show(nothing())
+    }
+    print(app.windows().join(", "))
+    print(app.layout())
+}
+'''
+expect_output = ["{title}", "body 0,0 {width}x{height}"]
+columns = ["id", "title", "width", "height"]
+rows = [
+  ["notes",      "Notes",          "640",  "480"],
+  ["tiny",       "Tiny",           "1",    "1"],
+  ["wide",       "Dashboard",      "1920", "200"],
+  ["hindi",      "नमस्ते",          "400",  "300"],
+]

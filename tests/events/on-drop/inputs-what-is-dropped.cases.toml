@@ -1,0 +1,38 @@
+schema = 1
+item = "ui.handler.on_drop"
+category = "inputs"
+about = "{about}"
+api = "5.1, 5.2, 6.5, 9.2"
+since = "0.1.0"
+source = "ai"
+uses = "ui.Dropped, roop.Do.Drop"
+template = '''
+use roop
+use roop.{div, text, test_app, Do}
+
+fn shown(item: roop.Dropped) -> String {
+    match item {
+        roop.Dropped.File(path) => `file {{path}}`,
+        roop.Dropped.Text(value) => `text {{value}}`,
+    }
+}
+
+fn main() {
+    const app = test_app(events: [Do.Drop("{target}", [{items}])])
+    while app.wait() {
+        app.show(div(id: "inbox", on_drop: items => print(items.map(shown).join(", ")), children: [
+            div(id: "hint", children: [text("Drop files here")]),
+        ]))
+    }
+    print("done")
+}
+'''
+expect_output = ["{out}done"]
+columns = ["name", "target", "items", "out", "about"]
+rows = [
+  ["one-text",        "#inbox", 'roop.Dropped.Text(value: "buy milk")',                                                "text buy milk\n",                          "Dropped text reaches on_drop as Dropped.Text."],
+  ["two-files",       "#inbox", 'roop.Dropped.File(path: "a.csv"), roop.Dropped.File(path: "b.csv")',                    "file a.csv, file b.csv\n",                 "Two files dropped together come in one call, in order."],
+  ["file-and-text",   "#inbox", 'roop.Dropped.File(path: "photo.png"), roop.Dropped.Text(value: "caption")',            "file photo.png, text caption\n",           "Files and text can come in one drop."],
+  ["unicode-path",    "#inbox", 'roop.Dropped.File(path: "रसीद/मार्च.pdf")',                                            "file रसीद/मार्च.pdf\n",                    "A path in Devanagari comes through as written."],
+  ["on-child",        "#hint",  'roop.Dropped.Text(value: "buy milk")',                                                "text buy milk\n",                          "A drop on a child with no on_drop reaches the parent's, as events bubble."],
+]

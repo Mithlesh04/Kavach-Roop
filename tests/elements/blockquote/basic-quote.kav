@@ -1,0 +1,22 @@
+// Item: roop.blockquote
+// Category: basic
+// About: A blockquote holding a paragraph is a blockquote in the accessibility tree.
+// Api: 1.1, 8.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.p, roop.text, roop.test_app, roop.App.a11y
+// expect output: window "Test"
+// expect output:   blockquote
+// expect output:     paragraph
+// expect output:       text "Best soda in Rome."
+
+use roop.{blockquote, p, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(blockquote(id: "quote", children: [p(children: [text("Best soda in Rome.")])]))
+    }
+    print(app.a11y())
+}

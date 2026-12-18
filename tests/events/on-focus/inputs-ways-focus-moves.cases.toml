@@ -1,0 +1,39 @@
+schema = 1
+item = "ui.handler.on_focus"
+category = "inputs"
+about = "{about}"
+api = "5.1, 5.4, 9.2"
+since = "0.1.0"
+source = "ai"
+uses = "ui.button, roop.Do.Focus, roop.Do.Blur, roop.Do.Tab, roop.Do.ShiftTab, roop.Do.Click, roop.Do.Key"
+template = '''
+use roop.{div, p, button, text, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [{script}])
+    while app.wait() {
+        app.show(div(children: [
+            button(id: "first", on_focus: gained => print(`first {{gained}}`), children: [text("First")]),
+            button(id: "second", on_focus: gained => print(`second {{gained}}`), children: [text("Second")]),
+            p(id: "plain", children: [text("Plain text")]),
+        ]))
+    }
+    print("done")
+}
+'''
+expect_output = ["{out}done"]
+columns = ["name", "script", "out", "about"]
+rows = [
+  ["focus",               'Do.Focus("#first")',                          "first true\n",                             "Focus by the script calls on_focus with true."],
+  ["focus-then-blur",     'Do.Focus("#first"), Do.Blur',                 "first true\nfirst false\n",                "Blur calls on_focus with false."],
+  ["move",                'Do.Focus("#first"), Do.Focus("#second")',     "first true\nfirst false\nsecond true\n",   "Moving focus tells the old element first, then the new one."],
+  ["tab-twice",           'Do.Tab, Do.Tab',                              "first true\nfirst false\nsecond true\n",   "Tab moves focus in tree order, with the same calls."],
+  ["shift-tab",           'Do.ShiftTab',                                 "second true\n",                            "Shift+Tab from nothing focuses the last element in the Tab order."],
+  ["click",               'Do.Click("#second")',                         "second true\n",                            "A click on a button focuses it."],
+  ["click-plain-text",    'Do.Focus("#first"), Do.Click("#plain")',      "first true\n",                             "A click on text that can't take focus leaves focus where it was."],
+  ["focus-twice",         'Do.Focus("#first"), Do.Focus("#first")',      "first true\n",                             "Focusing the element that has focus calls nothing more."],
+  ["key",                 'Do.Focus("#first"), Do.Key("a")',             "first true\n",                             "A key that does nothing doesn't move focus."],
+  ["tab-wraps",           'Do.Tab, Do.Tab, Do.Tab',                      "first true\nfirst false\nsecond true\nsecond false\nfirst true\n", "Tab after the last element wraps to the first."],
+  ["shift-tab-wraps",     'Do.Focus("#first"), Do.ShiftTab',             "first true\nfirst false\nsecond true\n",   "Shift+Tab before the first element wraps to the last."],
+  ["blur-with-nothing",   'Do.Blur',                                     "",                                         "Blur with nothing focused calls nothing."],
+]

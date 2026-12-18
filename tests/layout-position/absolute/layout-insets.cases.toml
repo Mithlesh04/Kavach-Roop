@@ -1,0 +1,38 @@
+schema = 1
+item = "ui.behaviour.position-absolute"
+category = "layout"
+about = "An absolute pin with {inset} in a relative 200x100 frame is {w}x{h} at {x},{y}: {why}."
+api = "3.1, 3.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.css, css.position, css.inset, css.margin, roop.App.layout"
+template = '''
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "frame", style: css"position: relative; width: 200px; height: 100px", children: [
+            div(id: "pin", style: css"position: absolute; {inset}"),
+        ]))
+    }
+    print(app.layout())
+}
+'''
+expect_output = [
+  "body 0,0 400x300",
+  "  div#frame 0,0 200x100",
+  "    div#pin {x},{y} {w}x{h}",
+]
+columns = ["id", "inset", "x", "y", "w", "h", "why"]
+rows = [
+  ["top-left",        "top: 10px; left: 20px; width: 50px; height: 30px",                    "20",  "10", "50",  "30",  "placed from the top left"],
+  ["bottom-right",    "right: 10px; bottom: 10px; width: 50px; height: 30px",                "140", "60", "50",  "30",  "placed from the bottom right"],
+  ["stretch-across",  "left: 0; right: 0; height: 20px",                                     "0",   "0",  "200", "20",  "left and right with an auto width stretch it"],
+  ["inset-all",       "inset: 10px",                                                         "10",  "10", "180", "80",  "all four sides with auto sizes stretch both ways"],
+  ["over-constrained","left: 10px; right: 10px; width: 100px; height: 20px",                 "10",  "0",  "100", "20",  "with left, right and width set, right is ignored"],
+  ["centred-across",  "left: 0; right: 0; width: 100px; margin: 0 auto; height: 20px",       "50",  "0",  "100", "20",  "auto margins centre it across"],
+  ["centred-down",    "top: 0; bottom: 0; height: 40px; margin: auto 0; width: 20px",        "0",   "30", "20",  "40",  "auto margins centre it down, unlike in block flow"],
+  ["percent",         "top: 50%; left: 50%; width: 20%; height: 20%",                        "100", "50", "40",  "20",  "percentages are of the frame's padding box"],
+  ["static-place",    "width: 30px; height: 30px",                                           "0",   "0",  "30",  "30",  "with no offsets it stays where it would have been"],
+]

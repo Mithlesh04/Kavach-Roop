@@ -1,0 +1,66 @@
+// Item: roop.recipes.login-form
+// Category: recipes
+// About: Enter on the empty form runs the same check as Continue, and the message appears above the button.
+// Api: 4.3, 5.2, 5.4, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.form.on_key, roop.Handled, roop.use_state, roop.Do.Focus, roop.Do.Key, roop.App.text
+// expect output: Sign in
+// expect output: Email
+// expect output: Password
+// expect output:
+// expect output: Enter your email
+// expect output:
+// expect output: Continue
+
+use roop
+use roop.{InputKind, form, div, h1, p, label, input, button, text, sheet, use_state, test_app, Do}
+
+const login_styles = sheet".field { display: flex; flex-direction: column }"
+
+fn field(id: String, caption: String, kind: InputKind, value: roop.State<String>) -> roop.Node {
+    div(class: "field", children: [
+        label(for_id: id, children: [text(caption)]),
+        input(id: id, kind: kind, value: value.get(), on_input: v => value.set(v)),
+    ])
+}
+
+fn login() -> roop.Node {
+    const email = use_state("")
+    const password = use_state("")
+    const error = use_state("")
+    const submit = () => {
+        if not email.get().contains("@") {
+            error.set("Enter your email")
+        } else if password.get().len() < 8 {
+            error.set("Password too short")
+        } else {
+            error.set("")
+        }
+    }
+    let parts = [
+        h1(children: [text("Sign in")]),
+        field("email", "Email", InputKind.Email, email),
+        field("password", "Password", InputKind.Password, password),
+    ]
+    if not error.get().is_empty() {
+        parts.push(p(id: "error", children: [text(error.get())]))
+    }
+    parts.push(button(id: "continue", on_click: submit, children: [text("Continue")]))
+    form(id: "login", on_key: press => {
+        if press.key == "Enter" {
+            submit()
+            return roop.Handled.Yes
+        }
+        roop.Handled.No
+    }, children: parts)
+}
+
+fn main() {
+    const app = test_app(title: "Sign in", styles: [login_styles], events: [Do.Focus("#email"), Do.Key("Enter")])
+    while app.wait() {
+        app.show(login(key: "root"))
+    }
+    print(app.text())
+}

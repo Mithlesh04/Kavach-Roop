@@ -1,0 +1,28 @@
+// Item: roop.context_menu
+// Category: events
+// About: A right click on the target opens its context menu, and Do.Menu with the item's label picks from it.
+// Api: 6.3, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.menu_item, roop.Do.RightClick, roop.Do.Menu
+// expect output: copied
+// expect output: done
+
+use roop.{p, context_menu, menu_item, text, test_app, Do}
+use roop
+
+fn note() -> roop.Node {
+    context_menu(children: [
+        menu_item(label: "Copy", on_click: () => print("copied")),
+        menu_item(label: "Delete", on_click: () => print("deleted")),
+    ], target: p(id: "note", children: [text("Buy tea")]))
+}
+
+fn main() {
+    const app = test_app(events: [Do.RightClick("#note"), Do.Menu("Copy")])
+    while app.wait() {
+        app.show(note())
+    }
+    print("done")
+}

@@ -1,0 +1,26 @@
+// Item: css.selector.first-child
+// Category: basic
+// About: li:first-child styles only the first item of the list.
+// Api: 2.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.sheet, roop.test_app, roop.App.style
+// expect output: 700
+// expect output: 400
+
+use roop.{ul, li, text, sheet, test_app}
+
+const list_styles = sheet"li:first-child { font-weight: 700 }"
+
+fn main() {
+    const app = test_app(styles: [list_styles])
+    while app.wait() {
+        app.show(ul(children: [
+            li(id: "newest", children: [text("Order 1042")]),
+            li(id: "older", children: [text("Order 1041")]),
+        ]))
+    }
+    print(app.style("#newest", "font-weight"))
+    print(app.style("#older", "font-weight"))
+}

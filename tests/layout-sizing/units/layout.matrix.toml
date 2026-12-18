@@ -1,0 +1,40 @@
+schema = 1
+item = "ui.behaviour.units"
+category = "layout"
+about = "{prop}: {amount}{unit.name} on a child of a parent with a {font} font, {parent} wide."
+api = "3.1, 3.2, 3.4, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+strength = "pairwise"
+uses = "ui.div, roop.text, roop.css, roop.App.layout"
+expect_from = "web"
+html = '''
+<div id="page" style="padding: 10px">
+  <div id="frame" style="font-size: {font}; width: {parent}">
+    <div id="label" style="{prop}: {amount}{unit.name}">kiwi</div>
+  </div>
+</div>
+'''
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "page", style: css"padding: 10px", children: [
+            div(id: "frame", style: css"font-size: {font}; width: {parent}", children: [
+                div(id: "label", style: css"{prop}: {amount}{unit.name}", children: [text("kiwi")]),
+            ]),
+        ]))
+    }
+    print(app.layout())
+}
+'''
+
+[axes]
+unit = { from = "units", where = { name = ["px", "%", "em", "rem", "vw", "vh", "vmin", "vmax", "ch"] } }
+amount = ["0", "1.5", "10", "37.5"]
+prop = ["width", "height", "padding-left", "margin-top", "font-size", "max-width", "min-height"]
+font = ["16px", "24px", "75%"]
+parent = ["auto", "250px"]

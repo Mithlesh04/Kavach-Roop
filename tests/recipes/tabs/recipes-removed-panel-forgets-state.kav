@@ -1,0 +1,52 @@
+// Item: roop.recipes.tabs
+// Category: recipes
+// About: A panel built only while its tab is chosen leaves the tree when another tab is picked, so its checkbox starts unticked again.
+// Api: 4.2, 4.7, 9.2, 9.3
+// Spec: 3.11
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.Do.Click, roop.App.a11y, if, key
+// expect output: window "Account"
+// expect output:   button "Profile"
+// expect output:   button "Security" focused
+// expect output:   checkbox "Two-step sign-in"
+
+use roop
+use roop.{InputKind, div, p, button, input, text, use_state, test_app, Do}
+
+fn security_panel() -> roop.Node {
+    const two_step = use_state(false)
+    div(id: "panel-1", children: [
+        input(id: "two-step", kind: InputKind.Checkbox, label: "Two-step sign-in", checked: two_step.get(), on_change: change => two_step.set(change.checked)),
+    ])
+}
+
+fn account_tabs() -> roop.Node {
+    const active = use_state(0)
+    const panel = if active.get() == 1 {
+        security_panel(key: "security")
+    } else {
+        p(id: "panel-0", children: [text("Name: Anna")])
+    }
+    div(children: [
+        div(id: "tabs", children: [
+            button(id: "tab-0", on_click: () => active.set(0), children: [text("Profile")]),
+            button(id: "tab-1", on_click: () => active.set(1), children: [text("Security")]),
+        ]),
+        panel,
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Account", events: [
+        Do.Click("#tab-1"),
+        Do.Click("#two-step"),
+        Do.Click("#tab-0"),
+        Do.Click("#tab-1"),
+    ])
+    while app.wait() {
+        app.show(account_tabs(key: "root"))
+    }
+    print(app.a11y())
+}

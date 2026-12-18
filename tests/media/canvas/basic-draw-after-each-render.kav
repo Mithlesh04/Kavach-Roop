@@ -1,0 +1,31 @@
+// Item: roop.canvas
+// Category: basic
+// About: A canvas calls draw after each render that shows it: three renders, three draws.
+// Api: 7.5, 9.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.Do.Click, roop.App.renders
+// expect output: drawn
+// expect output: drawn
+// expect output: drawn
+// expect output: renders 3
+
+use roop.{div, p, canvas, text, use_state, test_app, Do}
+use roop
+
+fn chart() -> roop.Node {
+    const points = use_state(1)
+    div(children: [
+        p(id: "add", on_click: () => points.update(n => n + 1), children: [text(`Points: {points.get()}`)]),
+        canvas(width: 200, height: 100, label: "Sales chart", draw: _ => print("drawn")),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#add"), Do.Click("#add")])
+    while app.wait() {
+        app.show(chart(key: "root"))
+    }
+    print(`renders {app.renders()}`)
+}

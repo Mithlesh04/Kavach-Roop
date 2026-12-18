@@ -1,0 +1,43 @@
+schema = 1
+item = "ui.behaviour.empty-text"
+category = "layout"
+about = "A {display} box holding {content.name}, under white-space {mode}, between two 10px boxes."
+api = "1.2, 3.3, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+strength = "full"
+uses = "ui.div, roop.span, roop.text, roop.css, css.white-space, roop.App.layout"
+expect_from = "web"
+html = '''
+<div id="page">
+  <div id="before" style="height: 10px"></div>
+  <div id="note" style="display: {display}; white-space: {mode}">{content.html}</div>
+  <div id="after" style="height: 10px"></div>
+</div>
+'''
+template = '''
+use roop.{div, css{content.uses}, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "page", children: [
+            div(id: "before", style: css"height: 10px"),
+            div(id: "note", style: css"display: {display}; white-space: {mode}", children: [{content.kav}]),
+            div(id: "after", style: css"height: 10px"),
+        ]))
+    }
+    print(app.layout())
+}
+'''
+
+[axes]
+display = ["block", "inline-block", "flex"]
+mode = ["normal", "pre", "pre-wrap", "pre-line"]
+content = [
+  { name = "no children",          uses = "",             kav = "",                                html = "" },
+  { name = "spaces only",          uses = ", text",       kav = 'text("   ")',                     html = "   " },
+  { name = "an empty span",        uses = ", span",       kav = 'span()',                          html = "<span></span>" },
+  { name = "a span of spaces",     uses = ", span, text", kav = 'span(children: [text("  ")])',    html = "<span>  </span>" },
+]

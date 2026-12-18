@@ -1,0 +1,27 @@
+// Item: roop.habits.svelte
+// Category: misuse
+// About: A Svelte habit: there is no onMount; an effect whose inputs never change runs once, after the first render.
+// Api: 4.2, 4.5
+// Spec: 13.6
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_effect
+// Fix:
+//     use_effect(0, _ => print("shown"))
+// expect compile error
+
+use roop
+use roop.{p, text, test_app}
+
+fn greeting() -> roop.Node {
+    onMount(() => print("shown"))     // error: unknown-name
+    p(children: [text("Hello")])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(greeting())
+    }
+}

@@ -1,0 +1,30 @@
+// Item: roop.behaviour.snapshot
+// Category: basic
+// About: A get right after a set in the same handler still gives the value at this render; the new value shows at the next one.
+// Api: 4.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.State.set, roop.State.get, roop.Do.Click
+// expect output: render 0
+// expect output: in the handler 0
+// expect output: render 5
+
+use roop
+use roop.{button, text, test_app, use_state, Do}
+
+fn counter() -> roop.Node {
+    const count = use_state(0)
+    print(`render {count.get()}`)
+    button(id: "five", on_click: () => {
+        count.set(5)
+        print(`in the handler {count.get()}`)
+    }, children: [text("Five")])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#five")])
+    while app.wait() {
+        app.show(counter(key: "root"))
+    }
+}

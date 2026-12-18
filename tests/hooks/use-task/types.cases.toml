@@ -1,0 +1,48 @@
+schema = 1
+item = "ui.use_task"
+category = "types"
+about = "use_task's work may give {what}; Done holds it at the second render."
+api = "4.5, 9.1"
+spec = "1.11, 5.1"
+since = "0.1.0"
+source = "ai"
+uses = "ui.Load, match"
+template = '''
+use roop
+use roop.{p, text, test_app, use_task, Load}
+
+type ReportError = Offline(shop: String)
+
+fn check_open(shop: String) ! ReportError {
+    if shop == "" {
+        fail ReportError.Offline(shop: shop)
+    }
+}
+{top}
+fn report(shop: String) -> roop.Node {
+    const load = use_task(shop, load_report)
+    match load {
+        Load.Loading => print("loading"),
+        Load.Done(value) => print(value),
+        Load.Failed(error) => print(error),
+        Load.Panicked(message) => print(message),
+    }
+    p(children: [text(shop)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(report("north", key: "root"))
+    }
+}
+'''
+expect_output = ["loading", "{shown}"]
+columns = ["id", "what", "top", "shown"]
+rows = [
+  ["string",   "a String",               "\nfn load_report(shop: String) -> String ! ReportError {\n    try check_open(shop)\n    `{shop}: open`\n}\n",                                         "north: open"],
+  ["list",     "a list",                 "\nfn load_report(shop: String) -> [Int] ! ReportError {\n    try check_open(shop)\n    [3, shop.len()]\n}\n",                                        "[3, 5]"],
+  ["record",   "a record",               "\ntype Report {\n    shop: String\n    orders: Int\n}\n\nfn load_report(shop: String) -> Report ! ReportError {\n    try check_open(shop)\n    Report(shop: shop, orders: 4)\n}\n", "Report(shop: \"north\", orders: 4)"],
+  ["enum",     "a union with no fields", "\ntype Level = Low | High\n\nfn load_report(shop: String) -> Level ! ReportError {\n    try check_open(shop)\n    if shop.len() > 3 { Level.High } else { Level.Low }\n}\n", "High"],
+  ["optional", "an optional that is none", "\nfn load_report(shop: String) -> Int? ! ReportError {\n    try check_open(shop)\n    [7].get(shop.len())\n}\n",                                    "none"],
+]

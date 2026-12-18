@@ -1,0 +1,283 @@
+# CSS properties of area `box`: sizes, box-sizing, aspect-ratio, margins,
+# padding, overflow. Borders are in styles-box-border.toml.
+#
+# Same schema as styles-layout.toml (fields name, area, values, initial,
+# inherited, applies_to, animatable, animation_type, spec, samples, bad);
+# see that file's header and catalog/README.md. Scroll bars are overlay
+# bars that take no space (API 3.2).
+
+schema = 1
+
+[[property]]
+name = "width"
+area = "box"
+values = ["auto", "<length>", "<percentage>", "min-content", "max-content", "fit-content", "fit-content()"]
+initial = "auto"
+inherited = false
+applies_to = "all elements except non-replaced inline boxes, table rows, and row groups"
+animatable = true
+animation_type = "by computed value type, recursing into fit-content()"
+spec = "https://drafts.csswg.org/css-sizing-3/#preferred-size-properties"
+samples = [{ name = "auto", style_value = "ui.auto()" }, { name = "120px", style_value = "ui.px(120)" }, { name = "50%", style_value = "ui.pct(50)" }, { name = "10em", style_value = "ui.em(10)" }, { name = "max-content", style_value = "" }, { name = "fit-content", style_value = "" }, { name = "calc(100% - 16px)", style_value = "" }, { name = "clamp(100px, 50%, 300px)", style_value = "" }]
+bad = [{ value = "-10px", kind = "css-bad-value" }, { value = "120", kind = "css-bad-value" }, { value = "wide", kind = "css-bad-value" }, { value = "10pc", kind = "css-bad-unit" }]
+
+[[property]]
+name = "height"
+area = "box"
+values = ["auto", "<length>", "<percentage>", "min-content", "max-content", "fit-content", "fit-content()"]
+initial = "auto"
+inherited = false
+applies_to = "all elements except non-replaced inline boxes, table columns, and column groups"
+animatable = true
+animation_type = "by computed value type, recursing into fit-content()"
+spec = "https://drafts.csswg.org/css-sizing-3/#preferred-size-properties"
+samples = [{ name = "auto", style_value = "ui.auto()" }, { name = "40px", style_value = "ui.px(40)" }, { name = "100%", style_value = "ui.pct(100)" }, { name = "2em", style_value = "ui.em(2)" }, { name = "min-content", style_value = "" }, { name = "50vh", style_value = "ui.vh(50)" }, { name = "calc(100vh - 48px)", style_value = "" }]
+bad = [{ value = "-1px", kind = "css-bad-value" }, { value = "40", kind = "css-bad-value" }, { value = "1in", kind = "css-bad-unit" }]
+
+[[property]]
+name = "min-width"
+area = "box"
+values = ["auto", "<length>", "<percentage>", "min-content", "max-content", "fit-content", "fit-content()"]
+initial = "auto"
+inherited = false
+applies_to = "all elements that accept width or height"
+animatable = true
+animation_type = "by computed value type, recursing into fit-content()"
+spec = "https://drafts.csswg.org/css-sizing-3/#min-size-properties"
+samples = [{ name = "auto", style_value = "ui.auto()" }, { name = "0", style_value = "ui.px(0)" }, { name = "80px", style_value = "ui.px(80)" }, { name = "50%", style_value = "ui.pct(50)" }, { name = "min-content", style_value = "" }]
+bad = [{ value = "-80px", kind = "css-bad-value" }, { value = "none", kind = "css-bad-value" }]
+
+[[property]]
+name = "min-height"
+area = "box"
+values = ["auto", "<length>", "<percentage>", "min-content", "max-content", "fit-content", "fit-content()"]
+initial = "auto"
+inherited = false
+applies_to = "all elements that accept width or height"
+animatable = true
+animation_type = "by computed value type, recursing into fit-content()"
+spec = "https://drafts.csswg.org/css-sizing-3/#min-size-properties"
+samples = [{ name = "auto", style_value = "ui.auto()" }, { name = "0", style_value = "ui.px(0)" }, { name = "48px", style_value = "ui.px(48)" }, { name = "100%", style_value = "ui.pct(100)" }, { name = "100vh", style_value = "ui.vh(100)" }]
+bad = [{ value = "-48px", kind = "css-bad-value" }, { value = "none", kind = "css-bad-value" }]
+
+[[property]]
+name = "max-width"
+area = "box"
+values = ["none", "<length>", "<percentage>", "min-content", "max-content", "fit-content", "fit-content()"]
+initial = "none"
+inherited = false
+applies_to = "all elements that accept width or height"
+animatable = true
+animation_type = "by computed value type, recursing into fit-content()"
+spec = "https://drafts.csswg.org/css-sizing-3/#max-size-properties"
+samples = [{ name = "none", style_value = "" }, { name = "320px", style_value = "ui.px(320)" }, { name = "100%", style_value = "ui.pct(100)" }, { name = "40em", style_value = "ui.em(40)" }, { name = "max-content", style_value = "" }, { name = "60ch", style_value = "" }]
+bad = [{ value = "-320px", kind = "css-bad-value" }, { value = "auto", kind = "css-bad-value" }]
+
+[[property]]
+name = "max-height"
+area = "box"
+values = ["none", "<length>", "<percentage>", "min-content", "max-content", "fit-content", "fit-content()"]
+initial = "none"
+inherited = false
+applies_to = "all elements that accept width or height"
+animatable = true
+animation_type = "by computed value type, recursing into fit-content()"
+spec = "https://drafts.csswg.org/css-sizing-3/#max-size-properties"
+samples = [{ name = "none", style_value = "" }, { name = "200px", style_value = "ui.px(200)" }, { name = "50%", style_value = "ui.pct(50)" }, { name = "80vh", style_value = "ui.vh(80)" }]
+bad = [{ value = "-200px", kind = "css-bad-value" }, { value = "auto", kind = "css-bad-value" }]
+
+[[property]]
+name = "box-sizing"
+area = "box"
+values = ["content-box", "border-box"]
+initial = "content-box"
+inherited = false
+applies_to = "all elements that accept width or height"
+animatable = false
+animation_type = "discrete"
+spec = "https://drafts.csswg.org/css-sizing-3/#box-sizing"
+samples = [{ name = "content-box", style_value = "ui.BoxSizing.ContentBox" }, { name = "border-box", style_value = "ui.BoxSizing.BorderBox" }]
+bad = [{ value = "padding-box", kind = "css-bad-value" }, { value = "border", kind = "css-bad-value" }]
+
+[[property]]
+name = "aspect-ratio"
+area = "box"
+values = ["auto", "<ratio>"]
+initial = "auto"
+inherited = false
+applies_to = "all elements except inline boxes and internal ruby or table boxes"
+animatable = true
+animation_type = "by computed value"
+spec = "https://drafts.csswg.org/css-sizing-4/#aspect-ratio"
+samples = [{ name = "auto", style_value = "" }, { name = "1", style_value = "" }, { name = "16 / 9", style_value = "" }, { name = "4 / 3", style_value = "" }, { name = "auto 3 / 2", style_value = "" }]
+bad = [{ value = "16:9", kind = "css-bad-value" }, { value = "-1", kind = "css-bad-value" }, { value = "wide", kind = "css-bad-value" }]
+
+[[property]]
+name = "margin"
+area = "box"
+values = ["auto", "<length>", "<percentage>"]
+initial = "0"
+inherited = false
+applies_to = "all elements except internal table elements, ruby base containers, and ruby annotation containers"
+animatable = true
+animation_type = "by computed value type"
+spec = "https://drafts.csswg.org/css-box-4/#margin-shorthand"
+samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "8px", style_value = "ui.px(8)" }, { name = "8px 16px", style_value = "" }, { name = "4px 8px 12px", style_value = "" }, { name = "1em auto", style_value = "" }, { name = "-4px", style_value = "ui.px(-4)" }, { name = "0 auto", style_value = "" }, { name = "5%", style_value = "ui.pct(5)" }]
+bad = [{ value = "8", kind = "css-bad-value" }, { value = "1px 2px 3px 4px 5px", kind = "css-bad-value" }, { value = "1in", kind = "css-bad-unit" }]
+
+[[property]]
+name = "margin-top"
+area = "box"
+values = ["auto", "<length>", "<percentage>"]
+initial = "0"
+inherited = false
+applies_to = "all elements except internal table elements, ruby base containers, and ruby annotation containers"
+animatable = true
+animation_type = "by computed value type"
+spec = "https://drafts.csswg.org/css-box-4/#margin-physical"
+samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "16px", style_value = "ui.px(16)" }, { name = "-8px", style_value = "ui.px(-8)" }, { name = "1em", style_value = "ui.em(1)" }, { name = "auto", style_value = "ui.auto()" }, { name = "10%", style_value = "ui.pct(10)" }]
+bad = [{ value = "16", kind = "css-bad-value" }, { value = "2pt", kind = "css-bad-unit" }]
+
+[[property]]
+name = "margin-right"
+area = "box"
+values = ["auto", "<length>", "<percentage>"]
+initial = "0"
+inherited = false
+applies_to = "all elements except internal table elements, ruby base containers, and ruby annotation containers"
+animatable = true
+animation_type = "by computed value type"
+spec = "https://drafts.csswg.org/css-box-4/#margin-physical"
+samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "16px", style_value = "ui.px(16)" }, { name = "-8px", style_value = "ui.px(-8)" }, { name = "auto", style_value = "ui.auto()" }, { name = "2rem", style_value = "ui.rem(2)" }]
+bad = [{ value = "big", kind = "css-bad-value" }, { value = "1cm", kind = "css-bad-unit" }]
+
+[[property]]
+name = "margin-bottom"
+area = "box"
+values = ["auto", "<length>", "<percentage>"]
+initial = "0"
+inherited = false
+applies_to = "all elements except internal table elements, ruby base containers, and ruby annotation containers"
+animatable = true
+animation_type = "by computed value type"
+spec = "https://drafts.csswg.org/css-box-4/#margin-physical"
+samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "16px", style_value = "ui.px(16)" }, { name = "-8px", style_value = "ui.px(-8)" }, { name = "1em", style_value = "ui.em(1)" }, { name = "auto", style_value = "ui.auto()" }]
+bad = [{ value = "16", kind = "css-bad-value" }, { value = "1pc", kind = "css-bad-unit" }]
+
+[[property]]
+name = "margin-left"
+area = "box"
+values = ["auto", "<length>", "<percentage>"]
+initial = "0"
+inherited = false
+applies_to = "all elements except internal table elements, ruby base containers, and ruby annotation containers"
+animatable = true
+animation_type = "by computed value type"
+spec = "https://drafts.csswg.org/css-box-4/#margin-physical"
+samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "16px", style_value = "ui.px(16)" }, { name = "-8px", style_value = "ui.px(-8)" }, { name = "auto", style_value = "ui.auto()" }, { name = "25%", style_value = "ui.pct(25)" }]
+bad = [{ value = "start", kind = "css-bad-value" }, { value = "3mm", kind = "css-bad-unit" }]
+
+[[property]]
+name = "padding"
+area = "box"
+values = ["<length>", "<percentage>"]
+initial = "0"
+inherited = false
+applies_to = "all elements except: internal table elements other than table cells, ruby base containers, and ruby annotation containers"
+animatable = true
+animation_type = "by computed value type"
+spec = "https://drafts.csswg.org/css-box-4/#padding-shorthand"
+samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "8px", style_value = "ui.px(8)" }, { name = "6px 12px", style_value = "" }, { name = "4px 8px 12px", style_value = "" }, { name = "1px 2px 3px 4px", style_value = "" }, { name = "1em", style_value = "ui.em(1)" }, { name = "5%", style_value = "ui.pct(5)" }]
+bad = [{ value = "-4px", kind = "css-bad-value" }, { value = "auto", kind = "css-bad-value" }, { value = "8", kind = "css-bad-value" }, { value = "1pc", kind = "css-bad-unit" }]
+
+[[property]]
+name = "padding-top"
+area = "box"
+values = ["<length>", "<percentage>"]
+initial = "0"
+inherited = false
+applies_to = "all elements except: internal table elements other than table cells, ruby base containers, and ruby annotation containers"
+animatable = true
+animation_type = "by computed value type"
+spec = "https://drafts.csswg.org/css-box-4/#padding-physical"
+samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "4px", style_value = "ui.px(4)" }, { name = "1em", style_value = "ui.em(1)" }, { name = "10%", style_value = "ui.pct(10)" }]
+bad = [{ value = "-4px", kind = "css-bad-value" }, { value = "auto", kind = "css-bad-value" }]
+
+[[property]]
+name = "padding-right"
+area = "box"
+values = ["<length>", "<percentage>"]
+initial = "0"
+inherited = false
+applies_to = "all elements except: internal table elements other than table cells, ruby base containers, and ruby annotation containers"
+animatable = true
+animation_type = "by computed value type"
+spec = "https://drafts.csswg.org/css-box-4/#padding-physical"
+samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "12px", style_value = "ui.px(12)" }, { name = "0.5rem", style_value = "ui.rem(0.5)" }, { name = "5%", style_value = "ui.pct(5)" }]
+bad = [{ value = "-12px", kind = "css-bad-value" }, { value = "2pt", kind = "css-bad-unit" }]
+
+[[property]]
+name = "padding-bottom"
+area = "box"
+values = ["<length>", "<percentage>"]
+initial = "0"
+inherited = false
+applies_to = "all elements except: internal table elements other than table cells, ruby base containers, and ruby annotation containers"
+animatable = true
+animation_type = "by computed value type"
+spec = "https://drafts.csswg.org/css-box-4/#padding-physical"
+samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "4px", style_value = "ui.px(4)" }, { name = "1em", style_value = "ui.em(1)" }, { name = "56.25%", style_value = "ui.pct(56.25)" }]
+bad = [{ value = "-1em", kind = "css-bad-value" }, { value = "4", kind = "css-bad-value" }]
+
+[[property]]
+name = "padding-left"
+area = "box"
+values = ["<length>", "<percentage>"]
+initial = "0"
+inherited = false
+applies_to = "all elements except: internal table elements other than table cells, ruby base containers, and ruby annotation containers"
+animatable = true
+animation_type = "by computed value type"
+spec = "https://drafts.csswg.org/css-box-4/#padding-physical"
+samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "40px", style_value = "ui.px(40)" }, { name = "2ch", style_value = "" }, { name = "5%", style_value = "ui.pct(5)" }]
+bad = [{ value = "-40px", kind = "css-bad-value" }, { value = "1in", kind = "css-bad-unit" }]
+
+# One value sets both axes; two values are overflow-x then overflow-y.
+[[property]]
+name = "overflow"
+area = "box"
+values = ["visible", "hidden", "clip", "scroll", "auto"]
+initial = "visible"
+inherited = false
+applies_to = "block containers, flex containers, and grid containers"
+animatable = false
+animation_type = "discrete"
+spec = "https://drafts.csswg.org/css-overflow-3/#propdef-overflow"
+samples = [{ name = "visible", style_value = "ui.Overflow.Visible" }, { name = "hidden", style_value = "ui.Overflow.Hidden" }, { name = "clip", style_value = "ui.Overflow.Clip" }, { name = "scroll", style_value = "ui.Overflow.Scroll" }, { name = "auto", style_value = "ui.Overflow.Auto" }, { name = "hidden auto", style_value = "" }]
+bad = [{ value = "none", kind = "css-bad-value" }, { value = "scrolling", kind = "css-bad-value" }, { value = "auto auto auto", kind = "css-bad-value" }]
+
+[[property]]
+name = "overflow-x"
+area = "box"
+values = ["visible", "hidden", "clip", "scroll", "auto"]
+initial = "visible"
+inherited = false
+applies_to = "block containers, flex containers, and grid containers"
+animatable = false
+animation_type = "discrete"
+spec = "https://drafts.csswg.org/css-overflow-3/#overflow-control"
+samples = [{ name = "visible", style_value = "ui.OverflowX.Visible" }, { name = "hidden", style_value = "ui.OverflowX.Hidden" }, { name = "clip", style_value = "ui.OverflowX.Clip" }, { name = "scroll", style_value = "ui.OverflowX.Scroll" }, { name = "auto", style_value = "ui.OverflowX.Auto" }]
+bad = [{ value = "none", kind = "css-bad-value" }, { value = "hidden auto", kind = "css-bad-value" }]
+
+[[property]]
+name = "overflow-y"
+area = "box"
+values = ["visible", "hidden", "clip", "scroll", "auto"]
+initial = "visible"
+inherited = false
+applies_to = "block containers, flex containers, and grid containers"
+animatable = false
+animation_type = "discrete"
+spec = "https://drafts.csswg.org/css-overflow-3/#overflow-control"
+samples = [{ name = "visible", style_value = "ui.OverflowY.Visible" }, { name = "hidden", style_value = "ui.OverflowY.Hidden" }, { name = "clip", style_value = "ui.OverflowY.Clip" }, { name = "scroll", style_value = "ui.OverflowY.Scroll" }, { name = "auto", style_value = "ui.OverflowY.Auto" }]
+bad = [{ value = "none", kind = "css-bad-value" }, { value = "yes", kind = "css-bad-value" }]

@@ -1,0 +1,33 @@
+// Item: roop.use_interval
+// Category: edges
+// About: A run that writes the value the state already has causes no render, though it is called on time: 4 calls, 1 render.
+// Api: 4.3, 4.5, 9.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.State.set, roop.Do.Wait, roop.App.renders
+// expect output: checked
+// expect output: checked
+// expect output: checked
+// expect output: checked
+// expect output: 1
+
+use roop
+use roop.{p, text, test_app, use_state, use_interval, Do}
+
+fn sensor() -> roop.Node {
+    const level = use_state(5)
+    use_interval(250, () => {
+        print("checked")
+        level.set(5)
+    })
+    p(id: "level", children: [text(`Level {level.get()}`)])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Wait(600), Do.Wait(500)])
+    while app.wait() {
+        app.show(sensor(key: "root"))
+    }
+    print(app.renders())
+}

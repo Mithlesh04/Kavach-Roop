@@ -1,0 +1,27 @@
+// Item: roop.ol
+// Category: misuse
+// About: A list is not made ordered with a flag on ul; an ordered list is its own element, ol.
+// Api: 1.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.ul, roop.li, roop.text, roop.test_app
+// Fix:
+//     use roop.{ol, li, text, test_app}
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(ol(children: [li(children: [text("Boil water")]), li(children: [text("Add tea")])]))
+//         }
+//     }
+// expect compile error
+
+use roop.{ul, li, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(ul(ordered: true, children: [li(children: [text("Boil water")]), li(children: [text("Add tea")])]))    // error: arguments
+    }
+}

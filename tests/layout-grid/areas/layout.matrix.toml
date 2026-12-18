@@ -1,0 +1,47 @@
+schema = 1
+item = "ui.behaviour.grid-areas"
+category = "layout"
+about = "The areas {areas.name} with columns {cols}, rows {rows} and gap {gap}; the four children take head, side, main and foot."
+api = "3.1, 3.2, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+strength = "full"
+uses = "ui.div, roop.css, css.grid-template-areas, css.grid-area, roop.App.layout"
+expect_from = "web"
+html = '''
+<div id="page" style="display: grid; height: 240px; grid-template-areas: {areas.css}; grid-template-columns: {cols}; grid-template-rows: {rows}; gap: {gap}">
+  <div id="top" style="grid-area: head"></div>
+  <div id="menu" style="grid-area: side"></div>
+  <div id="content" style="grid-area: main"></div>
+  <div id="bottom" style="grid-area: foot"></div>
+</div>
+'''
+template = '''
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "page", style: css"display: grid; height: 240px; grid-template-areas: {areas.css}; grid-template-columns: {cols}; grid-template-rows: {rows}; gap: {gap}", children: [
+            div(id: "top", style: css"grid-area: head"),
+            div(id: "menu", style: css"grid-area: side"),
+            div(id: "content", style: css"grid-area: main"),
+            div(id: "bottom", style: css"grid-area: foot"),
+        ]))
+    }
+    print(app.layout())
+}
+'''
+
+[axes]
+areas = [
+  { name = "header, sidebar, footer",  css = "'head head' 'side main' 'foot foot'" },
+  { name = "sidebar the full height",  css = "'side head' 'side main' 'side foot'" },
+  { name = "with an empty cell",       css = "'head .' 'side main' 'foot foot'" },
+  { name = "one column",               css = "'head' 'side' 'main' 'foot'" },
+  { name = "foot missing from areas",  css = "'head head' 'side main'" },
+]
+cols = ["100px 1fr", "1fr 3fr", "auto auto"]
+rows = ["40px 1fr 30px", "auto", "1fr 1fr 1fr 1fr"]
+gap = ["0", "10px 20px"]

@@ -1,0 +1,30 @@
+// Item: roop.button
+// Category: recipes
+// About: The counter of API 4.1: three clicks on +1 count to 3, and the clicked button keeps focus.
+// Api: 4.1, 4.3, 5.1, 5.4, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.p, roop.text, roop.use_state, roop.State.update, roop.test_app, roop.Do.Click, roop.App.a11y
+// expect output: window "Test"
+// expect output:   paragraph
+// expect output:     text "Count: 3"
+// expect output:   button "+1" focused
+
+use roop.{div, p, button, text, use_state, test_app, Do, Node}
+
+fn counter() -> Node {
+    const count = use_state(0)
+    div(children: [
+        p(id: "shown", children: [text(`Count: {count.get()}`)]),
+        button(id: "plus", on_click: () => count.update(n => n + 1), children: [text("+1")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#plus"), Do.Click("#plus"), Do.Click("#plus")])
+    while app.wait() {
+        app.show(counter(key: "root"))
+    }
+    print(app.a11y())
+}

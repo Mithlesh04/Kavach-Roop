@@ -1,0 +1,25 @@
+// Item: roop.use_ref
+// Category: types
+// About: A ref may hold a function, as use_ref's value needn't support ==, and the handler calls what the ref holds.
+// Api: 4.2, 4.4
+// Spec: 3.4
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Ref.get, roop.Do.Click
+// expect output: saved draft
+
+use roop
+use roop.{button, text, test_app, use_ref, Do}
+
+fn save_button() -> roop.Node {
+    const on_save = use_ref<fn(String)>(name => print(`saved {name}`))
+    button(id: "save", on_click: () => on_save.get()("draft"), children: [text("Save")])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#save")])
+    while app.wait() {
+        app.show(save_button(key: "root"))
+    }
+}

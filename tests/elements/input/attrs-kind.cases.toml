@@ -1,0 +1,46 @@
+schema = 1
+item = "ui.input.kind"
+category = "attrs"
+about = "An input of kind {kind}{about}."
+api = "5.3, 8.1, 8.2, 8.3, 8.4, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.input, roop.InputKind, roop.test_app, roop.App.a11y"
+template = '''
+use roop.{input, InputKind, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(input(id: "field", kind: InputKind.{kind}, label: "Field"{more}))
+    }
+    print(app.a11y())
+}
+'''
+# Roles as HTML-AAM gives them (answers D3). A password field is a textbox with the state
+# protected, and its value is never shown. A range's value is a String (answers A1) and a
+# slider shows it as its value. States print in D3's order, then value="…", only when the
+# value isn't empty. Hidden is not shown, so the accessibility tree leaves it out (8.3).
+expect_output = ["{output}"]
+columns = ["id", "kind", "about", "more", "output"]
+rows = [
+  ["text",          "Text",     " is a textbox",                          ', value: "Anna"',                 "window \"Test\"\n  textbox \"Field\" value=\"Anna\""],
+  ["text-empty",    "Text",     " with no value shows no value",          '',                                "window \"Test\"\n  textbox \"Field\""],
+  ["search",        "Search",   " is a searchbox",                        ', value: "soda"',                 "window \"Test\"\n  searchbox \"Field\" value=\"soda\""],
+  ["email",         "Email",    " is a textbox",                          ', value: "anna@example.com"',     "window \"Test\"\n  textbox \"Field\" value=\"anna@example.com\""],
+  ["url",           "Url",      " is a textbox",                          ', value: "https://example.com"',  "window \"Test\"\n  textbox \"Field\" value=\"https://example.com\""],
+  ["tel",           "Tel",      " is a textbox",                          ', value: "98765 43210"',          "window \"Test\"\n  textbox \"Field\" value=\"98765 43210\""],
+  ["password",      "Password", " is a protected textbox, its value never shown", ', value: "tea-time-42"', "window \"Test\"\n  textbox \"Field\" protected"],
+  ["number",        "Number",   " is a spinbutton",                       ', value: "3"',                    "window \"Test\"\n  spinbutton \"Field\" value=\"3\""],
+  ["range",         "Range",    " is a slider with its value",            ', value: "30"',                   "window \"Test\"\n  slider \"Field\" value=\"30\""],
+  ["checkbox",      "Checkbox", ", unchecked, is a checkbox",             '',                                "window \"Test\"\n  checkbox \"Field\""],
+  ["checkbox-on",   "Checkbox", ", checked, is checked",                  ', checked: true',                 "window \"Test\"\n  checkbox \"Field\" checked"],
+  ["indeterminate", "Checkbox", ", indeterminate, is mixed",              ', indeterminate: true',           "window \"Test\"\n  checkbox \"Field\" mixed"],
+  ["radio",         "Radio",    ", checked, is a radio",                  ', checked: true',                 "window \"Test\"\n  radio \"Field\" checked"],
+  ["required",      "Text",     ", required, says so",                    ', required: true',                "window \"Test\"\n  textbox \"Field\" required"],
+  ["invalid",       "Text",     ", invalid, says so",                     ', value: "anna@", invalid: true', "window \"Test\"\n  textbox \"Field\" invalid value=\"anna@\""],
+  ["readonly",      "Text",     ", read-only, says so",                   ', value: "Anna", readonly: true', "window \"Test\"\n  textbox \"Field\" readonly value=\"Anna\""],
+  ["disabled",      "Text",     ", disabled, says so",                    ', value: "Anna", disabled: true', "window \"Test\"\n  textbox \"Field\" disabled value=\"Anna\""],
+  ["required-invalid", "Email", ", required and invalid, in D3's order",  ', required: true, invalid: true', "window \"Test\"\n  textbox \"Field\" required invalid"],
+  ["hidden",        "Hidden",   " is left out of the accessibility tree", ', value: "42"',                   "window \"Test\""],
+]

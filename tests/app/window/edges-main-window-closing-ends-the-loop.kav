@@ -1,0 +1,30 @@
+// Item: roop.window
+// Category: edges
+// About: Closing the main window makes wait give false, runs every effect's cleanup, and plays no later event.
+// Api: 6.1, 4.5, 9.1, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.use_effect, roop.Do.CloseWindow, roop.App.renders
+// expect output: draft opened
+// expect output: draft closed
+// expect output: renders 1
+
+use roop.{div, button, text, use_state, use_effect, test_app, Do}
+use roop
+
+fn editor() -> roop.Node {
+    const words = use_state(0)
+    use_effect("draft", name => print(`{name} opened`), cleanup: name => print(`{name} closed`))
+    div(children: [
+        button(id: "add", on_click: () => words.update(n => n + 1), children: [text(`Words: {words.get()}`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.CloseWindow("Test"), Do.Click("#add")])
+    while app.wait() {
+        app.show(editor(key: "root"))
+    }
+    print(`renders {app.renders()}`)
+}

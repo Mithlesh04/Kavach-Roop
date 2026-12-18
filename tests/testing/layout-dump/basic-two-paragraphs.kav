@@ -1,0 +1,29 @@
+// Item: roop.App.layout
+// Category: basic
+// About: layout() prints one line per box in tree order, indented two spaces a level: tag, #id, then x,y and width x height; each line of text in quotes.
+// Api: 9.3, 3.1, 3.4
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.sheet
+// expect output: body 0,0 400x300
+// expect output:   div 0,0 400x32
+// expect output:     p#shown 0,0 400x16
+// expect output:       "Count: 0" 0,0 128x16
+// expect output:     p#note 0,16 400x16
+// expect output:       "Click +1" 0,16 128x16
+
+use roop.{div, p, text, sheet, test_app}
+
+const flat = sheet"p { margin: 0 }"
+
+fn main() {
+    const app = test_app(styles: [flat])
+    while app.wait() {
+        app.show(div(children: [
+            p(id: "shown", children: [text("Count: 0")]),
+            p(id: "note", children: [text("Click +1")]),
+        ]))
+    }
+    print(app.layout())
+}

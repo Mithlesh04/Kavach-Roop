@@ -1,0 +1,37 @@
+schema = 1
+item = "ui.use_interval"
+category = "inputs"
+about = "An interval of {ms} ms over waits of {waits} ms in all calls run {ticks} times: once for each whole interval the clock passes."
+api = "4.5, 9.1, 9.2"
+since = "0.1.0"
+source = "ai"
+uses = "ui.use_state, roop.Do.Wait, roop.App.text"
+template = '''
+use roop
+use roop.{p, text, test_app, use_state, use_interval, Do}
+
+fn ticker() -> roop.Node {
+    const ticks = use_state(0)
+    use_interval({ms}, () => ticks.update(n => n + 1))
+    p(children: [text(`Ticks {{ticks.get()}}`)])
+}
+
+fn main() {
+    const app = test_app(events: [{events}])
+    while app.wait() {
+        app.show(ticker(key: "root"))
+    }
+    print(app.text())
+}
+'''
+expect_output = ["Ticks {ticks}"]
+columns = ["id", "ms", "waits", "events", "ticks"]
+rows = [
+  ["shorter-wait",       "300",  "250",       "Do.Wait(250)",                 "0"],
+  ["one-interval",       "300",  "450",       "Do.Wait(450)",                 "1"],
+  ["many-in-one-wait",   "300",  "1000",      "Do.Wait(1000)",                "3"],
+  ["split-waits",        "300",  "250 + 250", "Do.Wait(250), Do.Wait(250)",   "1"],
+  ["many-short-waits",   "100",  "4 × 70",    "Do.Wait(70), Do.Wait(70), Do.Wait(70), Do.Wait(70)", "2"],
+  ["one-second",         "1000", "2500",      "Do.Wait(2500)",                "2"],
+  ["no-wait",            "300",  "0",         "",                             "0"],
+]

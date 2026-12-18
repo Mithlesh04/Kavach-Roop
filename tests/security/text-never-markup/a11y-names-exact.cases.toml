@@ -1,0 +1,30 @@
+schema = 1
+item = "ui.text"
+category = "a11y"
+about = "A button's text holding {what} reaches the screen reader as exactly that text, in the order written."
+api = "1.2, 8.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.button, roop.App.a11y"
+template = '''
+use roop.{div, button, text, test_app}
+
+fn main() {
+    const file_name = `{code}`
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [button(id: "open", children: [text(file_name)])]))
+    }
+    print(app.a11y())
+}
+'''
+expect_output = ["window \"Test\"", "  button \"{name}\""]
+columns = ["id", "what", "code", "name"]
+rows = [
+  ["right-to-left-override", "a right-to-left override before a file name", '\u{202E}fdp.exe',       "‮fdp.exe"],
+  ["left-to-right-override", "a left-to-right override",                    '\u{202D}invoice',       "‭invoice"],
+  ["isolate",                "a right-to-left isolate and its end",         '\u{2067}soda\u{2069}',  "⁧soda⁩"],
+  ["embedding",              "a right-to-left embedding and a pop",         '\u{202B}tea\u{202C}',   "‫tea‬"],
+  ["script",                 "a script tag",                                '<script>',              "<script>"],
+  ["zero-width-joiner",      "a zero-width joiner between letters",         'pay\u{200D}now',        "pay‍now"],
+]

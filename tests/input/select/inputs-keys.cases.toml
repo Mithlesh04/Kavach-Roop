@@ -1,0 +1,43 @@
+schema = 1
+item = "ui.select"
+category = "inputs"
+about = "A closed select on Tea, with focus: {about}"
+api = "5.3, 9.2"
+since = "0.1.0"
+source = "ai"
+only = "windows, linux"
+uses = "ui.option, roop.handler.on_change, roop.use_state, roop.State.set, roop.Do.Focus, roop.Do.Key"
+template = '''
+use roop
+use roop.{select, option, text, test_app, use_state, Do}
+
+fn drink_picker() -> roop.Node {
+    const drink = use_state("tea")
+    select(id: "drink", label: "Drink", value: drink.get(), on_change: c => {
+        print(`change {{c.value}}`)
+        drink.set(c.value)
+    }, children: [
+        option(value: "tea", children: [text("Tea")]),
+        option(value: "coffee", children: [text("Coffee")]),
+        option(value: "juice", children: [text("Juice")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Focus("#drink"), {keys}])
+    while app.wait() {
+        app.show(drink_picker(key: "root"))
+    }
+    print("done")
+}
+'''
+expect_output = ["{out}done"]
+columns = ["name", "keys", "out", "about"]
+rows = [
+  ["arrow-down",        'Do.Key("ArrowDown")',                          "change coffee\n",               "ArrowDown picks the next option and calls on_change with its value."],
+  ["arrow-down-twice",  'Do.Key("ArrowDown"), Do.Key("ArrowDown")',     "change coffee\nchange juice\n", "Each ArrowDown is its own change."],
+  ["arrow-up-at-first", 'Do.Key("ArrowUp")',                            "",                              "ArrowUp on the first option changes nothing."],
+  ["end",               'Do.Key("End")',                                "change juice\n",                "End picks the last option."],
+  ["type-ahead",        'Do.Key("j")',                                  "change juice\n",                "A letter picks the first option whose text starts with it."],
+  ["letter-no-match",   'Do.Key("x")',                                  "",                              "A letter no option starts with changes nothing."],
+]

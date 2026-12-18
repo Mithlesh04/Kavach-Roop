@@ -1,0 +1,28 @@
+// Item: css.line-height
+// Category: basic
+// About: A number line-height passes to children as a number, so a 20px child gets 40px lines; 2em passes as the parent's 20px.
+// Api: 2.1, 2.4, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: css.font-size
+// expect output: 40px
+// expect output: 20px
+
+use roop.{div, span, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [
+            div(style: css"font-size: 10px; line-height: 2", children: [
+                span(id: "by-number", style: css"font-size: 20px", children: [text("ab")]),
+            ]),
+            div(style: css"font-size: 10px; line-height: 2em", children: [
+                span(id: "by-length", style: css"font-size: 20px", children: [text("cd")]),
+            ]),
+        ]))
+    }
+    print(app.style("#by-number", "line-height"))
+    print(app.style("#by-length", "line-height"))
+}

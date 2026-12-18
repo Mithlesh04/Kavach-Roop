@@ -1,0 +1,35 @@
+schema = 1
+item = "css.font-size"
+category = "edges"
+about = "font-size: {own} inside a parent with font-size: {outer} computes to {shown}."
+api = "2.1, 2.4, 3.1, 9.3"
+since = "0.1.0"
+source = "ai"
+template = '''
+use roop.{div, span, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: css"font-size: {outer}", children: [
+            span(id: "target", style: css"font-size: {own}", children: [text("ab")]),
+        ]))
+    }
+    print(app.style("#target", "font-size"))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "outer", "own", "shown"]
+rows = [
+  ["zero",             "16px",  "0",                  "0px"],
+  ["huge",             "16px",  "1000px",             "1000px"],
+  ["percent",          "20px",  "150%",               "30px"],
+  ["em",               "20px",  "2em",                "40px"],
+  ["rem",              "20px",  "2rem",               "32px"],
+  ["fraction-em",      "16px",  "0.75em",             "12px"],
+  ["calc",             "20px",  "calc(1em + 2px)",    "22px"],
+  ["medium-keyword",   "20px",  "medium",             "16px"],
+  ["inherit",          "20px",  "inherit",            "20px"],
+  ["vw",               "16px",  "5vw",                "20px"],
+  ["em-of-percent",    "50%",   "2em",                "16px"],
+]

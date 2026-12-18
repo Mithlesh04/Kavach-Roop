@@ -1,0 +1,29 @@
+schema = 1
+item = "css.user-select"
+category = "combos"
+about = "A {elem.name} with user-select: {own}, in a parent with user-select: {parent}: its computed user-select."
+api = "2.1, 2.4, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+strength = "pairwise"
+expect_from = "web"
+html = '''
+<style>{elem.name} { user-select: {own} }</style><div style="user-select: {parent}">{elem.html}</div>
+'''
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app(styles: [roop.sheet"{elem.name} { user-select: {own} }"])
+    while app.wait() {
+        app.show(roop.div(style: roop.css"user-select: {parent}", children: [{elem.sample}]))
+    }
+    print(app.style("{elem.name}", "user-select"))
+}
+'''
+
+[axes]
+own = ["auto", "none", "text", "all"]
+parent = ["auto", "none", "all"]
+elem = { from = "elements", where = { name = ["p", "span", "button", "input", "textarea", "a"] } }

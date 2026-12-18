@@ -1,0 +1,32 @@
+// Item: roop.use_ref
+// Category: recipes
+// About: A pay button keeps a ref that says a payment was sent, so a second click doesn't pay twice.
+// Api: 4.4
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Ref.get, roop.Ref.set, roop.Do.Click
+// expect output: paying 450
+// expect output: already sent
+
+use roop
+use roop.{button, text, test_app, use_ref, Do}
+
+fn pay_button(amount: Int) -> roop.Node {
+    const sent = use_ref(false)
+    button(id: "pay", on_click: () => {
+        if sent.get() {
+            print("already sent")
+        } else {
+            sent.set(true)
+            print(`paying {amount}`)
+        }
+    }, children: [text("Pay")])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#pay"), Do.Click("#pay")])
+    while app.wait() {
+        app.show(pay_button(450, key: "root"))
+    }
+}

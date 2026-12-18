@@ -1,0 +1,22 @@
+// Item: roop.summary
+// Category: basic
+// About: A summary is the first child of a details, the line always shown; closed, the text dump shows only its text.
+// Api: 1.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.details, roop.p, roop.text, roop.css, roop.test_app, roop.App.text
+// expect output: Opening hours
+
+use roop.{details, summary, p, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(details(id: "hours", children: [
+            summary(style: css"list-style: none", children: [text("Opening hours")]),
+            p(children: [text("7 to 11, every day")]),
+        ]))
+    }
+    print(app.text())
+}

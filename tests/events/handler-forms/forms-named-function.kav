@@ -1,0 +1,35 @@
+// Item: roop.behaviour.handler-forms
+// Category: forms
+// About: A handler may be a named function instead of a lambda: one with no parameters for on_click, one taking a KeyPress for on_key.
+// Api: 5.1, 5.2, 9.2
+// Spec: 3.4
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.handler.on_click, roop.handler.on_key, roop.Handled
+// expect output: saved
+// expect output: key Escape
+
+use roop
+use roop.{div, button, text, test_app, Do}
+
+fn save_draft() {
+    print("saved")
+}
+
+fn close_on_escape(k: roop.KeyPress) -> roop.Handled {
+    if k.key != "Escape" {
+        return roop.Handled.No
+    }
+    print(`key {k.key}`)
+    roop.Handled.Yes
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#save"), Do.Key("Escape")])
+    while app.wait() {
+        app.show(div(on_key: close_on_escape, children: [
+            button(id: "save", on_click: save_draft, children: [text("Save")]),
+        ]))
+    }
+}

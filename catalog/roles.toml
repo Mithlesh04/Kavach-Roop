@@ -1,0 +1,434 @@
+# Roles: the WAI-ARIA 1.2 roles the elements map to (elements-*.toml's
+# `role`, by HTML-AAM) and the common widget roles the `role` attribute
+# may set (API 8.1). One [[role]] per role:
+#   name       the WAI-ARIA name, as app.a11y() writes it
+#   variant    the roop.Role variant, the WAI-ARIA name with its first
+#              letter upper case: role: roop.Role.Menuitemcheckbox
+#   name_from  content (from its text, or from the author: label, title),
+#              author (only from the author), or prohibited (it takes no
+#              name), as WAI-ARIA 1.2's "Name From" says
+#   states     the states of app.a11y() (API 9.3) the role supports, in
+#              the order the dump prints them: focused, disabled, checked,
+#              mixed, expanded, selected, required, invalid, readonly,
+#              protected, plus value and level
+# `focused` is listed for roles that are focusable widgets.
+# app.a11y() follows WAI-ARIA 1.2, HTML-AAM and AccName exactly (API 9.3):
+# names are WAI-ARIA's (img, never image), and app.tree() prints a roop.Role
+# as its variant (role=Alert).
+# Two entries at the end are not WAI-ARIA roles: `window` and `text`, the
+# names API 9.3's a11y dump writes for a window and a run of text. No
+# roop.Role variant sets them.
+# Sources: https://www.w3.org/TR/wai-aria-1.2/#role_definitions,
+# https://www.w3.org/TR/html-aam-1.0/
+
+schema = 1
+
+# --- Widgets -------------------------------------------------------------------
+
+[[role]]
+name = "button"
+variant = "Button"
+name_from = "content"
+states = ["focused", "disabled", "expanded"]
+
+[[role]]
+name = "link"
+variant = "Link"
+name_from = "content"
+states = ["focused", "disabled", "expanded"]
+
+[[role]]
+name = "checkbox"
+variant = "Checkbox"
+name_from = "content"
+states = ["focused", "disabled", "checked", "mixed", "required", "invalid", "readonly"]
+
+[[role]]
+name = "radio"
+variant = "Radio"
+name_from = "content"
+states = ["focused", "disabled", "checked"]
+
+[[role]]
+name = "radiogroup"
+variant = "Radiogroup"
+name_from = "author"
+states = ["disabled", "required", "invalid", "readonly"]
+
+[[role]]
+name = "switch"
+variant = "Switch"
+name_from = "content"
+states = ["focused", "disabled", "checked", "required", "readonly"]
+
+# A password field is a textbox with state protected; its value is never
+# shown (API 9.3).
+[[role]]
+name = "textbox"
+variant = "Textbox"
+name_from = "author"
+states = ["focused", "disabled", "required", "invalid", "readonly", "protected", "value"]
+
+[[role]]
+name = "searchbox"
+variant = "Searchbox"
+name_from = "author"
+states = ["focused", "disabled", "required", "invalid", "readonly", "value"]
+
+[[role]]
+name = "spinbutton"
+variant = "Spinbutton"
+name_from = "author"
+states = ["focused", "disabled", "required", "invalid", "readonly", "value"]
+
+[[role]]
+name = "slider"
+variant = "Slider"
+name_from = "author"
+states = ["focused", "disabled", "readonly", "value"]
+
+[[role]]
+name = "combobox"
+variant = "Combobox"
+name_from = "author"
+states = ["focused", "disabled", "expanded", "required", "invalid", "readonly", "value"]
+
+[[role]]
+name = "listbox"
+variant = "Listbox"
+name_from = "author"
+states = ["focused", "disabled", "required", "invalid", "readonly"]
+
+[[role]]
+name = "option"
+variant = "Option"
+name_from = "content"
+states = ["focused", "disabled", "selected", "checked"]
+
+[[role]]
+name = "progressbar"
+variant = "Progressbar"
+name_from = "author"
+states = ["value"]
+
+[[role]]
+name = "meter"
+variant = "Meter"
+name_from = "author"
+states = ["value"]
+
+[[role]]
+name = "scrollbar"
+variant = "Scrollbar"
+name_from = "author"
+states = ["disabled", "value"]
+
+[[role]]
+name = "menu"
+variant = "Menu"
+name_from = "author"
+states = []
+
+[[role]]
+name = "menubar"
+variant = "Menubar"
+name_from = "author"
+states = []
+
+[[role]]
+name = "menuitem"
+variant = "Menuitem"
+name_from = "content"
+states = ["focused", "disabled", "expanded"]
+
+[[role]]
+name = "menuitemcheckbox"
+variant = "Menuitemcheckbox"
+name_from = "content"
+states = ["focused", "disabled", "checked", "mixed"]
+
+[[role]]
+name = "menuitemradio"
+variant = "Menuitemradio"
+name_from = "content"
+states = ["focused", "disabled", "checked"]
+
+[[role]]
+name = "tab"
+variant = "Tab"
+name_from = "content"
+states = ["focused", "disabled", "selected", "expanded"]
+
+[[role]]
+name = "tablist"
+variant = "Tablist"
+name_from = "author"
+states = []
+
+[[role]]
+name = "tabpanel"
+variant = "Tabpanel"
+name_from = "author"
+states = []
+
+[[role]]
+name = "tree"
+variant = "Tree"
+name_from = "author"
+states = ["disabled", "required"]
+
+[[role]]
+name = "treeitem"
+variant = "Treeitem"
+name_from = "content"
+states = ["focused", "disabled", "selected", "expanded", "checked"]
+
+[[role]]
+name = "toolbar"
+variant = "Toolbar"
+name_from = "author"
+states = []
+
+[[role]]
+name = "tooltip"
+variant = "Tooltip"
+name_from = "content"
+states = []
+
+[[role]]
+name = "dialog"
+variant = "Dialog"
+name_from = "author"
+states = []
+
+[[role]]
+name = "alertdialog"
+variant = "Alertdialog"
+name_from = "author"
+states = []
+
+[[role]]
+name = "alert"
+variant = "Alert"
+name_from = "author"
+states = []
+
+[[role]]
+name = "status"
+variant = "Status"
+name_from = "author"
+states = []
+
+[[role]]
+name = "log"
+variant = "Log"
+name_from = "author"
+states = []
+
+[[role]]
+name = "timer"
+variant = "Timer"
+name_from = "author"
+states = []
+
+# --- Landmarks -----------------------------------------------------------------
+
+[[role]]
+name = "banner"
+variant = "Banner"
+name_from = "author"
+states = []
+
+[[role]]
+name = "complementary"
+variant = "Complementary"
+name_from = "author"
+states = []
+
+[[role]]
+name = "contentinfo"
+variant = "Contentinfo"
+name_from = "author"
+states = []
+
+[[role]]
+name = "form"
+variant = "Form"
+name_from = "author"
+states = []
+
+[[role]]
+name = "main"
+variant = "Main"
+name_from = "author"
+states = []
+
+[[role]]
+name = "navigation"
+variant = "Navigation"
+name_from = "author"
+states = []
+
+[[role]]
+name = "region"
+variant = "Region"
+name_from = "author"
+states = []
+
+[[role]]
+name = "search"
+variant = "Search"
+name_from = "author"
+states = []
+
+# --- Document structure --------------------------------------------------------
+
+# WAI-ARIA 1.2 gives listitem a name from the author only: text inside a
+# list item is a child in app.a11y(), not its name (API 9.3).
+[[role]]
+name = "listitem"
+variant = "Listitem"
+name_from = "author"
+states = []
+
+[[role]]
+name = "list"
+variant = "List"
+name_from = "author"
+states = []
+
+[[role]]
+name = "heading"
+variant = "Heading"
+name_from = "content"
+states = ["level"]
+
+[[role]]
+name = "paragraph"
+variant = "Paragraph"
+name_from = "prohibited"
+states = []
+
+[[role]]
+name = "article"
+variant = "Article"
+name_from = "author"
+states = []
+
+[[role]]
+name = "blockquote"
+variant = "Blockquote"
+name_from = "author"
+states = []
+
+[[role]]
+name = "group"
+variant = "Group"
+name_from = "author"
+states = ["disabled"]
+
+[[role]]
+name = "img"
+variant = "Img"
+name_from = "author"
+states = []
+
+[[role]]
+name = "separator"
+variant = "Separator"
+name_from = "author"
+states = []
+
+[[role]]
+name = "note"
+variant = "Note"
+name_from = "author"
+states = []
+
+[[role]]
+name = "figure"
+variant = "Figure"
+name_from = "author"
+states = []
+
+[[role]]
+name = "document"
+variant = "Document"
+name_from = "author"
+states = []
+
+[[role]]
+name = "code"
+variant = "Code"
+name_from = "prohibited"
+states = []
+
+[[role]]
+name = "emphasis"
+variant = "Emphasis"
+name_from = "prohibited"
+states = []
+
+[[role]]
+name = "strong"
+variant = "Strong"
+name_from = "prohibited"
+states = []
+
+[[role]]
+name = "subscript"
+variant = "Subscript"
+name_from = "prohibited"
+states = []
+
+[[role]]
+name = "superscript"
+variant = "Superscript"
+name_from = "prohibited"
+states = []
+
+# WAI-ARIA 1.3's role for mark; 1.2 has none.
+[[role]]
+name = "mark"
+variant = "Mark"
+name_from = "prohibited"
+states = []
+
+# generic: div, span, b, i, small, pre, an unnamed section or form. Left
+# out of app.a11y(), its children shown at its level (API 9.3). WAI-ARIA
+# 1.2 prohibits naming it, so a label on it is ignored.
+[[role]]
+name = "generic"
+variant = "Generic"
+name_from = "prohibited"
+states = []
+
+# none and its synonym presentation: the element's role is removed.
+[[role]]
+name = "none"
+variant = "None"
+name_from = "prohibited"
+states = []
+
+[[role]]
+name = "presentation"
+variant = "Presentation"
+name_from = "prohibited"
+states = []
+
+# --- Names of the a11y dump, not WAI-ARIA roles (API 9.3) ----------------------
+
+[[role]]
+name = "window"
+variant = ""
+name_from = "author"
+states = ["focused"]
+
+# A text child, written text "...", except under a role whose children
+# are presentational (button, checkbox, img, option, progressbar, slider,
+# ...), where it only names its parent.
+[[role]]
+name = "text"
+variant = ""
+name_from = "content"
+states = []

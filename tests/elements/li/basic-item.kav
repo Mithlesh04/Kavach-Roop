@@ -1,0 +1,23 @@
+// Item: roop.li
+// Category: basic
+// About: An li holds a text and a nested span, as the tree dump shows.
+// Api: 1.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.ul, roop.span, roop.text, roop.test_app, roop.App.tree
+// expect output: ul
+// expect output:   li#soda
+// expect output:     "Cherry soda "
+// expect output:     span
+// expect output:       "60 EUR"
+
+use roop.{ul, li, span, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(ul(children: [li(id: "soda", children: [text("Cherry soda "), span(children: [text("60 EUR")])])]))
+    }
+    print(app.tree())
+}

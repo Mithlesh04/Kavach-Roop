@@ -1,0 +1,20 @@
+// Item: roop.App.text
+// Category: nest
+// About: A br ends a line box, so the text after it is a line of its own.
+// Api: 9.3, 1.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.br
+// expect output: 12 Lake Road
+// expect output: Rome
+
+use roop.{p, br, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(p(children: [text("12 Lake Road"), br(), text("Rome")]))
+    }
+    print(app.text())
+}

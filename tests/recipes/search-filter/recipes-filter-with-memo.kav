@@ -1,0 +1,46 @@
+// Item: roop.recipes.search-filter
+// Category: recipes
+// About: use_memo keeps the filtered list and works it out again only when the query changes, so a click elsewhere doesn't filter again.
+// Api: 4.2, 4.3, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_memo, roop.use_state, roop.Do.Type, roop.Do.Click, roop.App.a11y
+// expect output: filtering for ""
+// expect output: filtering for "on"
+// expect output: window "Fruit"
+// expect output:   searchbox "Search fruit" value="on"
+// expect output:   paragraph
+// expect output:     text "Lemon"
+// expect output:   paragraph
+// expect output:     text "Melon"
+// expect output:   button "Clicks: 1" focused
+
+use roop
+use roop.{InputKind, div, p, input, button, text, use_state, use_memo, test_app, Do}
+
+const fruits = ["Apple", "Banana", "Cherry", "Lemon", "Mango", "Melon"]
+
+fn matching(query: String) -> [String] {
+    print(`filtering for "{query}"`)
+    fruits.filter(f => f.lower().contains(query.lower()))
+}
+
+fn fruit_search() -> roop.Node {
+    const query = use_state("")
+    const clicks = use_state(0)
+    const shown = use_memo(query.get(), matching)
+    div(children: [
+        input(id: "search", kind: InputKind.Search, label: "Search fruit", value: query.get(), on_input: v => query.set(v)),
+        div(id: "results", children: shown.map(f => p(children: [text(f)]))),
+        button(id: "count", on_click: () => clicks.update(n => n + 1), children: [text(`Clicks: {clicks.get()}`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Fruit", events: [Do.Type("#search", "on"), Do.Click("#count")])
+    while app.wait() {
+        app.show(fruit_search(key: "root"))
+    }
+    print(app.a11y())
+}

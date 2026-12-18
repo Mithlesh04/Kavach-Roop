@@ -1,0 +1,27 @@
+// Item: roop.header
+// Category: basic
+// About: A header at the top of the page, outside any article or section, is the banner landmark.
+// Api: 1.1, 8.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.h1, roop.p, roop.text, roop.test_app, roop.App.a11y
+// expect output: window "Test"
+// expect output:   banner
+// expect output:     heading "Soda Stall" level=1
+// expect output:       text "Soda Stall"
+// expect output:     paragraph
+// expect output:       text "Since 1998"
+
+use roop.{header, h1, p, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(header(id: "top", children: [
+            h1(children: [text("Soda Stall")]),
+            p(children: [text("Since 1998")]),
+        ]))
+    }
+    print(app.a11y())
+}

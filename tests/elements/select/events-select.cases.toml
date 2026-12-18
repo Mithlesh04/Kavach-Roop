@@ -1,0 +1,35 @@
+schema = 1
+item = "ui.select"
+category = "events"
+about = "A select showing Medium, after {what}: on_change {result}."
+api = "5.3, 9.2"
+since = "0.1.0"
+source = "ai"
+uses = "ui.select, roop.option, roop.text, roop.test_app, roop.Do.Select"
+template = '''
+use roop.{select, option, text, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [{events}])
+    while app.wait() {
+        app.show(select(id: "size", label: "Cup size", value: "m", on_change: change => print(change.value), children: [
+            option(value: "s", children: [text("Small")]),
+            option(value: "m", children: [text("Medium")]),
+            option(children: [text("Large")]),
+        ]))
+    }
+    print("done")
+}
+'''
+# Answers B7: Do.Select(target, value) picks the option with that value, on every system.
+# Answers A2: on_change gets a roop.Change on a pick that changes the value; an option with no
+# value has its text as its value (A4). The select is controlled (5.3): its value is never
+# given back here, so after a pick it shows Medium again, and picking Medium changes nothing.
+expect_output = ["{output}"]
+columns = ["id", "what", "events", "result", "output"]
+rows = [
+  ["pick-small",    "picking Small",                    'Do.Select("#size", "s")',                          "gets \"s\"",                 "s\ndone"],
+  ["pick-current",  "picking Medium, already shown",    'Do.Select("#size", "m")',                          "isn't called",               "done"],
+  ["pick-by-text",  "picking Large, which has no value", 'Do.Select("#size", "Large")',                     "gets its text",              "Large\ndone"],
+  ["not-given-back", "picking Small, then Medium",      'Do.Select("#size", "s"), Do.Select("#size", "m")', "is called once: Medium is shown again", "s\ndone"],
+]

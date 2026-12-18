@@ -1,0 +1,42 @@
+// Item: roop.behaviour.handler-forms
+// Category: misuse
+// About: A handler that adds to an outside variable changes only its own copy, with a warning, so the count shown never moves; use a State handle.
+// Api: 5.1, 4.3, 9.3
+// Spec: 3.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.handler.on_click, roop.App.text
+// Fix:
+//     fn likes() -> roop.Node {
+//         const count = use_state(0)
+//         div(children: [
+//             p(children: [text(`Likes: {count.get()}`)]),
+//             div(children: [button(id: "like", on_click: () => count.update(n => n + 1), children: [text("Like")])]),
+//         ])
+//     }
+// expect warning
+// expect output: Likes: 0
+// expect output:
+// expect output: Like
+
+use roop
+use roop.{div, p, button, text, test_app, Do}
+
+fn likes() -> roop.Node {
+    let count = 0
+    div(children: [
+        p(children: [text(`Likes: {count}`)]),
+        div(children: [button(id: "like", on_click: () => {
+            count += 1      // warning: check
+        }, children: [text("Like")])]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#like"), Do.Click("#like")])
+    while app.wait() {
+        app.show(likes())
+    }
+    print(app.text())
+}

@@ -1,0 +1,24 @@
+schema = 1
+item = "ui.Role"
+category = "a11y"
+about = "A div with role: roop.Role.{role.variant} and label \"Panel\" is in the accessibility tree as a {role.name} named Panel."
+api = "8.1, 8.2, 1.3, 9.3"
+since = "0.1.0"
+source = "ai"
+strength = "each"
+uses = "ui.div, roop.App.a11y"
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.div(role: roop.Role.{role.variant}, label: "Panel", children: []))
+    }
+    print(app.a11y())
+}
+'''
+expect_output = ['window "Test"', '  {role.name} "Panel"']
+
+[axes]
+role = { from = "roles", where = { name = ["alert", "article", "banner", "button", "complementary", "contentinfo", "dialog", "figure", "form", "group", "img", "link", "list", "listitem", "log", "main", "navigation", "note", "region", "search", "status", "tabpanel", "timer", "toolbar", "tooltip"] } }

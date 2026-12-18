@@ -1,0 +1,244 @@
+# Sample values of Kavach types, for the props of elements and components:
+# texts (plain, empty, long, Unicode, markup-like), numbers, Bools and
+# optionals. Matrices read them with from = "values" or rows_from.
+#
+# Fields: those of Kavach's tests/usage/values.toml, plus `name` first, so
+# that several samples of one type have their own IDs (a row's ID is its
+# first column):
+#   name    the row's ID: string-empty
+#   type    the type as written in code
+#   family  int, float, decimal, bool, text, optional
+#   sample  a value of the type, as code; texts are backtick templates
+#           with no { or }, and no double quote anywhere
+#   other   a second value, different from sample, as code
+#   shown   how print shows `sample` (Kavach spec 1.11)
+#   min     the smallest value, as code and as print shows it ("" if none)
+#   max     the largest value, as code and as print shows it ("" if none)
+#
+# Under roop.test every font is Ahem (API 3.4), which draws ASCII as 1em
+# squares; the width of other scripts and of emoji is the web oracle's.
+
+schema = 1
+
+[[value]]
+name = "string-word"
+type = "String"
+family = "text"
+sample = "`Save`"
+other = "`Cancel`"
+shown = "Save"
+min = ""
+max = ""
+
+[[value]]
+name = "string-empty"
+type = "String"
+family = "text"
+sample = "``"
+other = "`Save`"
+shown = ""
+min = ""
+max = ""
+
+[[value]]
+name = "string-spaces"
+type = "String"
+family = "text"
+sample = "`  two  spaces  `"
+other = "`one`"
+shown = "  two  spaces  "
+min = ""
+max = ""
+
+# Shown as the nine characters, never as markup (API 1.2).
+[[value]]
+name = "string-markup"
+type = "String"
+family = "text"
+sample = "`<b>hi</b>`"
+other = "`&amp;`"
+shown = "<b>hi</b>"
+min = ""
+max = ""
+
+[[value]]
+name = "string-long"
+type = "String"
+family = "text"
+sample = "`Fresh cherry soda with ginger and cardamom, brewed every morning for the whole office`"
+other = "`Tea`"
+shown = "Fresh cherry soda with ginger and cardamom, brewed every morning for the whole office"
+min = ""
+max = ""
+
+[[value]]
+name = "string-devanagari"
+type = "String"
+family = "text"
+sample = "`नमस्ते`"
+other = "`soda`"
+shown = "नमस्ते"
+min = ""
+max = ""
+
+# Right to left (UAX 9, API 3.3).
+[[value]]
+name = "string-arabic"
+type = "String"
+family = "text"
+sample = "`مرحبا`"
+other = "`hello`"
+shown = "مرحبا"
+min = ""
+max = ""
+
+[[value]]
+name = "string-emoji"
+type = "String"
+family = "text"
+sample = "`Done 👍`"
+other = "`Done`"
+shown = "Done 👍"
+min = ""
+max = ""
+
+[[value]]
+name = "int"
+type = "Int"
+family = "int"
+sample = "42"
+other = "-5"
+shown = "42"
+min = "-9223372036854775808"
+max = "9223372036854775807"
+
+[[value]]
+name = "int-zero"
+type = "Int"
+family = "int"
+sample = "0"
+other = "1"
+shown = "0"
+min = "-9223372036854775808"
+max = "9223372036854775807"
+
+[[value]]
+name = "int-negative"
+type = "Int"
+family = "int"
+sample = "-5"
+other = "3"
+shown = "-5"
+min = "-9223372036854775808"
+max = "9223372036854775807"
+
+[[value]]
+name = "int-large"
+type = "Int"
+family = "int"
+sample = "1000000"
+other = "999"
+shown = "1000000"
+min = "-9223372036854775808"
+max = "9223372036854775807"
+
+[[value]]
+name = "float"
+type = "Float"
+family = "float"
+sample = "2.5"
+other = "-0.75"
+shown = "2.5"
+min = ""
+max = ""
+
+[[value]]
+name = "float-zero"
+type = "Float"
+family = "float"
+sample = "0.0"
+other = "1.0"
+shown = "0.0"
+min = ""
+max = ""
+
+[[value]]
+name = "float-negative"
+type = "Float"
+family = "float"
+sample = "-0.75"
+other = "0.25"
+shown = "-0.75"
+min = ""
+max = ""
+
+[[value]]
+name = "float-whole"
+type = "Float"
+family = "float"
+sample = "16.0"
+other = "0.5"
+shown = "16.0"
+min = ""
+max = ""
+
+[[value]]
+name = "decimal"
+type = "Decimal"
+family = "decimal"
+sample = "19.99"
+other = "0.01"
+shown = "19.99"
+min = ""
+max = ""
+
+[[value]]
+name = "bool-true"
+type = "Bool"
+family = "bool"
+sample = "true"
+other = "false"
+shown = "true"
+min = ""
+max = ""
+
+[[value]]
+name = "bool-false"
+type = "Bool"
+family = "bool"
+sample = "false"
+other = "true"
+shown = "false"
+min = ""
+max = ""
+
+# Optional props, as tab_index: Int? and width: Int? (API 1.3, 7.1).
+[[value]]
+name = "int-optional-none"
+type = "Int?"
+family = "optional"
+sample = "none"
+other = "12"
+shown = "none"
+min = ""
+max = ""
+
+[[value]]
+name = "int-optional-some"
+type = "Int?"
+family = "optional"
+sample = "120"
+other = "none"
+shown = "120"
+min = ""
+max = ""
+
+[[value]]
+name = "float-optional-none"
+type = "Float?"
+family = "optional"
+sample = "none"
+other = "0.4"
+shown = "none"
+min = ""
+max = ""

@@ -1,0 +1,32 @@
+// Item: roop.behaviour.dialogs
+// Category: basic
+// About: In a test app a dialog cancels at once: confirm gives false, so the note is kept.
+// Api: 6.4, 9.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 14.30
+// Uses: std.app.confirm, roop.use_state, roop.Do.Click
+// expect output: Buy tea
+// expect output:
+// expect output: Delete
+
+use std.app
+use roop.{div, button, p, text, use_state, test_app, Do}
+use roop
+
+fn note() -> roop.Node {
+    const deleted = use_state(false)
+    div(children: [
+        p(children: [text(if deleted.get() { "Deleted" } else { "Buy tea" })]),
+        button(id: "delete", on_click: () => deleted.set(app.confirm("Delete", "Delete this note?")), children: [text("Delete")]),
+    ])
+}
+
+fn main() {
+    const notes_app = test_app(events: [Do.Click("#delete")])
+    while notes_app.wait() {
+        notes_app.show(note(key: "root"))
+    }
+    print(notes_app.text())
+}

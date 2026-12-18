@@ -1,0 +1,30 @@
+// Item: css.border-radius
+// Category: misuse
+// About: A negative radius is refused when compiling.
+// Api: 2.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use roop.{div, css, test_app}
+//
+//     const chip = css"border-radius: 4px; padding: 2px 8px"
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(div(style: chip))
+//         }
+//     }
+// expect compile error
+
+use roop.{div, css, test_app}
+
+const chip = css"border-radius: -4px; padding: 2px 8px"    // error: literal/css-bad-value
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: chip))
+    }
+}

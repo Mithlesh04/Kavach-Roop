@@ -1,0 +1,305 @@
+# Handlers elements take (API 5.1, 5.3, 6.2, 6.3, 7.2) and the scripted
+# events of the test app (API 9.2).
+#
+# One [[handler]] per handler and the elements it is on:
+#   name  the named argument: on_click
+#   type  its function type
+#   on    "all" (every element with a box: kinds container, text, inline,
+#         control, void and media), or a list of element names; an input
+#         kind is written input:<Kind>, as input:Checkbox
+#   when  when it is called
+# Each handler has one type on every element: on_input is fn(String) and
+# on_change fn(roop.Change) for every kind of input (API 5.3), so one Kavach
+# `input` function takes them all.
+#
+# One [[do]] per variant of roop.Do:
+#   name    the variant: Click
+#   fields  its fields as name: Type, with defaults; "" when it has none
+#   sample  one event as Kavach code: roop.Do.Click(`#plus`), with text in
+#           backtick templates and no double quote
+# A target is a selector (API 2.3) naming the first element that matches;
+# none matching is a panic: no element matches "#plu". A pointer event
+# lands on the centre of the target's border box; a centre outside the
+# window is a panic.
+
+schema = 1
+
+# --- Handlers every element takes (API 5.1) ------------------------------------
+
+[[handler]]
+name = "on_click"
+type = "fn()"
+on = "all"
+when = "The primary button is pressed and released on it, or Enter or Space on a focused button or checkbox, or Enter (not Space) on a focused link. Never on a disabled control or its parents."
+
+[[handler]]
+name = "on_double_click"
+type = "fn()"
+on = "all"
+when = "A second click within the system's double-click time and distance; on_click runs twice first, as in the DOM"
+
+[[handler]]
+name = "on_context_menu"
+type = "fn(roop.Point)"
+on = "all"
+when = "The secondary button is released over it, or the menu key is pressed; the point is in its own pixels"
+
+[[handler]]
+name = "on_pointer"
+type = "fn(roop.Pointer)"
+on = "all"
+when = "Every pointer event: down, up, move, enter, leave"
+
+[[handler]]
+name = "on_wheel"
+type = "fn(roop.Wheel)"
+on = "all"
+when = "The wheel or touchpad scrolls over it"
+
+[[handler]]
+name = "on_key"
+type = "fn(roop.KeyPress) -> roop.Handled"
+on = "all"
+when = "A key is pressed while it or something inside it has focus; roop.Handled.Yes stops the event and the key's default action"
+
+[[handler]]
+name = "on_focus"
+type = "fn(Bool)"
+on = "all"
+when = "It gains (true) or loses (false) focus. It does not bubble, as the DOM's focus event."
+
+[[handler]]
+name = "on_drop"
+type = "fn([roop.Dropped])"
+on = "all"
+when = "Files or text are dropped on it (API 6.5)"
+
+# --- Form controls (API 5.3) ---------------------------------------------------
+
+[[handler]]
+name = "on_input"
+type = "fn(String)"
+on = ["input", "textarea"]
+when = "Every change to the value, with the new value as a String (a range's too: `50`); once per grapheme typed; not while an input method composes, then once with the whole text when it commits (API 5.6)"
+
+# type Change { value: String, checked: Bool }: React's e.target.value and
+# e.target.checked.
+[[handler]]
+name = "on_change"
+type = "fn(roop.Change)"
+on = ["input", "textarea", "select"]
+when = "Checkbox and radio: when checked changes, with the new checked. Text kinds and textarea: when focus leaves, or Enter is pressed, after a change. Range: when the thumb is let go, or a key changes the value, as HTML's change event. Select: when an option is picked, with its value."
+
+[[handler]]
+name = "on_submit"
+type = "fn()"
+on = ["form"]
+when = "Enter in a single-line text field inside it, or a click on a Submit button inside it. Nothing reloads."
+
+[[handler]]
+name = "on_toggle"
+type = "fn(Bool)"
+on = ["details"]
+when = "A click, Enter or Space on its summary, with !open; it opens only when the program gives open: true back"
+
+[[handler]]
+name = "on_close"
+type = "fn()"
+on = ["dialog"]
+when = "Escape is pressed while it is open and modal"
+
+# --- Desktop and media (API 6.2, 6.3, 7.2) ----------------------------------------
+
+[[handler]]
+name = "on_close"
+type = "fn()"
+on = ["window"]
+when = "Its close button is pressed; the window stays open until a render leaves it out. Required."
+
+[[handler]]
+name = "on_click"
+type = "fn()"
+on = ["menu_item", "tray"]
+when = "The menu item is picked, or the tray icon clicked. Required. A disabled menu item calls nothing."
+
+[[handler]]
+name = "on_time"
+type = "(fn(Float))?"
+on = ["video"]
+when = "About four times a second while it plays, with the seconds played"
+
+[[handler]]
+name = "on_end"
+type = "(fn())?"
+on = ["video"]
+when = "The video reaches its end"
+
+# --- Scripted events (API 9.2) -------------------------------------------------
+
+[[do]]
+name = "Click"
+fields = "target: String"
+sample = "ui.Do.Click(`#save`)"
+
+[[do]]
+name = "DoubleClick"
+fields = "target: String"
+sample = "ui.Do.DoubleClick(`#note`)"
+
+[[do]]
+name = "RightClick"
+fields = "target: String"
+sample = "ui.Do.RightClick(`#order-row`)"
+
+[[do]]
+name = "PointerDown"
+fields = "target: String"
+sample = "ui.Do.PointerDown(`#save`)"
+
+[[do]]
+name = "PointerUp"
+fields = "target: String"
+sample = "ui.Do.PointerUp(`#save`)"
+
+[[do]]
+name = "Hover"
+fields = "target: String"
+sample = "ui.Do.Hover(`.btn`)"
+
+[[do]]
+name = "Unhover"
+fields = ""
+sample = "ui.Do.Unhover"
+
+[[do]]
+name = "Type"
+fields = "target: String, text: String"
+sample = "ui.Do.Type(`#name`, `Anna`)"
+
+[[do]]
+name = "Key"
+fields = "key: String, ctrl: Bool = false, shift: Bool = false, alt: Bool = false, meta: Bool = false"
+sample = "ui.Do.Key(`Enter`)"
+
+[[do]]
+name = "Shortcut"
+fields = "keys: String"
+sample = "ui.Do.Shortcut(`Ctrl+S`)"
+
+[[do]]
+name = "Tab"
+fields = ""
+sample = "ui.Do.Tab"
+
+[[do]]
+name = "ShiftTab"
+fields = ""
+sample = "ui.Do.ShiftTab"
+
+[[do]]
+name = "Focus"
+fields = "target: String"
+sample = "ui.Do.Focus(`#email`)"
+
+[[do]]
+name = "Blur"
+fields = ""
+sample = "ui.Do.Blur"
+
+[[do]]
+name = "Compose"
+fields = "target: String, text: String"
+sample = "ui.Do.Compose(`#name`, `nihon`)"
+
+[[do]]
+name = "Commit"
+fields = ""
+sample = "ui.Do.Commit"
+
+[[do]]
+name = "CancelCompose"
+fields = ""
+sample = "ui.Do.CancelCompose"
+
+# dx and dy are CSS pixels. Scroll(`body`, 0, 100) scrolls the window.
+[[do]]
+name = "Scroll"
+fields = "target: String, dx: Float, dy: Float"
+sample = "ui.Do.Scroll(`#log`, 0, 120)"
+
+[[do]]
+name = "Resize"
+fields = "width: Int, height: Int"
+sample = "ui.Do.Resize(600, 400)"
+
+[[do]]
+name = "Scale"
+fields = "factor: Float"
+sample = "ui.Do.Scale(1.5)"
+
+[[do]]
+name = "Wait"
+fields = "ms: Int"
+sample = "ui.Do.Wait(100)"
+
+[[do]]
+name = "Prefs"
+fields = "prefs: roop.Prefs"
+sample = "ui.Do.Prefs(roop.Prefs(dark: true))"
+
+[[do]]
+name = "Paste"
+fields = "target: String, text: String"
+sample = "ui.Do.Paste(`#note`, `less sugar`)"
+
+# Picks the option whose value is `value`, on every system.
+[[do]]
+name = "Select"
+fields = "target: String, value: String"
+sample = "ui.Do.Select(`#size`, `m`)"
+
+# A screen-reader action (API 8.4). roop.ReaderAction = Click | Focus |
+# SetValue(value: String) | ScrollIntoView | Increment | Decrement.
+[[do]]
+name = "Reader"
+fields = "target: String, action: roop.ReaderAction"
+sample = "ui.Do.Reader(`#volume`, roop.ReaderAction.Increment)"
+
+[[do]]
+name = "DragOver"
+fields = "target: String, items: [roop.Dropped]"
+sample = "ui.Do.DragOver(`#inbox`, [roop.Dropped.Text(value: `ORD-42`)])"
+
+[[do]]
+name = "Drop"
+fields = "target: String, items: [roop.Dropped]"
+sample = "ui.Do.Drop(`#inbox`, [roop.Dropped.File(path: `orders.csv`)])"
+
+[[do]]
+name = "DragOut"
+fields = "target: String"
+sample = "ui.Do.DragOut(`#ticket`)"
+
+# A path names a menu-bar item (File/Open), an item of the open context
+# menu (Copy) or the tray's menu (tray/Quit); naming none is a panic:
+# no menu item "File/Opn".
+[[do]]
+name = "Menu"
+fields = "path: String"
+sample = "ui.Do.Menu(`File/Open`)"
+
+[[do]]
+name = "Tray"
+fields = ""
+sample = "ui.Do.Tray"
+
+# Only with test_app(finish_tasks: false).
+[[do]]
+name = "FinishTasks"
+fields = ""
+sample = "ui.Do.FinishTasks"
+
+[[do]]
+name = "CloseWindow"
+fields = "title: String"
+sample = "ui.Do.CloseWindow(`Settings`)"

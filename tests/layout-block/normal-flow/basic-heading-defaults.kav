@@ -1,0 +1,29 @@
+// Item: roop.behaviour.normal-flow
+// Category: basic
+// About: An h1 keeps the HTML standard's 2em font and 0.67em margins, and its bottom margin collapses with the p's 1em top margin.
+// Api: 2.4, 3.1, 3.4, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.h1, roop.p, roop.text, roop.div, roop.behaviour.margin-collapsing, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   div#menu 0,0 400x126.88
+// expect output:     h1 10,31.44 380x32
+// expect output:       "Menu" 10,31.44 128x32
+// expect output:     p 10,84.88 380x16
+// expect output:       "Tea" 10,84.88 48x16
+
+use roop.{div, h1, p, text, css, test_app}
+
+// h1: font-size 32px, margins 21.44px; p: margins 16px.
+// The padding keeps the margins inside the div.
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "menu", style: css"padding: 10px", children: [
+            h1(children: [text("Menu")]),
+            p(children: [text("Tea")]),
+        ]))
+    }
+    print(app.layout())
+}

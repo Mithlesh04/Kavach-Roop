@@ -1,0 +1,26 @@
+// Item: roop.details
+// Category: basic
+// About: A details holds a summary and the answer it shows when open, as the tree dump shows.
+// Api: 1.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.summary, roop.p, roop.text, roop.test_app, roop.App.tree
+// expect output: details#delivery
+// expect output:   summary
+// expect output:     "Do you deliver?"
+// expect output:   p
+// expect output:     "Yes, within 3 km."
+
+use roop.{details, summary, p, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(details(id: "delivery", children: [
+            summary(children: [text("Do you deliver?")]),
+            p(children: [text("Yes, within 3 km.")]),
+        ]))
+    }
+    print(app.tree())
+}

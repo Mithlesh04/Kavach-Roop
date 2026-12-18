@@ -1,0 +1,22 @@
+// Item: roop.main
+// Category: basic
+// About: The main element is called through the package, roop.main, since the program's own entry is fn main.
+// Api: 1.1, 8.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.p, roop.text, roop.test_app, roop.App.a11y
+// expect output: window "Test"
+// expect output:   main
+// expect output:     paragraph
+// expect output:       text "Open 7 to 11"
+
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.main(id: "content", children: [roop.p(children: [roop.text("Open 7 to 11")])]))
+    }
+    print(app.a11y())
+}

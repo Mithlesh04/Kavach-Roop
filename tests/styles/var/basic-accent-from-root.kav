@@ -1,0 +1,21 @@
+// Item: css.var
+// Category: basic
+// About: A colour set once as --accent on :root reaches a css tag through var(--accent).
+// Api: 2.1, 2.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: css.selector.root, css.color
+// expect output: rgb(37, 99, 235)
+
+use roop.{a, text, css, sheet, test_app}
+
+const theme = sheet":root { --accent: #2563eb }"
+
+fn main() {
+    const app = test_app(styles: [theme])
+    while app.wait() {
+        app.show(a(id: "help", href: "/help", style: css"color: var(--accent)", children: [text("Help")]))
+    }
+    print(app.style("#help", "color"))
+}

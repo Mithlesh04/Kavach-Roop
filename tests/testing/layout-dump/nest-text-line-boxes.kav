@@ -1,0 +1,23 @@
+// Item: roop.App.layout
+// Category: nest
+// About: Text that wraps gives one dump line per line box, each with its own box; the spaces where it broke are not part of any line.
+// Api: 9.3, 3.3, 3.4
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.css, css.width
+// expect output: body 0,0 400x300
+// expect output:   div 0,0 80x48
+// expect output:     "red" 0,0 48x16
+// expect output:     "green" 0,16 80x16
+// expect output:     "blue" 0,32 64x16
+
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: css"width: 80px", children: [text("red green blue")]))
+    }
+    print(app.layout())
+}

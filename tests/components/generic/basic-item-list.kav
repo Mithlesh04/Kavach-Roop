@@ -1,0 +1,35 @@
+// Item: roop.behaviour.generic-components
+// Category: basic
+// About: A generic component takes items of any type and a function that turns one into text, so one list shows weights and products alike.
+// Api: 1.5, 9.3
+// Spec: 2.9, 3.4
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.text, roop.test_app, roop.App.text, list.map
+// expect output: 3 kg
+// expect output: 5 kg
+// expect output: Tea: 40 EUR
+
+use roop.{div, text, test_app, Node}
+
+type Product {
+    name: String
+    price: Int
+}
+
+fn item_list<T>(items: [T], shown: fn(T) -> String) -> Node {
+    div(children: items.map(item => div(children: [text(shown(item))])))
+}
+
+fn main() {
+    const products = [Product(name: "Tea", price: 40)]
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [
+            item_list([3, 5], n => `{n} kg`),
+            item_list(products, pr => `{pr.name}: {pr.price} EUR`),
+        ]))
+    }
+    print(app.text())
+}

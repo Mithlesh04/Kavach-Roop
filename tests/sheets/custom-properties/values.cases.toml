@@ -1,0 +1,40 @@
+schema = 1
+item = "css.custom-properties"
+category = "values"
+about = "{what}: the {target} title's {prop} is {shown}."
+api = "2.3, 2.4, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.sheet, roop.test_app, roop.App.style"
+template = '''
+use roop.{div, p, text, sheet, test_app}
+
+const page_styles = sheet"{rules}"
+
+fn main() {
+    const app = test_app(styles: [page_styles])
+    while app.wait() {
+        app.show(div(children: [
+            div(class: "card", children: [p(id: "inside", class: "title", children: [text("Tea")])]),
+            p(id: "outside", class: "title", children: [text("Coffee")]),
+        ]))
+    }
+    print(app.style("#{target}", "{prop}"))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "rules", "target", "prop", "shown"]
+rows = [
+  ["from-root",          "A variable on :root",                                ":root { --accent: rgb(37, 99, 235) } .title { color: var(--accent) }",                                          "outside", "color",       "rgb(37, 99, 235)"],
+  ["fallback-used",      "No rule sets --brand, so its fallback is used",      ".title { color: var(--brand, rgb(22, 163, 74)) }",                                                              "outside", "color",       "rgb(22, 163, 74)"],
+  ["fallback-skipped",   "--brand is set, so its fallback is skipped",         ":root { --brand: rgb(37, 99, 235) } .title { color: var(--brand, rgb(22, 163, 74)) }",                          "outside", "color",       "rgb(37, 99, 235)"],
+  ["inherited",          "--accent set on .card is inherited inside it",       ".card { --accent: rgb(220, 38, 38) } .title { color: var(--accent, rgb(100, 116, 139)) }",                      "inside",  "color",       "rgb(220, 38, 38)"],
+  ["not-outside",        "--accent set on .card doesn't reach outside it",     ".card { --accent: rgb(220, 38, 38) } .title { color: var(--accent, rgb(100, 116, 139)) }",                      "outside", "color",       "rgb(100, 116, 139)"],
+  ["nearest-inside",     "The nearest declaration wins inside the card",       ":root { --accent: rgb(37, 99, 235) } .card { --accent: rgb(220, 38, 38) } .title { color: var(--accent) }",     "inside",  "color",       "rgb(220, 38, 38)"],
+  ["nearest-outside",    "Outside the card the root's value stays",            ":root { --accent: rgb(37, 99, 235) } .card { --accent: rgb(220, 38, 38) } .title { color: var(--accent) }",     "outside", "color",       "rgb(37, 99, 235)"],
+  ["unset-no-fallback",  "--accent isn't set outside the card and there is no fallback, so color is unset and inherited", ".card { --accent: rgb(220, 38, 38) } .title { color: var(--accent) }",           "outside", "color",       "rgb(0, 0, 0)"],
+  ["fallback-is-var",    "A fallback may be another var()",                    ":root { --accent: rgb(37, 99, 235) } .title { color: var(--brand, var(--accent)) }",                           "outside", "color",       "rgb(37, 99, 235)"],
+  ["length",             "A length in a variable",                             ":root { --space: 12px } .title { padding-top: var(--space) }",                                                  "outside", "padding-top", "12px"],
+  ["in-calc",            "A variable inside calc()",                           ":root { --space: 6px } .title { padding-top: calc(var(--space) * 2) }",                                         "outside", "padding-top", "12px"],
+  ["later-declaration",  "The later of two declarations of --space wins",      ":root { --space: 4px } :root { --space: 10px } .title { padding-top: var(--space) }",                           "outside", "padding-top", "10px"],
+]

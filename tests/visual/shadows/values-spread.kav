@@ -1,0 +1,23 @@
+// Item: css.box-shadow
+// Category: values
+// About: A 4px spread with no offset and no blur draws a ring around the box, as a focus ring does.
+// Api: 2.1, 3.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Tier: visual
+// Uses: roop.css, roop.test_app, roop.App.pixels
+// expect image: refs/shadows-spread.png ±2
+
+use roop.{div, css, test_app}
+
+const frame = css"width: 200px; height: 120px; padding: 20px; box-sizing: border-box; background-color: #ffffff"
+
+fn main() {
+    const app = test_app(width: 200, height: 120)
+    while app.wait() {
+        app.show(div(style: frame, children: [
+            div(style: css"width: 100px; height: 50px; background-color: #2563eb; box-shadow: 0 0 0 4px #93c5fd"),
+        ]))
+    }
+}

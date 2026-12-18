@@ -1,0 +1,33 @@
+// Item: css.object-fit
+// Category: values
+// About: object-fit: cover scales a 40 x 20 picture to 160 x 80 and clips it to the 100 x 80 image box, so no background shows.
+// Api: 7.1, 2.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Tier: visual
+// Uses: roop.img, roop.Image.pixels, std.image.new, roop.css, roop.test_app, roop.App.pixels
+// expect image: refs/images-cover.png ±2
+
+use roop.{div, img, css, test_app, Image}
+use std.image
+
+const frame = css"width: 200px; height: 120px; padding: 20px; box-sizing: border-box; background-color: #ffffff"
+
+fn swatch() -> image.Image {
+    let pixels: [UInt8] = []
+    for _ in 0..40 * 20 {
+        pixels += [37, 99, 235, 255]
+    }
+    image.new(40, 20, pixels)
+}
+
+fn main() {
+    const app = test_app(width: 200, height: 120)
+    while app.wait() {
+        app.show(div(style: frame, children: [
+            img(src: Image.pixels(swatch()), alt: "Blue swatch",
+                style: css"display: block; width: 100px; height: 80px; background-color: #fde68a; object-fit: cover"),
+        ]))
+    }
+}

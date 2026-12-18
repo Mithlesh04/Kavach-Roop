@@ -1,0 +1,28 @@
+schema = 1
+item = "ui.behaviour.margin-collapsing"
+category = "edges"
+about = "{what}: a top margin on the first box with nothing above it stays inside the window, as the window is a block formatting context and no margin collapses through it."
+api = "3.1, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+uses = "ui.div, roop.p, roop.text, roop.css, roop.App.layout"
+expect_from = "web"
+html = '''{markup}'''
+template = '''
+use roop.{names}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show({node})
+    }
+    print(app.layout())
+}
+'''
+columns = ["id", "what", "names", "node", "markup"]
+rows = [
+  ["paragraph-first",  "A p as the first child of the root div", "{div, p, text, test_app}",      'div(id: "page", children: [p(children: [text("Tea")])])',               '<div id="page"><p>Tea</p></div>'],
+  ["root-margin",      "A margin on the root div itself",        "{div, css, test_app}",          'div(id: "page", style: css"margin-top: 20px; height: 40px")',          '<div id="page" style="margin-top: 20px; height: 40px"></div>'],
+  ["padding-stops-it", "The same p under a root with padding",    "{div, p, text, css, test_app}",'div(id: "page", style: css"padding-top: 1px", children: [p(children: [text("Tea")])])', '<div id="page" style="padding-top: 1px"><p>Tea</p></div>'],
+]

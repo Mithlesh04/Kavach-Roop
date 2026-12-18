@@ -1,0 +1,32 @@
+// Item: roop.select
+// Category: basic
+// About: A select holds its options as children, and its value names the chosen one, as the tree dump shows.
+// Api: 1.1, 5.3, 8.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.label, roop.option, roop.text, roop.test_app, roop.App.tree
+// expect output: div
+// expect output:   label for_id="size"
+// expect output:     "Cup size"
+// expect output:   select#size value="m"
+// expect output:     option value="s"
+// expect output:       "Small"
+// expect output:     option value="m"
+// expect output:       "Medium"
+
+use roop.{div, label, select, option, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [
+            label(for_id: "size", children: [text("Cup size")]),
+            select(id: "size", value: "m", children: [
+                option(value: "s", children: [text("Small")]),
+                option(value: "m", children: [text("Medium")]),
+            ]),
+        ]))
+    }
+    print(app.tree())
+}

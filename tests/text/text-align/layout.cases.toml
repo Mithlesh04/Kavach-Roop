@@ -1,0 +1,33 @@
+schema = 1
+item = "ui.behaviour.text-align"
+category = "layout"
+about = "\"tea\" in a 400px line with text-align {align} starts at x {x}."
+api = "3.3, 3.4, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.text, roop.css, css.text-align, roop.App.layout"
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "note", style: css"text-align: {align}", children: [text("tea")]))
+    }
+    print(app.layout())
+}
+'''
+expect_output = [
+  "body 0,0 400x300",
+  "  div#note 0,0 400x16",
+  "    \"tea\" {x},0 48x16",
+]
+columns = ["id", "align", "x"]
+rows = [
+  ["left",          "left",    "0"],
+  ["right",         "right",   "352"],
+  ["center",        "center",  "176"],
+  ["start",         "start",   "0"],
+  ["end",           "end",     "352"],
+  ["justify-one",   "justify", "0"],
+]

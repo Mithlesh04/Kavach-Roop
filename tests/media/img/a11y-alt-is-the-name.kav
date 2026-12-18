@@ -1,0 +1,28 @@
+// Item: roop.img
+// Category: a11y
+// About: An image's alt text is its accessible name; its role is img, and the div around it is generic and left out.
+// Api: 7.1, 8.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 14.29
+// Uses: roop.Image.pixels, roop.App.a11y
+// expect output: window "Test"
+// expect output:   img "Red teapot"
+
+use std.image
+use roop.{div, img, test_app}
+use roop
+
+fn product() -> roop.Node {
+    const picture = image.new(2, 1, [255, 0, 0, 255, 0, 0, 255, 255])
+    div(children: [img(src: roop.Image.pixels(picture), alt: "Red teapot")])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(product())
+    }
+    print(app.a11y())
+}

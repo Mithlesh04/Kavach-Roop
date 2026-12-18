@@ -1,0 +1,82 @@
+// Item: roop.recipes.shopping-cart
+// Category: recipes
+// About: A shop with Decimal prices: adding Tea and Cake makes two cart lines and an exact total of 6.75.
+// Api: 1.5, 4.3, 9.2, 9.3
+// Spec: 1.11, 2.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.sheet, roop.Do.Click, roop.App.text, Decimal, record, with, list.any
+// expect output: Tea 2.50
+// expect output: Add
+// expect output: Cake 4.25
+// expect output: Add
+// expect output: Tea x1
+// expect output: Remove
+// expect output: Cake x1
+// expect output: Remove
+// expect output:
+// expect output: Total: 6.75
+
+use roop
+use roop.{div, p, span, button, text, sheet, use_state, test_app, Do}
+
+type Product {
+    id: Int
+    name: String
+    price: Decimal
+}
+
+type Line {
+    product: Product
+    qty: Int
+}
+
+const products = [Product(id: 1, name: "Tea", price: 2.50), Product(id: 2, name: "Cake", price: 4.25)]
+
+const shop_styles = sheet".row { display: flex; gap: 8px }"
+
+fn add_line(lines: [Line], product: Product) -> [Line] {
+    if lines.any(l => l.product.id == product.id) {
+        lines.map(l => if l.product.id == product.id { l with { qty: l.qty + 1 } } else { l })
+    } else {
+        lines + [Line(product: product, qty: 1)]
+    }
+}
+
+fn cart_total(lines: [Line]) -> Decimal {
+    let total: Decimal = 0.00
+    for line in lines {
+        total += line.product.price * Decimal(line.qty)
+    }
+    total
+}
+
+fn shop() -> roop.Node {
+    const lines = use_state<[Line]>([])
+    let parts = products.map(item => div(class: "row", children: [
+        span(children: [text(`{item.name} {item.price}`)]),
+        button(id: `add-{item.id}`, label: `Add {item.name}`, on_click: () => lines.update(ls => add_line(ls, item)), children: [text("Add")]),
+    ]))
+    if lines.get().is_empty() {
+        parts.push(p(id: "total", children: [text("Your cart is empty")]))
+    } else {
+        for line in lines.get() {
+            const id = line.product.id
+            parts.push(div(class: "row", children: [
+                span(children: [text(`{line.product.name} x{line.qty}`)]),
+                button(id: `remove-{id}`, label: `Remove {line.product.name}`, on_click: () => lines.update(ls => ls.filter(l => l.product.id != id)), children: [text("Remove")]),
+            ]))
+        }
+        parts.push(p(id: "total", children: [text(`Total: {cart_total(lines.get())}`)]))
+    }
+    div(children: parts)
+}
+
+fn main() {
+    const app = test_app(title: "Shop", styles: [shop_styles], events: [Do.Click("#add-1"), Do.Click("#add-2")])
+    while app.wait() {
+        app.show(shop(key: "root"))
+    }
+    print(app.text())
+}

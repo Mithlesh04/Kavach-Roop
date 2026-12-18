@@ -1,0 +1,46 @@
+schema = 1
+item = "ui.behaviour.bubbling"
+category = "edges"
+about = "{depth} nested divs, each with an on_click: a click on #{target} lands on the centre of its box, which is inside the deepest div, so every handler runs from the deepest up."
+api = "5.1, 5.2, 4.3, 9.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.handler.on_click, roop.use_state, roop.State.update, roop.Do.Click, roop.App.text"
+template = '''
+use roop
+use roop.{div, p, text, test_app, use_state, Do}
+
+fn nest(level: Int, depth: Int, log: roop.State<[String]>) -> roop.Node {
+    const inside = if level == depth { text("Save") } else { nest(level + 1, depth, log) }
+    div(id: `d{{level}}`, on_click: () => log.update(l => l + [`d{{level}}`]), children: [inside])
+}
+
+fn panel() -> roop.Node {
+    const empty: [String] = []
+    const log = use_state(empty)
+    div(children: [
+        nest(1, {depth}, log),
+        p(id: "log", children: [text(`log:{{log.get().join(",")}}`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#{target}")])
+    while app.wait() {
+        app.show(panel(key: "root"))
+    }
+    print(app.text())
+}
+'''
+expect_output = ["Save", "", "log:{log}"]
+columns = ["name", "depth", "target", "log"]
+rows = [
+  ["depth-1",                "1", "d1", "d1"],
+  ["depth-2",                "2", "d2", "d2,d1"],
+  ["depth-3",                "3", "d3", "d3,d2,d1"],
+  ["depth-4",                "4", "d4", "d4,d3,d2,d1"],
+  ["depth-6",                "6", "d6", "d6,d5,d4,d3,d2,d1"],
+  ["depth-3-click-outer",    "3", "d1", "d3,d2,d1"],
+  ["depth-3-click-middle",   "3", "d2", "d3,d2,d1"],
+  ["depth-6-click-outer",    "6", "d1", "d6,d5,d4,d3,d2,d1"],
+]

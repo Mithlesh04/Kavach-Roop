@@ -1,0 +1,50 @@
+schema = 1
+item = "ui.use_task"
+category = "forms"
+about = "use_task written {what} loads the same total."
+api = "4.2, 4.5"
+spec = "3.2, 3.3, 3.4"
+since = "0.1.0"
+source = "ai"
+uses = "ui.Load, roop.App.text"
+template = '''
+use roop
+use roop.{names}
+
+type PriceError = Missing(id: Int)
+
+fn order_total(order_id: Int) -> Int ! PriceError {
+    if order_id == 0 {
+        fail PriceError.Missing(id: order_id)
+    }
+    order_id * 10
+}
+
+fn order_summary(order_id: Int) -> roop.Node {
+    const load = {call}
+    const shown = match load {
+        {load}.Loading => "Loading",
+        {load}.Done(value) => `Total {{value}}`,
+        {load}.Failed(error) => `Failed: {{error}}`,
+        {load}.Panicked(message) => `Panicked: {{message}}`,
+    }
+    p(children: [text(shown)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(order_summary(3, key: "root"))
+    }
+    print(app.text())
+}
+'''
+expect_output = ["Total 30"]
+columns = ["id", "what", "names", "call", "load"]
+rows = [
+  ["named-function",  "with a named function",            "{p, text, test_app, use_task, Load}", "use_task(order_id, order_total)",                         "Load"],
+  ["lambda",          "with a lambda that passes the error on", "{p, text, test_app, use_task, Load}", "use_task(order_id, id => try order_total(id))",   "Load"],
+  ["named",           "with inputs: and work: by name",   "{p, text, test_app, use_task, Load}", "use_task(inputs: order_id, work: order_total)",           "Load"],
+  ["type-arguments",  "with its type arguments",          "{p, text, test_app, use_task, Load}", "use_task<Int, Int, PriceError>(order_id, order_total)",   "Load"],
+  ["through-module",  "through the module, roop.use_task and roop.Load", "{p, text, test_app}",      "ui.use_task(order_id, order_total)",                      "ui.Load"],
+]

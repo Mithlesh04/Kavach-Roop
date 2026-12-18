@@ -1,0 +1,30 @@
+schema = 1
+item = "ui.behaviour.text-transform"
+category = "layout"
+about = "\"{words}\" with text-transform {transform} is shown as \"{shown}\"."
+api = "3.3, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.text, roop.css, css.text-transform, roop.App.text"
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "label", style: css"text-transform: {transform}", children: [text("{words}")]))
+    }
+    print(app.text())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "transform", "words", "shown"]
+rows = [
+  ["uppercase",       "uppercase",  "Fresh tea",       "FRESH TEA"],
+  ["lowercase",       "lowercase",  "Fresh TEA",       "fresh tea"],
+  ["capitalize",      "capitalize", "fresh green tea", "Fresh Green Tea"],
+  ["none",            "none",       "Fresh tea",       "Fresh tea"],
+  ["sharp-s",         "uppercase",  "straße",          "STRASSE"],
+  ["accents",         "uppercase",  "café crème",      "CAFÉ CRÈME"],
+  ["digits-untouched","uppercase",  "tea for 2",       "TEA FOR 2"],
+]

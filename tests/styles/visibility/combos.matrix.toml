@@ -1,0 +1,34 @@
+schema = 1
+item = "css.visibility"
+category = "combos"
+about = "A button with visibility: {own} and display: {shown}, in a parent with visibility: {parent}: the layout and the accessibility tree."
+api = "2.1, 2.4, 3.1, 8.1, 8.3, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "css.display, roop.button"
+tier = "web"
+strength = "pairwise"
+expect_from = "web"
+html = '''
+<div style="visibility: {parent}"><p>ab</p><button style="visibility: {own}; display: {shown}">Save</button></div>
+'''
+template = '''
+use roop.{div, p, button, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: css"visibility: {parent}", children: [
+            p(children: [text("ab")]),
+            button(style: css"visibility: {own}; display: {shown}", children: [text("Save")]),
+        ]))
+    }
+    print(app.layout())
+    print(app.a11y())
+}
+'''
+
+[axes]
+own = ["visible", "hidden", "collapse", "inherit"]
+parent = ["visible", "hidden"]
+shown = ["inline-block", "block", "none", "flex"]

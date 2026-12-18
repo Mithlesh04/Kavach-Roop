@@ -1,0 +1,23 @@
+// Item: roop.p
+// Category: recipes
+// About: A paragraph made of texts and an emphasised count, worked out from data; it reads as one line.
+// Api: 1.1, 1.2, 1.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.strong, roop.text, roop.test_app, roop.App.text
+// expect output: Only 3 left in stock.
+
+use roop.{p, strong, text, test_app, Node}
+
+fn stock_note(left: Int) -> Node {
+    p(id: "stock", children: [text("Only "), strong(children: [text(`{left}`)]), text(" left in stock.")])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(stock_note(3))
+    }
+    print(app.text())
+}

@@ -1,0 +1,26 @@
+// Item: roop.App.layout
+// Category: attrs
+// About: An element with display contents has no box of its own: it is left out, and its children are dumped at its level.
+// Api: 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.css, css.display
+// expect output: body 0,0 400x300
+// expect output:   div#tea 0,0 400x16
+// expect output:     "Tea" 0,0 48x16
+// expect output:   div#toast 0,16 400x16
+// expect output:     "Toast" 0,16 80x16
+
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "menu", style: css"display: contents", children: [
+            div(id: "tea", children: [text("Tea")]),
+            div(id: "toast", children: [text("Toast")]),
+        ]))
+    }
+    print(app.layout())
+}

@@ -1,0 +1,30 @@
+// Item: roop.img
+// Category: basic
+// About: A PNG embedded while compiling is decoded by roop.Image.bytes and shown at its own size, 120 x 40.
+// Api: 7.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 10.16, 14.29
+// Tier: platform
+// Uses: roop.Image.bytes, embed, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   img 0,0 120x40
+
+use roop.{img, sheet, test_app}
+use roop
+
+const logo = embed("assets/logo-120x40.png")
+const block_images = sheet"img { display: block }"
+
+fn header() -> roop.Node {
+    img(src: roop.Image.bytes(logo), alt: "Shop logo")
+}
+
+fn main() {
+    const app = test_app(styles: [block_images])
+    while app.wait() {
+        app.show(header())
+    }
+    print(app.layout())
+}

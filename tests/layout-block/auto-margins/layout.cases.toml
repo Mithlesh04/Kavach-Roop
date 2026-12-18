@@ -1,0 +1,36 @@
+schema = 1
+item = "ui.behaviour.block-auto-margins"
+category = "layout"
+about = "A block of width {width} with margin-left {left} and margin-right {right} is placed at x {x}: {why}."
+api = "3.1, 3.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.css, roop.App.layout"
+template = '''
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "header", children: [
+            div(id: "logo", style: css"width: {width}; margin-left: {left}; margin-right: {right}; height: 20px"),
+        ]))
+    }
+    print(app.layout())
+}
+'''
+expect_output = [
+  "body 0,0 400x300",
+  "  div#header 0,0 400x20",
+  "    div#logo {x},0 {w}x20",
+]
+columns = ["id", "width", "left", "right", "x", "w", "why"]
+rows = [
+  ["centred",          "100px", "auto", "auto",  "150", "100", "two auto margins share the space"],
+  ["pushed-right",     "100px", "auto", "0",     "300", "100", "one auto margin takes all the space"],
+  ["left",             "100px", "0",    "auto",  "0",   "100", "an auto right margin keeps it left"],
+  ["centred-in-rest",  "100px", "auto", "100px", "200", "the auto margin takes what the other leaves"],
+  ["too-wide",         "500px", "auto", "auto",  "0",   "500", "auto margins are 0 when the box is wider than its parent"],
+  ["auto-width",       "auto",  "auto", "auto",  "0",   "400", "an auto width takes the space, the margins are 0"],
+  ["percent-width",    "50%",   "auto", "auto",  "100", "200", "a 200px box is centred"],
+]

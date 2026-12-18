@@ -1,0 +1,26 @@
+// Item: css.selector.checked
+// Category: basic
+// About: :checked matches the box rendered with checked: true and not the one beside it.
+// Api: 2.3, 5.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.sheet, roop.input.checked, roop.test_app, roop.App.style
+// expect output: 1
+// expect output: 0.6
+
+use roop.{div, input, sheet, test_app, InputKind}
+
+const option_styles = sheet".pick { opacity: 0.6 } .pick:checked { opacity: 1 }"
+
+fn main() {
+    const app = test_app(styles: [option_styles])
+    while app.wait() {
+        app.show(div(children: [
+            input(id: "gift-wrap", class: "pick", kind: InputKind.Checkbox, label: "Gift wrap", checked: true),
+            input(id: "express", class: "pick", kind: InputKind.Checkbox, label: "Express delivery", checked: false),
+        ]))
+    }
+    print(app.style("#gift-wrap", "opacity"))
+    print(app.style("#express", "opacity"))
+}

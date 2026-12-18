@@ -1,0 +1,35 @@
+schema = 1
+item = "ui.{elem.name}"
+category = "defaults"
+about = "{elem.name} holding one text, with no attributes and no styles: its default display, its box and its role are the web's."
+api = "2.4, 3.1, 8.1, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.text, roop.test_app, roop.App.style, roop.App.layout, roop.App.a11y"
+strength = "each"
+tier = "web"
+expect_from = "web"
+html = '''
+<{elem.name}>Tea</{elem.name}>
+'''
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.{elem.name}(children: [roop.text("Tea")]))
+    }
+    print(app.style("{elem.name}", "display"))
+    print(app.layout())
+    print(app.a11y())
+}
+'''
+
+# Every element that takes children. Each keeps the HTML standard's default style (its ua_style),
+# so margins, fonts and markers are whatever a browser gives: the oracle writes the expected dumps.
+# ul and ol holding a bare text, details with no summary and dialog without open are kept on purpose:
+# the page renders them the web's way, and the framework must match.
+# The controls, which hold no text child, are in defaults-controls.cases.toml.
+[axes]
+elem = { from = "elements-*", where = { kind = ["container", "text", "inline"] } }

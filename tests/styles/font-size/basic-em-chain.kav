@@ -1,0 +1,22 @@
+// Item: css.font-size
+// Category: basic
+// About: em sizes multiply down the tree: 2em in a 16px page is 32px, and 1.5em inside that is 48px.
+// Api: 2.1, 2.4, 3.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// expect output: 32px
+// expect output: 48px
+
+use roop.{div, span, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "hero", style: css"font-size: 2em", children: [
+            span(id: "price", style: css"font-size: 1.5em", children: [text("499")]),
+        ]))
+    }
+    print(app.style("#hero", "font-size"))
+    print(app.style("#price", "font-size"))
+}

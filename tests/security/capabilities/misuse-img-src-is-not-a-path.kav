@@ -1,0 +1,29 @@
+// Item: roop.img
+// Category: misuse
+// About: roop never reads files, so an image's src is a roop.Image, never a path; the program reads or embeds the file itself.
+// Api: 7.1, 6.7
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 10.16, 13.6
+// Fix:
+//     const shop_photo = embed("photos/shop.png")
+//
+//     fn header() -> roop.Node {
+//         img(src: roop.Image.bytes(shop_photo), alt: "Shop front")
+//     }
+// expect compile error
+
+use roop.{img, test_app}
+use roop
+
+fn header() -> roop.Node {
+    img(src: "photos/shop.png", alt: "Shop front")          // error: type-mismatch
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(header())
+    }
+}

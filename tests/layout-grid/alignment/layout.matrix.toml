@@ -1,0 +1,43 @@
+schema = 1
+item = "ui.behaviour.grid-alignment"
+category = "layout"
+about = "A 300x200 grid of two 80px columns and two 50px rows with justify-content {jc}, align-content {ac}, justify-items {ji} and align-items {ai}; one item sets justify-self {js} and align-self {as}."
+api = "3.1, 3.2, 3.4, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+strength = "pairwise"
+uses = "ui.div, roop.text, roop.css, css.justify-content, css.align-content, css.justify-items, css.align-items, css.justify-self, css.align-self, roop.App.layout"
+expect_from = "web"
+html = '''
+<div id="board" style="display: grid; grid-template-columns: 80px 80px; grid-template-rows: 50px 50px; width: 300px; height: 200px; justify-content: {jc}; align-content: {ac}; justify-items: {ji}; align-items: {ai}">
+  <div id="king">K</div>
+  <div id="queen" style="justify-self: {js}; align-self: {as}">Q</div>
+  <div id="rook" style="font-size: 24px">R</div>
+  <div id="pawn" style="width: 30px; height: 30px"></div>
+</div>
+'''
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "board", style: css"display: grid; grid-template-columns: 80px 80px; grid-template-rows: 50px 50px; width: 300px; height: 200px; justify-content: {jc}; align-content: {ac}; justify-items: {ji}; align-items: {ai}", children: [
+            div(id: "king", children: [text("K")]),
+            div(id: "queen", style: css"justify-self: {js}; align-self: {as}", children: [text("Q")]),
+            div(id: "rook", style: css"font-size: 24px", children: [text("R")]),
+            div(id: "pawn", style: css"width: 30px; height: 30px"),
+        ]))
+    }
+    print(app.layout())
+}
+'''
+
+[axes]
+jc = { from = "styles-*", each = "samples", where = { name = "justify-content" } }
+ac = { from = "styles-*", each = "samples", where = { name = "align-content" } }
+ji = { from = "styles-*", each = "samples", where = { name = "justify-items" } }
+ai = { from = "styles-*", each = "samples", where = { name = "align-items" } }
+js = { from = "styles-*", each = "samples", where = { name = "justify-self" } }
+as = { from = "styles-*", each = "samples", where = { name = "align-self" } }

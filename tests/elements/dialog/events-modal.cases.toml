@@ -1,0 +1,44 @@
+schema = 1
+item = "ui.dialog.modal"
+category = "events"
+about = "An open dialog with modal: {modal}, then {what}."
+api = "5.1, 5.2, 9.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.dialog, roop.div, roop.button, roop.text, roop.use_state, roop.test_app, roop.Do.Key, roop.Do.Click, roop.App.text"
+template = '''
+use roop.{div, dialog, button, text, use_state, test_app, Do, Node}
+
+fn order_page() -> Node {
+    const asking = use_state(true)
+    const clicks = use_state(0)
+    div(children: [
+        button(id: "more", on_click: () => clicks.update(n => n + 1), children: [text(`Clicks: {{clicks.get()}}`)]),
+        dialog(id: "confirm", open: asking.get(), modal: {modal}, label: "Confirm", on_close: () => asking.set(false), children: [
+            button(id: "yes", on_click: () => asking.set(false), children: [text("Yes")]),
+        ]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [{events}])
+    while app.wait() {
+        app.show(order_page(key: "root"))
+    }
+    print(app.text())
+}
+'''
+# Answers A6: with modal: true the dialog is shown as showModal() shows it: in the top layer,
+# over a ::backdrop, with the rest of the page inert, and Escape calls on_close. Without it,
+# Escape does nothing and the page stays live. The click on #more lands on the centre of its
+# box (9.2): under a modal dialog's backdrop that reaches no handler. app.text() is innerText:
+# the dialog is a block, so "Yes" is on its own line.
+expect_output = ["{shown}"]
+columns = ["id", "modal", "what", "events", "shown"]
+rows = [
+  ["modal-escape",         "true",  "Escape: on_close closes it",                  'Do.Key("Escape")',  "Clicks: 0"],
+  ["modal-click-outside",  "true",  "a click on the page behind: nothing happens", 'Do.Click("#more")', "Clicks: 0\nYes"],
+  ["plain-escape",         "false", "Escape: nothing happens",                     'Do.Key("Escape")',  "Clicks: 0\nYes"],
+  ["plain-click-outside",  "false", "a click on the page: its button counts",      'Do.Click("#more")', "Clicks: 1\nYes"],
+  ["modal-yes",            "true",  "a click on its Yes button closes it",         'Do.Click("#yes")',  "Clicks: 0"],
+]

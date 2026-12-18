@@ -1,0 +1,27 @@
+// Item: roop.article
+// Category: basic
+// About: An article holding a heading and a paragraph is an article in the accessibility tree.
+// Api: 1.1, 8.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.h2, roop.p, roop.text, roop.test_app, roop.App.a11y
+// expect output: window "Test"
+// expect output:   article
+// expect output:     heading "Great soda" level=2
+// expect output:       text "Great soda"
+// expect output:     paragraph
+// expect output:       text "Strong and sweet."
+
+use roop.{article, h2, p, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(article(id: "review-1", children: [
+            h2(children: [text("Great soda")]),
+            p(children: [text("Strong and sweet.")]),
+        ]))
+    }
+    print(app.a11y())
+}

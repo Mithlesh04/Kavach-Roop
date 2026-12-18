@@ -1,0 +1,27 @@
+// Item: roop.habits.svelte
+// Category: misuse
+// About: A Svelte habit: bind:value has no counterpart; a field takes its value and an on_input that writes the state.
+// Api: 5.3
+// Spec: 13.6
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.input.value, roop.input.on_input, roop.use_state
+// Fix:
+//     input(id: "name", label: "Name", value: name.get(), on_input: v => name.set(v))
+// expect compile error
+
+use roop
+use roop.{input, use_state, test_app}
+
+fn name_field() -> roop.Node {
+    const name = use_state("")
+    input(id: "name", label: "Name", bind_value: name)     // error: arguments
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(name_field(key: "root"))
+    }
+}

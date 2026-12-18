@@ -1,0 +1,25 @@
+// Item: css.calc
+// Category: basic
+// About: calc(100% - 120px) mixes a percentage and px: next to a 120px sidebar, the content fills the rest of the 400px window.
+// Api: 2.1, 3.1, 3.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: css.display, css.width
+// expect output: body 0,0 400x300
+// expect output:   div#page 0,0 400x50
+// expect output:     aside#sidebar 0,0 120x50
+// expect output:     section#content 120,0 280x50
+
+use roop.{div, aside, section, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "page", style: css"display: flex; height: 50px", children: [
+            aside(id: "sidebar", style: css"width: 120px; flex-shrink: 0"),
+            section(id: "content", style: css"width: calc(100% - 120px)"),
+        ]))
+    }
+    print(app.layout())
+}

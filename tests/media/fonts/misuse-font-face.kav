@@ -1,0 +1,25 @@
+// Item: roop.Font
+// Category: misuse
+// About: A sheet can't read files, so @font-face is refused; a program's own fonts are given when the app opens.
+// Api: 7.4, 2.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 10.15, 13.6
+// Fix:
+//     const brand_text = sheet"p { font-family: Brand, sans-serif }"
+//
+//     fn main() ! Error {
+//         const app = try roop.open(title: "Shop", styles: [brand_text], fonts: [roop.Font(family: "Brand", data: embed("fonts/brand.ttf"))])
+// expect compile error
+
+use roop.{p, text, sheet, test_app}
+
+const brand_font = sheet"@font-face { font-family: Brand; src: url(fonts/brand.ttf) }"          // error: literal/css-unsupported
+
+fn main() {
+    const app = test_app(styles: [brand_font])
+    while app.wait() {
+        app.show(p(children: [text("Sale")]))
+    }
+}

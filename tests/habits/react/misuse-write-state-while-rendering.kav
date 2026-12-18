@@ -1,0 +1,32 @@
+// Item: roop.habits.react
+// Category: misuse
+// About: A React habit ("Too many re-renders"): writing state in the component's own body is a panic; write it in a handler or an effect.
+// Api: 4.3, 4.5
+// Spec: 5.6
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.State.set, roop.use_effect
+// Fix:
+//     fn greeting() -> roop.Node {
+//         const name = use_state("")
+//         use_effect(0, _ => name.set("Anna"))
+//         p(children: [text(`Hello, {name.get()}`)])
+//     }
+// expect panic: a state was written while rendering
+
+use roop
+use roop.{p, text, use_state, test_app}
+
+fn greeting() -> roop.Node {
+    const name = use_state("")
+    name.set("Anna")
+    p(children: [text(`Hello, {name.get()}`)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(greeting(key: "root"))
+    }
+}

@@ -1,0 +1,30 @@
+// Item: roop.Font
+// Category: basic
+// About: A font-family whose first family isn't given falls back to the next, as CSS says; the computed value keeps the whole list.
+// Api: 7.4, 3.4, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: css.font-family, roop.App.style, roop.App.layout
+// expect output: Brand, sans-serif
+// expect output: body 0,0 400x300
+// expect output:   p 0,0 400x16
+// expect output:     "Sale" 0,0 64x16
+
+use roop.{p, text, sheet, test_app}
+use roop
+
+const brand_text = sheet"p { margin: 0; font-family: Brand, sans-serif }"
+
+fn banner() -> roop.Node {
+    p(children: [text("Sale")])
+}
+
+fn main() {
+    const app = test_app(styles: [brand_text])
+    while app.wait() {
+        app.show(banner())
+    }
+    print(app.style("p", "font-family"))
+    print(app.layout())
+}

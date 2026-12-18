@@ -1,0 +1,21 @@
+// Item: tw.rounded-md
+// Category: basic
+// About: rounded-md rounds every corner by 0.375rem, 6px with the default font size.
+// Api: 2.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.tw, roop.test_app, roop.App.style
+// expect output: 6px
+// expect output: 6px
+
+use roop.{div, text, tw, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [div(id: "card", style: tw"rounded-md", children: [text("Tea")])]))
+    }
+    print(app.style("#card", "border-top-left-radius"))
+    print(app.style("#card", "border-bottom-right-radius"))
+}

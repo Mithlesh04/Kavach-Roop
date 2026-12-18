@@ -1,0 +1,33 @@
+schema = 1
+item = "ui.behaviour.generic-components"
+category = "types"
+about = "A generic component that puts each item in a text template shows {what} as {about_shown}."
+api = "1.5, 9.3"
+spec = "2.9, 1.11"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.text, roop.test_app, roop.App.text, list.map"
+template = '''
+use roop.{div, text, test_app, Node}
+
+fn plain_list<T>(items: [T]) -> Node {
+    div(children: items.map(item => div(children: [text(`{{item}}`)])))
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(plain_list({items}))
+    }
+    print(app.text())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "items", "what", "shown", "about_shown"]
+rows = [
+  ["ints",      '[3, 5]',            "whole numbers",       "3\n5",          "their digits"],
+  ["strings",   '["tea", "rice"]',   "text",                "tea\nrice",     "the text itself, without quotes"],
+  ["floats",    '[2.5, 0.75]',       "decimals",            "2.5\n0.75",     "their shortest form"],
+  ["bools",     '[true, false]',     "Bools",               "true\nfalse",   "true and false"],
+  ["optionals", '[4, none]',         "optional numbers",    "4\nnone",       "the number, and none for the empty one"],
+]

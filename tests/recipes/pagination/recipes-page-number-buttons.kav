@@ -1,0 +1,42 @@
+// Item: roop.recipes.pagination
+// Category: recipes
+// About: One button per page number, made with a for loop over the pages; clicking 3 jumps to the last page.
+// Api: 1.4, 4.3, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.Do.Click, roop.App.text, for, range
+// expect output: Order 7
+// expect output:
+// expect output: 1
+// expect output: 2
+// expect output: 3
+
+use roop
+use roop.{div, p, button, text, sheet, use_state, test_app, Do}
+
+const orders = ["Order 1", "Order 2", "Order 3", "Order 4", "Order 5", "Order 6", "Order 7"]
+const page_size = 3
+
+const pager_styles = sheet".pager { display: flex; gap: 8px } .current { font-weight: bold }"
+
+fn order_pages() -> roop.Node {
+    const page = use_state(1)
+    const pages = (orders.len() + page_size - 1) / page_size
+    const start = (page.get() - 1) * page_size
+    let numbers: [roop.Node] = []
+    for n in 1..=pages {
+        numbers.push(button(id: `page-{n}`, class: if n == page.get() { "current" } else { "" }, on_click: () => page.set(n), children: [text(`{n}`)]))
+    }
+    let parts = orders[start:start + page_size].map(o => p(children: [text(o)]))
+    parts.push(div(class: "pager", children: numbers))
+    div(children: parts)
+}
+
+fn main() {
+    const app = test_app(title: "Orders", styles: [pager_styles], events: [Do.Click("#page-3")])
+    while app.wait() {
+        app.show(order_pages(key: "root"))
+    }
+    print(app.text())
+}

@@ -1,0 +1,32 @@
+schema = 1
+item = "ui.img"
+category = "edges"
+about = "An image that failed to decode, with {what}, takes {size}."
+api = "7.1, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.Image.bytes, roop.App.layout"
+template = '''
+use roop.{img, sheet, test_app}
+use roop
+
+const block_images = sheet"img { display: block }"
+
+fn photo() -> roop.Node {
+    img(src: roop.Image.bytes("not a picture".bytes()), alt: "Shop front"{attrs})
+}
+
+fn main() {
+    const app = test_app(styles: [block_images])
+    while app.wait() {
+        app.show(photo())
+    }
+    print(app.layout())
+}
+'''
+expect_output = ["body 0,0 400x300", "  img 0,0 {size}"]
+columns = ["id", "what", "attrs", "size"]
+rows = [
+  ["no-size",   "no width or height",   "",                         "0x0"],
+  ["both",      "a width and a height", ", width: 40, height: 30",  "40x30"],
+]

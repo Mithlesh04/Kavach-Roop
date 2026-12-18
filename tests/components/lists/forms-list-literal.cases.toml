@@ -1,0 +1,37 @@
+schema = 1
+item = "ui.behaviour.component-lists"
+category = "forms"
+about = "Children written with if and for inside the list literal: {what}."
+api = "1.4, 1.5, 9.3"
+spec = "2.2"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.text, roop.test_app, roop.App.text"
+template = '''
+use roop.{div, text, test_app, Node}
+
+fn grocery_row(name: String) -> Node {
+    div(id: name, children: [text(name)])
+}
+
+fn basket(names: [String], show_total: Bool) -> Node {
+    div(children: {children})
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(basket({names}, {show_total}))
+    }
+    print(app.text())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "names", "show_total", "children", "shown", "what"]
+rows = [
+  ["for-then-if",  '["tea", "rice"]',         "true",  '[for n in names { grocery_row(n) }, if show_total { div(id: "total", children: [text(String(names.len()) + " items")]) }]', "tea\nrice\n2 items", "a row per name, then the total"],
+  ["if-false",     '["tea", "rice"]',         "false", '[for n in names { grocery_row(n) }, if show_total { div(id: "total", children: [text(String(names.len()) + " items")]) }]', "tea\nrice",          "an if with no else and a false condition gives no item"],
+  ["empty-for",    '[]',                      "true",  '[for n in names { grocery_row(n) }, if show_total { div(id: "total", children: [text(String(names.len()) + " items")]) }]', "0 items",            "a for over an empty list gives no item"],
+  ["if-else",      '["tea"]',                 "false", '[if show_total { div(id: "total", children: [text(String(names.len()) + " items")]) } else { div(id: "hint", children: [text("Add items")]) }, for n in names { grocery_row(n) }]', "Add items\ntea", "the else branch's item, then the rows"],
+  ["if-inside-for", '["tea", "salt", "rice"]', "true", '[for n in names { if n != "salt" { grocery_row(n) } }, if show_total { div(id: "total", children: [text(String(names.len()) + " items")]) }]', "tea\nrice\n3 items", "an if as a for's last line leaves an item out"],
+]

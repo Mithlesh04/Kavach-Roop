@@ -1,0 +1,32 @@
+schema = 1
+item = "ui.behaviour.a11y-warnings"
+category = "a11y"
+about = "A {name_said} with no label, no title, no placeholder and no label(for_id:) naming it has an empty name, so the framework warns once on standard error, naming its path."
+api = "8.5, 8.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.form, roop.App.warnings"
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.form(children: [{control}]))
+    }
+    print(app.warnings().len())
+}
+'''
+expect_output = ["1"]
+expect_stderr = ["ui: the {tag} at body > form > {path} has no name"]
+columns = ["name", "control", "tag", "path", "name_said"]
+rows = [
+  ["text-input",     'roop.input()',                                                                        "input",    "input",          "text field"],
+  ["with-id",        'roop.input(id: "email", kind: roop.InputKind.Email)',                                   "input",    "input#email",    "email field with an id"],
+  ["checkbox",       'roop.input(kind: roop.InputKind.Checkbox)',                                             "input",    "input",          "checkbox"],
+  ["range",          'roop.input(kind: roop.InputKind.Range)',                                                "input",    "input",          "range"],
+  ["number",         'roop.input(kind: roop.InputKind.Number)',                                               "input",    "input",          "number field"],
+  ["textarea",       'roop.textarea()',                                                                     "textarea", "textarea",       "textarea"],
+  ["select",         'roop.select(children: [roop.option(value: "tea", children: [roop.text("Tea")])])',       "select",   "select",         "select, whose options don't name it,"],
+  ["empty-button",   'roop.button(id: "close", children: [])',                                              "button",   "button#close",   "button with no text"],
+]

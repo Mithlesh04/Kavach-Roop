@@ -1,0 +1,32 @@
+schema = 1
+item = "css.color"
+category = "combos"
+about = "A child with color: {own}, in a parent with color: {parent} and opacity: {fade}: the child's computed colour."
+api = "2.1, 2.4, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "css.opacity"
+tier = "web"
+strength = "pairwise"
+expect_from = "web"
+html = '''
+<div id="parent" style="color: {parent}; opacity: {fade}"><span id="child" style="color: {own}">ab</span></div>
+'''
+template = '''
+use roop.{div, span, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "parent", style: css"color: {parent}; opacity: {fade}", children: [
+            span(id: "child", style: css"color: {own}", children: [text("ab")]),
+        ]))
+    }
+    print(app.style("#child", "color"))
+}
+'''
+
+[axes]
+own = ["inherit", "currentcolor", "unset", "initial", "#2563eb", "rgba(0, 0, 0, 0.5)"]
+parent = ["red", "#1e8c3c", "transparent", "rgb(0 0 255 / 25%)"]
+fade = ["1", "0.5", "0"]

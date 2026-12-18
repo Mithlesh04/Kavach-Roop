@@ -1,0 +1,40 @@
+schema = 1
+item = "css.var"
+category = "combos"
+about = "--size set to {size} on {holder.name}, used as {prop}: {use} on a child that sets font-size: {font}."
+api = "2.1, 2.3, 2.4, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "css.selector.root, css.calc"
+tier = "web"
+strength = "pairwise"
+expect_from = "web"
+html = '''
+<style>{holder.rule} { --size: {size} }</style><div id="panel"><div id="target" style="font-size: {font}; {prop}: {use}">ab</div></div>
+'''
+template = '''
+use roop.{div, text, css, sheet, test_app}
+
+const theme = sheet"{holder.rule} { --size: {size} }"
+
+fn main() {
+    const app = test_app(styles: [theme])
+    while app.wait() {
+        app.show(div(id: "panel", children: [
+            div(id: "target", style: css"font-size: {font}; {prop}: {use}", children: [text("ab")]),
+        ]))
+    }
+    print(app.style("#target", "{prop}"))
+}
+'''
+
+[axes]
+size = ["8px", "2em", "50%", "red", "0"]
+holder = [
+  { name = "root",   rule = ":root" },
+  { name = "panel",  rule = "#panel" },
+  { name = "target", rule = "#target" },
+]
+prop = ["width", "padding-left", "border-top-width", "color"]
+use = ["var(--size)", "var(--size, 3px)", "calc(var(--size) + 1px)", "var(--missing, var(--size))"]
+font = ["16px", "10px"]

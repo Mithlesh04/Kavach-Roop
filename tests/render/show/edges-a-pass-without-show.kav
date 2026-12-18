@@ -1,0 +1,31 @@
+// Item: roop.App.show
+// Category: edges
+// About: A pass of the loop with no show keeps the last picture and drops no state.
+// Api: 4.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.Do.Click, roop.App.text, roop.App.renders
+// expect output: 1
+// expect output: Likes 0
+
+use roop
+use roop.{button, text, test_app, use_state, Do}
+
+fn like_button() -> roop.Node {
+    const likes = use_state(0)
+    button(id: "like", on_click: () => likes.update(n => n + 1), children: [text(`Likes {likes.get()}`)])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#like")])
+    let passes = 0
+    while app.wait() {
+        if passes == 0 {
+            app.show(like_button(key: "root"))
+        }
+        passes += 1
+    }
+    print(app.renders())
+    print(app.text())
+}

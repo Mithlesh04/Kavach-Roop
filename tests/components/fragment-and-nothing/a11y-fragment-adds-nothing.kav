@@ -1,0 +1,33 @@
+// Item: roop.behaviour.component-fragments
+// Category: a11y
+// About: A fragment and nothing() add no node to the accessibility tree: the fragment's paragraph sits straight under the window, and nothing() leaves no trace.
+// Api: 1.4, 8.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.p, roop.text, roop.fragment, roop.nothing, roop.test_app, roop.App.a11y
+// expect output: window "Test"
+// expect output:   paragraph
+// expect output:     text "Order 1042"
+// expect output:   paragraph
+// expect output:     text "Paid"
+
+use roop.{div, p, text, fragment, nothing, test_app, Node}
+
+fn order_status(paid: Bool, shipped: Bool) -> Node {
+    fragment(children: [
+        if paid { p(children: [text("Paid")]) } else { nothing() },
+        if shipped { p(children: [text("Shipped")]) } else { nothing() },
+    ])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [
+            p(children: [text("Order 1042")]),
+            order_status(paid: true, shipped: false),
+        ]))
+    }
+    print(app.a11y())
+}

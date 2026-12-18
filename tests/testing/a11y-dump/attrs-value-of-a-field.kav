@@ -1,0 +1,20 @@
+// Item: roop.App.a11y
+// Category: attrs
+// About: A text field is a textbox; its line ends with value="…", after its name and states.
+// Api: 9.3, 8.2, 8.4
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.input, roop.Do.Focus
+// expect output: window "Test"
+// expect output:   textbox "City" focused value="Rome"
+
+use roop.{div, input, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Focus("#city")])
+    while app.wait() {
+        app.show(div(children: [input(id: "city", label: "City", value: "Rome")]))
+    }
+    print(app.a11y())
+}

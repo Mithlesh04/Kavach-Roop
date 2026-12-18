@@ -1,0 +1,49 @@
+// Item: roop.recipes.tabs
+// Category: recipes
+// About: Before any click, the first tab's panel is the one shown, and the hidden panels take no lines in the text dump.
+// Api: 1.3, 4.3, 9.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.div.hidden, roop.sheet, roop.App.text
+// expect output: Profile
+// expect output: Billing
+// expect output: Security
+// expect output:
+// expect output: Name: Anna
+
+use roop
+use roop.{div, p, button, text, sheet, use_state, test_app}
+
+const tab_styles = sheet".tabs { display: flex; gap: 4px } .tab { padding: 4px 8px } .active { font-weight: bold }"
+
+fn tab_button(index: Int, name: String, active: roop.State<Int>) -> roop.Node {
+    button(
+        id: `tab-{index}`,
+        class: if active.get() == index { "tab active" } else { "tab" },
+        on_click: () => active.set(index),
+        children: [text(name)],
+    )
+}
+
+fn account_tabs() -> roop.Node {
+    const active = use_state(0)
+    div(children: [
+        div(class: "tabs", children: [
+            tab_button(0, "Profile", active),
+            tab_button(1, "Billing", active),
+            tab_button(2, "Security", active),
+        ]),
+        div(id: "panel-0", hidden: active.get() != 0, children: [p(children: [text("Name: Anna")])]),
+        div(id: "panel-1", hidden: active.get() != 1, children: [p(children: [text("Plan: Pro")])]),
+        div(id: "panel-2", hidden: active.get() != 2, children: [p(children: [text("Two-step: on")])]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Account", styles: [tab_styles])
+    while app.wait() {
+        app.show(account_tabs(key: "root"))
+    }
+    print(app.text())
+}

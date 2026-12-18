@@ -1,0 +1,48 @@
+// Item: roop.recipes.master-detail
+// Category: recipes
+// About: Tab twice reaches the second contact and Enter picks it, with no mouse.
+// Api: 5.1, 5.4, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.Do.Tab, roop.Do.Key, roop.App.a11y
+// expect output: window "Contacts"
+// expect output:   button "Anna"
+// expect output:   button "Liam" focused
+// expect output:   paragraph
+// expect output:     text "Liam, Paris"
+
+use roop
+use roop.{div, p, button, text, use_state, test_app, Do}
+
+type Contact {
+    id: Int
+    name: String
+    city: String
+}
+
+const contacts = [Contact(id: 1, name: "Anna", city: "Rome"), Contact(id: 2, name: "Liam", city: "Paris")]
+
+fn details(contact: Contact?) -> roop.Node {
+    if let c = contact {
+        p(id: "detail", children: [text(`{c.name}, {c.city}`)])
+    } else {
+        p(id: "detail", children: [text("Pick a contact")])
+    }
+}
+
+fn address_book() -> roop.Node {
+    const selected = use_state<Int?>(none)
+    div(children: [
+        div(id: "list", children: contacts.map(c => button(id: `contact-{c.id}`, on_click: () => selected.set(c.id), children: [text(c.name)]))),
+        details(contacts.find(c => c.id == selected.get())),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Contacts", events: [Do.Tab, Do.Tab, Do.Key("Enter")])
+    while app.wait() {
+        app.show(address_book(key: "root"))
+    }
+    print(app.a11y())
+}

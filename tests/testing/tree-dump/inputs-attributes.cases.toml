@@ -1,0 +1,36 @@
+schema = 1
+item = "ui.App.tree"
+category = "inputs"
+about = "tree() writes the tree as given to show, one line per node: {what}."
+api = "9.3, 1.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.button, roop.sheet"
+template = '''
+use roop.{div, button, text, sheet, test_app}
+
+const cart_styles = sheet".panel { padding: 0 } .wide { padding: 0 }"
+
+fn main() {
+    const app = test_app(styles: [cart_styles])
+    while app.wait() {
+        app.show(div(children: [{node}, button(children: [text("Done")])]))
+    }
+    print(app.tree())
+}
+'''
+expect_output = ["div", "{lines}", "  button", "    \"Done\""]
+columns = ["id", "what", "node", "lines"]
+rows = [
+  ["text",          "a text node in double quotes",                     'text("Tea")',                                                   "  \"Tea\""],
+  ["id-and-class",  "the tag, #id and .class, as in layout",            'div(id: "cart", class: "panel", children: [text("Tea")])',      "  div#cart.panel\n    \"Tea\""],
+  ["two-classes",   "a .class for each class, in order",                'div(class: "panel wide", children: [text("Tea")])',             "  div.panel.wide\n    \"Tea\""],
+  ["bool-true",     "a Bool set to true as its bare name",              'button(disabled: true, children: [text("Save")])',              "  button disabled\n    \"Save\""],
+  ["bool-default",  "a Bool left at its default not at all",            'button(disabled: false, children: [text("Save")])',             "  button\n    \"Save\""],
+  ["string",        "a String as name=value, the value in quotes",      'div(title: "Your cart", children: [text("Tea")])',              "  div title=\"Your cart\"\n    \"Tea\""],
+  ["string-default", "a String left at its default not at all",         'div(title: "", children: [text("Tea")])',                       "  div\n    \"Tea\""],
+  ["label",         "the label attribute like any String",              'button(label: "Close", children: [text("X")])',                 "  button label=\"Close\"\n    \"X\""],
+  ["hidden",        "a hidden element, which is still in the tree",     'div(hidden: true, children: [text("Tea")])',                    "  div hidden\n    \"Tea\""],
+  ["handler",       "a handler by its name only",                       'button(on_click: () => print("saved"), children: [text("Save")])', "  button on_click\n    \"Save\""],
+  ["nested",        "two spaces more for each level",                   'div(children: [div(children: [text("Tea")])])',                 "  div\n    div\n      \"Tea\""],
+]

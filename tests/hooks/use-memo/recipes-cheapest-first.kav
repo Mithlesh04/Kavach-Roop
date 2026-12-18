@@ -1,0 +1,39 @@
+// Item: roop.use_memo
+// Category: recipes
+// About: A product list sorts its items by price once per change of the items, and shows them cheapest first.
+// Api: 4.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: list.sort-by, list.map, roop.App.text
+// expect output: Rusk 35
+// expect output:
+// expect output: Tea 120
+// expect output:
+// expect output: Honey 450
+
+use roop
+use roop.{div, p, text, test_app, use_memo}
+
+type Product {
+    name: String
+    price: Int
+}
+
+fn product_list(products: [Product]) -> roop.Node {
+    const sorted = use_memo(products, list => list.sort_by(.price))
+    div(children: sorted.map(item => p(children: [text(`{item.name} {item.price}`)])))
+}
+
+fn main() {
+    const products = [
+        Product(name: "Tea", price: 120),
+        Product(name: "Honey", price: 450),
+        Product(name: "Rusk", price: 35),
+    ]
+    const app = test_app()
+    while app.wait() {
+        app.show(product_list(products, key: "root"))
+    }
+    print(app.text())
+}

@@ -1,0 +1,31 @@
+schema = 1
+item = "ui.Do.Wait"
+category = "edges"
+about = "The test clock moves only on Do.Wait: {ms} ms into a 200 ms linear opacity transition, the value is exactly {shown}, and the loop still ends."
+api = "9.2, 9.1, 2.6, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.App.wait, roop.Do.Hover, css.transition, roop.App.style"
+template = '''
+use roop.{div, text, sheet, test_app, Do}
+
+const fading = sheet"#card { opacity: 1; transition: opacity 200ms linear } #card:hover { opacity: 0 }"
+
+fn main() {
+    const app = test_app(styles: [fading], events: [Do.Hover("#card"), Do.Wait({ms})])
+    while app.wait() {
+        app.show(div(id: "card", children: [text("Sale")]))
+    }
+    print(app.style("#card", "opacity"))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["ms", "shown"]
+rows = [
+  ["0",   "1"],
+  ["50",  "0.75"],
+  ["100", "0.5"],
+  ["150", "0.25"],
+  ["200", "0"],
+  ["500", "0"],
+]

@@ -1,0 +1,19 @@
+// Item: tw.cursor-pointer
+// Category: basic
+// About: cursor-pointer shows the pointing hand over a clickable row.
+// Api: 2.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.tw, roop.test_app, roop.App.style
+// expect output: pointer
+
+use roop.{div, text, tw, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [div(id: "order", style: tw"cursor-pointer", children: [text("Order 1042")])]))
+    }
+    print(app.style("#order", "cursor"))
+}

@@ -1,0 +1,34 @@
+// Item: roop.behaviour.leaving-the-tree
+// Category: script
+// About: When the script ends and wait gives false, every effect still in the tree runs its cleanup, children before parents, before the loop ends.
+// Api: 4.7, 4.5, 9.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_effect, roop.App.wait
+// expect output: badge on
+// expect output: page on
+// expect output: badge off
+// expect output: page off
+// expect output: after the loop
+
+use roop
+use roop.{div, p, text, test_app, use_effect}
+
+fn cart_badge() -> roop.Node {
+    use_effect("badge", name => print(`{name} on`), cleanup: name => print(`{name} off`))
+    p(children: [text("3 items")])
+}
+
+fn cart_page() -> roop.Node {
+    use_effect("page", name => print(`{name} on`), cleanup: name => print(`{name} off`))
+    div(children: [cart_badge()])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(cart_page(key: "root"))
+    }
+    print("after the loop")
+}

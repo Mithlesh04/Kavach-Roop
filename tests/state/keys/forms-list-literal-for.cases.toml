@@ -1,0 +1,43 @@
+schema = 1
+item = "ui.behaviour.keys"
+category = "forms"
+about = "Rows keyed by name and made {what} keep their own state when the list is reversed: eggs, marked done, stays done."
+api = "4.6, 4.7"
+spec = "3.11, 2.2"
+since = "0.1.0"
+source = "ai"
+uses = "ui.use_state, for, if, roop.Do.Click"
+template = '''
+use roop
+use roop.{button, div, p, text, test_app, use_state, Do}
+
+fn grocery_row(name: String) -> roop.Node {
+    const done = use_state(false)
+    const shown = if done.get() { "done" } else { "open" }
+    print(`{{name}}: {{shown}}`)
+    p(id: `row-{{name}}`, on_click: () => done.update(d => not d), children: [text(name)])
+}
+
+fn grocery_list() -> roop.Node {
+    const names = use_state(["milk", "eggs", "rice"])
+    print("--")
+    const change = button(id: "change", on_click: () => names.set(["rice", "eggs", "milk"]), children: [text("Change")])
+    div(children: {children})
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#row-eggs"), Do.Click("#change")])
+    while app.wait() {
+        app.show(grocery_list(key: "root"))
+    }
+}
+'''
+expect_output = ["--", "milk: open", "eggs: open", "rice: open", "--", "milk: open", "eggs: done", "rice: open", "--", "rice: open", "eggs: done", "milk: open"]
+columns = ["id", "what", "children"]
+rows = [
+  ["for-after-an-item",   "by a for after the button, in one list literal", "[change, for name in names.get() { grocery_row(name, key: name) }]"],
+  ["for-with-a-const",    "by a for whose body makes a const first",        "[change, for name in names.get() {\n        const label = name\n        grocery_row(label, key: label)\n    }]"],
+  ["if-inside-the-for",   "under an if inside the for",                     "[change, for name in names.get() { if name != \"\" { grocery_row(name, key: name) } }]"],
+  ["after-an-item-if",    "by a for after an if that gives the button",     "[if names.get().len() > 0 { change }, for name in names.get() { grocery_row(name, key: name) }]"],
+  ["in-an-inner-div",     "by a for in a list literal of an inner div",     "[change, div(id: \"rows\", children: [for name in names.get() { grocery_row(name, key: name) }])]"],
+]

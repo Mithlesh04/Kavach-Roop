@@ -1,0 +1,30 @@
+schema = 1
+item = "css.background-color"
+category = "combos"
+about = "background-color: {bg} with color: {fg} and opacity: {fade}: the computed background colour."
+api = "2.1, 2.4, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "css.color, css.opacity"
+tier = "web"
+strength = "pairwise"
+expect_from = "web"
+html = '''
+<div id="panel" style="background-color: {bg}; color: {fg}; opacity: {fade}">ab</div>
+'''
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "panel", style: css"background-color: {bg}; color: {fg}; opacity: {fade}", children: [text("ab")]))
+    }
+    print(app.style("#panel", "background-color"))
+}
+'''
+
+[axes]
+bg = ["white", "#fee2e2", "rgba(0, 0, 0, 0.5)", "transparent", "currentcolor", "inherit"]
+fg = ["black", "#2563eb", "transparent"]
+fade = ["1", "0.5"]

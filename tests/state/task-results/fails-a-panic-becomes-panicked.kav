@@ -1,0 +1,46 @@
+// Item: roop.behaviour.task-results
+// Category: fails
+// About: A panic inside the work stays in its task and becomes Load.Panicked with the panic's message, whatever the error type is; the program goes on.
+// Api: 4.5, 9.1
+// Spec: 5.6, 9.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_task, roop.Load, roop.App.text
+// expect output: Loading
+// expect output: Panicked: no currency given
+// expect output: done
+
+use roop
+use roop.{p, text, test_app, use_task, Load}
+
+type RateError = Unknown(code: String)
+
+fn exchange_rate(currency: String) -> Int ! RateError {
+    if currency == "" {
+        panic("no currency given")
+    }
+    if currency != "USD" {
+        fail RateError.Unknown(code: currency)
+    }
+    83
+}
+
+fn rate_line(currency: String) -> roop.Node {
+    const shown = match use_task(currency, exchange_rate) {
+        Load.Loading => "Loading",
+        Load.Done(value) => `1 {currency} = {value}`,
+        Load.Failed(error) => `Failed: {error}`,
+        Load.Panicked(message) => `Panicked: {message}`,
+    }
+    p(children: [text(shown)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(rate_line("", key: "root"))
+        print(app.text())
+    }
+    print("done")
+}

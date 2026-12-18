@@ -1,0 +1,41 @@
+// Item: roop.behaviour.composition
+// Category: recipes
+// About: State lifted to the parent: a stateless stepper shows a quantity and reports changes through a function prop, and the parent shows the total.
+// Api: 1.5, 4.3, 5.1, 5.4, 9.2, 9.3
+// Spec: 3.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.span, roop.p, roop.button, roop.text, roop.use_state, roop.test_app, roop.Do.Click, roop.App.a11y
+// expect output: window "Test"
+// expect output:   button "-" focused
+// expect output:   text "2"
+// expect output:   button "+"
+// expect output:   paragraph
+// expect output:     text "Total: 240 EUR"
+
+use roop.{div, span, p, button, text, use_state, test_app, Do, Node}
+
+fn qty_stepper(value: Int, on_change: fn(Int)) -> Node {
+    div(children: [
+        button(id: "minus", on_click: () => on_change(value - 1), children: [text("-")]),
+        span(id: "qty", children: [text(`{value}`)]),
+        button(id: "plus", on_click: () => on_change(value + 1), children: [text("+")]),
+    ])
+}
+
+fn checkout(price: Int) -> Node {
+    const qty = use_state(1)
+    div(children: [
+        qty_stepper(qty.get(), on_change: n => qty.set(n)),
+        p(id: "total", children: [text(`Total: {qty.get() * price} EUR`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#plus"), Do.Click("#plus"), Do.Click("#minus")])
+    while app.wait() {
+        app.show(checkout(120, key: "root"))
+    }
+    print(app.a11y())
+}

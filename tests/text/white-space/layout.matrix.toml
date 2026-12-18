@@ -1,0 +1,37 @@
+schema = 1
+item = "ui.behaviour.white-space"
+category = "layout"
+about = "{words.name} under white-space {mode} in a box {width} wide."
+api = "1.2, 3.3, 3.4, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+strength = "full"
+uses = "ui.div, roop.text, roop.css, css.white-space, roop.App.layout"
+expect_from = "web"
+html = '''
+<div id="poem" style="width: {width}; white-space: {mode}">{words.html}</div>
+'''
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "poem", style: css"width: {width}; white-space: {mode}", children: [text({words.kav})]))
+    }
+    print(app.layout())
+}
+'''
+
+[axes]
+mode = ["normal", "nowrap", "pre", "pre-wrap", "pre-line", "break-spaces"]
+width = ["400px", "48px", "40px"]
+words = [
+  { name = "words with single spaces",   kav = '"aa bb cc"',            html = "aa bb cc" },
+  { name = "a run of spaces",            kav = '"aa     bb"',           html = "aa     bb" },
+  { name = "leading and trailing spaces", kav = '"  tea  "',            html = "  tea  " },
+  { name = "a line break",               kav = '`rain\nfalls`',         html = "rain&#10;falls" },
+  { name = "a tab",                      kav = '`a\tb`',                html = "a&#9;b" },
+  { name = "a break and spaces after it", kav = '`aa\n   bb`',          html = "aa&#10;   bb" },
+]

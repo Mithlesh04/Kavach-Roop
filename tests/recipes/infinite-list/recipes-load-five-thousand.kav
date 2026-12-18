@@ -1,0 +1,43 @@
+// Item: roop.recipes.infinite-list
+// Category: recipes
+// About: A feed that loads 50 more posts per Load more click: after 99 clicks it holds 5000 rows, each 16 px high, in 100 renders.
+// Api: 3.1, 3.4, 4.1, 4.3, 9.1, 9.3
+// Tier: stress
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.sheet, roop.Do.Click, roop.App.box, roop.App.renders, for, range
+// expect output: 79984.0
+// expect output: 260.0
+// expect output: 100
+
+use roop
+use roop.{div, button, text, sheet, use_state, test_app, Do}
+
+const feed_styles = sheet"* { margin: 0; padding: 0; border: 0 } #feed { height: 260px; overflow: auto }"
+
+fn feed() -> roop.Node {
+    const pages = use_state(1)
+    let rows: [roop.Node] = []
+    for i in 0..pages.get() * 50 {
+        rows.push(div(id: `row-{i}`, children: [text(`Post {i + 1}`)]))
+    }
+    div(children: [
+        div(id: "feed", children: rows),
+        button(id: "more", on_click: () => pages.update(n => n + 1), children: [text("Load more")]),
+    ])
+}
+
+fn main() {
+    let events: [Do] = []
+    for _ in 0..99 {
+        events.push(Do.Click("#more"))
+    }
+    const app = test_app(title: "Feed", styles: [feed_styles], events: events)
+    while app.wait() {
+        app.show(feed(key: "root"))
+    }
+    print(app.box("#row-4999").y)
+    print(app.box("#more").y)
+    print(app.renders())
+}

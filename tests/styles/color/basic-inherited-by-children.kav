@@ -1,0 +1,22 @@
+// Item: css.color
+// Category: basic
+// About: color inherits, so a paragraph and its span take the colour their section sets.
+// Api: 2.1, 2.4, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// expect output: rgb(37, 99, 235)
+// expect output: rgb(37, 99, 235)
+
+use roop.{section, p, span, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(section(style: css"color: #2563eb", children: [
+            p(id: "intro", children: [text("Welcome "), span(id: "name", children: [text("Anna")])]),
+        ]))
+    }
+    print(app.style("#intro", "color"))
+    print(app.style("#name", "color"))
+}

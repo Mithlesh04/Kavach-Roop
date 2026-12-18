@@ -1,0 +1,24 @@
+// Item: roop.tw
+// Category: edges
+// About: Two utilities that set one property in one literal: the declarations are joined in the order written, so the later one wins (unlike Tailwind's stylesheet order).
+// Api: 2.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: tw.p-2, tw.p-4, roop.test_app, roop.App.style
+// expect output: 16px
+// expect output: 8px
+
+use roop.{div, text, tw, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [
+            div(id: "wide", style: tw"p-2 p-4", children: [text("Tea")]),
+            div(id: "narrow", style: tw"p-4 p-2", children: [text("Milk")]),
+        ]))
+    }
+    print(app.style("#wide", "padding-top"))
+    print(app.style("#narrow", "padding-top"))
+}

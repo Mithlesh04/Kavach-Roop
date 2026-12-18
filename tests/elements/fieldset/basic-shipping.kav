@@ -1,0 +1,28 @@
+// Item: roop.fieldset
+// Category: basic
+// About: A fieldset groups a legend and a labelled field; the tree dump shows the nodes as given.
+// Api: 1.1, 8.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.legend, roop.label, roop.input, roop.text, roop.test_app, roop.App.tree
+// expect output: fieldset#shipping
+// expect output:   legend
+// expect output:     "Shipping"
+// expect output:   label for_id="city"
+// expect output:     "City"
+// expect output:   input#city value="Rome"
+
+use roop.{fieldset, legend, label, input, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(fieldset(id: "shipping", children: [
+            legend(children: [text("Shipping")]),
+            label(for_id: "city", children: [text("City")]),
+            input(id: "city", value: "Rome"),
+        ]))
+    }
+    print(app.tree())
+}

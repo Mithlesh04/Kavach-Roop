@@ -1,0 +1,30 @@
+// Item: css.pointer-events
+// Category: misuse
+// About: pointer-events has no value off; it is refused when compiling, and none is the word.
+// Api: 2.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use roop.{div, css, test_app}
+//
+//     const overlay = css"position: absolute; inset: 0; pointer-events: none"
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(div(style: overlay))
+//         }
+//     }
+// expect compile error
+
+use roop.{div, css, test_app}
+
+const overlay = css"position: absolute; inset: 0; pointer-events: off"    // error: literal/css-bad-value
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: overlay))
+    }
+}

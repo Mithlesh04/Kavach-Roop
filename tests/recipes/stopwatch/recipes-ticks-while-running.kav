@@ -1,0 +1,38 @@
+// Item: roop.recipes.stopwatch
+// Category: recipes
+// About: A stopwatch: Start puts a ticker component in the tree, whose use_interval adds a second every 1000 ms of the clock; Stop takes it out, so later waits add nothing.
+// Api: 4.2, 4.3, 4.7, 9.1, 9.2, 9.3
+// Spec: 2.2, 3.11
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_interval, roop.use_state, roop.nothing, roop.Do.Click, roop.Do.Wait, roop.App.text, if
+// expect output: Time: 3 s
+// expect output:
+// expect output: Start
+
+use roop
+use roop.{div, p, button, text, nothing, use_state, use_interval, test_app, Do}
+
+fn ticker(seconds: roop.State<Int>) -> roop.Node {
+    use_interval(1000, () => seconds.update(s => s + 1))
+    nothing()
+}
+
+fn stopwatch() -> roop.Node {
+    const seconds = use_state(0)
+    const running = use_state(false)
+    div(children: [
+        p(id: "time", children: [text(`Time: {seconds.get()} s`)]),
+        button(id: "toggle", on_click: () => running.update(r => not r), children: [text(if running.get() { "Stop" } else { "Start" })]),
+        if running.get() { ticker(seconds, key: "ticker") },
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Stopwatch", events: [Do.Click("#toggle"), Do.Wait(3000), Do.Click("#toggle"), Do.Wait(2000)])
+    while app.wait() {
+        app.show(stopwatch(key: "root"))
+    }
+    print(app.text())
+}

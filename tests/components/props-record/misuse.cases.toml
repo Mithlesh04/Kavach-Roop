@@ -1,0 +1,60 @@
+schema = 1
+item = "ui.behaviour.props-record"
+category = "misuse"
+about = "{about}"
+api = "1.5"
+spec = "2.4, 1.4, 13.6"
+since = "0.1.0"
+source = "ai"
+uses = "ui.button, roop.text, roop.test_app"
+template = '''
+use roop.{button, text, test_app, Node}
+
+type ButtonProps {
+    label: String
+    kind: String = "primary"
+    disabled: Bool = false
+}
+
+fn fancy_button(props: ButtonProps) -> Node {
+    button(id: "action", disabled: props.disabled, children: [text(props.label)])
+}
+
+fn main() {
+    {line}     // error: {code}
+    const app = test_app()
+    while app.wait() {
+        app.show(fancy_button(props))
+    }
+    print(app.a11y())
+}
+'''
+fix = '''
+use roop.{button, text, test_app, Node}
+
+type ButtonProps {
+    label: String
+    kind: String = "primary"
+    disabled: Bool = false
+}
+
+fn fancy_button(props: ButtonProps) -> Node {
+    button(id: "action", disabled: props.disabled, children: [text(props.label)])
+}
+
+fn main() {
+    {fixed}
+    const app = test_app()
+    while app.wait() {
+        app.show(fancy_button(props))
+    }
+    print(app.a11y())
+}
+'''
+expect_compile_error = true
+columns = ["id", "line", "code", "fixed", "about"]
+rows = [
+  ["missing-field",  'const props = ButtonProps(disabled: true)',                    "arguments",     'const props = ButtonProps(label: "Save", disabled: true)', "A props record is made with every field that has no default."],
+  ["unknown-field",  'const props = ButtonProps(label: "Save", colour: "red")',      "arguments",     'const props = ButtonProps(label: "Save", kind: "danger")', "A field the record type doesn't declare is refused."],
+  ["wrong-type",     'const props = ButtonProps(label: "Save", disabled: "yes")',    "type-mismatch", 'const props = ButtonProps(label: "Save", disabled: true)', "A String given for a Bool field is refused."],
+  ["change-a-const", "const props = ButtonProps(label: \"Save\")\n    props.disabled = true", "cannot-change", 'const props = ButtonProps(label: "Save") with { disabled: true }', "A const record can't be changed; with makes a changed copy instead."],]

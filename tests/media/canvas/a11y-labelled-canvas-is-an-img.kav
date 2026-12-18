@@ -1,0 +1,28 @@
+// Item: roop.canvas
+// Category: a11y
+// About: A canvas with a label is an img with that name; the div around it is generic and left out.
+// Api: 7.5, 8.1, 8.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.App.a11y
+// expect output: drawn
+// expect output: window "Test"
+// expect output:   img "Sales chart"
+
+use roop.{div, canvas, test_app}
+use roop
+
+fn chart() -> roop.Node {
+    div(children: [
+        canvas(width: 200, height: 100, label: "Sales chart", draw: _ => print("drawn")),
+    ])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(chart())
+    }
+    print(app.a11y())
+}

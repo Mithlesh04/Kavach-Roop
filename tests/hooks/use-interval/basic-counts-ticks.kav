@@ -1,0 +1,26 @@
+// Item: roop.use_interval
+// Category: basic
+// About: A Wait of 1000 ms with a 300 ms interval calls run 3 times, at 300, 600 and 900 ms, so three updates add 3.
+// Api: 4.2, 4.5, 9.1, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.State.update, roop.Do.Wait, roop.App.text
+// expect output: Ticks 3
+
+use roop
+use roop.{p, text, test_app, use_state, use_interval, Do}
+
+fn ticker() -> roop.Node {
+    const ticks = use_state(0)
+    use_interval(300, () => ticks.update(n => n + 1))
+    p(children: [text(`Ticks {ticks.get()}`)])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Wait(1000)])
+    while app.wait() {
+        app.show(ticker(key: "root"))
+    }
+    print(app.text())
+}

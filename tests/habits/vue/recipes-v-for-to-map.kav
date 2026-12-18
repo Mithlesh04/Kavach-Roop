@@ -1,0 +1,27 @@
+// Item: roop.habits.vue
+// Category: recipes
+// About: Vue's `<li v-for="name in names">` is a map over the list; `:key` is the li's id, as the rows keep no state.
+// Api: 1.4, 4.6, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.ul, roop.li, list.map, roop.App.text
+// expect output: Anna
+// expect output: Liam
+
+use roop
+use roop.{ul, li, text, sheet, test_app}
+
+const list_styles = sheet"ul { list-style: none; padding: 0 }"
+
+fn guests(names: [String]) -> roop.Node {
+    ul(children: names.map(name => li(id: `guest-{name.lower()}`, children: [text(name)])))
+}
+
+fn main() {
+    const app = test_app(styles: [list_styles])
+    while app.wait() {
+        app.show(guests(["Anna", "Liam"]))
+    }
+    print(app.text())
+}

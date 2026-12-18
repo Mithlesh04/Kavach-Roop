@@ -1,0 +1,37 @@
+schema = 1
+item = "ui.behaviour.overflow"
+category = "layout"
+about = "With overflow {overflow}, a child's 20px top margin {what}."
+api = "3.1, 3.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.css, css.overflow, roop.behaviour.margin-collapsing, roop.App.layout"
+template = '''
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "page", style: css"padding: 10px", children: [
+            div(id: "panel", style: css"overflow: {overflow}", children: [
+                div(id: "row", style: css"margin-top: 20px; height: 20px"),
+            ]),
+        ]))
+    }
+    print(app.layout())
+}
+'''
+expect_output = [
+  "body 0,0 400x300",
+  "  div#page 0,0 400x60",
+  "    div#panel 10,{py} 380x{ph}",
+  "      div#row 10,30 380x20",
+]
+columns = ["id", "overflow", "what", "py", "ph"]
+rows = [
+  ["visible", "visible", "collapses through the panel, which moves down",               "30", "20"],
+  ["clip",    "clip",    "collapses through the panel: clip makes no scroll container", "30", "20"],
+  ["hidden",  "hidden",  "stays inside the panel, a new formatting context",             "10", "40"],
+  ["scroll",  "scroll",  "stays inside the panel, a new formatting context",             "10", "40"],
+  ["auto",    "auto",    "stays inside the panel, a new formatting context",             "10", "40"],
+]

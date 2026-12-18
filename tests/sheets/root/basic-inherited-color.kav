@@ -1,0 +1,23 @@
+// Item: css.selector.root
+// Category: basic
+// About: A colour set on :root is inherited by every element below it.
+// Api: 2.3, 2.4, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.sheet, roop.test_app, roop.App.style
+// expect output: rgb(51, 65, 85)
+
+use roop.{div, p, text, sheet, test_app}
+
+const page_styles = sheet":root { color: rgb(51, 65, 85) }"
+
+fn main() {
+    const app = test_app(styles: [page_styles])
+    while app.wait() {
+        app.show(div(children: [
+            p(id: "greeting", children: [text("Welcome back")]),
+        ]))
+    }
+    print(app.style("#greeting", "color"))
+}

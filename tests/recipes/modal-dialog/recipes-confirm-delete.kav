@@ -1,0 +1,47 @@
+// Item: roop.recipes.modal-dialog
+// Category: recipes
+// About: Delete first opens a modal window asking to confirm; Delete in it removes the note and leaves the window out, which closes it.
+// Api: 4.1, 6.2, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.window, roop.window.modal, roop.use_state, roop.Do.Click, roop.App.windows, roop.App.text, list.slice
+// expect output: ["Notes"]
+// expect output: ["Notes", "Delete note?"]
+// expect output: ["Notes"]
+// expect output: Call Liam
+// expect output:
+// expect output: Delete first
+
+use roop
+use roop.{div, p, button, window, text, use_state, test_app, Do}
+
+fn notes_app() -> roop.Node {
+    const notes = use_state(["Groceries", "Call Liam"])
+    const asking = use_state(false)
+    const confirm = () => {
+        notes.update(all => all[1:])
+        asking.set(false)
+    }
+    let parts: [roop.Node] = notes.get().map(n => p(children: [text(n)]))
+    parts.push(button(id: "delete", on_click: () => asking.set(true), children: [text("Delete first")]))
+    if asking.get() {
+        parts.push(window(title: "Delete note?", width: 240, height: 120, modal: true, on_close: () => asking.set(false), children: [
+            div(children: [
+                p(children: [text("Delete it for good?")]),
+                button(id: "confirm", on_click: confirm, children: [text("Delete")]),
+                button(id: "cancel", on_click: () => asking.set(false), children: [text("Cancel")]),
+            ]),
+        ]))
+    }
+    div(children: parts)
+}
+
+fn main() {
+    const app = test_app(title: "Notes", events: [Do.Click("#delete"), Do.Click("#confirm")])
+    while app.wait() {
+        app.show(notes_app(key: "root"))
+        print(app.windows())
+    }
+    print(app.text())
+}

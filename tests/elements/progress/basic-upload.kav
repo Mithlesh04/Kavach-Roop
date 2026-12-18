@@ -1,0 +1,25 @@
+// Item: roop.progress
+// Category: basic
+// About: A progress bar named by a label element; the tree dump shows its value as print writes a Float.
+// Api: 1.1, 8.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.label, roop.text, roop.test_app, roop.App.tree
+// expect output: div
+// expect output:   label for_id="upload"
+// expect output:     "Upload"
+// expect output:   progress#upload value=0.4
+
+use roop.{div, label, progress, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [
+            label(for_id: "upload", children: [text("Upload")]),
+            progress(id: "upload", value: 0.4),
+        ]))
+    }
+    print(app.tree())
+}

@@ -1,0 +1,42 @@
+schema = 1
+item = "ui.form.on_submit"
+category = "events"
+about = "A sign-in form whose button is {button_word}, after {what}: on_submit {result}."
+api = "4.3, 5.1, 5.3, 9.2"
+since = "0.1.0"
+source = "ai"
+uses = "ui.form, roop.input, roop.button, roop.text, roop.use_state, roop.test_app, roop.Do.Type, roop.Do.Key, roop.Do.Click, roop.Do.Focus"
+template = '''
+use roop.{form, input, button, text, use_state, test_app, Do, {imports}Node}
+
+fn sign_in() -> Node {
+    const email = use_state("")
+    form(id: "sign-in", label: "Sign in", on_submit: () => print("submitted"), children: [
+        input(id: "email", label: "Email", value: email.get(), on_input: v => email.set(v)),
+        {button},
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [{events}])
+    while app.wait() {
+        app.show(sign_in(key: "root"))
+    }
+    print("done")
+}
+'''
+# Answers A7: Enter in a single-line text field inside the form, or a click on a submit
+# button inside it, calls on_submit; nothing reloads. A button's kind is ButtonKind.Submit
+# unless it says Button. Enter on a focused button clicks it (5.1). A disabled button reaches
+# no handler (5.2), so it submits nothing.
+expect_output = ["{output}"]
+columns = ["id", "button_word", "imports", "button", "events", "what", "result", "output"]
+rows = [
+  ["enter-in-field",   "a submit button", "",            'button(id: "go", children: [text("Continue")])',                          'Do.Type("#email", "anna@example.com"), Do.Key("Enter")', "typing and Enter in the field", "runs",            "submitted\ndone"],
+  ["click-submit",     "a submit button", "",            'button(id: "go", children: [text("Continue")])',                          'Do.Click("#go")',                                        "a click on the button",         "runs",            "submitted\ndone"],
+  ["enter-on-button",  "a submit button", "",            'button(id: "go", children: [text("Continue")])',                          'Do.Focus("#go"), Do.Key("Enter")',                       "Enter on the focused button",   "runs",            "submitted\ndone"],
+  ["click-plain",      "ButtonKind.Button", "ButtonKind, ", 'button(id: "go", kind: ButtonKind.Button, children: [text("Continue")])', 'Do.Click("#go")',                                     "a click on the button",         "doesn't run",     "done"],
+  ["enter-plain",      "ButtonKind.Button", "ButtonKind, ", 'button(id: "go", kind: ButtonKind.Button, children: [text("Continue")])', 'Do.Type("#email", "anna@example.com"), Do.Key("Enter")', "typing and Enter in the field", "runs",    "submitted\ndone"],
+  ["click-disabled",   "a disabled submit button", "",   'button(id: "go", disabled: true, children: [text("Continue")])',          'Do.Click("#go")',                                        "a click on the button",         "doesn't run",     "done"],
+  ["typing-only",      "a submit button", "",            'button(id: "go", children: [text("Continue")])',                          'Do.Type("#email", "anna@example.com")',                  "typing alone",                  "doesn't run",     "done"],
+]

@@ -1,0 +1,41 @@
+// Item: roop.recipes.accordion
+// Category: recipes
+// About: Two controlled details, closed at first; a click on the first summary calls on_toggle(true), the program gives open back, and it opens.
+// Api: 2.3, 4.3, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.details, roop.details.open, roop.details.on_toggle, roop.summary, roop.use_state, roop.Do.Click, roop.App.text
+// expect output: Shipping
+// expect output:
+// expect output: Ships in 2 days
+// expect output:
+// expect output: Returns
+
+use roop
+use roop.{div, details, summary, p, text, sheet, use_state, test_app, Do}
+
+const faq_styles = sheet"summary { list-style: none }"
+
+fn question(id: String, title: String, answer: String) -> roop.Node {
+    const open = use_state(false)
+    details(id: id, open: open.get(), on_toggle: now_open => open.set(now_open), children: [
+        summary(children: [text(title)]),
+        p(children: [text(answer)]),
+    ])
+}
+
+fn faq() -> roop.Node {
+    div(children: [
+        question("shipping", "Shipping", "Ships in 2 days"),
+        question("returns", "Returns", "Free for 30 days"),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Help", styles: [faq_styles], events: [Do.Click("#shipping summary")])
+    while app.wait() {
+        app.show(faq(key: "root"))
+    }
+    print(app.text())
+}

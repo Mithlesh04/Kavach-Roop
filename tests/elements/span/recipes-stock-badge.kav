@@ -1,0 +1,31 @@
+// Item: roop.span
+// Category: recipes
+// About: A stock badge: a span whose colour comes from a class chosen from the count.
+// Api: 1.3, 1.5, 2.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.text, roop.sheet, roop.test_app, roop.App.style
+// expect output: rgb(0, 128, 0)
+// expect output: rgb(255, 0, 0)
+
+use roop.{div, span, text, sheet, test_app, Node}
+
+const shop = sheet".in-stock { color: green } .sold-out { color: red }"
+
+fn badge(id: String, left: Int) -> Node {
+    if left > 0 {
+        span(id: id, class: "in-stock", children: [text(`{left} left`)])
+    } else {
+        span(id: id, class: "sold-out", children: [text("Sold out")])
+    }
+}
+
+fn main() {
+    const app = test_app(styles: [shop])
+    while app.wait() {
+        app.show(div(children: [badge("soda", 4), badge("muffin", 0)]))
+    }
+    print(app.style("#soda", "color"))
+    print(app.style("#muffin", "color"))
+}

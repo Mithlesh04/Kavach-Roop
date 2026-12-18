@@ -1,0 +1,45 @@
+schema = 1
+item = "ui.behaviour.aspect-ratio"
+category = "layout"
+about = "A {display.name} poster with aspect-ratio {ratio}, {size} and {limit}, holding {content.name}."
+api = "3.1, 3.2, 3.4, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+strength = "pairwise"
+uses = "ui.div, roop.text, roop.css, css.aspect-ratio, roop.App.layout"
+expect_from = "web"
+html = '''
+<div id="frame" style="width: 300px; height: 200px; {display.parent}">
+  <div id="poster" style="aspect-ratio: {ratio}; {size}; {limit}">{content.html}</div>
+</div>
+'''
+template = '''
+use roop.{div, css{content.uses}, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "frame", style: css"width: 300px; height: 200px; {display.parent}", children: [
+            div(id: "poster", style: css"aspect-ratio: {ratio}; {size}; {limit}", children: {content.kav}),
+        ]))
+    }
+    print(app.layout())
+}
+'''
+
+[axes]
+ratio = ["1", "2 / 1", "1 / 3", "16 / 9", "auto 3 / 2"]
+size = ["width: auto", "width: 120px", "height: 60px", "width: 50%", "height: 100%", "width: 120px; height: 60px"]
+limit = ["min-width: 0", "max-height: 50px", "min-height: 150px", "max-width: 80px", "min-height: 0"]
+content = [
+  { name = "nothing",          uses = "",       kav = "[]",                                     html = "" },
+  { name = "one word",         uses = ", text", kav = '[text("poster")]',                       html = "poster" },
+  { name = "many lines",       uses = ", text", kav = '[text("a b c d e f g h i j k l m n")]',  html = "a b c d e f g h i j k l m n" },
+]
+display = [
+  { name = "block",      parent = "display: block" },
+  { name = "flex item",  parent = "display: flex" },
+  { name = "grid item",  parent = "display: grid" },
+  { name = "absolute",   parent = "position: relative; display: block" },
+]

@@ -1,0 +1,38 @@
+// Item: roop.behaviour.effect-cleanup
+// Category: edges
+// About: A render whose inputs are equal neither runs the effect nor its cleanup; only leaving the tree runs the cleanup.
+// Api: 4.5, 4.7
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_effect, roop.use_state, roop.Do.Click
+// expect output: watch 7
+// expect output: unwatch 7
+
+use roop
+use roop.{button, div, p, text, test_app, use_effect, use_state, Do}
+
+fn price_watch(product_id: Int, likes: Int) -> roop.Node {
+    use_effect(product_id, id => print(`watch {id}`), cleanup: id => print(`unwatch {id}`))
+    p(children: [text(`Likes {likes}`)])
+}
+
+fn product_page() -> roop.Node {
+    const likes = use_state(0)
+    const open = use_state(true)
+    let kids = [
+        button(id: "like", on_click: () => likes.update(n => n + 1), children: [text("Like")]),
+        button(id: "close", on_click: () => open.set(false), children: [text("Close")]),
+    ]
+    if open.get() {
+        kids.push(price_watch(7, likes.get(), key: "watch"))
+    }
+    div(children: kids)
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#like"), Do.Click("#like"), Do.Click("#close")])
+    while app.wait() {
+        app.show(product_page(key: "root"))
+    }
+}

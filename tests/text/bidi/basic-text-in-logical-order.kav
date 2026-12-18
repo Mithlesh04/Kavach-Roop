@@ -1,0 +1,21 @@
+// Item: roop.behaviour.bidi
+// Category: basic
+// About: A line mixing English and Hebrew is shown right-to-left where it is Hebrew, but app.text() gives it in the order it was written; its 13 characters are 208px.
+// Api: 3.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.text, roop.App.text, roop.App.box
+// expect output: order שלום 12
+// expect output: 208.0
+
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "greeting", style: css"width: max-content", children: [text("order שלום 12")]))
+    }
+    print(app.text())
+    print(app.box("#greeting").width)
+}

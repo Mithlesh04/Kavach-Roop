@@ -1,0 +1,39 @@
+schema = 1
+item = "ui.behaviour.margin-collapsing"
+category = "layout"
+about = "Sibling margins {bottom} and {top} collapse to {gap}: {why}."
+api = "3.1, 3.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.css, roop.App.layout"
+template = '''
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "page", style: css"padding: 10px", children: [
+            div(id: "coffee", style: css"height: 20px; margin-bottom: {bottom}"),
+            div(id: "tea", style: css"height: 20px; margin-top: {top}"),
+        ]))
+    }
+    print(app.layout())
+}
+'''
+expect_output = [
+  "body 0,0 400x300",
+  "  div#page 0,0 400x{page}",
+  "    div#coffee 10,10 380x20",
+  "    div#tea 10,{tea_y} 380x20",
+]
+columns = ["id", "bottom", "top", "gap", "why", "tea_y", "page"]
+rows = [
+  ["both-positive",      "30px",  "10px",  "30px",  "the larger one wins",                          "60", "90"],
+  ["equal",              "16px",  "16px",  "16px",  "equal margins give one of them",               "46", "76"],
+  ["zero-and-positive",  "0",     "24px",  "24px",  "a zero margin adds nothing",                   "54", "84"],
+  ["both-negative",      "-10px", "-20px", "-20px", "the most negative wins",                       "10", "40"],
+  ["mixed",              "30px",  "-10px", "20px",  "the largest positive plus the most negative",  "50", "80"],
+  ["mixed-negative-big", "10px",  "-30px", "-20px", "the largest positive plus the most negative",  "10", "40"],
+  ["em-and-px",          "1em",   "20px",  "20px",  "1em is 16px, so 20px wins",                    "50", "80"],
+  ["percent",            "10%",   "20px",  "38px",  "10% is of the containing block's width, 380px", "68", "98"],
+]

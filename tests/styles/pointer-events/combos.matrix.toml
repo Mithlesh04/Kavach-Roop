@@ -1,0 +1,32 @@
+schema = 1
+item = "css.pointer-events"
+category = "combos"
+about = "A {elem.name} with pointer-events: {own} and visibility: {seen}, in a parent with pointer-events: {parent}: its computed pointer-events and cursor."
+api = "2.1, 2.4, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "css.visibility, css.cursor"
+tier = "web"
+strength = "pairwise"
+expect_from = "web"
+html = '''
+<style>{elem.name} { pointer-events: {own}; visibility: {seen} }</style><div style="pointer-events: {parent}">{elem.html}</div>
+'''
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app(styles: [roop.sheet"{elem.name} { pointer-events: {own}; visibility: {seen} }"])
+    while app.wait() {
+        app.show(roop.div(style: roop.css"pointer-events: {parent}", children: [{elem.sample}]))
+    }
+    print(app.style("{elem.name}", "pointer-events"))
+    print(app.style("{elem.name}", "cursor"))
+}
+'''
+
+[axes]
+own = ["auto", "none", "inherit", "unset"]
+parent = ["auto", "none"]
+seen = ["visible", "hidden"]
+elem = { from = "elements", where = { name = ["button", "a", "input", "span", "img"] } }

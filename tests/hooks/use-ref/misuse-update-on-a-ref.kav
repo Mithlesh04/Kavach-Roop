@@ -1,0 +1,25 @@
+// Item: roop.use_ref
+// Category: misuse
+// About: A Ref has get and set but no update, as its set takes effect at once; read it and set the new value.
+// Api: 4.4
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     button(id: "help", on_click: () => clicks.set(clicks.get() + 1), children: [text("Help")])
+// expect compile error
+
+use roop
+use roop.{button, text, test_app, use_ref}
+
+fn help_button() -> roop.Node {
+    const clicks = use_ref(0)
+    button(id: "help", on_click: () => clicks.update(n => n + 1), children: [text("Help")])     // error: no-method
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(help_button(key: "root"))
+    }
+}

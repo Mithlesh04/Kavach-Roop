@@ -1,0 +1,34 @@
+// Item: roop.behaviour.render-causes
+// Category: mix
+// About: A running transition needs a render each time Wait moves the frozen clock; once it has ended, a Wait needs none.
+// Api: 4.1, 2.6, 9.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.sheet, roop.use_state, roop.Do.Click, roop.Do.Wait, roop.App.style, roop.App.renders
+// expect output: 1
+// expect output: 1
+// expect output: 0.5
+// expect output: 0
+// expect output: 4
+
+use roop
+use roop.{button, div, p, sheet, text, test_app, use_state, Do}
+
+fn notice() -> roop.Node {
+    const faded = use_state(false)
+    div(children: [
+        p(id: "panel", class: if faded.get() { "faded" } else { "" }, children: [text("Saved")]),
+        button(id: "fade", on_click: () => faded.set(true), children: [text("Fade")]),
+    ])
+}
+
+fn main() {
+    const styles = sheet"#panel { transition: opacity 200ms linear } .faded { opacity: 0 }"
+    const app = test_app(styles: [styles], events: [Do.Click("#fade"), Do.Wait(100), Do.Wait(100), Do.Wait(100)])
+    while app.wait() {
+        app.show(notice(key: "root"))
+        print(app.style("#panel", "opacity"))
+    }
+    print(app.renders())
+}

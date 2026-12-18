@@ -1,0 +1,31 @@
+schema = 1
+item = "ui.prefs"
+category = "inputs"
+about = "With {what}, a sheet's @media rules follow the same settings roop.prefs gives, so the label is {shown}."
+api = "6.6, 2.3, 9.1, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.Prefs, css.at.media, roop.App.style"
+template = '''
+use roop.{div, text, sheet, test_app, Prefs}
+
+const theme = sheet"#label { color: rgb(20, 20, 20) } @media (prefers-color-scheme: dark) { #label { color: rgb(240, 240, 240) } } @media (prefers-reduced-motion: reduce) { #label { color: rgb(0, 0, 200) } } @media (prefers-contrast: more) { #label { color: rgb(0, 0, 0) } }"
+
+fn main() {
+    const app = test_app(prefs: {prefs}, styles: [theme])
+    while app.wait() {
+        app.show(div(id: "label", children: [text("Orders")]))
+    }
+    print(app.style("#label", "color"))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "prefs", "shown"]
+rows = [
+  ["defaults",       "the default settings",              "Prefs()",                     "rgb(20, 20, 20)"],
+  ["dark",           "dark mode on",                      "Prefs(dark: true)",           "rgb(240, 240, 240)"],
+  ["light-explicit", "dark mode written off",             "Prefs(dark: false)",          "rgb(20, 20, 20)"],
+  ["reduced-motion", "reduced motion on",                 "Prefs(reduced_motion: true)", "rgb(0, 0, 200)"],
+  ["high-contrast",  "high contrast on",                  "Prefs(high_contrast: true)",  "rgb(0, 0, 0)"],
+  ["text-scale",     "a larger text scale",               "Prefs(text_scale: 1.5)",      "rgb(20, 20, 20)"],
+]

@@ -1,0 +1,22 @@
+// Item: roop.Role
+// Category: misuse
+// About: roop.Role is a union of the catalog's roles, so a role ARIA doesn't have, such as Card, is a variant that doesn't exist and is refused.
+// Api: 8.1, 8.5
+// Spec: 2.6
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div
+// Fix:
+//     app.show(div(class: "card", children: [text("Order 42")]))
+// expect compile error
+
+use roop
+use roop.{div, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(role: roop.Role.Card, children: [text("Order 42")]))     // error: unknown-name
+    }
+}

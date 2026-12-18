@@ -1,0 +1,62 @@
+schema = 1
+item = "css.selector.{form}"
+category = "misuse"
+about = "The selector {selector} isn't one the framework takes, so the sheet is refused while compiling; {how}."
+api = "2.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.sheet, roop.test_app"
+template = '''
+use roop.{div, h2, p, text, sheet, test_app}
+
+const notes_styles = sheet"{selector} { color: rgb(220, 38, 38) }"    // error: literal/css-unsupported-selector
+
+fn main() {
+    const app = test_app(styles: [notes_styles])
+    while app.wait() {
+        app.show(div(class: "notes", children: [
+            h2(class: "title", children: [text("Notes")]),
+            p(id: "first", class: "note", children: [text("Buy tea")]),
+        ]))
+    }
+    print(app.style("#first", "color"))
+}
+'''
+fix = '''
+use roop.{div, h2, p, text, sheet, test_app}
+
+const notes_styles = sheet"{fixed} { color: rgb(220, 38, 38) }"
+
+fn main() {
+    const app = test_app(styles: [notes_styles])
+    while app.wait() {
+        app.show(div(class: "notes", children: [
+            h2(class: "title", children: [text("Notes")]),
+            p(id: "first", class: "note", children: [text("Buy tea")]),
+        ]))
+    }
+    print(app.style("#first", "color"))
+}
+'''
+expect_compile_error = true
+columns = ["id", "form", "selector", "fixed", "how"]
+rows = [
+  ["next-sibling",     "next-sibling",     ".title + .note",          ".notes > .note",        "a child selector picks the same paragraph"],
+  ["later-sibling",    "later-sibling",    ".title ~ .note",          ".notes > .note",        "a child selector picks the same paragraph"],
+  ["sibling-chain",    "next-sibling",     "div > h2 + p",            "div > p",               "a child selector picks the same paragraph"],
+  ["attribute",        "attribute",        "[id=first]",              "#first",                "an id selector says the same"],
+  ["attribute-class",  "attribute",        "p[class~=note]",          "p.note",                "a class selector says the same"],
+  ["has",              "has",              ".notes:has(.note)",       ".notes",                "the parent is named by its own class, and the colour is inherited"],
+  ["is",               "is",               ":is(.note, .title)",      ".note",                 "the class alone says it"],
+  ["where",            "where",            ":where(.note)",           ".note",                 "the class alone says it"],
+  ["selector-list",    "not",              ".note:not(.done, .old)",  ".note:not(.done)",      ":not takes one simple selector"],
+  ["not-complex",      "not",              ".note:not(.notes .old)",  ".note:not(.old)",       ":not takes one simple selector"],
+  ["nth-of-type",      "nth-of-type",      "p:nth-of-type(1)",        "p:nth-child(2)",        ":nth-child counts the heading too"],
+  ["nth-last-child",   "nth-last-child",   ".note:nth-last-child(1)", ".note:last-child",      ":last-child says the same"],
+  ["first-of-type",    "first-of-type",    "p:first-of-type",         "p:nth-child(2)",        ":nth-child counts the heading too"],
+  ["only-child",       "only-child",       ".title:only-child",       ".title:first-child",    "the class and :first-child are taken"],
+  ["empty",            "empty",            ".note:empty",             ".note",                 "the program knows when it gives no children"],
+  ["visited",          "visited",          "a:visited",               "a",                     "an app keeps no history of visited links"],
+  ["before",           "before",           ".note::before",           ".note",                 "content goes in the tree as an element"],
+  ["selection",        "selection",        ".note::selection",        ".note",                 "::placeholder is the only pseudo-element taken"],
+]

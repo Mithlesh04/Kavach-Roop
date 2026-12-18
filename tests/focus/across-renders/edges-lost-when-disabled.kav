@@ -1,0 +1,28 @@
+// Item: roop.behaviour.focus-across-renders
+// Category: edges
+// About: A focused control that becomes disabled loses focus, and nothing is focused then: a Send button that disables itself on click.
+// Api: 5.4, 5.3, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.button, roop.use_state, roop.State.set, roop.Do.Click, roop.App.focused, roop.App.a11y
+// expect output: []
+// expect output: window "Test"
+// expect output:   button "Send" disabled
+
+use roop
+use roop.{button, text, test_app, use_state, Do}
+
+fn send_button() -> roop.Node {
+    const sending = use_state(false)
+    button(id: "send", disabled: sending.get(), on_click: () => sending.set(true), children: [text("Send")])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#send")])
+    while app.wait() {
+        app.show(send_button(key: "root"))
+    }
+    print(`[{app.focused()}]`)
+    print(app.a11y())
+}

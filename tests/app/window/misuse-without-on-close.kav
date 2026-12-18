@@ -1,0 +1,32 @@
+// Item: roop.window
+// Category: misuse
+// About: on_close has no default: a window must say what its close button does.
+// Api: 6.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 3.2, 13.6
+// Fix:
+//     window(title: "Settings", width: 300, height: 200, on_close: () => settings_open.set(false), children: [
+// expect compile error
+
+use roop.{div, window, text, use_state, test_app}
+use roop
+
+fn root() -> roop.Node {
+    const settings_open = use_state(true)
+    let kids = [text("Main")]
+    if settings_open.get() {
+        kids.push(window(title: "Settings", width: 300, height: 200, children: [          // error: arguments
+            div(children: [text("Dark mode")]),
+        ]))
+    }
+    div(children: kids)
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(root(key: "root"))
+    }
+}

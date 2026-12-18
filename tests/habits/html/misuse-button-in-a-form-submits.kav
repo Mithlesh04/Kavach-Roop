@@ -1,0 +1,30 @@
+// Item: roop.habits.html
+// Category: misuse
+// About: An HTML habit people forget: a button inside a form submits it by default, so a Clear button also calls on_submit; ButtonKind.Button makes it a plain button.
+// Api: 5.3, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.form.on_submit, roop.ButtonKind, roop.Do.Click
+// Fix:
+//     button(id: "clear", kind: roop.ButtonKind.Button, on_click: () => print("cleared"), children: [text("Clear")]),
+// expect output: cleared
+// expect output: saved
+
+use roop
+use roop.{form, input, button, text, test_app, Do}
+
+fn note_form() -> roop.Node {
+    form(id: "note", on_submit: () => print("saved"), children: [
+        input(id: "title", label: "Title"),
+        button(id: "clear", on_click: () => print("cleared"), children: [text("Clear")]),
+        button(id: "save", children: [text("Save")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#clear")])
+    while app.wait() {
+        app.show(note_form())
+    }
+}

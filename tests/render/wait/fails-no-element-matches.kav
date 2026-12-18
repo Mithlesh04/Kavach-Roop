@@ -1,0 +1,18 @@
+// Item: roop.App.wait
+// Category: fails
+// About: When wait plays a scripted click whose target nothing matches, it panics with the selector.
+// Api: 9.1, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Do.Click
+// expect panic: no element matches "#plu"
+
+use roop.{button, text, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#plu")])
+    while app.wait() {
+        app.show(button(id: "plus", children: [text("+1")]))
+    }
+}

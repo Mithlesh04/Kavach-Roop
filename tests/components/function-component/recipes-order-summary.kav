@@ -1,0 +1,36 @@
+// Item: roop.behaviour.component
+// Category: recipes
+// About: An order summary component takes one record and gives a heading and a paragraph, as a screen reader hears them.
+// Api: 1.5, 8.1, 8.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.h2, roop.p, roop.text, roop.test_app, roop.App.a11y
+// expect output: window "Test"
+// expect output:   heading "Order 1042" level=2
+// expect output:     text "Order 1042"
+// expect output:   paragraph
+// expect output:     text "3 items, 860 EUR"
+
+use roop.{div, h2, p, text, test_app, Node}
+
+type Order {
+    id: Int
+    items: Int
+    total: Int
+}
+
+fn order_summary(order: Order) -> Node {
+    div(id: `order-{order.id}`, children: [
+        h2(children: [text(`Order {order.id}`)]),
+        p(children: [text(`{order.items} items, {order.total} EUR`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(order_summary(Order(id: 1042, items: 3, total: 860)))
+    }
+    print(app.a11y())
+}

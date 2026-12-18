@@ -1,0 +1,27 @@
+// Item: roop.ul
+// Category: a11y
+// About: A ul is a list and each li a listitem holding its text; with list-style none there is no marker node.
+// Api: 2.1, 8.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.li, roop.text, roop.css, roop.test_app, roop.App.a11y
+// expect output: window "Test"
+// expect output:   list
+// expect output:     listitem
+// expect output:       text "Cherry soda"
+// expect output:     listitem
+// expect output:       text "Green tea"
+
+use roop.{ul, li, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(ul(id: "teas", style: css"list-style: none", children: [
+            li(children: [text("Cherry soda")]),
+            li(children: [text("Green tea")]),
+        ]))
+    }
+    print(app.a11y())
+}

@@ -1,0 +1,23 @@
+// Item: css.selector.class
+// Category: edges
+// About: Class names are split on any run of spaces, so extra spaces in the class attribute change nothing.
+// Api: 2.3, 1.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.sheet, roop.test_app, roop.App.style
+// expect output: rgb(255, 255, 255)
+
+use roop.{div, button, text, sheet, test_app}
+
+const toolbar_styles = sheet".btn.primary { color: rgb(255, 255, 255) }"
+
+fn main() {
+    const app = test_app(styles: [toolbar_styles])
+    while app.wait() {
+        app.show(div(children: [
+            button(id: "save", class: "  btn   primary ", children: [text("Save")]),
+        ]))
+    }
+    print(app.style("#save", "color"))
+}

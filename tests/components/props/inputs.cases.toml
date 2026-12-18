@@ -1,0 +1,33 @@
+schema = 1
+item = "ui.behaviour.props"
+category = "inputs"
+about = "A badge called {what} shows {shown}."
+api = "1.5, 9.3"
+spec = "3.2"
+since = "0.1.0"
+source = "ai"
+uses = "ui.span, roop.text, roop.test_app, roop.App.text"
+template = '''
+use roop.{span, text, test_app, Node}
+
+fn badge(caption: String, tone: String = "info", count: Int = 0) -> Node {
+    span(id: "badge", children: [text(`{{caption}} ({{tone}}, {{count}})`)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show({call})
+    }
+    print(app.text())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "call", "shown"]
+rows = [
+  ["only-required",     "with only the prop that has no default",      'badge("New")',                               "New (info, 0)"],
+  ["one-default-named", "with one default prop given by name",         'badge("Sale", tone: "warning")',             "Sale (warning, 0)"],
+  ["skip-a-default",    "with the last prop by name, the middle left", 'badge("Cart", count: 3)',                    "Cart (info, 3)"],
+  ["all-positional",    "with every prop by position",                 'badge("Late", "danger", 2)',                 "Late (danger, 2)"],
+  ["all-named",         "with every prop by name, in another order",   'badge(count: 7, tone: "ok", caption: "Paid")', "Paid (ok, 7)"],
+]

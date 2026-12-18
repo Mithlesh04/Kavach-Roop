@@ -1,0 +1,27 @@
+// Item: roop.behaviour.links
+// Category: inputs
+// About: A test app given no on_link records each link clicked, in order, for app.links().
+// Api: 6.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.a, roop.Do.Click, roop.App.links
+// expect output: /help/returns, /help/shipping
+
+use roop.{nav, a, text, test_app, Do}
+use roop
+
+fn help_menu() -> roop.Node {
+    nav(children: [
+        a(id: "returns", href: "/help/returns", children: [text("Returns")]),
+        a(id: "shipping", href: "/help/shipping", children: [text("Shipping")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#returns"), Do.Click("#shipping")])
+    while app.wait() {
+        app.show(help_menu())
+    }
+    print(app.links().join(", "))
+}

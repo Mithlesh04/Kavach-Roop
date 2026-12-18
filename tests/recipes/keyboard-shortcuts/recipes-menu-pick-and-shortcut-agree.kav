@@ -1,0 +1,33 @@
+// Item: roop.recipes.keyboard-shortcuts
+// Category: recipes
+// About: Picking File/New from the menu and pressing its shortcut call the same handler, in the order they happen.
+// Api: 6.3, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.menu_bar, roop.menu, roop.menu_item, roop.Do.Menu, roop.Do.Shortcut
+// expect output: new note
+// expect output: saved notes.txt
+// expect output: new note
+
+use roop
+use roop.{div, p, menu_bar, menu, menu_item, text, test_app, Do}
+
+fn editor() -> roop.Node {
+    div(children: [
+        menu_bar(children: [
+            menu(label: "File", children: [
+                menu_item(label: "New", shortcut: "Ctrl+N", on_click: () => print("new note")),
+                menu_item(label: "Save", shortcut: "Ctrl+S", on_click: () => print("saved notes.txt")),
+            ]),
+        ]),
+        p(children: [text("Draft")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Notes", events: [Do.Menu("File/New"), Do.Shortcut("Ctrl+S"), Do.Shortcut("Ctrl+N")])
+    while app.wait() {
+        app.show(editor())
+    }
+}

@@ -1,0 +1,33 @@
+schema = 1
+item = "ui.input"
+category = "events"
+about = "Typing \"tea\" into a text input whose on_input {what}."
+api = "5.3, 8.4, 9.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.use_state, roop.test_app, roop.Do.Type, roop.App.a11y"
+template = '''
+use roop.{input, use_state, test_app, Do, Node}
+
+fn search_field() -> Node {
+    const query = use_state("")
+    input(id: "q", label: "Search", value: query.get(), on_input: {handler})
+}
+
+fn main() {
+    const app = test_app(events: [Do.Type("#q", "tea")])
+    while app.wait() {
+        app.show(search_field(key: "root"))
+    }
+    print(app.a11y())
+}
+'''
+# Controlled values (5.3): the field shows the value of the last render. Text the program
+# doesn't give back is not shown. on_input is called once per grapheme typed (5.3).
+expect_output = ["window \"Test\"", "  textbox \"Search\" focused value=\"{shown}\""]
+columns = ["name", "what", "handler", "shown"]
+rows = [
+  ["gives-back",  "sets the state gives the text back",    "v => query.set(v)",          "tea"],
+  ["upper",       "sets it in capitals shows capitals",    "v => query.set(v.upper())",  "TEA"],
+  ["first-two",   "keeps at most 2 characters shows 2",    "v => query.set(v[:2])",      "te"],
+]

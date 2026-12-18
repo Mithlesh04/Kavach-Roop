@@ -1,0 +1,35 @@
+// Item: roop.recipes.theme-provide
+// Category: recipes
+// About: The provided theme comes from roop.prefs(), so when the system turns dark the next render passes a dark theme down.
+// Api: 2.3, 4.8, 6.6, 9.2, 9.3
+// Spec: 3.12
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: provide, roop.prefs, roop.Prefs, roop.Do.Prefs, roop.App.style
+// expect output: rgb(17, 17, 17)
+// expect output: rgb(238, 238, 238)
+
+use roop
+use roop.{h1, text, sheet, test_app, Do}
+
+type Theme {
+    dark: Bool
+}
+
+const theme_styles = sheet".title { color: #111111 } .title-dark { color: #eeeeee }"
+
+fn page_title(words: String) -> roop.Node {
+    const theme = Theme.current() ?? Theme(dark: false)
+    h1(id: "title", class: if theme.dark { "title-dark" } else { "title" }, children: [text(words)])
+}
+
+fn main() {
+    const app = test_app(title: "Mail", styles: [theme_styles], events: [Do.Prefs(roop.Prefs(dark: true))])
+    while app.wait() {
+        provide Theme = Theme(dark: roop.prefs().dark) {
+            app.show(page_title("Inbox"))
+        }
+        print(app.style("#title", "color"))
+    }
+}

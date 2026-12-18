@@ -1,0 +1,25 @@
+// Item: roop.canvas
+// Category: misuse
+// About: draw is given the frame's Painter, so a draw function that takes nothing is refused.
+// Api: 7.5
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 13.6
+// Fix:
+//     canvas(width: 200, height: 100, label: "Sales chart", draw: _ => print("drawing"))
+// expect compile error
+
+use roop.{canvas, test_app}
+use roop
+
+fn chart() -> roop.Node {
+    canvas(width: 200, height: 100, label: "Sales chart", draw: () => print("drawing"))          // error: type-mismatch
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(chart())
+    }
+}

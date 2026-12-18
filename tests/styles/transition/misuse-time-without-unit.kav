@@ -1,0 +1,30 @@
+// Item: css.transition
+// Category: misuse
+// About: A duration needs its unit: transition: width 200 is refused when compiling, 200ms is taken.
+// Api: 2.1, 2.6
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use roop.{div, css, test_app}
+//
+//     const sliding = css"width: 100px; transition: width 200ms"
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(div(style: sliding))
+//         }
+//     }
+// expect compile error
+
+use roop.{div, css, test_app}
+
+const sliding = css"width: 100px; transition: width 200"    // error: literal/css-bad-value
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: sliding))
+    }
+}

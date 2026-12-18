@@ -1,0 +1,30 @@
+schema = 1
+item = "ui.behaviour.a11y-warnings"
+category = "a11y"
+about = "{about} so it has a name and the framework warns about nothing."
+api = "8.5, 8.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.form, roop.App.warnings"
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.form(children: [{controls}]))
+    }
+    print(app.warnings().len())
+}
+'''
+expect_output = ["0"]
+columns = ["name", "controls", "about"]
+rows = [
+  ["label",            'roop.input(label: "Email")',                                                                    "A field has a label attribute,"],
+  ["title",            'roop.input(title: "Email")',                                                                    "A field has a title,"],
+  ["label-element",    'roop.label(for_id: "email", children: [roop.text("Email")]), roop.input(id: "email")',             "A label(for_id:) names the field,"],
+  ["button-text",      'roop.button(children: [roop.text("Send")])',                                                      "A button has text,"],
+  ["checkbox-label",   'roop.input(kind: roop.InputKind.Checkbox, label: "Agree")',                                       "A checkbox has a label,"],
+  ["placeholder",      'roop.input(placeholder: "Email")',                                                              "A field has a placeholder, which names it when nothing else does, as HTML-AAM says,"],
+  ["select-label",    'roop.select(label: "Drink", children: [roop.option(value: "tea", children: [roop.text("Tea")])])', "A select has a label,"],
+]

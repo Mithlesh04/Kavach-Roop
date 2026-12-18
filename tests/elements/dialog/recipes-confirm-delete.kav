@@ -1,0 +1,36 @@
+// Item: roop.dialog
+// Category: recipes
+// About: A Delete button opens a confirm dialog held in state, and its Yes button closes it again; the text dump after each render shows it.
+// Api: 1.3, 4.1, 4.3, 5.1, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.p, roop.button, roop.text, roop.use_state, roop.test_app, roop.Do.Click, roop.App.text
+// expect output: Delete order
+// expect output: Delete order
+// expect output:
+// expect output: Delete order 42?
+// expect output:
+// expect output: Yes
+// expect output: Delete order
+
+use roop.{div, dialog, p, button, text, use_state, test_app, Do, Node}
+
+fn order_page() -> Node {
+    const asking = use_state(false)
+    div(children: [
+        button(id: "delete", on_click: () => asking.set(true), children: [text("Delete order")]),
+        dialog(id: "confirm", open: asking.get(), label: "Confirm", on_close: () => asking.set(false), children: [
+            p(children: [text("Delete order 42?")]),
+            button(id: "yes", on_click: () => asking.set(false), children: [text("Yes")]),
+        ]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#delete"), Do.Click("#yes")])
+    while app.wait() {
+        app.show(order_page(key: "root"))
+        print(app.text())
+    }
+}

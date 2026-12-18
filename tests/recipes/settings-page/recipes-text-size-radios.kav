@@ -1,0 +1,58 @@
+// Item: roop.recipes.settings-page
+// Category: recipes
+// About: Text size radios share one name; picking Large checks it alone and sets the preview's font size through style(...).
+// Api: 2.2, 4.3, 5.3, 8.1, 8.4, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.input, roop.input.name, roop.style, roop.px, roop.use_state, roop.Do.Click, roop.App.a11y, roop.App.style
+// expect output: window "Settings"
+// expect output:   radio "Small"
+// expect output:   text "Small"
+// expect output:   radio "Medium"
+// expect output:   text "Medium"
+// expect output:   radio "Large" focused checked
+// expect output:   text "Large"
+// expect output:   paragraph
+// expect output:     text "Preview"
+// expect output: 20px
+
+use roop
+use roop.{InputKind, div, p, span, input, text, style, px, use_state, test_app, Do}
+
+fn size_radio(size_px: Int, caption: String, size: roop.State<Int>) -> roop.Node {
+    div(children: [
+        input(
+            id: `size-{size_px}`,
+            kind: InputKind.Radio,
+            name: "text-size",
+            label: caption,
+            checked: size.get() == size_px,
+            on_change: change => {
+                if change.checked {
+                    size.set(size_px)
+                }
+            },
+        ),
+        span(children: [text(caption)]),
+    ])
+}
+
+fn text_size() -> roop.Node {
+    const size = use_state(16)
+    div(children: [
+        size_radio(14, "Small", size),
+        size_radio(16, "Medium", size),
+        size_radio(20, "Large", size),
+        p(id: "preview", style: style(font_size: px(Float(size.get()))), children: [text("Preview")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Settings", events: [Do.Click("#size-20")])
+    while app.wait() {
+        app.show(text_size(key: "root"))
+    }
+    print(app.a11y())
+    print(app.style("#preview", "font-size"))
+}

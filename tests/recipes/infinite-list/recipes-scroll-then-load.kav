@@ -1,0 +1,36 @@
+// Item: roop.recipes.infinite-list
+// Category: recipes
+// About: Scrolling the feed past its end stops at the bottom (800 px of rows in a 260 px box), and loading more rows below keeps the scroll where it was.
+// Api: 3.2, 3.4, 4.3, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.sheet, roop.Do.Scroll, roop.Do.Click, roop.App.box
+// expect output: 0.0
+// expect output: -540.0
+// expect output: -540.0
+
+use roop
+use roop.{div, button, text, sheet, use_state, test_app, Do}
+
+const feed_styles = sheet"* { margin: 0; padding: 0; border: 0 } #feed { height: 260px; overflow: auto }"
+
+fn feed() -> roop.Node {
+    const pages = use_state(1)
+    let rows: [roop.Node] = []
+    for i in 0..pages.get() * 50 {
+        rows.push(div(id: `row-{i}`, children: [text(`Post {i + 1}`)]))
+    }
+    div(children: [
+        div(id: "feed", children: rows),
+        button(id: "more", on_click: () => pages.update(n => n + 1), children: [text("Load more")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Feed", styles: [feed_styles], events: [Do.Scroll("#feed", 0.0, 1000.0), Do.Click("#more")])
+    while app.wait() {
+        app.show(feed(key: "root"))
+        print(app.box("#row-0").y)
+    }
+}

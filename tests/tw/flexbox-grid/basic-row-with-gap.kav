@@ -1,0 +1,24 @@
+// Item: tw.gap-2
+// Category: basic
+// About: flex items-center gap-2 centres a row's items across it and leaves 0.5rem, 8px, between them.
+// Api: 2.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.tw, tw.flex, tw.items-center, roop.test_app, roop.App.style
+// expect output: center
+// expect output: 8px
+
+use roop.{div, span, text, tw, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "row", style: tw"flex items-center gap-2", children: [
+            span(children: [text("Tea")]),
+            span(children: [text("40")]),
+        ]))
+    }
+    print(app.style("#row", "align-items"))
+    print(app.style("#row", "column-gap"))
+}

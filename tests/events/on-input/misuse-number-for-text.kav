@@ -1,0 +1,20 @@
+// Item: roop.handler.on_input
+// Category: misuse
+// About: A text field's on_input gives a String; a handler that takes an Int is refused, so the text must be converted inside it.
+// Api: 5.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.input
+// Fix:
+//     app.show(input(id: "age", label: "Age", on_input: v => print(v)))
+// expect compile error
+
+use roop.{input, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(input(id: "age", label: "Age", on_input: (years: Int) => print(years)))     // error: type-mismatch
+    }
+}

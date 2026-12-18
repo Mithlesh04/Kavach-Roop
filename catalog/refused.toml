@@ -1,0 +1,358 @@
+# What the framework refuses while compiling: CSS properties, values,
+# selectors, at-rules and units that are valid CSS but not in the subset
+# (API 2.1, 2.3, 3.2, 7.4). One [[refused]] per thing:
+#   text     the refused text as written: a declaration (float: left)
+#            for a css literal or a rule, a selector (.price + .tax) for
+#            a rule's head, or an at-rule (@import ...) for a sheet. It
+#            holds no double quote (css"..." is raw text ending at one):
+#            CSS strings use single quotes.
+#   kind     the error kind it gives (API 2.1, 2.3): css-unsupported,
+#            css-unsupported-selector or css-bad-unit; code `literal`
+#   why      why it is refused
+#   instead  what to write instead
+#
+# A property or unit no CSS standard has is css-unknown-property or
+# css-bad-value instead, and is not listed. The selectors' full table
+# (taken and refused) is selectors.toml; the units' is units.toml.
+
+schema = 1
+
+# --- Properties --------------------------------------------------------------
+
+[[refused]]
+text = "float: left"
+kind = "css-unsupported"
+why = "Floats are not in the layout subset (API 3.2)."
+instead = "display: flex on the parent, or display: grid"
+
+[[refused]]
+text = "clear: both"
+kind = "css-unsupported"
+why = "clear only acts on floats, which are not in the subset (API 3.2)."
+instead = "display: flex; flex-direction: column on the parent"
+
+[[refused]]
+text = "columns: 2"
+kind = "css-unsupported"
+why = "Multi-column layout is not in the subset (API 3.2)."
+instead = "display: grid; grid-template-columns: repeat(2, 1fr)"
+
+[[refused]]
+text = "column-count: 3"
+kind = "css-unsupported"
+why = "Multi-column layout is not in the subset (API 3.2)."
+instead = "display: grid; grid-template-columns: repeat(3, 1fr)"
+
+[[refused]]
+text = "column-width: 200px"
+kind = "css-unsupported"
+why = "Multi-column layout is not in the subset (API 3.2)."
+instead = "display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr))"
+
+[[refused]]
+text = "column-rule: 1px solid gray"
+kind = "css-unsupported"
+why = "Multi-column layout is not in the subset (API 3.2)."
+instead = "a border on the grid's items"
+
+[[refused]]
+text = "column-span: all"
+kind = "css-unsupported"
+why = "Multi-column layout is not in the subset (API 3.2)."
+instead = "grid-column: 1 / -1 on a grid item"
+
+[[refused]]
+text = "cursor: url(hand.png), pointer"
+kind = "css-unsupported"
+why = "A cursor image would need a file; a sheet can't read files (API 2.1)."
+instead = "cursor: pointer, or another cursor keyword"
+
+[[refused]]
+text = "container-type: inline-size"
+kind = "css-unsupported"
+why = "Container queries are not in the subset (API 3.2)."
+instead = "@media (min-width: ...) on the window's width"
+
+[[refused]]
+text = "container: card / inline-size"
+kind = "css-unsupported"
+why = "Container queries are not in the subset (API 3.2)."
+instead = "@media (min-width: ...) on the window's width"
+
+[[refused]]
+text = "filter: blur(4px)"
+kind = "css-unsupported"
+why = "Filters are not in the subset yet; they come later (API 3.2)."
+instead = "opacity, or a picture made already blurred"
+
+[[refused]]
+text = "backdrop-filter: blur(8px)"
+kind = "css-unsupported"
+why = "Backdrop filters are not in the subset yet; they come later (API 3.2)."
+instead = "a background colour with alpha: background: rgba(255, 255, 255, 0.8)"
+
+[[refused]]
+text = "clip-path: circle(50%)"
+kind = "css-unsupported"
+why = "Clip paths are not in the subset yet; they come later (API 3.2)."
+instead = "border-radius: 50% with overflow: hidden"
+
+[[refused]]
+text = "mask: linear-gradient(black, transparent)"
+kind = "css-unsupported"
+why = "Masks are not in the subset yet; they come later (API 3.2)."
+instead = "a gradient background over the content"
+
+# --- Values ----------------------------------------------------------------
+
+[[refused]]
+text = "display: table"
+kind = "css-unsupported"
+why = "Table layout is not in the subset (API 3.2)."
+instead = "display: grid"
+
+[[refused]]
+text = "display: inline-table"
+kind = "css-unsupported"
+why = "Table layout is not in the subset (API 3.2)."
+instead = "display: inline-grid"
+
+[[refused]]
+text = "display: table-row"
+kind = "css-unsupported"
+why = "Table layout is not in the subset (API 3.2)."
+instead = "display: contents on rows of a grid, or a grid per row"
+
+[[refused]]
+text = "display: table-cell"
+kind = "css-unsupported"
+why = "Table layout is not in the subset (API 3.2)."
+instead = "a grid item"
+
+[[refused]]
+text = "display: table-row-group"
+kind = "css-unsupported"
+why = "Table layout is not in the subset (API 3.2)."
+instead = "display: contents"
+
+[[refused]]
+text = "display: table-header-group"
+kind = "css-unsupported"
+why = "Table layout is not in the subset (API 3.2)."
+instead = "display: contents"
+
+[[refused]]
+text = "display: table-footer-group"
+kind = "css-unsupported"
+why = "Table layout is not in the subset (API 3.2)."
+instead = "display: contents"
+
+[[refused]]
+text = "display: table-column"
+kind = "css-unsupported"
+why = "Table layout is not in the subset (API 3.2)."
+instead = "grid-template-columns on the grid"
+
+[[refused]]
+text = "display: table-column-group"
+kind = "css-unsupported"
+why = "Table layout is not in the subset (API 3.2)."
+instead = "grid-template-columns on the grid"
+
+[[refused]]
+text = "display: table-caption"
+kind = "css-unsupported"
+why = "Table layout is not in the subset (API 3.2)."
+instead = "a block before the grid"
+
+[[refused]]
+text = "display: run-in"
+kind = "css-unsupported"
+why = "run-in is not in the subset (API 3.2)."
+instead = "display: inline on the heading, inside the paragraph"
+
+[[refused]]
+text = "display: ruby"
+kind = "css-unsupported"
+why = "Ruby layout is not in the subset (API 3.2)."
+instead = "a small span above the text, placed with grid or flex"
+
+[[refused]]
+text = "grid-template-columns: subgrid"
+kind = "css-unsupported"
+why = "Subgrid is not in the subset (API 3.2)."
+instead = "the same track list on the child grid"
+
+[[refused]]
+text = "grid-template-rows: subgrid"
+kind = "css-unsupported"
+why = "Subgrid is not in the subset (API 3.2)."
+instead = "the same track list on the child grid"
+
+[[refused]]
+text = "grid-template-rows: masonry"
+kind = "css-unsupported"
+why = "Masonry layout is not in the subset (API 3.2)."
+instead = "display: flex; flex-direction: column per column"
+
+[[refused]]
+text = "color: red !important"
+kind = "css-unsupported"
+why = "The order of API 2.4 is the whole cascade: there is no !important (API 2.1)."
+instead = "a more specific selector, a later rule, or the style attribute"
+
+# --- At-rules (only @media and @keyframes are taken, API 2.3) ------------------
+
+[[refused]]
+text = "@import 'base.css';"
+kind = "css-unsupported"
+why = "A sheet can't read files; sheets are given to roop.open (API 2.3)."
+instead = "ui.open(styles: [base, app_styles])"
+
+[[refused]]
+text = "@layer base, components;"
+kind = "css-unsupported"
+why = "There are no cascade layers: the order of API 2.4 is the whole cascade."
+instead = "put the sheets in order in roop.open(styles: [...])"
+
+[[refused]]
+text = "@font-face { font-family: Brand; src: url('brand.ttf'); }"
+kind = "css-unsupported"
+why = "A sheet can't read files (API 7.4)."
+instead = "ui.open(fonts: [roop.Font(family: `Brand`, data: embed(`fonts/brand.ttf`))])"
+
+[[refused]]
+text = "@container (min-width: 400px) { .card { display: grid; } }"
+kind = "css-unsupported"
+why = "Container queries are not in the subset (API 3.2)."
+instead = "@media (min-width: 400px)"
+
+[[refused]]
+text = "@supports (display: grid) { .list { display: grid; } }"
+kind = "css-unsupported"
+why = "Only @media and @keyframes are taken (API 2.3); the subset is known while compiling."
+instead = "write the rule without @supports"
+
+[[refused]]
+text = "@page { margin: 1cm; }"
+kind = "css-unsupported"
+why = "Only @media and @keyframes are taken (API 2.3); there is no printing."
+instead = "nothing: windows aren't paged"
+
+[[refused]]
+text = "@namespace svg url('http://www.w3.org/2000/svg');"
+kind = "css-unsupported"
+why = "Only @media and @keyframes are taken (API 2.3)."
+instead = "nothing: there are no namespaces"
+
+[[refused]]
+text = "@property --size { syntax: '<length>'; inherits: false; initial-value: 0px; }"
+kind = "css-unsupported"
+why = "Only @media and @keyframes are taken (API 2.3)."
+instead = "a custom property set on :root"
+
+[[refused]]
+text = "@media print { .toolbar { display: none; } }"
+kind = "css-unsupported"
+why = "@media takes only the features API 2.3 lists; there is no printing."
+instead = "@media (max-width: ...) or (prefers-color-scheme: ...)"
+
+[[refused]]
+text = "@media (orientation: portrait) { .side { display: none; } }"
+kind = "css-unsupported"
+why = "@media takes only the features API 2.3 lists."
+instead = "@media (max-width: ...) on the window's width"
+
+# --- Selectors (refused ones; the full table is selectors.toml) ----------------
+
+[[refused]]
+text = ".price + .tax"
+kind = "css-unsupported-selector"
+why = "Only descendant and child combinators are taken (API 2.3)."
+instead = "a class on the second element, or a child selector from their parent"
+
+[[refused]]
+text = ".price ~ .note"
+kind = "css-unsupported-selector"
+why = "Only descendant and child combinators are taken (API 2.3)."
+instead = "a class on the later elements"
+
+[[refused]]
+text = ".card:has(.badge)"
+kind = "css-unsupported-selector"
+why = ":has() is not taken (API 2.3)."
+instead = "a class on the card, set in code when it has a badge"
+
+[[refused]]
+text = ":is(h1, h2) .icon"
+kind = "css-unsupported-selector"
+why = ":is() is not taken (API 2.3)."
+instead = "a rule per selector"
+
+[[refused]]
+text = ':where(.btn) .label'
+kind = "css-unsupported-selector"
+why = ":where() is not taken (API 2.3)."
+instead = "a rule per selector"
+
+[[refused]]
+text = "input[type='email']"
+kind = "css-unsupported-selector"
+why = "Attribute selectors are not taken (API 2.3)."
+instead = "a class on the element"
+
+[[refused]]
+text = ".required::after"
+kind = "css-unsupported-selector"
+why = "::before and ::after are not taken (API 2.3): text comes only from text()."
+instead = "a roop.span(children: [roop.text(`*`)]) in the tree"
+
+[[refused]]
+text = "li:nth-of-type(2)"
+kind = "css-unsupported-selector"
+why = "Only :nth-child(an+b) is taken (API 2.3)."
+instead = "li:nth-child(2)"
+
+[[refused]]
+text = "a:visited"
+kind = "css-unsupported-selector"
+why = "There is no history of visited links (API 2.3)."
+instead = "a class set in code"
+
+# --- Units (css-bad-unit, API 2.1, 3.2) --------------------------------------
+
+[[refused]]
+text = "width: 10pc"
+kind = "css-bad-unit"
+why = "Physical units are not taken (API 3.2)."
+instead = "width: 160px"
+
+[[refused]]
+text = "width: 1in"
+kind = "css-bad-unit"
+why = "Physical units are not taken (API 3.2)."
+instead = "width: 96px"
+
+[[refused]]
+text = "font-size: 12pt"
+kind = "css-bad-unit"
+why = "Physical units are not taken (API 3.2)."
+instead = "font-size: 16px"
+
+[[refused]]
+text = "margin: 1cm"
+kind = "css-bad-unit"
+why = "Physical units are not taken (API 3.2)."
+instead = "margin: 38px"
+
+[[refused]]
+text = "padding: 5mm"
+kind = "css-bad-unit"
+why = "Physical units are not taken (API 3.2)."
+instead = "padding: 19px"
+
+[[refused]]
+text = "width: 50cqw"
+kind = "css-bad-unit"
+why = "Container query units are not taken (API 3.2)."
+instead = "width: 50%"

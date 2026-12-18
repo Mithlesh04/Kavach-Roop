@@ -1,0 +1,39 @@
+schema = 1
+item = "ui.use_ref"
+category = "types"
+about = "use_ref holds {what}, and a set in a handler is seen by the get after it."
+api = "4.4"
+spec = "1.11"
+since = "0.1.0"
+source = "ai"
+uses = "ui.Ref.get, roop.Ref.set, roop.Do.Click"
+template = '''
+use roop
+use roop.{button, text, test_app, use_ref, Do}
+{top}
+fn notes() -> roop.Node {
+    const kept = use_ref{call}
+    button(id: "keep", on_click: () => {
+        print(kept.get())
+        kept.set({next})
+        print(kept.get())
+    }, children: [text("Keep")])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#keep")])
+    while app.wait() {
+        app.show(notes(key: "root"))
+    }
+}
+'''
+expect_output = ["{first_shown}", "{next_shown}"]
+columns = ["id", "what", "top", "call", "next", "first_shown", "next_shown"]
+rows = [
+  ["int",      "an Int",                 "",                                          "(0)",                "7",                "0",                "7"],
+  ["string",   "a String",               "",                                          "(\"draft\")",        "\"sent\"",         "draft",            "sent"],
+  ["list",     "a list",                 "",                                          "([\"tea\"])",        "[\"tea\", \"milk\"]", "[\"tea\"]",     "[\"tea\", \"milk\"]"],
+  ["record",   "a record",               "\ntype Point {\n    x: Int\n    y: Int\n}\n", "(Point(x: 0, y: 0))", "Point(x: 3, y: 4)", "Point(x: 0, y: 0)", "Point(x: 3, y: 4)"],
+  ["enum",     "a union with no fields", "\ntype Mode = Edit | View\n",               "(Mode.View)",        "Mode.Edit",        "View",             "Edit"],
+  ["optional", "an optional",            "",                                          "<Int?>(none)",       "42",               "none",             "42"],
+]

@@ -1,0 +1,38 @@
+// Item: roop.behaviour.props-record
+// Category: basic
+// About: A component takes its props as one record; with makes a copy that changes two fields, and the base record keeps its values.
+// Api: 1.5, 2.3, 9.3
+// Spec: 2.4
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.button, roop.text, roop.sheet, roop.test_app, roop.App.style
+// expect output: rgb(0, 0, 255)
+// expect output: rgb(255, 0, 0)
+// expect output: Save primary
+
+use roop.{div, button, text, sheet, test_app, Node}
+
+type ButtonProps {
+    label: String
+    kind: String = "primary"
+    disabled: Bool = false
+}
+
+const buttons = sheet".btn-primary { color: blue } .btn-danger { color: red }"
+
+fn fancy_button(id: String, props: ButtonProps) -> Node {
+    button(id: id, class: `btn-{props.kind}`, disabled: props.disabled, children: [text(props.label)])
+}
+
+fn main() {
+    const base = ButtonProps(label: "Save")
+    const danger = base with { label: "Delete", kind: "danger" }
+    const app = test_app(styles: [buttons])
+    while app.wait() {
+        app.show(div(children: [fancy_button("save", base), fancy_button("delete", danger)]))
+    }
+    print(app.style("#save", "color"))
+    print(app.style("#delete", "color"))
+    print(base.label, base.kind)
+}

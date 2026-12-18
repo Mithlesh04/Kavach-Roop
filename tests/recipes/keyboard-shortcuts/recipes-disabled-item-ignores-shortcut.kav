@@ -1,0 +1,31 @@
+// Item: roop.recipes.keyboard-shortcuts
+// Category: recipes
+// About: Save is disabled while nothing has changed, so Ctrl+S calls nothing; after an edit it saves.
+// Api: 6.3, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.menu_item.disabled, roop.use_state, roop.Do.Shortcut, roop.Do.Click
+// expect output: saved notes.txt
+
+use roop
+use roop.{div, button, menu_bar, menu, menu_item, text, use_state, test_app, Do}
+
+fn editor() -> roop.Node {
+    const changed = use_state(false)
+    div(children: [
+        menu_bar(children: [
+            menu(label: "File", children: [
+                menu_item(label: "Save", shortcut: "Ctrl+S", disabled: not changed.get(), on_click: () => print("saved notes.txt")),
+            ]),
+        ]),
+        button(id: "edit", on_click: () => changed.set(true), children: [text("Add a line")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Notes", events: [Do.Shortcut("Ctrl+S"), Do.Click("#edit"), Do.Shortcut("Ctrl+S")])
+    while app.wait() {
+        app.show(editor(key: "root"))
+    }
+}

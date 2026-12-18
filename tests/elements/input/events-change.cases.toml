@@ -1,0 +1,30 @@
+schema = 1
+item = "ui.input"
+category = "events"
+about = "A click on a {kind} given checked: {checked}: {what}."
+api = "5.3, 9.2"
+since = "0.1.0"
+source = "ai"
+uses = "ui.InputKind, roop.test_app, roop.Do.Click"
+template = '''
+use roop.{input, InputKind, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#choice")])
+    while app.wait() {
+        app.show(input(id: "choice", kind: InputKind.{kind}, label: "Extra sugar", checked: {checked}, on_change: change => print(`on_change {{change.checked}}`)))
+    }
+    print("done")
+}
+'''
+# on_change takes a roop.Change { value, checked } (answers A2), React's e.target. A checkbox's
+# click asks for the other state; a radio's click asks to be checked, and clicking a checked
+# radio changes nothing, so it calls nothing, as on the web.
+expect_output = ["{output}"]
+columns = ["name", "kind", "checked", "what", "output"]
+rows = [
+  ["checkbox-off", "Checkbox", "false", "on_change gets true",  "on_change true\ndone"],
+  ["checkbox-on",  "Checkbox", "true",  "on_change gets false", "on_change false\ndone"],
+  ["radio-off",    "Radio",    "false", "on_change gets true",  "on_change true\ndone"],
+  ["radio-on",     "Radio",    "true",  "nothing is called",    "done"],
+]

@@ -1,0 +1,26 @@
+// Item: css.selector.last-child
+// Category: basic
+// About: li:last-child removes the bottom border from only the last item.
+// Api: 2.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.sheet, roop.test_app, roop.App.style
+// expect output: 1px
+// expect output: 0px
+
+use roop.{ul, li, text, sheet, test_app}
+
+const list_styles = sheet"li { border-bottom: 1px solid rgb(226, 232, 240) } li:last-child { border-bottom-width: 0 }"
+
+fn main() {
+    const app = test_app(styles: [list_styles])
+    while app.wait() {
+        app.show(ul(children: [
+            li(id: "tea", children: [text("Tea")]),
+            li(id: "milk", children: [text("Milk")]),
+        ]))
+    }
+    print(app.style("#tea", "border-bottom-width"))
+    print(app.style("#milk", "border-bottom-width"))
+}

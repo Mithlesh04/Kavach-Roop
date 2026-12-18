@@ -1,0 +1,29 @@
+// Item: roop.behaviour.root-call
+// Category: edges
+// About: A root key that changes on every pass gives a new id each render, so the state starts again from its first value.
+// Api: 4.1, 4.3, 4.7
+// Spec: 3.11
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.App.renders, roop.Do.Click
+// expect output: Count: 0
+// expect output: Count: 0
+// expect output: 2
+
+use roop
+use roop.{button, text, test_app, use_state, Do}
+
+fn counter() -> roop.Node {
+    const count = use_state(0)
+    print(`Count: {count.get()}`)
+    button(id: "plus", on_click: () => count.update(n => n + 1), children: [text("+1")])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#plus")])
+    while app.wait() {
+        app.show(counter(key: app.renders()))
+    }
+    print(app.renders())
+}

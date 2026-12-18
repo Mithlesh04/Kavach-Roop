@@ -1,0 +1,41 @@
+schema = 1
+item = "ui.behaviour.text-editing"
+category = "inputs"
+about = "In a field holding \"{start}\" with the caret at the end, {about} gives \"{result}\"."
+api = "5.5, 5.3, 9.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.input, roop.handler.on_input, roop.use_state, roop.State.set, roop.Do.Type, roop.Do.Key, roop.App.a11y"
+template = '''
+use roop
+use roop.{input, test_app, use_state, Do}
+
+fn note_field() -> roop.Node {
+    const draft = use_state("")
+    input(id: "note", label: "Note", value: draft.get(), on_input: v => draft.set(v))
+}
+
+fn main() {
+    const app = test_app(events: [Do.Type("#note", "{start}"), {keys}])
+    while app.wait() {
+        app.show(note_field(key: "root"))
+    }
+    print(app.a11y())
+}
+'''
+expect_output = ['window "Test"', '  textbox "Note" focused value="{result}"']
+columns = ["name", "start", "keys", "result", "about"]
+rows = [
+  ["left-then-type",       "soda", 'Do.Key("ArrowLeft"), Do.Key("x")',                                         "chaxi", "ArrowLeft, then x,"],
+  ["left-twice",           "soda", 'Do.Key("ArrowLeft"), Do.Key("ArrowLeft"), Do.Key("x")',                     "chxai", "ArrowLeft twice, then x,"],
+  ["left-past-start",      "ok",   'Do.Key("ArrowLeft"), Do.Key("ArrowLeft"), Do.Key("ArrowLeft"), Do.Key("x")', "xok", "ArrowLeft past the start, then x,"],
+  ["right-at-end",         "soda", 'Do.Key("ArrowRight"), Do.Key("x")',                                        "chaix", "ArrowRight at the end, then x,"],
+  ["left-then-right",      "soda", 'Do.Key("ArrowLeft"), Do.Key("ArrowRight"), Do.Key("x")',                    "chaix", "ArrowLeft, ArrowRight, then x,"],
+  ["backspace",            "soda", 'Do.Key("Backspace")',                                                      "cha",   "Backspace"],
+  ["backspace-twice",      "soda", 'Do.Key("Backspace"), Do.Key("Backspace")',                                 "ch",    "Backspace twice"],
+  ["backspace-after-left", "soda", 'Do.Key("ArrowLeft"), Do.Key("Backspace")',                                 "chi",   "ArrowLeft, then Backspace,"],
+  ["delete-after-left",    "soda", 'Do.Key("ArrowLeft"), Do.Key("Delete")',                                    "cha",   "ArrowLeft, then Delete,"],
+  ["delete-at-end",        "soda", 'Do.Key("Delete")',                                                         "soda",  "Delete with nothing after the caret"],
+  ["delete-in-middle",     "soda", 'Do.Key("ArrowLeft"), Do.Key("ArrowLeft"), Do.Key("ArrowLeft"), Do.Key("Delete")', "cai", "Three ArrowLefts, then Delete,"],
+  ["space",                "red",  'Do.Key(" "), Do.Key("x")',                                                 "red x", "Space, then x,"],
+]

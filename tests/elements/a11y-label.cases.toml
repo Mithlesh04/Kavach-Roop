@@ -1,0 +1,35 @@
+schema = 1
+item = "ui.{elem}"
+category = "a11y"
+about = "label: \"{name}\" on {elem} gives it that name, before its text; {what}."
+api = "1.3, 8.1, 8.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.text, roop.test_app, roop.App.a11y"
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.{elem}({attrs}label: "{name}", children: [roop.text("{shown}")]))
+    }
+    print(app.a11y())
+}
+'''
+# label is aria-label: first in the name computation (8.2). A section or form with a name
+# becomes the region or form landmark (HTML-AAM). A button's text is presentational, so it
+# has no text child; a link's text stays its child.
+expect_output = ["window \"Test\"", "{lines}"]
+columns = ["elem", "what", "attrs", "name", "shown", "lines"]
+rows = [
+  ["nav",      "the navigation landmark is named",         "", "Main menu", "Home",     "  navigation \"Main menu\"\n    text \"Home\""],
+  ["main",     "the main landmark is named",               "", "Orders",    "Today",    "  main \"Orders\"\n    text \"Today\""],
+  ["aside",    "the complementary landmark is named",      "", "Related",   "Tea",      "  complementary \"Related\"\n    text \"Tea\""],
+  ["article",  "the article is named",                     "", "Review",    "Good tea", "  article \"Review\"\n    text \"Good tea\""],
+  ["section",  "a named section is a region",              "", "News",      "Open",     "  region \"News\"\n    text \"Open\""],
+  ["form",     "a named form is a form landmark",          "", "Sign in",   "Welcome",  "  form \"Sign in\"\n    text \"Welcome\""],
+  ["fieldset", "the group is named",                       "", "Shipping",  "Fast",     "  group \"Shipping\"\n    text \"Fast\""],
+  ["button",   "the label wins over the button's text",    "", "Close",     "X",        "  button \"Close\""],
+  ["a",        "the label wins over the link's text",      'href: "/", ', "Home page", "Home", "  link \"Home page\"\n    text \"Home\""],
+]

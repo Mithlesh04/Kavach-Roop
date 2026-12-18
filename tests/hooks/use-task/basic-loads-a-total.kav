@@ -1,0 +1,41 @@
+// Item: roop.use_task
+// Category: basic
+// About: use_task gives Loading at the first render and Done with the work's value at the render its task's end causes.
+// Api: 4.2, 4.5, 9.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Load, match, roop.App.text
+// expect output: Loading
+// expect output: Total 30
+
+use roop
+use roop.{p, text, test_app, use_task, Load}
+
+type PriceError = Missing(id: Int)
+
+fn order_total(order_id: Int) -> Int ! PriceError {
+    if order_id == 0 {
+        fail PriceError.Missing(id: order_id)
+    }
+    order_id * 10
+}
+
+fn order_summary(order_id: Int) -> roop.Node {
+    const load = use_task(order_id, order_total)
+    const shown = match load {
+        Load.Loading => "Loading",
+        Load.Done(value) => `Total {value}`,
+        Load.Failed(error) => `Failed: {error}`,
+        Load.Panicked(message) => `Panicked: {message}`,
+    }
+    p(children: [text(shown)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(order_summary(3, key: "root"))
+        print(app.text())
+    }
+}

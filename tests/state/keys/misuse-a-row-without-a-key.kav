@@ -1,0 +1,36 @@
+// Item: roop.behaviour.keys
+// Category: misuse
+// About: A stateful row called in a for loop needs a key, React's key; without one the call is refused.
+// Api: 4.6, 1.4
+// Spec: 3.11
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, for
+// Fix:
+//     rows.push(grocery_row(name, key: name))
+// expect compile error
+
+use roop
+use roop.{div, p, text, test_app, use_state}
+
+fn grocery_row(name: String) -> roop.Node {
+    const done = use_state(false)
+    p(id: `row-{name}`, on_click: () => done.update(d => not d), children: [text(name)])
+}
+
+fn grocery_list(names: [String]) -> roop.Node {
+    const marked = use_state(0)
+    let rows: [roop.Node] = []
+    for name in names {
+        rows.push(grocery_row(name))      // error: wrong-place
+    }
+    div(id: `list-{marked.get()}`, children: rows)
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(grocery_list(["milk", "eggs"], key: "root"))
+    }
+}

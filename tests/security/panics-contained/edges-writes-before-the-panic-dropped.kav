@@ -1,0 +1,36 @@
+// Item: roop.behaviour.handler-panic
+// Category: edges
+// About: The state writes a handler queued before it panicked are dropped, so nothing changes and no render happens.
+// Api: 5.1, 4.3, 9.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.State.set, roop.Do.Click, roop.App.renders
+// expect stderr: roop: panic in on_click of body > div > p#empty: cart service is down
+// expect output: Empty the cart
+// expect output:
+// expect output: Items: 3
+// expect output: renders 1
+
+use roop.{div, p, text, use_state, test_app, Do}
+use roop
+
+fn cart() -> roop.Node {
+    const items = use_state(3)
+    div(children: [
+        p(id: "empty", on_click: () => {
+            items.set(0)
+            panic("cart service is down")
+        }, children: [text("Empty the cart")]),
+        p(children: [text(`Items: {items.get()}`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#empty")])
+    while app.wait() {
+        app.show(cart(key: "root"))
+    }
+    print(app.text())
+    print(`renders {app.renders()}`)
+}

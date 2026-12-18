@@ -1,0 +1,42 @@
+// Item: roop.use_interval
+// Category: script
+// About: A stopwatch ticks every 100 ms while its ticking part is in the tree; Stop leaves that part out, so a later Wait changes nothing and makes no render.
+// Api: 4.5, 4.7, 9.1, 9.2
+// Spec: 3.11, 2.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.State.update, roop.Do.Wait, roop.Do.Click, roop.App.renders, if
+// expect output: 0.0 s
+// expect output: 0.1 s
+// expect output: 0.2 s
+// expect output: 0.2 s
+// expect output: 4
+
+use roop
+use roop.{button, div, nothing, p, text, test_app, use_state, use_interval, Do}
+
+fn ticking(tenths: roop.State<Int>) -> roop.Node {
+    use_interval(100, () => tenths.update(n => n + 1))
+    nothing()
+}
+
+fn stopwatch() -> roop.Node {
+    const tenths = use_state(0)
+    const running = use_state(true)
+    const shown = `{tenths.get() / 10}.{tenths.get() % 10} s`
+    print(shown)
+    div(children: [
+        p(id: "time", children: [text(shown)]),
+        button(id: "stop", on_click: () => running.set(false), children: [text("Stop")]),
+        if running.get() { ticking(tenths, key: "ticking") },
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Wait(150), Do.Wait(100), Do.Click("#stop"), Do.Wait(500)])
+    while app.wait() {
+        app.show(stopwatch(key: "root"))
+    }
+    print(app.renders())
+}

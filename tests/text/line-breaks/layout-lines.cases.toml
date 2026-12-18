@@ -1,0 +1,27 @@
+schema = 1
+item = "ui.behaviour.line-breaks"
+category = "layout"
+about = "{what}: br() ends a line, as HTML's br does."
+api = "1.2, 3.3, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.br, roop.div, roop.span, roop.text, roop.App.text"
+template = '''
+use roop.{names}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "address", children: [{kids}]))
+    }
+    print(app.text())
+}
+'''
+expect_output = ["{lines}"]
+columns = ["id", "what", "names", "kids", "lines"]
+rows = [
+  ["between-texts",  "A br between two texts",               "{div, br, text, test_app}",       'text("12 Lake Road"), br(), text("Rome")',                         "12 Lake Road\nPune"],
+  ["two-breaks",     "Three texts with a br between each",   "{div, br, text, test_app}",       'text("Anna"), br(), text("12 Lake Road"), br(), text("Rome")',     "Anna\n12 Lake Road\nPune"],
+  ["inside-a-span",  "A br inside a span",                   "{div, span, br, text, test_app}", 'span(children: [text("Lake"), br(), text("Road")])',               "Lake\nRoad"],
+  ["spaces-around",  "Spaces on both sides of a br",         "{div, br, text, test_app}",       'text("Lake "), br(), text(" Road")',                               "Lake\nRoad"],
+]

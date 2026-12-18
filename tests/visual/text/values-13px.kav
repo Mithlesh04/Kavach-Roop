@@ -1,0 +1,23 @@
+// Item: roop.text
+// Category: values
+// About: Ahem at 13px draws 13 x 13 squares whose baseline, 10.4px down the line, is not on a whole pixel.
+// Api: 1.2, 3.4, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Tier: visual
+// Uses: css.font-size, roop.css, roop.test_app, roop.App.pixels
+// expect image: refs/text-13px.png ±2
+
+use roop.{div, text, css, test_app}
+
+const frame = css"width: 200px; height: 120px; padding: 20px; box-sizing: border-box; background-color: #ffffff"
+
+fn main() {
+    const app = test_app(width: 200, height: 120)
+    while app.wait() {
+        app.show(div(style: frame, children: [
+            div(style: css"color: #0f172a; font-size: 13px", children: [text("AB CD")]),
+        ]))
+    }
+}

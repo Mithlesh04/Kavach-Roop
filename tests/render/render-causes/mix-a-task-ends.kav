@@ -1,0 +1,43 @@
+// Item: roop.behaviour.render-causes
+// Category: mix
+// About: A use_task that ends makes a render with no scripted event, so the loading render comes before the done one.
+// Api: 4.1, 4.5, 9.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_task, roop.Load, roop.App.text, roop.App.renders
+// expect output: Loading
+// expect output: 12 items
+// expect output: 2
+
+use roop
+use roop.{p, text, test_app, use_task, Load}
+
+type StockError = Closed(shop: String)
+
+fn count_items(shop: String) -> Int ! StockError {
+    if shop == "" {
+        fail StockError.Closed(shop: shop)
+    }
+    12
+}
+
+fn stock_line(shop: String) -> roop.Node {
+    const load = use_task(shop, count_items)
+    const shown = match load {
+        Load.Loading => "Loading",
+        Load.Done(value) => `{value} items`,
+        Load.Failed(error) => `Failed: {error}`,
+        Load.Panicked(message) => `Panicked: {message}`,
+    }
+    p(children: [text(shown)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(stock_line("north", key: "root"))
+        print(app.text())
+    }
+    print(app.renders())
+}

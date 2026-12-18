@@ -1,0 +1,47 @@
+// Item: roop.recipes.theme-provide
+// Category: recipes
+// About: A Dark mode button flips a state, and provide passes the theme down to a title that reads Theme.current(), with no theme parameter in between.
+// Api: 2.3, 4.8, 9.2, 9.3
+// Spec: 3.12
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: provide, roop.use_state, roop.sheet, roop.Do.Click, roop.App.style, record
+// expect output: rgb(17, 17, 17)
+// expect output: rgb(238, 238, 238)
+
+use roop
+use roop.{div, h1, button, text, sheet, use_state, test_app, Do}
+
+type Theme {
+    dark: Bool
+}
+
+const theme_styles = sheet".title { color: #111111 } .title-dark { color: #eeeeee }"
+
+fn page_title(words: String) -> roop.Node {
+    const theme = Theme.current() ?? Theme(dark: false)
+    h1(id: "title", class: if theme.dark { "title-dark" } else { "title" }, children: [text(words)])
+}
+
+fn header() -> roop.Node {
+    div(children: [page_title("Inbox")])
+}
+
+fn app_root() -> roop.Node {
+    const dark = use_state(false)
+    provide Theme = Theme(dark: dark.get()) {
+        div(children: [
+            header(),
+            button(id: "toggle", on_click: () => dark.update(d => not d), children: [text("Dark mode")]),
+        ])
+    }
+}
+
+fn main() {
+    const app = test_app(title: "Mail", styles: [theme_styles], events: [Do.Click("#toggle")])
+    while app.wait() {
+        app.show(app_root(key: "root"))
+        print(app.style("#title", "color"))
+    }
+}

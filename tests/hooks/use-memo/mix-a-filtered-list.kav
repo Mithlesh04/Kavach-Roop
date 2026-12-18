@@ -1,0 +1,27 @@
+// Item: roop.use_memo
+// Category: mix
+// About: use_memo filters products by a state, and a click that changes the state gives the new list at the next render.
+// Api: 4.2, 4.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, list.filter, roop.Do.Click
+// expect output: ["tea", "milk", "rice"]
+// expect output: ["milk", "rice"]
+
+use roop
+use roop.{button, text, test_app, use_memo, use_state, Do}
+
+fn product_list(names: [String]) -> roop.Node {
+    const min_length = use_state(0)
+    const shown = use_memo((names, min_length.get()), pair => pair.0.filter(name => name.len() >= pair.1))
+    print(shown)
+    button(id: "long", on_click: () => min_length.set(4), children: [text("Long names")])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#long")])
+    while app.wait() {
+        app.show(product_list(["tea", "milk", "rice"], key: "root"))
+    }
+}

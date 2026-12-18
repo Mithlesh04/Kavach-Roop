@@ -1,0 +1,24 @@
+// Item: roop.behaviour.scrolling
+// Category: script
+// About: Two scrolls of 30px down and one of 10px up leave the feed scrolled by 50px, with text lines moved too.
+// Api: 3.1, 3.2, 3.4, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.p, roop.text, roop.css, css.overflow, roop.Do.Scroll, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   div#feed 0,0 400x40
+// expect output:     p#monday 0,-50 400x100
+// expect output:       "mon" 0,-50 48x16
+
+use roop.{div, p, text, css, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Scroll("#feed", 0.0, 30.0), Do.Scroll("#feed", 0.0, 30.0), Do.Scroll("#feed", 0.0, -10.0)])
+    while app.wait() {
+        app.show(div(id: "feed", style: css"height: 40px; overflow: auto", children: [
+            p(id: "monday", style: css"margin: 0; height: 100px", children: [text("mon")]),
+        ]))
+    }
+    print(app.layout())
+}

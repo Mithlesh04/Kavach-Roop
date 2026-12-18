@@ -1,0 +1,33 @@
+schema = 1
+item = "ui.behaviour.word-breaking"
+category = "layout"
+about = "\"{words}\" in a 64px box with {rule} is laid out as {lines}: {why}."
+api = "3.3, 3.4, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+uses = "ui.div, roop.text, roop.css, css.word-break, css.overflow-wrap, roop.App.layout"
+expect_from = "web"
+html = '''<div id="tag" style="width: 64px; {rule}">{words}</div>'''
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "tag", style: css"width: 64px; {rule}", children: [text("{words}")]))
+    }
+    print(app.layout())
+}
+'''
+columns = ["id", "words", "rule", "lines", "why"]
+rows = [
+  ["normal",               "abcdefghij",  "word-break: normal",          "one line",                "a long word overflows on one line"],
+  ["break-word",           "abcdefghij",  "overflow-wrap: break-word",   "abcd, efgh, ij",          "a word that can't fit may break anywhere"],
+  ["anywhere",             "abcdefghij",  "overflow-wrap: anywhere",     "abcd, efgh, ij",          "a word that can't fit may break anywhere"],
+  ["break-all",            "abcdefghij",  "word-break: break-all",       "abcd, efgh, ij",          "any two letters may break"],
+  ["keep-all",             "abcdefghij",  "word-break: keep-all",        "one line",                "keep-all is normal for Latin letters"],
+  ["break-word-spaces",    "ab cdefghij", "overflow-wrap: break-word",   "ab, cdef, ghij",          "spaces are used first; only the long word is broken"],
+  ["break-all-spaces",     "ab cdefghij", "word-break: break-all",       "ab c, defg, hij",         "each line is filled to the last letter that fits"],
+  ["break-word-fits",      "ab cd ef",    "overflow-wrap: break-word",   "ab, cd, ef",              "words that fit are never broken"],
+]

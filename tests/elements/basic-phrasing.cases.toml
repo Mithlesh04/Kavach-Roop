@@ -1,0 +1,37 @@
+schema = 1
+item = "ui.{elem}"
+category = "basic"
+about = "{elem} inside a paragraph marks part of a sentence, and the sentence stays one line: {why}."
+api = "1.1, 1.2, 3.3, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.p, roop.text, roop.test_app, roop.App.text"
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.p(children: [roop.text("{before}"), roop.{elem}(children: [roop.text("{inner}")]), roop.text("{after}")]))
+    }
+    print(app.text())
+}
+'''
+# An inline element breaks no line, and the spaces around it are the texts' own.
+expect_output = ["{before}{inner}{after}"]
+columns = ["elem", "why", "before", "inner", "after"]
+rows = [
+  ["span",   "a span with no meaning",      "Price: ",      "120",       " EUR"],
+  ["a",      "a link",                      "See the ",     "menu",      " first."],
+  ["b",      "text drawn bold",             "Today: ",      "muffin",    " special"],
+  ["strong", "important text",              "Pay ",         "before",    " noon."],
+  ["i",      "text in another voice",       "We say ",      "soda",      " here."],
+  ["em",     "stressed text",               "It is ",       "very",      " hot."],
+  ["code",   "code",                        "Run ",         "make tea",  " now."],
+  ["small",  "side comments",               "Tea 60 ",      "incl. tax", ""],
+  ["mark",   "highlighted text",            "Found ",       "ginger",    " tea"],
+  ["sub",    "a subscript",                 "H",            "2",         "O"],
+  ["sup",    "a superscript",               "10",           "3",         " cups"],
+  ["kbd",    "keys to press",               "Press ",       "Ctrl+S",    " to save"],
+  ["label",  "a caption with no control",   "Your ",        "city",      " here"],
+]

@@ -1,0 +1,20 @@
+// Item: css.font-size
+// Category: basic
+// About: rem sizes come from the root's 16px, whatever the parents set: 1.5rem inside a 2em parent is 24px.
+// Api: 2.1, 2.4, 3.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// expect output: 24px
+
+use roop.{div, span, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: css"font-size: 2em", children: [
+            span(id: "note", style: css"font-size: 1.5rem", children: [text("ab")]),
+        ]))
+    }
+    print(app.style("#note", "font-size"))
+}

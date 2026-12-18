@@ -1,0 +1,205 @@
+# Utility classes of the `tw` tag (API 2.5), family `borders`: border
+# widths, styles and colours, and rounded corners.
+#
+# Same schema as utilities-layout.toml (fields name, css, variants), whose
+# header gives the source (Tailwind CSS v3.4's docs) and the variants.
+# tw has no preflight (API 2.5). So that `border` alone shows a border,
+# as it does under Tailwind's preflight, each width utility also sets a
+# solid style: border-style: solid for the whole box, and only the sides'
+# own style (border-top-style: solid) for a side, so the other sides keep
+# style none and draw nothing. A style utility written later wins, as
+# utilities join in order: tw"border border-dashed" is dashed.
+
+schema = 1
+
+# --- Widths ------------------------------------------------------------------
+
+[[utility]]
+name = "border"
+css = "border-width: 1px; border-style: solid"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "border-0"
+css = "border-width: 0px; border-style: solid"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "border-2"
+css = "border-width: 2px; border-style: solid"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "border-4"
+css = "border-width: 4px; border-style: solid"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "border-8"
+css = "border-width: 8px; border-style: solid"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "border-x"
+css = "border-left-width: 1px; border-right-width: 1px; border-left-style: solid; border-right-style: solid"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "border-y"
+css = "border-top-width: 1px; border-bottom-width: 1px; border-top-style: solid; border-bottom-style: solid"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "border-t"
+css = "border-top-width: 1px; border-top-style: solid"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "border-r"
+css = "border-right-width: 1px; border-right-style: solid"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "border-b"
+css = "border-bottom-width: 1px; border-bottom-style: solid"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "border-l"
+css = "border-left-width: 1px; border-left-style: solid"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+
+# --- Styles ------------------------------------------------------------------
+
+[[utility]]
+name = "border-solid"
+css = "border-style: solid"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "border-dashed"
+css = "border-style: dashed"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "border-dotted"
+css = "border-style: dotted"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "border-double"
+css = "border-style: double"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "border-hidden"
+css = "border-style: hidden"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "border-none"
+css = "border-style: none"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+
+# --- Colours (gray and the plain ones; v3 values) ---------------------------------
+
+[[utility]]
+name = "border-black"
+css = "border-color: rgb(0 0 0)"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "border-white"
+css = "border-color: rgb(255 255 255)"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "border-transparent"
+css = "border-color: transparent"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "border-current"
+css = "border-color: currentColor"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "border-gray-50"
+css = "border-color: rgb(249 250 251)"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "border-gray-100"
+css = "border-color: rgb(243 244 246)"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "border-gray-200"
+css = "border-color: rgb(229 231 235)"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "border-gray-300"
+css = "border-color: rgb(209 213 219)"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "border-gray-400"
+css = "border-color: rgb(156 163 175)"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "border-gray-500"
+css = "border-color: rgb(107 114 128)"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "border-gray-600"
+css = "border-color: rgb(75 85 99)"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "border-gray-700"
+css = "border-color: rgb(55 65 81)"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "border-gray-800"
+css = "border-color: rgb(31 41 55)"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "border-gray-900"
+css = "border-color: rgb(17 24 39)"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "border-gray-950"
+css = "border-color: rgb(3 7 18)"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+
+# --- Rounded corners -----------------------------------------------------------
+
+[[utility]]
+name = "rounded-none"
+css = "border-radius: 0px"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "rounded-sm"
+css = "border-radius: 0.125rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "rounded"
+css = "border-radius: 0.25rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "rounded-md"
+css = "border-radius: 0.375rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "rounded-lg"
+css = "border-radius: 0.5rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "rounded-xl"
+css = "border-radius: 0.75rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "rounded-2xl"
+css = "border-radius: 1rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "rounded-3xl"
+css = "border-radius: 1.5rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "rounded-full"
+css = "border-radius: 9999px"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "rounded-t-lg"
+css = "border-top-left-radius: 0.5rem; border-top-right-radius: 0.5rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "rounded-r-lg"
+css = "border-top-right-radius: 0.5rem; border-bottom-right-radius: 0.5rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "rounded-b-lg"
+css = "border-bottom-right-radius: 0.5rem; border-bottom-left-radius: 0.5rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "rounded-l-lg"
+css = "border-top-left-radius: 0.5rem; border-bottom-left-radius: 0.5rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]

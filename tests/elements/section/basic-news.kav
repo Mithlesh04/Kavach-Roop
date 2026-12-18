@@ -1,0 +1,27 @@
+// Item: roop.section
+// Category: basic
+// About: A section with a label is a region landmark holding its heading and paragraph.
+// Api: 1.1, 1.3, 8.1, 8.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.h2, roop.p, roop.text, roop.test_app, roop.App.a11y
+// expect output: window "Test"
+// expect output:   region "News"
+// expect output:     heading "Today" level=2
+// expect output:       text "Today"
+// expect output:     paragraph
+// expect output:       text "Shop opens at 9"
+
+use roop.{section, h2, p, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(section(id: "news", label: "News", children: [
+            h2(children: [text("Today")]),
+            p(children: [text("Shop opens at 9")]),
+        ]))
+    }
+    print(app.a11y())
+}

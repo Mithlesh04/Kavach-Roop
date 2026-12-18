@@ -1,0 +1,33 @@
+schema = 1
+item = "ui.behaviour.props"
+category = "edges"
+about = "A label prop given {what} is shown exactly as given: {shown}."
+api = "1.2, 1.5, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.p, roop.text, roop.test_app, roop.App.text"
+template = '''
+use roop.{p, text, test_app, Node}
+
+fn item_label(name: String, qty: Int = 1) -> Node {
+    p(children: [text(`{{qty}} x {{name}}`)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show({call})
+    }
+    print(app.text())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "call", "shown"]
+rows = [
+  ["hindi",        "Hindi text",                    'item_label("चाय")',           "1 x चाय"],
+  ["markup-like",  "text that looks like markup",   'item_label("<b>tea</b>")',    "1 x <b>tea</b>"],
+  ["ampersand",    "an HTML entity",                'item_label("salt &amp; oil")', "1 x salt &amp; oil"],
+  ["zero-qty",     "a quantity of zero",            'item_label("rice", qty: 0)',  "0 x rice"],
+  ["negative-qty", "a negative quantity",           'item_label("rice", qty: -2)', "-2 x rice"],
+  ["quote",        "a double quote, in backticks",  'item_label(`6" pipe`)',       "1 x 6\" pipe"],
+]

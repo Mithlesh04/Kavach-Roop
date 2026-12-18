@@ -1,0 +1,20 @@
+// Item: roop.handler.on_change
+// Category: misuse
+// About: on_change gives a roop.Change for every control; a checkbox handler that takes the Bool itself is refused: read c.checked.
+// Api: 5.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.input, roop.InputKind, roop.Change
+// Fix:
+//     app.show(input(id: "agree", kind: InputKind.Checkbox, label: "I agree", on_change: c => print(c.checked)))
+// expect compile error
+
+use roop.{input, InputKind, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(input(id: "agree", kind: InputKind.Checkbox, label: "I agree", on_change: (checked: Bool) => print(checked)))     // error: type-mismatch
+    }
+}

@@ -1,0 +1,43 @@
+// Item: roop.habits.svelte
+// Category: misuse
+// About: A Svelte habit: a plain `let` in a component is not reactive here; the handler changes only its lambda's copy, with a warning, and the count stays 0.
+// Api: 4.3, 5.1, 9.2, 9.3
+// Spec: 3.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.button, lambda, let, roop.App.a11y
+// Fix:
+//     fn counter() -> roop.Node {
+//         const count = use_state(0)
+//         div(children: [
+//             p(children: [text(`Count: {count.get()}`)]),
+//             button(id: "plus", on_click: () => count.update(n => n + 1), children: [text("+1")]),
+//         ])
+//     }
+// expect warning
+// expect output: window "Counter"
+// expect output:   paragraph
+// expect output:     text "Count: 0"
+// expect output:   button "+1" focused
+
+use roop
+use roop.{div, p, button, text, test_app, Do}
+
+fn counter() -> roop.Node {
+    let count = 0
+    div(children: [
+        p(children: [text(`Count: {count}`)]),
+        button(id: "plus", on_click: () => {
+            count += 1     // warning: check
+        }, children: [text("+1")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Counter", events: [Do.Click("#plus"), Do.Click("#plus")])
+    while app.wait() {
+        app.show(counter())
+    }
+    print(app.a11y())
+}

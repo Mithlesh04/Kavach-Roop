@@ -1,0 +1,27 @@
+// Item: roop.use_state
+// Category: misuse
+// About: use_state gives a handle, not the number, so adding 1 to the handle is refused; update the value through it.
+// Api: 4.3
+// Spec: 2.16
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.State.set
+// Fix:
+//     button(id: "plus", on_click: () => count.update(n => n + 1), children: [text("+1")])
+// expect compile error
+
+use roop
+use roop.{button, text, test_app, use_state}
+
+fn counter() -> roop.Node {
+    const count = use_state(0)
+    button(id: "plus", on_click: () => count.set(count + 1), children: [text("+1")])     // error: operators
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(counter(key: "root"))
+    }
+}

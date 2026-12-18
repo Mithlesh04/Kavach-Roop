@@ -1,0 +1,34 @@
+// Item: roop.use_effect
+// Category: mix
+// About: An effect that writes the state it depends on clamps it, which takes one more render, then stops as the inputs settle.
+// Api: 4.3, 4.5, 9.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.State.set, roop.Do.Click, roop.App.renders
+// expect output: Seats: 0
+// expect output: Seats: 5
+// expect output: Seats: 3
+// expect output: 3
+
+use roop
+use roop.{button, text, test_app, use_effect, use_state, Do}
+
+fn seat_picker() -> roop.Node {
+    const seats = use_state(0)
+    use_effect(seats.get(), n => {
+        if n > 3 {
+            seats.set(3)
+        }
+    })
+    print(`Seats: {seats.get()}`)
+    button(id: "five", on_click: () => seats.set(5), children: [text("Five")])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#five")])
+    while app.wait() {
+        app.show(seat_picker(key: "root"))
+    }
+    print(app.renders())
+}

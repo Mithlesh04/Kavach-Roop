@@ -1,0 +1,26 @@
+// Item: css.selector.list
+// Category: edges
+// About: Each selector of a list weighs alone: .btn, #save matches the Save button with the id's weight, so a later .primary rule doesn't win there.
+// Api: 2.3, 2.4, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.sheet, roop.behaviour.specificity, roop.test_app, roop.App.style
+// expect output: rgb(220, 38, 38)
+// expect output: rgb(37, 99, 235)
+
+use roop.{div, button, text, sheet, test_app}
+
+const toolbar_styles = sheet".btn, #save { color: rgb(220, 38, 38) } .primary { color: rgb(37, 99, 235) }"
+
+fn main() {
+    const app = test_app(styles: [toolbar_styles])
+    while app.wait() {
+        app.show(div(children: [
+            button(id: "save", class: "btn primary", children: [text("Save")]),
+            button(id: "send", class: "btn primary", children: [text("Send")]),
+        ]))
+    }
+    print(app.style("#save", "color"))
+    print(app.style("#send", "color"))
+}

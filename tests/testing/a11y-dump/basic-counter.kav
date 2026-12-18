@@ -1,0 +1,31 @@
+// Item: roop.App.a11y
+// Category: basic
+// About: a11y() prints the accessibility tree: the window by its title, roles and names, the states set; a plain div is left out.
+// Api: 9.3, 8.1, 8.2, 8.4
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.Do.Click
+// expect output: window "Counter"
+// expect output:   paragraph
+// expect output:     text "Count: 1"
+// expect output:   button "+1" focused
+
+use roop.{div, p, button, text, use_state, test_app, Do}
+use roop
+
+fn counter() -> roop.Node {
+    const count = use_state(0)
+    div(children: [
+        p(id: "shown", children: [text(`Count: {count.get()}`)]),
+        button(id: "plus", on_click: () => count.update(n => n + 1), children: [text("+1")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Counter", events: [Do.Click("#plus")])
+    while app.wait() {
+        app.show(counter(key: "root"))
+    }
+    print(app.a11y())
+}

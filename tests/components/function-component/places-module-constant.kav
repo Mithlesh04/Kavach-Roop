@@ -1,0 +1,26 @@
+// Item: roop.behaviour.component
+// Category: places
+// About: A stateless component's result may be a module constant: a Node is a value, made once before main and shown on every render.
+// Api: 1.1, 1.5
+// Spec: 1.13
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.footer, roop.p, roop.text, roop.test_app, roop.App.text
+// expect output: Open 9 to 6
+
+use roop.{footer, p, text, test_app, Node}
+
+fn shop_hours(opens: Int, closes: Int) -> Node {
+    footer(children: [p(children: [text(`Open {opens} to {closes}`)])])
+}
+
+const site_footer = shop_hours(9, 6)
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(site_footer)
+    }
+    print(app.text())
+}

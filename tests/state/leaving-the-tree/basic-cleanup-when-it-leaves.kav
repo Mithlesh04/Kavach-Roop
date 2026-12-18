@@ -1,0 +1,36 @@
+// Item: roop.behaviour.leaving-the-tree
+// Category: basic
+// About: When a render leaves a component out, its effect's cleanup runs with that effect's last inputs.
+// Api: 4.7, 4.5
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.use_effect, roop.Do.Click, roop.App.renders
+// expect output: chat opened
+// expect output: chat closed
+// expect output: 2
+
+use roop
+use roop.{button, div, p, text, test_app, use_effect, use_state, Do}
+
+fn chat_panel() -> roop.Node {
+    use_effect("chat", name => print(`{name} opened`), cleanup: name => print(`{name} closed`))
+    p(children: [text("Chat")])
+}
+
+fn page() -> roop.Node {
+    const open = use_state(true)
+    let kids = [button(id: "toggle", on_click: () => open.update(o => not o), children: [text("Toggle")])]
+    if open.get() {
+        kids.push(chat_panel(key: "chat"))
+    }
+    div(children: kids)
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#toggle")])
+    while app.wait() {
+        app.show(page(key: "root"))
+    }
+    print(app.renders())
+}

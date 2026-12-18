@@ -1,0 +1,36 @@
+schema = 1
+item = "ui.use_memo"
+category = "forms"
+about = "use_memo written {what} gives the same total."
+api = "4.2"
+spec = "3.2, 3.4"
+since = "0.1.0"
+source = "ai"
+uses = "list.sum, roop.App.text"
+template = '''
+use roop
+use roop.{names}
+{top}
+fn cart_total(prices: [Int]) -> roop.Node {
+    const total = {call}
+    p(children: [text(`Total {{total}}`)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(cart_total([120, 40, 15], key: "root"))
+    }
+    print(app.text())
+}
+'''
+expect_output = ["Total 175"]
+columns = ["id", "what", "names", "top", "call"]
+rows = [
+  ["positional",     "with a lambda by position",   "{p, text, test_app, use_memo}", "", "use_memo(prices, list => list.sum(price => price))"],
+  ["named",          "with inputs: and compute: by name", "{p, text, test_app, use_memo}", "", "use_memo(inputs: prices, compute: list => list.sum(price => price))"],
+  ["named-function", "with a named function",       "{p, text, test_app, use_memo}", "\nfn sum_prices(list: [Int]) -> Int {\n    list.sum(price => price)\n}\n", "use_memo(prices, sum_prices)"],
+  ["block-lambda",   "with a lambda with a block body", "{p, text, test_app, use_memo}", "", "use_memo(prices, list => {\n        const sum = list.sum(price => price)\n        sum\n    })"],
+  ["type-arguments", "with its type arguments",     "{p, text, test_app, use_memo}", "", "use_memo<[Int], Int>(prices, list => list.sum(price => price))"],
+  ["through-module", "through the module, roop.use_memo", "{p, text, test_app}",       "", "ui.use_memo(prices, list => list.sum(price => price))"],
+]

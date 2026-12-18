@@ -1,0 +1,38 @@
+schema = 1
+item = "ui.use_memo"
+category = "types"
+about = "use_memo gives {what} when compute does."
+api = "4.2"
+spec = "1.11"
+since = "0.1.0"
+source = "ai"
+template = '''
+use roop
+use roop.{p, text, test_app, use_memo}
+{top}
+fn summary(names: [String]) -> roop.Node {
+    const result = use_memo(names, {compute})
+    print(result)
+    p(children: [text("Summary")])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(summary(["tea", "milk", "rice"], key: "root"))
+    }
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "top", "compute", "shown"]
+rows = [
+  ["int",           "an Int",                "",                                                     "list => list.len()",                                         "3"],
+  ["string",        "a String",              "",                                                     "list => list.join(\", \")",                                  "tea, milk, rice"],
+  ["bool",          "a Bool",                "",                                                     "list => list.contains(\"milk\")",                            "true"],
+  ["list",          "a list",                "",                                                     "list => list.map(name => name.len())",                       "[3, 4, 4]"],
+  ["tuple",         "a tuple",               "",                                                     "list => (list.len(), list[0])",                              "(3, \"tea\")"],
+  ["record",        "a record",              "\ntype Stats {\n    count: Int\n    first: String\n}\n", "list => Stats(count: list.len(), first: list[0])",        "Stats(count: 3, first: \"tea\")"],
+  ["enum",          "a union with no fields", "\ntype Size = Small | Large\n",                       "list => if list.len() > 2 { Size.Large } else { Size.Small }", "Large"],
+  ["optional",      "an optional holding a value", "",                                               "list => list.find(name => name.len() == 4)",                 "milk"],
+  ["optional-none", "an optional that is none", "",                                                  "list => list.find(name => name == \"salt\")",                "none"],
+]

@@ -1,0 +1,56 @@
+schema = 1
+item = "ui.habits.react"
+category = "misuse"
+about = "{about}"
+api = "1.1, 1.2, 1.3, 1.4, 4.6, 5.1, 5.3"
+spec = "1.8, 2.2, 3.4, 13.6"
+since = "0.1.0"
+source = "ai"
+template = '''
+use roop
+{imports}
+
+const card_styles = sheet".card { padding: 8px }"
+
+fn view(count: Int) -> roop.Node {
+    {line}     // error: {code}
+}
+
+fn main() {
+    const app = test_app(styles: [card_styles])
+    while app.wait() {
+        app.show(view(3))
+    }
+}
+'''
+fix = '''
+use roop
+{imports}
+
+const card_styles = sheet".card { padding: 8px }"
+
+fn view(count: Int) -> roop.Node {
+    {fixed}
+}
+
+fn main() {
+    const app = test_app(styles: [card_styles])
+    while app.wait() {
+        app.show(view(3))
+    }
+}
+'''
+expect_compile_error = true
+columns = ["id", "imports", "line", "fixed", "code", "about"]
+rows = [
+  ["class-name", 'use roop.{div, text, sheet, test_app}', 'div(className: "card", children: [text(`{count} items`)])', 'div(class: "card", children: [text(`{count} items`)])', "arguments", "A React habit: `className` is not an attribute; HTML's `class` is the argument `class:`."],
+  ["on-click-camel-case", 'use roop.{button, text, sheet, test_app}', 'button(onClick: () => print("saved"), children: [text(`Save {count}`)])', 'button(on_click: () => print("saved"), children: [text(`Save {count}`)])', "arguments", "A React habit: handlers are snake case, `on_click`, not `onClick`."],
+  ["style-object", 'use roop.{div, text, css, sheet, test_app}', 'div(style: {color: "red"}, children: [text(`{count} items`)])', 'div(style: css"color: red", children: [text(`{count} items`)])', "type-mismatch", "A React habit: `style={{color: \"red\"}}` written as a dict is refused; a style is a `roop.Style` from the `css` tag."],
+  ["string-child", 'use roop.{p, text, sheet, test_app}', 'p(children: [`{count} items`])', 'p(children: [text(`{count} items`)])', "type-mismatch", "A React habit: a string in `children` is refused; text goes in a tree only through `text(...)`."],
+  ["inner-html", 'use roop.{div, b, text, sheet, test_app}', 'div(dangerously_set_inner_html: `<b>{count}</b>`)', 'div(children: [b(children: [text(`{count}`)])])', "arguments", "A React habit: there is no `dangerouslySetInnerHTML`; markup is built from elements, and text is never read as markup."],
+  ["fragment-as-list", 'use roop.{p, fragment, text, sheet, test_app}', '[p(children: [text("Cart")]), p(children: [text(`{count} items`)])]', 'fragment(children: [p(children: [text("Cart")]), p(children: [text(`{count} items`)])])', "type-mismatch", "A React habit: a component gives one node, not a list; `<>…</>` is `fragment(children: [...])`."],
+  ["key-on-element", 'use roop.{li, text, sheet, test_app}', 'li(key: count, children: [text(`Item {count}`)])', 'li(id: `item-{count}`, children: [text(`Item {count}`)])', "arguments", "A React habit: `key` is only for a call of a hook; a stateless element in a list is told apart by its `id`."],
+  ["event-target-value", 'use roop.{input, sheet, test_app}', 'input(value: `{count}`, on_input: e => print(e.target.value))', 'input(value: `{count}`, on_input: v => print(v))', "no-field", "A React habit: `on_input` gets the new text itself, a `String`, which has no `target` field."],
+  ["and-to-render", 'use roop.{div, p, text, sheet, test_app}', 'div(children: [count > 0 and p(children: [text("In stock")])])', 'div(children: [if count > 0 { p(children: [text("In stock")]) }])', "type-mismatch", "A React habit: `cond && <p/>` is refused, as `and` takes two `Bool`s; an `if` inside the list gives the node, or no item when the condition is false."],
+  ["handler-called", 'use roop.{button, text, sheet, test_app}', 'button(on_click: print("saved"), children: [text(`Save {count}`)])', 'button(on_click: () => print("saved"), children: [text(`Save {count}`)])', "no-value", "A React habit: `onClick={save()}` calls it while rendering; `print` gives nothing to pass, so pass a function instead."],
+]

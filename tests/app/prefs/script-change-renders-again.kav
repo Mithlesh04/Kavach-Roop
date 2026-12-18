@@ -1,0 +1,27 @@
+// Item: roop.prefs
+// Category: script
+// About: When the system switches to dark mode, the app renders again and roop.prefs gives the new setting.
+// Api: 6.6, 4.1, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Prefs, roop.Do.Prefs, roop.App.renders
+// expect output: light
+// expect output: dark
+// expect output: renders 2
+
+use roop.{div, text, test_app, Do, Prefs}
+use roop
+
+fn theme_label() -> roop.Node {
+    div(children: [text(if roop.prefs().dark { "dark" } else { "light" })])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Prefs(Prefs(dark: true))])
+    while app.wait() {
+        app.show(theme_label())
+        print(app.text())
+    }
+    print(`renders {app.renders()}`)
+}

@@ -1,0 +1,19 @@
+// Item: roop.test_app
+// Category: defaults
+// About: A test app given no size is 400 x 300, the size of its body.
+// Api: 9.1, 3.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.nothing, roop.App.layout
+// expect output: body 0,0 400x300
+
+use roop.{nothing, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(nothing())
+    }
+    print(app.layout())
+}

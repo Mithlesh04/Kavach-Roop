@@ -1,0 +1,37 @@
+schema = 1
+item = "ui.behaviour.recursive-components"
+category = "edges"
+about = "A tree view of {what} shows {about_shown}."
+api = "1.5, 9.3"
+spec = "2.6, 3.8"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.text, roop.test_app, roop.App.text, list.map"
+template = '''
+use roop.{div, text, test_app, Node}
+
+type Entry = File(name: String) | Folder(name: String, items: [Entry])
+
+fn entry_view(entry: Entry) -> Node {
+    match entry {
+        Entry.File(name) => div(children: [text(name)]),
+        Entry.Folder(name, items) => div(children: [div(children: [text(`{{name}}/`)])] + items.map(entry_view)),
+    }
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(entry_view({tree}))
+    }
+    print(app.text())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "tree", "what", "shown", "about_shown"]
+rows = [
+  ["one-file",     'Entry.File(name: "notes.md")',                                                    "one file",                  "notes.md",               "its name"],
+  ["empty-folder", 'Entry.Folder(name: "docs", items: [])',                                           "an empty folder",           "docs/",                  "only the folder's name"],
+  ["flat-folder",  'Entry.Folder(name: "docs", items: [Entry.File(name: "a.md"), Entry.File(name: "b.md")])', "a folder of two files", "docs/\na.md\nb.md", "the folder, then its files in order"],
+  ["deep-chain",   'Entry.Folder(name: "a", items: [Entry.Folder(name: "b", items: [Entry.Folder(name: "c", items: [Entry.File(name: "d.txt")])])])', "folders four levels deep", "a/\nb/\nc/\nd.txt", "one line per level, outermost first"],
+]

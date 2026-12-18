@@ -1,0 +1,31 @@
+schema = 1
+item = "css.overflow"
+category = "edges"
+about = "With {own}, {prop} computes to {shown}: visible and clip next to a scrolling axis become auto and hidden, as CSS Overflow says."
+api = "2.1, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "css.overflow-x, css.overflow-y"
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "panel", style: css"height: 100px; {own}", children: [text("ab")]))
+    }
+    print(app.style("#panel", "{prop}"))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "own", "prop", "shown"]
+rows = [
+  ["x-hidden-makes-y-auto",   "overflow-x: hidden",                       "overflow-y", "auto"],
+  ["y-scroll-makes-x-auto",   "overflow-y: scroll",                       "overflow-x", "auto"],
+  ["x-clip-keeps-y-visible",  "overflow-x: clip",                         "overflow-y", "visible"],
+  ["clip-next-to-scroll",     "overflow-x: scroll; overflow-y: clip",     "overflow-y", "hidden"],
+  ["one-value-both-axes",     "overflow: clip",                           "overflow-y", "clip"],
+  ["shorthand-read-back",     "overflow: hidden",                         "overflow",   "hidden"],
+  ["initial",                 "overflow: initial",                        "overflow-x", "visible"],
+  ["written-twice",           "overflow: scroll; overflow: hidden",       "overflow-y", "hidden"],
+]

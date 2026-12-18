@@ -1,0 +1,36 @@
+// Item: roop.behaviour.component-fragments
+// Category: basic
+// About: A component that gives a fragment adds its two rows straight into the parent, with no box of its own, so the next row follows them.
+// Api: 1.4, 3.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.text, roop.fragment, roop.test_app, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   div#contact 0,0 400x48
+// expect output:     div#name 0,0 400x16
+// expect output:       "Anna" 0,0 64x16
+// expect output:     div#email 0,16 400x16
+// expect output:       "anna@example.com" 0,16 256x16
+// expect output:     div#phone 0,32 400x16
+// expect output:       "555-0101" 0,32 128x16
+
+use roop.{div, text, fragment, test_app, Node}
+
+fn contact_rows(name: String, email: String) -> Node {
+    fragment(children: [
+        div(id: "name", children: [text(name)]),
+        div(id: "email", children: [text(email)]),
+    ])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "contact", children: [
+            contact_rows("Anna", "anna@example.com"),
+            div(id: "phone", children: [text("555-0101")]),
+        ]))
+    }
+    print(app.layout())
+}

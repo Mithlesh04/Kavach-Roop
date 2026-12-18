@@ -1,0 +1,22 @@
+// Item: roop.label
+// Category: events
+// About: A click on a label moves focus to the input its for_id names, as HTML's label does.
+// Api: 1.1, 5.4, 8.5, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.input, roop.text, roop.test_app, roop.Do.Click, roop.App.focused
+// expect output: body > div > input#email
+
+use roop.{div, label, input, text, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Click("label")])
+    while app.wait() {
+        app.show(div(children: [
+            label(for_id: "email", children: [text("Email")]),
+            input(id: "email", value: "anna@example.com"),
+        ]))
+    }
+    print(app.focused())
+}

@@ -1,0 +1,30 @@
+// Item: css.background-color
+// Category: misuse
+// About: A colour name CSS doesn't have is refused when compiling.
+// Api: 2.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use roop.{div, css, test_app}
+//
+//     const banner = css"background-color: lightblue; height: 40px"
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(div(style: banner))
+//         }
+//     }
+// expect compile error
+
+use roop.{div, css, test_app}
+
+const banner = css"background-color: light-blue; height: 40px"    // error: literal/css-bad-value
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: banner))
+    }
+}

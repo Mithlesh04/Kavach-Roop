@@ -1,0 +1,30 @@
+// Item: css.border
+// Category: misuse
+// About: A border width needs a unit: border: 1 solid black is refused when compiling, 1px is taken.
+// Api: 2.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use roop.{div, css, test_app}
+//
+//     const framed = css"border: 1px solid black"
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(div(style: framed))
+//         }
+//     }
+// expect compile error
+
+use roop.{div, css, test_app}
+
+const framed = css"border: 1 solid black"    // error: literal/css-bad-value
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: framed))
+    }
+}

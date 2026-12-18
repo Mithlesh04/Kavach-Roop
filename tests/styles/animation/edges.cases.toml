@@ -1,0 +1,39 @@
+schema = 1
+item = "css.animation"
+category = "edges"
+about = "With animation: {how} on keyframes from 0px to 200px wide, a block div is {shown} wide after {ms} ms."
+api = "2.3, 2.6, 9.1, 9.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "css.at.keyframes, roop.Do.Wait"
+template = '''
+use roop.{div, sheet, test_app, Do}
+
+const motion = sheet"@keyframes grow { from { width: 0px } to { width: 200px } }"
+const loader = sheet"#bar { height: 10px; animation: {how} }"
+
+fn main() {
+    const app = test_app(styles: [motion, loader], events: [Do.Wait({ms})])
+    while app.wait() {
+        app.show(div(id: "bar"))
+    }
+    print(app.style("#bar", "width"))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "how", "ms", "shown"]
+rows = [
+  ["start",             "grow 200ms linear",                         "0",     "0px"],
+  ["quarter",           "grow 200ms linear",                         "50",    "50px"],
+  ["ended-goes-back",   "grow 200ms linear",                         "300",   "400px"],
+  ["fill-forwards",     "grow 200ms linear forwards",                "300",   "200px"],
+  ["delay-no-fill",     "grow 200ms linear 100ms",                   "50",    "400px"],
+  ["delay-backwards",   "grow 200ms linear 100ms backwards",         "50",    "0px"],
+  ["delay-then-half",   "grow 200ms linear 100ms",                   "200",   "100px"],
+  ["second-round",      "grow 200ms linear 2",                       "250",   "50px"],
+  ["alternate",         "grow 200ms linear 2 alternate",             "250",   "150px"],
+  ["reverse",           "grow 200ms linear reverse",                 "50",    "150px"],
+  ["infinite",          "grow 200ms linear infinite",                "1050",  "50px"],
+  ["paused",            "grow 200ms linear paused",                  "100",   "0px"],
+  ["none",              "none",                                      "100",   "400px"],
+]

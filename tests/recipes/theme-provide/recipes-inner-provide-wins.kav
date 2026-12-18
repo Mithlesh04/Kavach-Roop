@@ -1,0 +1,45 @@
+// Item: roop.recipes.theme-provide
+// Category: recipes
+// About: An inner provide for the sidebar hides the outer one inside its block only, so the sidebar's title is dark while the main title stays light.
+// Api: 2.3, 4.8, 9.3
+// Spec: 3.12
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: provide, roop.sheet, roop.App.style
+// expect output: rgb(17, 17, 17)
+// expect output: rgb(238, 238, 238)
+
+use roop
+use roop.{div, h1, text, sheet, test_app}
+
+type Theme {
+    dark: Bool
+}
+
+const theme_styles = sheet".title { color: #111111 } .title-dark { color: #eeeeee }"
+
+fn heading(id: String, words: String) -> roop.Node {
+    const theme = Theme.current() ?? Theme(dark: false)
+    h1(id: id, class: if theme.dark { "title-dark" } else { "title" }, children: [text(words)])
+}
+
+fn layout() -> roop.Node {
+    provide Theme = Theme(dark: false) {
+        div(children: [
+            heading("main-title", "Inbox"),
+            provide Theme = Theme(dark: true) {
+                heading("side-title", "Folders")
+            },
+        ])
+    }
+}
+
+fn main() {
+    const app = test_app(title: "Mail", styles: [theme_styles])
+    while app.wait() {
+        app.show(layout())
+    }
+    print(app.style("#main-title", "color"))
+    print(app.style("#side-title", "color"))
+}

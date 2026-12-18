@@ -1,0 +1,30 @@
+// Item: roop.tw
+// Category: basic
+// About: One tw literal with several utility names styles a card as each name's declarations would.
+// Api: 2.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: tw.flex, tw.gap-2, tw.p-4, tw.rounded-md, roop.test_app, roop.App.style
+// expect output: flex
+// expect output: 8px
+// expect output: 16px
+// expect output: 6px
+
+use roop.{div, span, text, tw, test_app}
+
+const card = tw"flex gap-2 p-4 rounded-md"
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "card", style: card, children: [
+            span(children: [text("Tea")]),
+            span(children: [text("40")]),
+        ]))
+    }
+    print(app.style("#card", "display"))
+    print(app.style("#card", "column-gap"))
+    print(app.style("#card", "padding-top"))
+    print(app.style("#card", "border-top-left-radius"))
+}

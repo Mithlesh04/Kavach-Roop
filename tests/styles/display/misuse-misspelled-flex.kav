@@ -1,0 +1,30 @@
+// Item: css.display
+// Category: misuse
+// About: A display value with a typo is refused when compiling, at its place in the css tag.
+// Api: 2.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use roop.{div, css, test_app}
+//
+//     const toolbar = css"display: flex; gap: 8px"
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(div(style: toolbar))
+//         }
+//     }
+// expect compile error
+
+use roop.{div, css, test_app}
+
+const toolbar = css"display: flexbox; gap: 8px"    // error: literal/css-bad-value
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: toolbar))
+    }
+}

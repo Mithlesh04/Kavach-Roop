@@ -1,0 +1,27 @@
+schema = 1
+item = "css.{prop.name}"
+category = "initial"
+about = "A span that sets no {prop.name} gets its initial value ({prop.initial}), or its parent's when it inherits ({prop.inherited}), as a browser computes it."
+api = "2.4, 3.1, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+strength = "each"
+expect_from = "web"
+html = '''
+<div><span id="target">ab</span></div>
+'''
+template = '''
+use roop.{div, span, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [span(id: "target", children: [text("ab")])]))
+    }
+    print(app.style("#target", "{prop.name}"))
+}
+'''
+
+[axes]
+prop = { from = "styles-*" }

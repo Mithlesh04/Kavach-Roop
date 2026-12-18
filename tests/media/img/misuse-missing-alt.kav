@@ -1,0 +1,27 @@
+// Item: roop.img
+// Category: misuse
+// About: alt is required: an image with none is refused, and one that only decorates writes alt "".
+// Api: 7.1, 8.5
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 13.6
+// Fix:
+//     img(src: roop.Image.pixels(picture), alt: "Red teapot")
+// expect compile error
+
+use std.image
+use roop.{img, test_app}
+use roop
+
+fn product() -> roop.Node {
+    const picture = image.new(2, 1, [255, 0, 0, 255, 0, 0, 255, 255])
+    img(src: roop.Image.pixels(picture))          // error: arguments
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(product())
+    }
+}

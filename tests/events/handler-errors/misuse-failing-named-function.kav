@@ -1,0 +1,27 @@
+// Item: roop.behaviour.handler-errors
+// Category: misuse
+// About: A named function that can fail does not fit a handler's fn() type, so passing it as on_click is refused.
+// Api: 5.1
+// Spec: 3.4
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.handler.on_click, roop.button
+// Fix:
+//     app.show(button(id: "sync", on_click: () => sync_cart() catch _ => print("offline"), children: [text("Sync")]))
+// expect compile error
+
+use roop.{button, text, test_app}
+
+type SyncError = Offline
+
+fn sync_cart() ! SyncError {
+    fail SyncError.Offline
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(button(id: "sync", on_click: sync_cart, children: [text("Sync")]))     // error: type-mismatch
+    }
+}

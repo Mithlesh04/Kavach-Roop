@@ -1,0 +1,24 @@
+// Item: roop.test_app
+// Category: basic
+// About: A test app opens no window and touches nothing outside, so a pub function that runs one needs no `uses`.
+// Api: 9.1, 6.7
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 8.1
+// Uses: roop.App.text
+// expect output: Hello
+
+use roop.{div, text, test_app}
+
+pub fn greeting_text() -> String {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [text("Hello")]))
+    }
+    app.text()
+}
+
+fn main() {
+    print(greeting_text())
+}

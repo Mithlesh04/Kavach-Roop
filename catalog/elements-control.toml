@@ -1,0 +1,270 @@
+# Elements of kind `control`: form controls (API 5.3), and the types of
+# `input`.
+#
+# [[element]]: same schema as elements-container.toml (name, kind, display,
+# ua_style, role, attrs, children, sample, html); see that file's header.
+#
+# [[input_type]]: one per kind of input (catalog/README.md). HTML's `type`
+# is the attribute `kind: roop.InputKind` here, as `type` is a Kavach
+# keyword (API 5.3):
+#   kind      the roop.InputKind variant: roop.input(kind: roop.InputKind.Range)
+#   type      HTML's type value, as the html twin writes it
+#   display, ua_style, role, sample, html   as for [[element]]
+#   attrs     the attributes this kind reads (API 5.3), beside `kind`
+# The input entry in [[element]] lists every attribute the one `input`
+# function takes, whatever the kind; its ua_style, role and sample are kind
+# Text's, the default. attrs are listed in catalog order, the order
+# app.tree() prints them in. `value` is a String for every kind, as on the
+# web: a range's value is `50`, and "" means the midpoint (API 5.3).
+#
+# What HTML 15.3.10 gives every control (input, select, button, textarea):
+#   letter-spacing: initial; word-spacing: initial; line-height: initial;
+#   text-transform: initial; text-indent: initial; text-shadow: initial;
+#   appearance: auto
+# and input, select, textarea: text-align: initial. ua_style repeats the
+# ones the catalog's styles take. The standard leaves a control's padding,
+# border, margin and font to the browser: padding, border and margin come
+# from Chromium's html.css, as named in each comment; Firefox's forms.css
+# differs in places (noted). Browsers give controls a smaller font
+# (Chromium's `font: -webkit-small-control`, 13.333px); the framework
+# doesn't: a control's ua_style ends with `font: inherit`, so its text is
+# the parent's font (16 px Ahem in a test app). This ua_style is the
+# framework's default style for controls, and the oracle page injects the
+# same rules (tests/format.md), so a browser's own control style never
+# decides a result (API 3.4).
+#
+# Sources: https://html.spec.whatwg.org/multipage/rendering.html (15.3.10,
+# 15.5), https://www.w3.org/TR/html-aam-1.0/, API 5.3, 8.4.
+
+schema = 1
+
+# Chromium: margin: 0; padding: 1px 6px; border: 2px outset ButtonBorder;
+# background-color: ButtonFace; color: ButtonText. Firefox: padding 1px 8px.
+# kind: Submit (HTML's default) or Button; a Submit button outside a form
+# acts as Button. There is no Reset (API 5.3).
+[[element]]
+name = "button"
+kind = "control"
+display = "inline-block"
+ua_style = "display: inline-block; box-sizing: border-box; text-align: center; letter-spacing: normal; word-spacing: normal; line-height: normal; text-transform: none; text-indent: 0; margin: 0; padding: 1px 6px; border: 2px outset ButtonBorder; background-color: ButtonFace; color: ButtonText; font: inherit"
+role = "button"
+attrs = ["kind:roop.ButtonKind=Submit", "disabled:Bool=false"]
+children = "inline"
+sample = "ui.button(children: [roop.text(`Save`)])"
+html = '<button>Save</button>'
+
+# As type text. Chromium: margin: 0; padding: 1px 2px; border: 2px inset;
+# background-color: Field; color: FieldText. HTML also gives
+# overflow: clip to every input but checkbox, radio, range and image.
+# Its width comes from size (20 characters by default): take it from the
+# web oracle.
+[[element]]
+name = "input"
+kind = "control"
+display = "inline-block"
+ua_style = "display: inline-block; text-align: start; letter-spacing: normal; word-spacing: normal; line-height: normal; text-transform: none; text-indent: 0; overflow: clip; margin: 0; padding: 1px 2px; border: 2px inset; background-color: Field; color: FieldText; font: inherit"
+role = "textbox"
+attrs = ["kind:roop.InputKind=Text", 'value:String=""', 'placeholder:String=""', "max_length:Int?=none", "min:Float?=none", "max:Float?=none", "step:Float?=none", "checked:Bool=false", "indeterminate:Bool=false", 'name:String=""', "disabled:Bool=false", "required:Bool=false", "readonly:Bool=false", "invalid:Bool=false"]
+children = "none"
+sample = "ui.input(kind: roop.InputKind.Text, id: `name`, label: `Name`, value: `Anna`)"
+html = '<input type="text" id="name" aria-label="Name" value="Anna">'
+
+# HTML: an inline-block box. Browsers give a textarea font-family:
+# monospace; font: inherit replaces it here. Its padding and border are
+# each browser's (take them from the web oracle). rows: HTML's default is 2. No children: its
+# text is `value` only.
+[[element]]
+name = "textarea"
+kind = "control"
+display = "inline-block"
+ua_style = "display: inline-block; white-space: pre-wrap; text-align: start; letter-spacing: normal; word-spacing: normal; line-height: normal; text-transform: none; text-indent: 0; margin: 0; font: inherit"
+role = "textbox"
+attrs = ['value:String=""', "rows:Int=2", 'placeholder:String=""', "disabled:Bool=false", "required:Bool=false", "readonly:Bool=false", "invalid:Bool=false"]
+children = "none"
+sample = "ui.textarea(id: `note`, label: `Note`, value: `Less sugar`)"
+html = '<textarea id="note" aria-label="Note">Less sugar</textarea>'
+
+# HTML: an inline-block box; box-sizing: border-box. Its border, padding
+# and arrow are each browser's: take its size from the web oracle.
+# Role combobox: a select with no `multiple` and no `size` above 1.
+[[element]]
+name = "select"
+kind = "control"
+display = "inline-block"
+ua_style = "display: inline-block; box-sizing: border-box; text-align: start; letter-spacing: normal; word-spacing: normal; line-height: normal; text-transform: none; text-indent: 0; margin: 0; font: inherit"
+role = "combobox"
+attrs = ['value:String=""', "disabled:Bool=false", "required:Bool=false", "readonly:Bool=false", "invalid:Bool=false"]
+children = ["option"]
+sample = "ui.select(id: `size`, label: `Size`, value: `m`, children: [roop.option(value: `s`, children: [roop.text(`Small`)]), roop.option(value: `m`, children: [roop.text(`Medium`)])])"
+html = '<select id="size" aria-label="Size"><option value="s">Small</option><option value="m" selected>Medium</option></select>'
+
+# Shown only in the select's list. Chromium: display: block;
+# padding-inline: 2px; padding-block: 0 1px; white-space: nowrap;
+# min-block-size: 1.2em. value: by default the option's text, as HTML.
+# selected here is a Bool (false), not the Bool? every element takes.
+[[element]]
+name = "option"
+kind = "control"
+display = "block"
+ua_style = "display: block"
+role = "option"
+attrs = ["value:String=<its text>", "selected:Bool=false", "disabled:Bool=false"]
+children = ["text"]
+sample = "ui.option(value: `m`, children: [roop.text(`Medium`)])"
+html = '<option value="m">Medium</option>'
+
+# HTML 15.5: an inline-block box, block-size 1em, inline-size 10em,
+# vertical-align -0.2em (160 x 16 px at 16 px). Chromium adds
+# box-sizing: border-box. value none: an indeterminate bar.
+# Children are fallback content, never shown.
+[[element]]
+name = "progress"
+kind = "control"
+display = "inline-block"
+ua_style = "display: inline-block; block-size: 1em; inline-size: 10em; vertical-align: -0.2em; box-sizing: border-box"
+role = "progressbar"
+attrs = ["value:Float?=none", "max:Float=1.0"]
+children = "inline"
+sample = "ui.progress(value: 0.4, label: `Upload`)"
+html = '<progress value="0.4" aria-label="Upload"></progress>'
+
+# HTML 15.5: an inline-block box, block-size 1em, inline-size 5em,
+# vertical-align -0.2em (80 x 16 px at 16 px). Chromium adds
+# box-sizing: border-box. Children are fallback content, never shown.
+[[element]]
+name = "meter"
+kind = "control"
+display = "inline-block"
+ua_style = "display: inline-block; block-size: 1em; inline-size: 5em; vertical-align: -0.2em; box-sizing: border-box"
+role = "meter"
+attrs = ["value:Float", "min:Float=0.0", "max:Float=1.0", "low:Float?=none", "high:Float?=none", "optimum:Float?=none"]
+children = "inline"
+sample = "ui.meter(value: 0.7, label: `Stock`)"
+html = '<meter value="0.7" aria-label="Stock"></meter>'
+
+# --- The types of input ---------------------------------------------------
+# Text-like types share input's ua_style above. The Chromium margins of
+# checkbox and radio are Firefox's too; both draw them 13 x 13 px.
+
+[[input_type]]
+kind = "Text"
+type = "text"
+display = "inline-block"
+ua_style = "as input"
+role = "textbox"
+attrs = ['value:String=""', 'placeholder:String=""', "max_length:Int?=none", "disabled:Bool=false", "required:Bool=false", "readonly:Bool=false", "invalid:Bool=false"]
+sample = "ui.input(kind: roop.InputKind.Text, id: `name`, label: `Name`, value: `Anna`)"
+html = '<input type="text" id="name" aria-label="Name" value="Anna">'
+
+# HTML adds box-sizing: border-box for search.
+[[input_type]]
+kind = "Search"
+type = "search"
+display = "inline-block"
+ua_style = "as input; box-sizing: border-box"
+role = "searchbox"
+attrs = ['value:String=""', 'placeholder:String=""', "max_length:Int?=none", "disabled:Bool=false", "required:Bool=false", "readonly:Bool=false", "invalid:Bool=false"]
+sample = "ui.input(kind: roop.InputKind.Search, id: `find`, label: `Find`, placeholder: `Search menu`)"
+html = '<input type="search" id="find" aria-label="Find" placeholder="Search menu">'
+
+[[input_type]]
+kind = "Email"
+type = "email"
+display = "inline-block"
+ua_style = "as input"
+role = "textbox"
+attrs = ['value:String=""', 'placeholder:String=""', "max_length:Int?=none", "disabled:Bool=false", "required:Bool=false", "readonly:Bool=false", "invalid:Bool=false"]
+sample = "ui.input(kind: roop.InputKind.Email, id: `email`, label: `Email`, value: `anna@example.com`)"
+html = '<input type="email" id="email" aria-label="Email" value="anna@example.com">'
+
+# HTML-AAM gives password no ARIA role; app.a11y() writes it as textbox
+# with state protected, and never shows its value (API 9.3).
+[[input_type]]
+kind = "Password"
+type = "password"
+display = "inline-block"
+ua_style = "as input"
+role = "textbox"
+attrs = ['value:String=""', 'placeholder:String=""', "max_length:Int?=none", "disabled:Bool=false", "required:Bool=false", "readonly:Bool=false", "invalid:Bool=false"]
+sample = "ui.input(kind: roop.InputKind.Password, id: `pin`, label: `PIN`)"
+html = '<input type="password" id="pin" aria-label="PIN">'
+
+[[input_type]]
+kind = "Url"
+type = "url"
+display = "inline-block"
+ua_style = "as input"
+role = "textbox"
+attrs = ['value:String=""', 'placeholder:String=""', "max_length:Int?=none", "disabled:Bool=false", "required:Bool=false", "readonly:Bool=false", "invalid:Bool=false"]
+sample = "ui.input(kind: roop.InputKind.Url, id: `site`, label: `Website`, value: `https://example.com`)"
+html = '<input type="url" id="site" aria-label="Website" value="https://example.com">'
+
+[[input_type]]
+kind = "Tel"
+type = "tel"
+display = "inline-block"
+ua_style = "as input"
+role = "textbox"
+attrs = ['value:String=""', 'placeholder:String=""', "max_length:Int?=none", "disabled:Bool=false", "required:Bool=false", "readonly:Bool=false", "invalid:Bool=false"]
+sample = "ui.input(kind: roop.InputKind.Tel, id: `phone`, label: `Phone`, value: `555 0100`)"
+html = '<input type="tel" id="phone" aria-label="Phone" value="555 0100">'
+
+# min, max, step: Float?, none meaning HTML's default (step 1).
+[[input_type]]
+kind = "Number"
+type = "number"
+display = "inline-block"
+ua_style = "as input"
+role = "spinbutton"
+attrs = ['value:String=""', "min:Float?=none", "max:Float?=none", "step:Float?=none", "disabled:Bool=false", "required:Bool=false", "readonly:Bool=false", "invalid:Bool=false"]
+sample = "ui.input(kind: roop.InputKind.Number, id: `qty`, label: `Quantity`, value: `2`, min: 1, max: 9)"
+html = '<input type="number" id="qty" aria-label="Quantity" value="2" min="1" max="9">'
+
+# Chromium and Firefox: margin: 3px 3px 3px 4px; 13 x 13 px.
+# indeterminate: true gives the a11y state mixed.
+[[input_type]]
+kind = "Checkbox"
+type = "checkbox"
+display = "inline-block"
+ua_style = "display: inline-block; box-sizing: border-box; margin: 3px 3px 3px 4px; padding: 0; border: 0"
+role = "checkbox"
+attrs = ["checked:Bool=false", "indeterminate:Bool=false", "disabled:Bool=false", "required:Bool=false", "readonly:Bool=false", "invalid:Bool=false"]
+sample = "ui.input(kind: roop.InputKind.Checkbox, id: `sugar`, label: `Sugar`, checked: true)"
+html = '<input type="checkbox" id="sugar" aria-label="Sugar" checked>'
+
+# Chromium and Firefox: margin: 3px 3px 0 5px; 13 x 13 px.
+[[input_type]]
+kind = "Radio"
+type = "radio"
+display = "inline-block"
+ua_style = "display: inline-block; box-sizing: border-box; margin: 3px 3px 0 5px; padding: 0; border: 0"
+role = "radio"
+attrs = ["checked:Bool=false", 'name:String=""', "disabled:Bool=false", "required:Bool=false", "readonly:Bool=false", "invalid:Bool=false"]
+sample = "ui.input(kind: roop.InputKind.Radio, id: `small`, name: `size`, label: `Small`, checked: true)"
+html = '<input type="radio" id="small" name="size" aria-label="Small" checked>'
+
+# Chromium: margin: 2px; padding and border initial; its track size is
+# the browser's (take it from the web oracle). min, max, step none mean
+# HTML's defaults: min 0, max 100, step 1. value is a String, as on the
+# web; "" means the middle of min and max. The program reads it with
+# Float(s).
+[[input_type]]
+kind = "Range"
+type = "range"
+display = "inline-block"
+ua_style = "display: inline-block; margin: 2px; padding: 0; border: 0"
+role = "slider"
+attrs = ['value:String=""', "min:Float?=none", "max:Float?=none", "step:Float?=none", "disabled:Bool=false", "invalid:Bool=false"]
+sample = "ui.input(kind: roop.InputKind.Range, id: `volume`, label: `Volume`, value: `40`)"
+html = '<input type="range" id="volume" aria-label="Volume" value="40">'
+
+# HTML: display: none, with no role, never focused, never in the a11y tree.
+[[input_type]]
+kind = "Hidden"
+type = "hidden"
+display = "none"
+ua_style = "display: none"
+role = ""
+attrs = ['value:String=""']
+sample = "ui.input(kind: roop.InputKind.Hidden, id: `order_id`, value: `ORD-42`)"
+html = '<input type="hidden" id="order_id" value="ORD-42">'

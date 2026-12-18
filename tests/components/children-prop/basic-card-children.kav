@@ -1,0 +1,30 @@
+// Item: roop.behaviour.children-prop
+// Category: basic
+// About: A component takes children as an ordinary parameter, children: [Node] = [], and puts them after its own heading.
+// Api: 1.4, 1.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.h2, roop.p, roop.text, roop.test_app, roop.App.text
+// expect output: Cart
+// expect output:
+// expect output: 2 items
+// expect output:
+// expect output: 860 EUR
+
+use roop.{div, h2, p, text, test_app, Node}
+
+fn card(title: String, children: [Node] = []) -> Node {
+    div(children: [h2(children: [text(title)])] + children)
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(card("Cart", children: [
+            p(children: [text("2 items")]),
+            p(children: [text("860 EUR")]),
+        ]))
+    }
+    print(app.text())
+}

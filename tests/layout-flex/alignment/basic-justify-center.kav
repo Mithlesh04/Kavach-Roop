@@ -1,0 +1,25 @@
+// Item: roop.behaviour.flex-alignment
+// Category: basic
+// About: justify-content: center puts two 100px buttons' boxes in the middle of a 400px row.
+// Api: 3.1, 3.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.css, css.justify-content, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   div#actions 0,0 400x40
+// expect output:     div#save 100,0 100x40
+// expect output:     div#cancel 200,0 100x40
+
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "actions", style: css"display: flex; justify-content: center", children: [
+            div(id: "save", style: css"width: 100px; height: 40px"),
+            div(id: "cancel", style: css"width: 100px; height: 40px"),
+        ]))
+    }
+    print(app.layout())
+}

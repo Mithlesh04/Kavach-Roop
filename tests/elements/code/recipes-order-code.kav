@@ -1,0 +1,26 @@
+// Item: roop.code
+// Category: recipes
+// About: An order confirmation that shows the order's code in a code element, made from its number.
+// Api: 1.1, 1.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.p, roop.text, roop.test_app, roop.App.tree
+// expect output: p#confirm
+// expect output:   "Your order: "
+// expect output:   code
+// expect output:     "CH-0042"
+
+use roop.{p, code, text, test_app, Node}
+
+fn confirmation(number: Int) -> Node {
+    p(id: "confirm", children: [text("Your order: "), code(children: [text(`CH-{String(number).pad_left(4, '0')}`)])])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(confirmation(42))
+    }
+    print(app.tree())
+}

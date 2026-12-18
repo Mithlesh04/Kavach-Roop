@@ -1,0 +1,300 @@
+# CSS properties of area `layout`: flexbox, order, and grid.
+#
+# Same schema as styles-layout.toml (fields name, area, values, initial,
+# inherited, applies_to, animatable, animation_type, spec, samples, bad);
+# see that file's header and catalog/README.md. Grid's refused values
+# (subgrid, masonry) are in refused.toml too. API 2.2's table gives no
+# roop.style spelling for track lists, grid lines or areas: their
+# style_value is "".
+
+schema = 1
+
+[[property]]
+name = "flex-direction"
+area = "layout"
+values = ["row", "row-reverse", "column", "column-reverse"]
+initial = "row"
+inherited = false
+applies_to = "flex containers"
+animatable = false
+animation_type = "discrete"
+spec = "https://drafts.csswg.org/css-flexbox-1/#flex-direction-property"
+samples = [{ name = "row", style_value = "ui.FlexDirection.Row" }, { name = "row-reverse", style_value = "ui.FlexDirection.RowReverse" }, { name = "column", style_value = "ui.FlexDirection.Column" }, { name = "column-reverse", style_value = "ui.FlexDirection.ColumnReverse" }]
+bad = [{ value = "vertical", kind = "css-bad-value" }, { value = "row column", kind = "css-bad-value" }]
+
+[[property]]
+name = "flex-wrap"
+area = "layout"
+values = ["nowrap", "wrap", "wrap-reverse"]
+initial = "nowrap"
+inherited = false
+applies_to = "flex containers"
+animatable = false
+animation_type = "discrete"
+spec = "https://drafts.csswg.org/css-flexbox-1/#flex-wrap-property"
+samples = [{ name = "nowrap", style_value = "ui.FlexWrap.Nowrap" }, { name = "wrap", style_value = "ui.FlexWrap.Wrap" }, { name = "wrap-reverse", style_value = "ui.FlexWrap.WrapReverse" }]
+bad = [{ value = "yes", kind = "css-bad-value" }, { value = "no-wrap", kind = "css-bad-value" }]
+
+[[property]]
+name = "flex-flow"
+area = "layout"
+values = ["<'flex-direction'>", "<'flex-wrap'>"]
+initial = "row nowrap"
+inherited = false
+applies_to = "flex containers"
+animatable = false
+animation_type = "discrete"
+spec = "https://drafts.csswg.org/css-flexbox-1/#flex-flow-property"
+samples = [{ name = "row", style_value = "" }, { name = "column wrap", style_value = "" }, { name = "wrap", style_value = "" }, { name = "row-reverse wrap-reverse", style_value = "" }]
+bad = [{ value = "row column", kind = "css-bad-value" }, { value = "wrap wrap", kind = "css-bad-value" }]
+
+[[property]]
+name = "flex-grow"
+area = "layout"
+values = ["<number>"]
+initial = "0"
+inherited = false
+applies_to = "flex items"
+animatable = true
+animation_type = "by computed value type"
+spec = "https://drafts.csswg.org/css-flexbox-1/#flex-grow-property"
+samples = [{ name = "0", style_value = "0.0" }, { name = "1", style_value = "1.0" }, { name = "2", style_value = "2.0" }, { name = "0.5", style_value = "0.5" }]
+bad = [{ value = "-1", kind = "css-bad-value" }, { value = "1px", kind = "css-bad-value" }]
+
+[[property]]
+name = "flex-shrink"
+area = "layout"
+values = ["<number>"]
+initial = "1"
+inherited = false
+applies_to = "flex items"
+animatable = true
+animation_type = "by computed value type"
+spec = "https://drafts.csswg.org/css-flexbox-1/#flex-shrink-property"
+samples = [{ name = "1", style_value = "1.0" }, { name = "0", style_value = "0.0" }, { name = "3", style_value = "3.0" }, { name = "0.25", style_value = "0.25" }]
+bad = [{ value = "-2", kind = "css-bad-value" }, { value = "auto", kind = "css-bad-value" }]
+
+[[property]]
+name = "flex-basis"
+area = "layout"
+values = ["auto", "content", "<length>", "<percentage>", "min-content", "max-content", "fit-content"]
+initial = "auto"
+inherited = false
+applies_to = "flex items"
+animatable = true
+animation_type = "by computed value type"
+spec = "https://drafts.csswg.org/css-flexbox-1/#flex-basis-property"
+samples = [{ name = "auto", style_value = "ui.auto()" }, { name = "content", style_value = "" }, { name = "0", style_value = "ui.px(0)" }, { name = "120px", style_value = "ui.px(120)" }, { name = "50%", style_value = "ui.pct(50)" }, { name = "10em", style_value = "ui.em(10)" }, { name = "max-content", style_value = "" }]
+bad = [{ value = "-10px", kind = "css-bad-value" }, { value = "100", kind = "css-bad-value" }, { value = "2in", kind = "css-bad-unit" }]
+
+# flex: 1 is 1 1 0%; flex: auto is 1 1 auto; flex: none is 0 0 auto.
+[[property]]
+name = "flex"
+area = "layout"
+values = ["none", "auto", "<'flex-grow'>", "<'flex-shrink'>", "<'flex-basis'>"]
+initial = "0 1 auto"
+inherited = false
+applies_to = "flex items"
+animatable = true
+animation_type = "by computed value type"
+spec = "https://drafts.csswg.org/css-flexbox-1/#flex-property"
+samples = [{ name = "1", style_value = "" }, { name = "auto", style_value = "" }, { name = "none", style_value = "" }, { name = "0 0 120px", style_value = "" }, { name = "2 1 0%", style_value = "" }, { name = "1 200px", style_value = "" }]
+bad = [{ value = "1 1 1 1", kind = "css-bad-value" }, { value = "-1", kind = "css-bad-value" }]
+
+# Its style_value is an Int (API 2.2).
+[[property]]
+name = "order"
+area = "layout"
+values = ["<integer>"]
+initial = "0"
+inherited = false
+applies_to = "flex items and grid items"
+animatable = true
+animation_type = "by computed value type"
+spec = "https://drafts.csswg.org/css-display-3/#order-property"
+samples = [{ name = "0", style_value = "0" }, { name = "1", style_value = "1" }, { name = "-1", style_value = "-1" }, { name = "5", style_value = "5" }]
+bad = [{ value = "1.5", kind = "css-bad-value" }, { value = "first", kind = "css-bad-value" }]
+
+[[property]]
+name = "grid-template-columns"
+area = "layout"
+values = ["none", "<length>", "<percentage>", "<flex>", "min-content", "max-content", "auto", "minmax()", "fit-content()", "repeat()", "[line-names]"]
+initial = "none"
+inherited = false
+applies_to = "grid containers"
+animatable = true
+animation_type = "if the list lengths match, by computed value type per item in the computed track list; discrete otherwise"
+spec = "https://drafts.csswg.org/css-grid-2/#track-sizing"
+samples = [{ name = "none", style_value = "" }, { name = "200px 1fr", style_value = "" }, { name = "repeat(3, 1fr)", style_value = "" }, { name = "minmax(100px, 1fr) 2fr", style_value = "" }, { name = "[main-start] 1fr [main-end]", style_value = "" }, { name = "repeat(auto-fill, minmax(120px, 1fr))", style_value = "" }, { name = "auto max-content", style_value = "" }, { name = "fit-content(200px) 1fr", style_value = "" }]
+bad = [{ value = "1fr -2fr", kind = "css-bad-value" }, { value = "repeat(0, 1fr)", kind = "css-bad-value" }, { value = "subgrid", kind = "css-unsupported" }, { value = "10pc 1fr", kind = "css-bad-unit" }]
+
+[[property]]
+name = "grid-template-rows"
+area = "layout"
+values = ["none", "<length>", "<percentage>", "<flex>", "min-content", "max-content", "auto", "minmax()", "fit-content()", "repeat()", "[line-names]"]
+initial = "none"
+inherited = false
+applies_to = "grid containers"
+animatable = true
+animation_type = "if the list lengths match, by computed value type per item in the computed track list; discrete otherwise"
+spec = "https://drafts.csswg.org/css-grid-2/#track-sizing"
+samples = [{ name = "none", style_value = "" }, { name = "auto 1fr auto", style_value = "" }, { name = "repeat(2, 40px)", style_value = "" }, { name = "minmax(32px, auto)", style_value = "" }, { name = "[top] 48px [body] 1fr", style_value = "" }]
+bad = [{ value = "-1fr", kind = "css-bad-value" }, { value = "masonry", kind = "css-unsupported" }, { value = "subgrid", kind = "css-unsupported" }]
+
+# A named area that isn't a rectangle, or rows of different lengths, make
+# the declaration invalid (CSS Grid 7.3). Strings use single quotes.
+[[property]]
+name = "grid-template-areas"
+area = "layout"
+values = ["none", "<string>"]
+initial = "none"
+inherited = false
+applies_to = "grid containers"
+animatable = false
+animation_type = "discrete"
+spec = "https://drafts.csswg.org/css-grid-2/#grid-template-areas-property"
+samples = [{ name = "none", style_value = "" }, { name = "'head head' 'side main'", style_value = "" }, { name = "'a b c'", style_value = "" }, { name = "'logo . nav' 'body body body'", style_value = "" }]
+bad = [{ value = "'a b' 'c'", kind = "css-bad-value" }, { value = "'a b' 'b a'", kind = "css-bad-value" }, { value = "head side", kind = "css-bad-value" }]
+
+[[property]]
+name = "grid-template"
+area = "layout"
+values = ["none", "<'grid-template-rows'> / <'grid-template-columns'>", "<line-names>? <string> <track-size>? <line-names>?"]
+initial = "none"
+inherited = false
+applies_to = "grid containers"
+animatable = false
+animation_type = "discrete"
+spec = "https://drafts.csswg.org/css-grid-2/#explicit-grid-shorthand"
+samples = [{ name = "none", style_value = "" }, { name = "auto 1fr / 200px 1fr", style_value = "" }, { name = "'head head' 48px 'side main' 1fr / 120px 1fr", style_value = "" }]
+bad = [{ value = "auto 1fr /", kind = "css-bad-value" }, { value = "subgrid / 1fr", kind = "css-unsupported" }]
+
+[[property]]
+name = "grid-auto-columns"
+area = "layout"
+values = ["auto", "<length>", "<percentage>", "<flex>", "min-content", "max-content", "minmax()", "fit-content()"]
+initial = "auto"
+inherited = false
+applies_to = "grid containers"
+animatable = true
+animation_type = "if the list lengths match, by computed value type per item; discrete otherwise"
+spec = "https://drafts.csswg.org/css-grid-2/#auto-tracks"
+samples = [{ name = "auto", style_value = "" }, { name = "100px", style_value = "" }, { name = "1fr", style_value = "" }, { name = "minmax(80px, auto)", style_value = "" }, { name = "min-content 1fr", style_value = "" }]
+bad = [{ value = "-10px", kind = "css-bad-value" }, { value = "repeat(2, 1fr)", kind = "css-bad-value" }]
+
+[[property]]
+name = "grid-auto-rows"
+area = "layout"
+values = ["auto", "<length>", "<percentage>", "<flex>", "min-content", "max-content", "minmax()", "fit-content()"]
+initial = "auto"
+inherited = false
+applies_to = "grid containers"
+animatable = true
+animation_type = "if the list lengths match, by computed value type per item; discrete otherwise"
+spec = "https://drafts.csswg.org/css-grid-2/#auto-tracks"
+samples = [{ name = "auto", style_value = "" }, { name = "40px", style_value = "" }, { name = "1fr", style_value = "" }, { name = "minmax(32px, auto)", style_value = "" }, { name = "max-content", style_value = "" }]
+bad = [{ value = "-1fr", kind = "css-bad-value" }, { value = "none", kind = "css-bad-value" }]
+
+[[property]]
+name = "grid-auto-flow"
+area = "layout"
+values = ["row", "column", "dense"]
+initial = "row"
+inherited = false
+applies_to = "grid containers"
+animatable = false
+animation_type = "discrete"
+spec = "https://drafts.csswg.org/css-grid-2/#grid-auto-flow-property"
+samples = [{ name = "row", style_value = "ui.GridAutoFlow.Row" }, { name = "column", style_value = "ui.GridAutoFlow.Column" }, { name = "dense", style_value = "ui.GridAutoFlow.Dense" }, { name = "row dense", style_value = "" }, { name = "column dense", style_value = "" }]
+bad = [{ value = "row column", kind = "css-bad-value" }, { value = "diagonal", kind = "css-bad-value" }]
+
+[[property]]
+name = "grid-row-start"
+area = "layout"
+values = ["auto", "<integer>", "<custom-ident>", "span <integer>", "span <custom-ident>"]
+initial = "auto"
+inherited = false
+applies_to = "grid items and absolutely-positioned boxes whose containing block is a grid container"
+animatable = false
+animation_type = "discrete"
+spec = "https://drafts.csswg.org/css-grid-2/#line-placement"
+samples = [{ name = "auto", style_value = "" }, { name = "1", style_value = "" }, { name = "-1", style_value = "" }, { name = "span 2", style_value = "" }, { name = "header", style_value = "" }, { name = "2 main", style_value = "" }]
+bad = [{ value = "0", kind = "css-bad-value" }, { value = "span 0", kind = "css-bad-value" }, { value = "1.5", kind = "css-bad-value" }]
+
+[[property]]
+name = "grid-row-end"
+area = "layout"
+values = ["auto", "<integer>", "<custom-ident>", "span <integer>", "span <custom-ident>"]
+initial = "auto"
+inherited = false
+applies_to = "grid items and absolutely-positioned boxes whose containing block is a grid container"
+animatable = false
+animation_type = "discrete"
+spec = "https://drafts.csswg.org/css-grid-2/#line-placement"
+samples = [{ name = "auto", style_value = "" }, { name = "3", style_value = "" }, { name = "-1", style_value = "" }, { name = "span 2", style_value = "" }, { name = "footer", style_value = "" }]
+bad = [{ value = "0", kind = "css-bad-value" }, { value = "span -1", kind = "css-bad-value" }]
+
+[[property]]
+name = "grid-column-start"
+area = "layout"
+values = ["auto", "<integer>", "<custom-ident>", "span <integer>", "span <custom-ident>"]
+initial = "auto"
+inherited = false
+applies_to = "grid items and absolutely-positioned boxes whose containing block is a grid container"
+animatable = false
+animation_type = "discrete"
+spec = "https://drafts.csswg.org/css-grid-2/#line-placement"
+samples = [{ name = "auto", style_value = "" }, { name = "1", style_value = "" }, { name = "2", style_value = "" }, { name = "-1", style_value = "" }, { name = "span 3", style_value = "" }, { name = "sidebar", style_value = "" }]
+bad = [{ value = "0", kind = "css-bad-value" }, { value = "span 0", kind = "css-bad-value" }]
+
+[[property]]
+name = "grid-column-end"
+area = "layout"
+values = ["auto", "<integer>", "<custom-ident>", "span <integer>", "span <custom-ident>"]
+initial = "auto"
+inherited = false
+applies_to = "grid items and absolutely-positioned boxes whose containing block is a grid container"
+animatable = false
+animation_type = "discrete"
+spec = "https://drafts.csswg.org/css-grid-2/#line-placement"
+samples = [{ name = "auto", style_value = "" }, { name = "4", style_value = "" }, { name = "-1", style_value = "" }, { name = "span 2", style_value = "" }, { name = "main-end", style_value = "" }]
+bad = [{ value = "0", kind = "css-bad-value" }, { value = "2.5", kind = "css-bad-value" }]
+
+[[property]]
+name = "grid-row"
+area = "layout"
+values = ["<grid-line>", "<grid-line> / <grid-line>"]
+initial = "auto"
+inherited = false
+applies_to = "grid items and absolutely-positioned boxes whose containing block is a grid container"
+animatable = false
+animation_type = "discrete"
+spec = "https://drafts.csswg.org/css-grid-2/#placement-shorthands"
+samples = [{ name = "auto", style_value = "" }, { name = "1", style_value = "" }, { name = "1 / 3", style_value = "" }, { name = "span 2", style_value = "" }, { name = "2 / -1", style_value = "" }, { name = "header", style_value = "" }]
+bad = [{ value = "0 / 2", kind = "css-bad-value" }, { value = "1 / 2 / 3", kind = "css-bad-value" }]
+
+[[property]]
+name = "grid-column"
+area = "layout"
+values = ["<grid-line>", "<grid-line> / <grid-line>"]
+initial = "auto"
+inherited = false
+applies_to = "grid items and absolutely-positioned boxes whose containing block is a grid container"
+animatable = false
+animation_type = "discrete"
+spec = "https://drafts.csswg.org/css-grid-2/#placement-shorthands"
+samples = [{ name = "auto", style_value = "" }, { name = "2", style_value = "" }, { name = "1 / 3", style_value = "" }, { name = "span 2 / span 2", style_value = "" }, { name = "1 / -1", style_value = "" }]
+bad = [{ value = "span 0", kind = "css-bad-value" }, { value = "1 / 2 / 3", kind = "css-bad-value" }]
+
+[[property]]
+name = "grid-area"
+area = "layout"
+values = ["<grid-line>", "<grid-line> / <grid-line> / <grid-line> / <grid-line>"]
+initial = "auto"
+inherited = false
+applies_to = "grid items and absolutely-positioned boxes whose containing block is a grid container"
+animatable = false
+animation_type = "discrete"
+spec = "https://drafts.csswg.org/css-grid-2/#propdef-grid-area"
+samples = [{ name = "auto", style_value = "" }, { name = "main", style_value = "" }, { name = "1 / 1 / 2 / 3", style_value = "" }, { name = "2 / 1", style_value = "" }, { name = "span 2 / span 3", style_value = "" }]
+bad = [{ value = "1 / 2 / 3 / 4 / 5", kind = "css-bad-value" }, { value = "0 / 1", kind = "css-bad-value" }]

@@ -1,0 +1,36 @@
+// Item: roop.input
+// Category: edges
+// About: A checkbox held at checked: false shows unchecked again after each render, so every click asks for true.
+// Api: 5.3, 4.3, 9.1, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.handler.on_change, roop.use_state, roop.State.update, roop.Do.Click, roop.App.a11y
+// expect output: change true
+// expect output: change true
+// expect output: window "Test"
+// expect output:   checkbox "Newsletter" focused
+// expect output:   paragraph
+// expect output:     text "Asked 2 times"
+
+use roop
+use roop.{div, p, input, InputKind, text, test_app, use_state, Do}
+
+fn newsletter() -> roop.Node {
+    const asked = use_state(0)
+    div(children: [
+        input(id: "news", kind: InputKind.Checkbox, label: "Newsletter", checked: false, on_change: c => {
+            print(`change {c.checked}`)
+            asked.update(n => n + 1)
+        }),
+        p(children: [text(`Asked {asked.get()} times`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#news"), Do.Click("#news")])
+    while app.wait() {
+        app.show(newsletter(key: "root"))
+    }
+    print(app.a11y())
+}

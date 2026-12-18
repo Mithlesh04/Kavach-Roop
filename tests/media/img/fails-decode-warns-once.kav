@@ -1,0 +1,28 @@
+// Item: roop.img
+// Category: fails
+// About: Bytes that aren't a picture show nothing and print one "ui: image failed:" warning, however many renders show them.
+// Api: 7.1, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Image.bytes, roop.Do.Resize, roop.App.warnings, roop.App.renders
+// expect output: renders 2
+// expect output: 1
+// expect output: true
+
+use roop.{img, test_app, Do}
+use roop
+
+fn photo() -> roop.Node {
+    img(src: roop.Image.bytes("not a picture".bytes()), alt: "Shop front")
+}
+
+fn main() {
+    const app = test_app(events: [Do.Resize(300, 200)])
+    while app.wait() {
+        app.show(photo())
+    }
+    print(`renders {app.renders()}`)
+    print(app.warnings().len())
+    print(app.warnings()[0].starts_with("ui: image failed: "))
+}

@@ -1,0 +1,29 @@
+// Item: roop.use_ref
+// Category: edges
+// About: Five sets in one handler each take effect at once, so the get after them gives the last.
+// Api: 4.4
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Ref.set, roop.Ref.get, roop.Do.Click, for
+// expect output: 4
+
+use roop
+use roop.{button, text, test_app, use_ref, Do}
+
+fn pager() -> roop.Node {
+    const page = use_ref(0)
+    button(id: "last", on_click: () => {
+        for n in 0..5 {
+            page.set(n)
+        }
+        print(page.get())
+    }, children: [text("Last")])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#last")])
+    while app.wait() {
+        app.show(pager(key: "root"))
+    }
+}

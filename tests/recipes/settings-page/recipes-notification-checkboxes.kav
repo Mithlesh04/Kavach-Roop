@@ -1,0 +1,44 @@
+// Item: roop.recipes.settings-page
+// Category: recipes
+// About: Three notification checkboxes, each a controlled value; two clicks turn Push alerts on and Email updates off.
+// Api: 4.3, 5.3, 8.1, 8.2, 8.4, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.input, roop.input.checked, roop.input.on_change, roop.use_state, roop.Do.Click, roop.App.a11y
+// expect output: window "Settings"
+// expect output:   checkbox "Email updates" focused
+// expect output:   text "Email updates"
+// expect output:   checkbox "Push alerts" checked
+// expect output:   text "Push alerts"
+// expect output:   checkbox "Weekly digest"
+// expect output:   text "Weekly digest"
+
+use roop
+use roop.{InputKind, div, span, input, text, use_state, test_app, Do}
+
+fn option_row(id: String, caption: String, value: roop.State<Bool>) -> roop.Node {
+    div(children: [
+        input(id: id, kind: InputKind.Checkbox, label: caption, checked: value.get(), on_change: change => value.set(change.checked)),
+        span(children: [text(caption)]),
+    ])
+}
+
+fn notifications() -> roop.Node {
+    const email_updates = use_state(true)
+    const push_alerts = use_state(false)
+    const digest = use_state(false)
+    div(children: [
+        option_row("email-updates", "Email updates", email_updates),
+        option_row("push-alerts", "Push alerts", push_alerts),
+        option_row("digest", "Weekly digest", digest),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Settings", events: [Do.Click("#push-alerts"), Do.Click("#email-updates")])
+    while app.wait() {
+        app.show(notifications(key: "root"))
+    }
+    print(app.a11y())
+}

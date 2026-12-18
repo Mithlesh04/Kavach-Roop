@@ -1,0 +1,43 @@
+// Item: roop.recipes.a11y-form
+// Category: recipes
+// About: Every field is named by a label element pointing at its id, so a render gives no warning about a control with no name.
+// Api: 8.2, 8.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.label, roop.label.for_id, roop.input, roop.App.warnings, roop.App.text
+// expect output: Email
+// expect output: Phone
+// expect output: Send
+// expect output: 0
+
+use roop
+use roop.{InputKind, form, div, label, input, button, text, sheet, use_state, test_app}
+
+const form_styles = sheet".field { display: flex; flex-direction: column }"
+
+fn field(id: String, caption: String, kind: InputKind, value: roop.State<String>) -> roop.Node {
+    div(class: "field", children: [
+        label(for_id: id, children: [text(caption)]),
+        input(id: id, kind: kind, value: value.get(), on_input: v => value.set(v)),
+    ])
+}
+
+fn contact_form() -> roop.Node {
+    const email = use_state("")
+    const phone = use_state("")
+    form(id: "contact", children: [
+        field("email", "Email", InputKind.Email, email),
+        field("phone", "Phone", InputKind.Tel, phone),
+        button(id: "send", children: [text("Send")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Contact", styles: [form_styles])
+    while app.wait() {
+        app.show(contact_form(key: "root"))
+    }
+    print(app.text())
+    print(app.warnings().len())
+}

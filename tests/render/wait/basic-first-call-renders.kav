@@ -1,0 +1,19 @@
+// Item: roop.App.wait
+// Category: basic
+// About: With no scripted events, wait gives true once, the loop shows one render, and the next wait gives false.
+// Api: 4.1, 9.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.App.show, roop.App.renders, roop.test_app, roop.p, roop.text
+// expect output: 1
+
+use roop.{p, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(p(children: [text("Hello")]))
+    }
+    print(app.renders())
+}

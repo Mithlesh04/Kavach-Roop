@@ -1,0 +1,27 @@
+// Item: roop.img
+// Category: a11y
+// About: alt "" marks an image that only decorates, and leaves it out of the accessibility tree.
+// Api: 7.1, 8.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 14.29
+// Uses: roop.Image.pixels, roop.App.a11y
+// expect output: window "Test"
+
+use std.image
+use roop.{div, img, test_app}
+use roop
+
+fn divider() -> roop.Node {
+    const picture = image.new(2, 1, [200, 200, 200, 255, 200, 200, 200, 255])
+    div(children: [img(src: roop.Image.pixels(picture), alt: "")])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(divider())
+    }
+    print(app.a11y())
+}

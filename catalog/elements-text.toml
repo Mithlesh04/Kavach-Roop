@@ -1,0 +1,144 @@
+# Elements of kind `text`: blocks of text, headings, labels.
+#
+# Same schema as elements-container.toml (fields name, kind, display,
+# ua_style, role, attrs, children, sample, html); see that file's header
+# and catalog/README.md.
+#
+# Heading sizes in px at the default 16 px: h1 32, h2 24, h3 18.72,
+# h4 16, h5 13.28, h6 10.72. Their margins are in em of their own size.
+# An h1 inside article, aside, nav or section was made smaller by older
+# browsers' UA sheets; HTML removed those rules in 2025. Cases keep h1 out
+# of those elements, or set its font-size, to stay certain.
+#
+# Sources: https://html.spec.whatwg.org/multipage/rendering.html (15.3.3,
+# 15.3.6, 15.3.12), https://www.w3.org/TR/html-aam-1.0/.
+
+schema = 1
+
+[[element]]
+name = "p"
+kind = "text"
+display = "block"
+ua_style = "display: block; margin-block: 1em"
+role = "paragraph"
+attrs = []
+children = "inline"
+sample = "ui.p(children: [roop.text(`Fresh soda every morning`)])"
+html = '<p>Fresh soda every morning</p>'
+
+[[element]]
+name = "h1"
+kind = "text"
+display = "block"
+ua_style = "display: block; margin-block: 0.67em; font-size: 2em; font-weight: bold"
+role = "heading"
+attrs = []
+children = "inline"
+sample = "ui.h1(children: [roop.text(`Orders`)])"
+html = '<h1>Orders</h1>'
+
+[[element]]
+name = "h2"
+kind = "text"
+display = "block"
+ua_style = "display: block; margin-block: 0.83em; font-size: 1.5em; font-weight: bold"
+role = "heading"
+attrs = []
+children = "inline"
+sample = "ui.h2(children: [roop.text(`Today`)])"
+html = '<h2>Today</h2>'
+
+[[element]]
+name = "h3"
+kind = "text"
+display = "block"
+ua_style = "display: block; margin-block: 1em; font-size: 1.17em; font-weight: bold"
+role = "heading"
+attrs = []
+children = "inline"
+sample = "ui.h3(children: [roop.text(`Snacks`)])"
+html = '<h3>Snacks</h3>'
+
+[[element]]
+name = "h4"
+kind = "text"
+display = "block"
+ua_style = "display: block; margin-block: 1.33em; font-size: 1em; font-weight: bold"
+role = "heading"
+attrs = []
+children = "inline"
+sample = "ui.h4(children: [roop.text(`Muffin`)])"
+html = '<h4>Muffin</h4>'
+
+[[element]]
+name = "h5"
+kind = "text"
+display = "block"
+ua_style = "display: block; margin-block: 1.67em; font-size: 0.83em; font-weight: bold"
+role = "heading"
+attrs = []
+children = "inline"
+sample = "ui.h5(children: [roop.text(`Spice level`)])"
+html = '<h5>Spice level</h5>'
+
+[[element]]
+name = "h6"
+kind = "text"
+display = "block"
+ua_style = "display: block; margin-block: 2.33em; font-size: 0.67em; font-weight: bold"
+role = "heading"
+attrs = []
+children = "inline"
+sample = "ui.h6(children: [roop.text(`Notes`)])"
+html = '<h6>Notes</h6>'
+
+# HTML-AAM maps pre to generic. A monospace family keeps the inherited
+# size in the oracle page, since body sets 16px (not a keyword).
+[[element]]
+name = "pre"
+kind = "text"
+display = "block"
+ua_style = "display: block; margin-block: 1em; font-family: monospace; white-space: pre"
+role = "generic"
+attrs = []
+children = "inline"
+sample = "ui.pre(children: [roop.text(`total  42`)])"
+html = '<pre>total  42</pre>'
+
+[[element]]
+name = "blockquote"
+kind = "text"
+display = "block"
+ua_style = "display: block; margin-block: 1em; margin-inline: 40px"
+role = "blockquote"
+attrs = []
+children = "any"
+sample = "ui.blockquote(children: [roop.p(children: [roop.text(`Best soda in town`)])])"
+html = '<blockquote><p>Best soda in town</p></blockquote>'
+
+# for_id names the control it labels (API 8.2), as HTML's `for`.
+# HTML-AAM gives label no role; it names its control.
+[[element]]
+name = "label"
+kind = "text"
+display = "inline"
+ua_style = ""
+role = ""
+attrs = ['for_id:String=""']
+children = "inline"
+sample = "ui.label(for_id: `email`, children: [roop.text(`Email`)])"
+html = '<label for="email">Email</label>'
+
+# A legend that is the first child of a fieldset is drawn in the
+# fieldset's top border (HTML 15.3.12). HTML-AAM gives it no role; it
+# names its fieldset.
+[[element]]
+name = "legend"
+kind = "text"
+display = "block"
+ua_style = "display: block; padding-inline: 2px"
+role = ""
+attrs = []
+children = "inline"
+sample = "ui.legend(children: [roop.text(`Delivery`)])"
+html = '<legend>Delivery</legend>'

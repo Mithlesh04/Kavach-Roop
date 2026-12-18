@@ -1,0 +1,33 @@
+schema = 1
+item = "css.font-family"
+category = "combos"
+about = "font-family: {family} with font-weight: {weight} and font-style: {slant} on a {elem.name}: the computed family, as a browser gives it."
+api = "2.1, 2.4, 3.4, 7.4, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "css.font-weight, css.font-style"
+tier = "web"
+strength = "pairwise"
+expect_from = "web"
+html = '''
+<style>{elem.name} { font-family: {family}; font-weight: {weight}; font-style: {slant} }</style>{elem.html}
+'''
+template = '''
+use roop
+
+const page = roop.sheet"{elem.name} { font-family: {family}; font-weight: {weight}; font-style: {slant} }"
+
+fn main() {
+    const app = roop.test_app(styles: [page])
+    while app.wait() {
+        app.show({elem.sample})
+    }
+    print(app.style("{elem.name}", "font-family"))
+}
+'''
+
+[axes]
+family = ["inherit", "monospace", "'Noto Sans', serif", "'नोटो', sans-serif", "Brand"]
+weight = ["normal", "bold", "300"]
+slant = ["normal", "italic"]
+elem = { from = "elements", where = { name = ["p", "code", "kbd", "pre", "button", "input", "h1"] } }

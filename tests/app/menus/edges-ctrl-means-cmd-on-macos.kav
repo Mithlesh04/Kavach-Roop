@@ -1,0 +1,33 @@
+// Item: roop.menu_item.shortcut
+// Category: edges
+// About: On macOS a shortcut written Ctrl+S is Cmd+S, so pressing S with Cmd (meta) runs it.
+// Api: 6.3, 5.4, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Only: macos
+// Uses: roop.menu_bar, roop.menu, roop.Do.Key
+// expect output: saved
+// expect output: done
+
+use roop.{div, p, menu_bar, menu, menu_item, text, test_app, Do}
+use roop
+
+fn editor() -> roop.Node {
+    div(children: [
+        menu_bar(children: [
+            menu(label: "File", children: [
+                menu_item(label: "Save", shortcut: "Ctrl+S", on_click: () => print("saved")),
+            ]),
+        ]),
+        p(children: [text("Dear diary")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Key("s", meta: true)])
+    while app.wait() {
+        app.show(editor())
+    }
+    print("done")
+}

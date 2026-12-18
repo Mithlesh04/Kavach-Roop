@@ -1,0 +1,30 @@
+// Item: css.z-index
+// Category: misuse
+// About: z-index takes a whole number or auto; a fraction is refused when compiling.
+// Api: 2.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use roop.{div, css, test_app}
+//
+//     const popup = css"position: absolute; z-index: 2"
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(div(style: popup))
+//         }
+//     }
+// expect compile error
+
+use roop.{div, css, test_app}
+
+const popup = css"position: absolute; z-index: 1.5"    // error: literal/css-bad-value
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: popup))
+    }
+}

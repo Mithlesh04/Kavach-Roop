@@ -1,0 +1,63 @@
+schema = 1
+item = "ui.behaviour.component-lists"
+category = "misuse"
+about = "{about}"
+api = "1.4, 4.2, 4.6"
+spec = "3.11, 13.6"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.text, roop.use_state, roop.test_app, list.map"
+template = '''
+use roop.{div, text, use_state, test_app, Node}
+
+fn qty_row(name: String) -> Node {
+    const qty = use_state(1)
+    div(id: name, on_click: () => qty.update(n => n + 1), children: [text(`{{name}}: {{qty.get()}}`)])
+}
+
+fn basket(names: [String]) -> Node {
+    {body}
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(basket(["tea", "rice"], key: "root"))
+    }
+    print(app.text())
+}
+'''
+fix = '''
+use roop.{div, text, use_state, test_app, Node}
+
+fn qty_row(name: String) -> Node {
+    const qty = use_state(1)
+    div(id: name, on_click: () => qty.update(n => n + 1), children: [text(`{{name}}: {{qty.get()}}`)])
+}
+
+fn basket(names: [String]) -> Node {
+    let rows: [Node] = []
+    for name in names {
+        rows.push(qty_row(name, key: name))
+    }
+    div(children: rows)
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(basket(["tea", "rice"], key: "root"))
+    }
+    print(app.text())
+}
+'''
+expect_compile_error = true
+columns = ["id", "body", "about"]
+rows = [
+  ["map-lambda",          "div(children: names.map(n => qty_row(n)))     // error: wrong-place",          "A stateful component is a hook, so it can't be called inside a lambda given to map; a for loop with a key can."],
+  ["map-lambda-with-key", "div(children: names.map(n => qty_row(n, key: n)))     // error: wrong-place",  "A key doesn't make a lambda a place for a hook: map still can't call a stateful component."],
+  ["map-function-value",  "div(children: names.map(qty_row))     // error: wrong-place",                   "A stateful component is a hook, and a hook can't be a function value, so it can't be given to map."],
+  ["for-without-key",     "let rows: [Node] = []\n    for name in names {\n        rows.push(qty_row(name))     // error: wrong-place\n    }\n    div(children: rows)", "A stateful component called in a loop needs a key, so each item keeps its own state."],
+  ["literal-for-without-key", "div(children: [for name in names { qty_row(name) }])     // error: wrong-place", "A for inside a list literal is a loop too: a stateful component called there needs a key."],
+  ["literal-if-without-key",  "div(children: [qty_row(\"tea\"), if names.len() > 1 { qty_row(\"rice\") }])     // error: wrong-place", "An if inside a list literal is an if branch: a stateful component called only there needs a key."],
+]

@@ -1,0 +1,40 @@
+// Item: roop.recipes.accordion
+// Category: recipes
+// About: A summary is in the Tab order; Enter on it calls on_toggle(true), then a second Enter on_toggle(false), so it opens and closes again.
+// Api: 2.3, 5.4, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.details, roop.details.on_toggle, roop.summary, roop.use_state, roop.Do.Tab, roop.Do.Key, roop.App.text, roop.App.focused
+// expect output: Shipping
+// expect output: Returns
+// expect output: body > div > details#shipping > summary
+
+use roop
+use roop.{div, details, summary, p, text, sheet, use_state, test_app, Do}
+
+const faq_styles = sheet"summary { list-style: none }"
+
+fn question(id: String, title: String, answer: String) -> roop.Node {
+    const open = use_state(false)
+    details(id: id, open: open.get(), on_toggle: now_open => open.set(now_open), children: [
+        summary(children: [text(title)]),
+        p(children: [text(answer)]),
+    ])
+}
+
+fn faq() -> roop.Node {
+    div(children: [
+        question("shipping", "Shipping", "Ships in 2 days"),
+        question("returns", "Returns", "Free for 30 days"),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Help", styles: [faq_styles], events: [Do.Tab, Do.Key("Enter"), Do.Key("Enter")])
+    while app.wait() {
+        app.show(faq(key: "root"))
+    }
+    print(app.text())
+    print(app.focused())
+}

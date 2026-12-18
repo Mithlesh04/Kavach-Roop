@@ -1,0 +1,43 @@
+schema = 1
+item = "ui.{elem}"
+category = "defaults"
+about = "{about} with no styles: its default display, its box and its role are the web's."
+api = "2.4, 3.1, 5.3, 8.1, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.text, roop.test_app, roop.App.style, roop.App.layout, roop.App.a11y"
+tier = "web"
+expect_from = "web"
+html = '''
+{html}
+'''
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show({call})
+    }
+    print(app.style("{elem}", "display"))
+    print(app.layout())
+    print(app.a11y())
+}
+'''
+# Controls take their size from the browser's default style for them, so the oracle writes
+# the expected dumps. An input with no `kind` is InputKind.Text (API 5.3).
+# progress and meter take `value` as in HTML; their attribute list is not in the API yet.
+# Each control but the button (named by its text) has a label, as an unnamed control prints
+# a warning (API 8.5).
+columns = ["name", "elem", "about", "call", "html"]
+rows = [
+  ["button",   "button",   "A button holding a text",  'roop.button(children: [roop.text("Save")])',                                    '<button>Save</button>'],
+  ["input",    "input",    "A text input",             'roop.input(value: "Tea", label: "Drink")',                                   '<input value="Tea" aria-label="Drink">'],
+  ["checkbox", "input",    "A checked checkbox",       'roop.input(kind: roop.InputKind.Checkbox, checked: true, label: "Sugar")',      '<input type="checkbox" checked aria-label="Sugar">'],
+  ["radio",    "input",    "A checked radio button",   'roop.input(kind: roop.InputKind.Radio, checked: true, label: "Small")',         '<input type="radio" checked aria-label="Small">'],
+  ["number",   "input",    "A number input",           'roop.input(kind: roop.InputKind.Number, value: "3", label: "Cups")',            '<input type="number" value="3" aria-label="Cups">'],
+  ["textarea", "textarea", "A textarea",               'roop.textarea(value: "Tea", label: "Note")',                                 '<textarea aria-label="Note">Tea</textarea>'],
+  ["select",   "select",   "A select with one option", 'roop.select(value: "tea", label: "Drink", children: [roop.option(value: "tea", children: [roop.text("Tea")])])', '<select aria-label="Drink"><option value="tea">Tea</option></select>'],
+  ["progress", "progress", "A progress bar half done", 'roop.progress(value: 0.5, label: "Upload")',                                  '<progress value="0.5" aria-label="Upload"></progress>'],
+  ["meter",    "meter",    "A meter at one half",      'roop.meter(value: 0.5, label: "Stock")',                                     '<meter value="0.5" aria-label="Stock"></meter>'],
+]

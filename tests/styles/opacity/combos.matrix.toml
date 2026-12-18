@@ -1,0 +1,34 @@
+schema = 1
+item = "css.opacity"
+category = "combos"
+about = "opacity: {fade} with visibility: {seen} and display: {shown} on a button in a parent with opacity: {parent}: the accessibility tree and computed opacity."
+api = "2.1, 2.4, 8.1, 8.3, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "css.visibility, css.display, roop.button"
+tier = "web"
+strength = "pairwise"
+expect_from = "web"
+html = '''
+<div style="opacity: {parent}"><button id="save" style="opacity: {fade}; visibility: {seen}; display: {shown}">Save</button></div>
+'''
+template = '''
+use roop.{div, button, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: css"opacity: {parent}", children: [
+            button(id: "save", style: css"opacity: {fade}; visibility: {seen}; display: {shown}", children: [text("Save")]),
+        ]))
+    }
+    print(app.a11y())
+    print(app.style("#save", "opacity"))
+}
+'''
+
+[axes]
+fade = ["1", "0.5", "0"]
+parent = ["1", "0.5", "0"]
+seen = ["visible", "hidden"]
+shown = ["inline-block", "block", "none"]

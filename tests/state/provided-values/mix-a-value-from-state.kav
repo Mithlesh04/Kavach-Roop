@@ -1,0 +1,40 @@
+// Item: roop.behaviour.provided-values
+// Category: mix
+// About: A stateful root provides a value made from its state, so a click that changes the state changes what every reader sees.
+// Api: 4.8, 4.3
+// Spec: 3.12
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: provide, roop.use_state, roop.Do.Click
+// expect output: price in light
+// expect output: price in dark
+
+use roop
+use roop.{button, div, p, text, test_app, use_state, Do}
+
+type Theme {
+    dark: Bool
+}
+
+fn price_label(amount: Int) -> roop.Node {
+    const theme = Theme.current() ?? Theme(dark: false)
+    const mode = if theme.dark { "dark" } else { "light" }
+    print(`price in {mode}`)
+    p(children: [text(`{amount} EUR`)])
+}
+
+fn shop() -> roop.Node {
+    const dark = use_state(false)
+    const label = provide Theme = Theme(dark: dark.get()) {
+        price_label(120)
+    }
+    div(children: [label, button(id: "dark", on_click: () => dark.set(true), children: [text("Dark")])])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#dark")])
+    while app.wait() {
+        app.show(shop(key: "root"))
+    }
+}

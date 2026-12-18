@@ -1,0 +1,22 @@
+// Item: css.position
+// Category: basic
+// About: position: fixed places a status bar against the window's bottom edge, whatever its parent is.
+// Api: 2.1, 3.1, 3.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// expect output: body 0,0 400x300
+// expect output:   div#page 0,0 400x50
+// expect output:     div#status 0,280 400x20
+
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "page", style: css"height: 50px", children: [
+            div(id: "status", style: css"position: fixed; left: 0; right: 0; bottom: 0; height: 20px"),
+        ]))
+    }
+    print(app.layout())
+}

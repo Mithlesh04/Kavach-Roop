@@ -1,0 +1,18 @@
+// Item: roop.App.show
+// Category: fails
+// About: A show before the first wait panics, as no render has started yet.
+// Api: 4.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// expect panic: show was called before wait
+
+use roop.{p, text, test_app}
+
+fn main() {
+    const app = test_app()
+    app.show(p(children: [text("Draft")]))
+    while app.wait() {
+        app.show(p(children: [text("Saved")]))
+    }
+}

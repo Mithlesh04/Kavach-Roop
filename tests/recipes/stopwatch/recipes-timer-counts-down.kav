@@ -1,0 +1,28 @@
+// Item: roop.recipes.stopwatch
+// Category: recipes
+// About: A tea timer counts down from 5 with use_interval; each run is like a handler and renders once, and at 0 the writes change nothing, so no more renders happen.
+// Api: 4.2, 4.3, 9.1, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_interval, roop.use_state, roop.Do.Wait, roop.App.text, roop.App.renders
+// expect output: Tea is ready
+// expect output: renders 6
+
+use roop
+use roop.{p, text, use_state, use_interval, test_app, Do}
+
+fn tea_timer() -> roop.Node {
+    const left = use_state(5)
+    use_interval(1000, () => left.update(n => if n > 0 { n - 1 } else { 0 }))
+    p(id: "left", children: [text(if left.get() == 0 { "Tea is ready" } else { `{left.get()} s left` })])
+}
+
+fn main() {
+    const app = test_app(title: "Tea timer", events: [Do.Wait(8000)])
+    while app.wait() {
+        app.show(tea_timer(key: "root"))
+    }
+    print(app.text())
+    print(`renders {app.renders()}`)
+}

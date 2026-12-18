@@ -1,0 +1,17 @@
+# Roop
+
+A UI framework for [Kavach](https://github.com/Mithlesh04/kavach): desktop apps for Windows, Linux and macOS, written the way the web is written (HTML-shaped elements, CSS, React-style hooks) and compiled to native code. No browser and no JavaScript.
+
+**Status: no code yet.** This folder holds the draft API and the test corpus. The corpus is written first. It is the definition of done for the code, and it is the dataset that teaches AI models to write apps with the framework. **Nothing in it has been run.**
+
+*Roop* means "form, look". The package is `roop`. Kavach has no `std.ui`: UI frameworks are packages ([Kavach decision 0191](https://github.com/Mithlesh04/kavach/blob/main/docs/decisions/0191-ui-frameworks-as-packages.md)).
+
+| Folder | Holds |
+|---|---|
+| [docs/api/](docs/api/README.md) | The draft API: the source of truth every expected result comes from |
+| [catalog/](catalog/README.md) | Facts written once, as data: every element, style property, value, event, key and role. Test matrices read their axes from here |
+| [tests/](tests/README.md) | The test corpus: its format, how it scales to millions of cases, and the cases |
+
+## License
+
+[MIT](LICENSE).

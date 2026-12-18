@@ -1,0 +1,39 @@
+schema = 1
+item = "ui.behaviour.flexing"
+category = "layout"
+about = "Two items with flex-grow {g1} and {g2} and flex-basis {b1} and {b2} share a 400px row as {w1}px and {w2}px."
+api = "3.1, 3.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.css, css.flex, css.flex-grow, css.flex-basis, roop.App.layout"
+template = '''
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "row", style: css"display: flex", children: [
+            div(id: "coffee", style: css"flex: {g1} 1 {b1}; height: 20px"),
+            div(id: "tea", style: css"flex: {g2} 1 {b2}; height: 20px"),
+        ]))
+    }
+    print(app.layout())
+}
+'''
+expect_output = [
+  "body 0,0 400x300",
+  "  div#row 0,0 400x20",
+  "    div#coffee 0,0 {w1}x20",
+  "    div#tea {w1},0 {w2}x20",
+]
+columns = ["id", "g1", "g2", "b1", "b2", "w1", "w2"]
+rows = [
+  ["equal",            "1",    "1",    "100px", "100px", "200", "200"],
+  ["one-to-three",     "1",    "3",    "100px", "100px", "150", "250"],
+  ["only-second",      "0",    "1",    "100px", "100px", "100", "300"],
+  ["zero-basis",       "1",    "3",    "0px",   "0px",   "100", "300"],
+  ["different-basis",  "1",    "1",    "50px",  "150px", "150", "250"],
+  ["percent-basis",    "1",    "1",    "25%",   "25%",   "200", "200"],
+  ["fractions",        "0.25", "0.25", "100px", "100px", "150", "150"],
+  ["none-grow",        "0",    "0",    "100px", "100px", "100", "100"],
+]

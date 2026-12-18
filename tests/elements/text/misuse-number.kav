@@ -1,0 +1,30 @@
+// Item: roop.text
+// Category: misuse
+// About: text takes a String; a number is put in a template first.
+// Api: 1.2
+// Spec: 1.7
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.p, roop.test_app
+// Fix:
+//     use roop.{p, text, test_app}
+//
+//     fn main() {
+//         const total = 120
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(p(children: [text(`{total}`)]))
+//         }
+//     }
+// expect compile error
+
+use roop.{p, text, test_app}
+
+fn main() {
+    const total = 120
+    const app = test_app()
+    while app.wait() {
+        app.show(p(children: [text(total)]))    // error: type-mismatch
+    }
+}

@@ -1,0 +1,18 @@
+// Item: roop.App.show
+// Category: fails
+// About: A second show before the next wait panics, as each render shows one node.
+// Api: 4.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// expect panic: show was called twice for one render
+
+use roop.{p, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(p(children: [text("Draft")]))
+        app.show(p(children: [text("Saved")]))
+    }
+}

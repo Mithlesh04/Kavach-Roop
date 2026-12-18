@@ -1,0 +1,63 @@
+// Item: roop.recipes.master-detail
+// Category: recipes
+// About: A list of contacts as buttons; clicking one shows its details after the list.
+// Api: 4.3, 5.4, 8.1, 9.2, 9.3
+// Spec: 2.7
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.button, roop.Do.Click, roop.App.a11y, optional, if-let, list.find
+// expect output: window "Contacts"
+// expect output:   button "Anna"
+// expect output:   button "Liam" focused
+// expect output:   button "Meera"
+// expect output:   paragraph
+// expect output:     text "Liam"
+// expect output:   paragraph
+// expect output:     text "Phone: 555-0102"
+// expect output:   paragraph
+// expect output:     text "City: Paris"
+
+use roop
+use roop.{div, p, button, text, use_state, test_app, Do}
+
+type Contact {
+    id: Int
+    name: String
+    phone: String
+    city: String
+}
+
+const contacts = [
+    Contact(id: 1, name: "Anna", phone: "555-0101", city: "Rome"),
+    Contact(id: 2, name: "Liam", phone: "555-0102", city: "Paris"),
+    Contact(id: 3, name: "Meera", phone: "555-0103", city: "Goa"),
+]
+
+fn details(contact: Contact?) -> roop.Node {
+    if let c = contact {
+        div(id: "detail", children: [
+            p(children: [text(c.name)]),
+            p(children: [text(`Phone: {c.phone}`)]),
+            p(children: [text(`City: {c.city}`)]),
+        ])
+    } else {
+        p(id: "detail", children: [text("Pick a contact")])
+    }
+}
+
+fn address_book() -> roop.Node {
+    const selected = use_state<Int?>(none)
+    div(children: [
+        div(id: "list", children: contacts.map(c => button(id: `contact-{c.id}`, on_click: () => selected.set(c.id), children: [text(c.name)]))),
+        details(contacts.find(c => c.id == selected.get())),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Contacts", events: [Do.Click("#contact-2")])
+    while app.wait() {
+        app.show(address_book(key: "root"))
+    }
+    print(app.a11y())
+}

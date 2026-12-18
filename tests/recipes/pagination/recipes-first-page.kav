@@ -1,0 +1,49 @@
+// Item: roop.recipes.pagination
+// Category: recipes
+// About: Seven orders, three a page: the first page shows orders 1 to 3, and Previous is disabled.
+// Api: 4.3, 8.4, 9.1, 9.3
+// Spec: 2.19
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.button.disabled, roop.App.a11y, list.slice
+// expect output: window "Orders"
+// expect output:   paragraph
+// expect output:     text "Order 1"
+// expect output:   paragraph
+// expect output:     text "Order 2"
+// expect output:   paragraph
+// expect output:     text "Order 3"
+// expect output:   paragraph
+// expect output:     text "Page 1 of 3"
+// expect output:   button "Previous" disabled
+// expect output:   button "Next"
+
+use roop
+use roop.{div, p, button, text, sheet, use_state, test_app}
+
+const orders = ["Order 1", "Order 2", "Order 3", "Order 4", "Order 5", "Order 6", "Order 7"]
+const page_size = 3
+
+const pager_styles = sheet".pager { display: flex; gap: 8px } button:disabled { opacity: 0.5 }"
+
+fn order_pages() -> roop.Node {
+    const page = use_state(1)
+    const pages = (orders.len() + page_size - 1) / page_size
+    const start = (page.get() - 1) * page_size
+    let parts = orders[start:start + page_size].map(o => p(children: [text(o)]))
+    parts.push(p(id: "where", children: [text(`Page {page.get()} of {pages}`)]))
+    parts.push(div(class: "pager", children: [
+        button(id: "prev", disabled: page.get() == 1, on_click: () => page.update(n => n - 1), children: [text("Previous")]),
+        button(id: "next", disabled: page.get() == pages, on_click: () => page.update(n => n + 1), children: [text("Next")]),
+    ]))
+    div(children: parts)
+}
+
+fn main() {
+    const app = test_app(title: "Orders", styles: [pager_styles])
+    while app.wait() {
+        app.show(order_pages(key: "root"))
+    }
+    print(app.a11y())
+}

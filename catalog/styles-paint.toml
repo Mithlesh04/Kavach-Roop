@@ -1,0 +1,232 @@
+# CSS properties of area `paint`: colour, backgrounds, opacity, visibility,
+# shadows, transforms, images' fit, outlines. None of them moves another
+# box (visibility keeps the box's space; transforms don't change layout).
+#
+# Same schema as styles-layout.toml (fields name, area, values, initial,
+# inherited, applies_to, animatable, animation_type, spec, samples, bad);
+# see that file's header and catalog/README.md. <color> is a named colour
+# (colors.toml), #rgb, #rrggbb, #rgba, #rrggbbaa, rgb(), rgba(),
+# transparent or currentcolor. CanvasText is black and Canvas white in the
+# light scheme the test app uses (API 9.4). Colour style_values follow
+# API 2.2: roop.rgb, roop.rgba (alpha a Float from 0 to 1), roop.hex and the
+# constants of roop.colors; currentcolor has no spelling there ("").
+
+schema = 1
+
+[[property]]
+name = "color"
+area = "paint"
+values = ["<color>"]
+initial = "CanvasText"
+inherited = true
+applies_to = "all elements and text"
+animatable = true
+animation_type = "by computed value type"
+spec = "https://drafts.csswg.org/css-color-4/#the-color-property"
+samples = [{ name = "black", style_value = "ui.colors.black" }, { name = "#1f2937", style_value = "ui.hex(`#1f2937`)" }, { name = "#fff", style_value = "ui.hex(`#fff`)" }, { name = "rgb(37, 99, 235)", style_value = "ui.rgb(37, 99, 235)" }, { name = "rgba(0, 0, 0, 0.5)", style_value = "ui.rgba(0, 0, 0, 0.5)" }, { name = "rgb(37 99 235 / 50%)", style_value = "ui.rgba(37, 99, 235, 0.5)" }, { name = "currentcolor", style_value = "" }, { name = "rebeccapurple", style_value = "ui.colors.rebeccapurple" }]
+bad = [{ value = "#12", kind = "css-bad-value" }, { value = "blu", kind = "css-bad-value" }, { value = "rgb(1, 2)", kind = "css-bad-value" }]
+
+[[property]]
+name = "background-color"
+area = "paint"
+values = ["<color>"]
+initial = "transparent"
+inherited = false
+applies_to = "all elements"
+animatable = true
+animation_type = "by computed value"
+spec = "https://drafts.csswg.org/css-backgrounds-3/#background-color"
+samples = [{ name = "transparent", style_value = "ui.colors.transparent" }, { name = "white", style_value = "ui.colors.white" }, { name = "#f3f4f6", style_value = "ui.hex(`#f3f4f6`)" }, { name = "rgb(30, 140, 60)", style_value = "ui.rgb(30, 140, 60)" }, { name = "#2563eb80", style_value = "ui.hex(`#2563eb80`)" }, { name = "rgba(255, 255, 255, 0.9)", style_value = "ui.rgba(255, 255, 255, 0.9)" }]
+bad = [{ value = "#ggg", kind = "css-bad-value" }, { value = "red blue", kind = "css-bad-value" }]
+
+# Only gradients: a sheet can't read files (as for fonts, API 7.4).
+[[property]]
+name = "background-image"
+area = "paint"
+values = ["none", "linear-gradient()", "radial-gradient()", "repeating-linear-gradient()", "repeating-radial-gradient()"]
+initial = "none"
+inherited = false
+applies_to = "all elements"
+animatable = false
+animation_type = "discrete"
+spec = "https://drafts.csswg.org/css-backgrounds-3/#background-image"
+samples = [{ name = "none", style_value = "" }, { name = "linear-gradient(red, blue)", style_value = "" }, { name = "linear-gradient(to right, #fff, #000)", style_value = "" }, { name = "linear-gradient(45deg, red 0%, blue 100%)", style_value = "" }, { name = "radial-gradient(circle, white, gray)", style_value = "" }, { name = "repeating-linear-gradient(90deg, black 0 2px, white 2px 4px)", style_value = "" }]
+bad = [{ value = "gradient(red, blue)", kind = "css-bad-value" }, { value = "linear-gradient(red blue)", kind = "css-bad-value" }]
+
+# Only its colour and image parts are in the catalog: position, size,
+# repeat, attachment, origin and clip are not. roop.style takes a colour
+# for it (API 2.2's example: background: rgb(30, 140, 60)).
+[[property]]
+name = "background"
+area = "paint"
+values = ["<color>", "<'background-image'>"]
+initial = "transparent none"
+inherited = false
+applies_to = "all elements"
+animatable = true
+animation_type = "by computed value (color); discrete (image)"
+spec = "https://drafts.csswg.org/css-backgrounds-3/#background"
+samples = [{ name = "#fff", style_value = "ui.hex(`#fff`)" }, { name = "white", style_value = "ui.colors.white" }, { name = "transparent", style_value = "ui.colors.transparent" }, { name = "linear-gradient(white, #e5e7eb)", style_value = "" }, { name = "none", style_value = "" }, { name = "rgb(30 140 60)", style_value = "ui.rgb(30, 140, 60)" }]
+bad = [{ value = "#fff #000", kind = "css-bad-value" }, { value = "blu", kind = "css-bad-value" }]
+
+# Values below 0 or above 1 are valid, and clamped. A number is a Float
+# in roop.style (API 2.2).
+[[property]]
+name = "opacity"
+area = "paint"
+values = ["<number>", "<percentage>"]
+initial = "1"
+inherited = false
+applies_to = "all elements"
+animatable = true
+animation_type = "by computed value type"
+spec = "https://drafts.csswg.org/css-color-4/#transparency"
+samples = [{ name = "1", style_value = "1.0" }, { name = "0", style_value = "0.0" }, { name = "0.5", style_value = "0.5" }, { name = "50%", style_value = "" }, { name = "0.25", style_value = "0.25" }]
+bad = [{ value = "half", kind = "css-bad-value" }, { value = "50px", kind = "css-bad-value" }]
+
+# collapse on a box that isn't a table part is the same as hidden.
+[[property]]
+name = "visibility"
+area = "paint"
+values = ["visible", "hidden", "collapse"]
+initial = "visible"
+inherited = true
+applies_to = "all elements"
+animatable = false
+animation_type = "visible between the ends when either end is visible; otherwise discrete"
+spec = "https://drafts.csswg.org/css-display-4/#visibility"
+samples = [{ name = "visible", style_value = "ui.Visibility.Visible" }, { name = "hidden", style_value = "ui.Visibility.Hidden" }, { name = "collapse", style_value = "ui.Visibility.Collapse" }]
+bad = [{ value = "none", kind = "css-bad-value" }, { value = "invisible", kind = "css-bad-value" }]
+
+[[property]]
+name = "box-shadow"
+area = "paint"
+values = ["none", "<length>", "<color>", "inset"]
+initial = "none"
+inherited = false
+applies_to = "all elements"
+animatable = true
+animation_type = "by computed value; the shorter list is padded with transparent 0 0 0 0 shadows"
+spec = "https://drafts.csswg.org/css-backgrounds-3/#box-shadow"
+samples = [{ name = "none", style_value = "" }, { name = "0 1px 2px rgba(0, 0, 0, 0.1)", style_value = "" }, { name = "2px 2px black", style_value = "" }, { name = "0 0 0 2px #2563eb", style_value = "" }, { name = "inset 0 2px 4px 0 rgb(0 0 0 / 0.05)", style_value = "" }, { name = "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)", style_value = "" }]
+bad = [{ value = "2px", kind = "css-bad-value" }, { value = "0 0 -4px black", kind = "css-bad-value" }, { value = "1pt 1pt black", kind = "css-bad-unit" }]
+
+# The 2D functions of CSS Transforms 1.
+[[property]]
+name = "transform"
+area = "paint"
+values = ["none", "translate()", "translateX()", "translateY()", "scale()", "scaleX()", "scaleY()", "rotate()", "skew()", "skewX()", "skewY()", "matrix()"]
+initial = "none"
+inherited = false
+applies_to = "transformable elements"
+animatable = true
+animation_type = "as transform list"
+spec = "https://drafts.csswg.org/css-transforms-1/#transform-property"
+samples = [{ name = "none", style_value = "" }, { name = "translate(10px, 20px)", style_value = "" }, { name = "translateX(-50%)", style_value = "" }, { name = "scale(1.5)", style_value = "" }, { name = "rotate(45deg)", style_value = "" }, { name = "rotate(0.25turn)", style_value = "" }, { name = "skewX(10deg)", style_value = "" }, { name = "translateY(4px) scale(0.98)", style_value = "" }]
+bad = [{ value = "rotate(45)", kind = "css-bad-value" }, { value = "spin(10deg)", kind = "css-bad-value" }, { value = "translate(1in)", kind = "css-bad-unit" }]
+
+[[property]]
+name = "transform-origin"
+area = "paint"
+values = ["left", "center", "right", "top", "bottom", "<length>", "<percentage>"]
+initial = "50% 50%"
+inherited = false
+applies_to = "transformable elements"
+animatable = true
+animation_type = "by computed value"
+spec = "https://drafts.csswg.org/css-transforms-1/#transform-origin-property"
+samples = [{ name = "center", style_value = "" }, { name = "top left", style_value = "" }, { name = "50% 50%", style_value = "" }, { name = "0 0", style_value = "" }, { name = "100% 0", style_value = "" }, { name = "10px 20px", style_value = "" }]
+bad = [{ value = "middle", kind = "css-bad-value" }, { value = "10deg", kind = "css-bad-value" }]
+
+[[property]]
+name = "object-fit"
+area = "paint"
+values = ["fill", "contain", "cover", "none", "scale-down"]
+initial = "fill"
+inherited = false
+applies_to = "replaced elements"
+animatable = false
+animation_type = "discrete"
+spec = "https://drafts.csswg.org/css-images-3/#the-object-fit"
+samples = [{ name = "fill", style_value = "ui.ObjectFit.Fill" }, { name = "contain", style_value = "ui.ObjectFit.Contain" }, { name = "cover", style_value = "ui.ObjectFit.Cover" }, { name = "none", style_value = "ui.ObjectFit.None" }, { name = "scale-down", style_value = "ui.ObjectFit.ScaleDown" }]
+bad = [{ value = "stretch", kind = "css-bad-value" }, { value = "cover contain", kind = "css-bad-value" }]
+
+[[property]]
+name = "object-position"
+area = "paint"
+values = ["left", "center", "right", "top", "bottom", "<length>", "<percentage>"]
+initial = "50% 50%"
+inherited = false
+applies_to = "replaced elements"
+animatable = true
+animation_type = "by computed value type"
+spec = "https://drafts.csswg.org/css-images-3/#the-object-position"
+samples = [{ name = "center", style_value = "" }, { name = "top", style_value = "" }, { name = "left bottom", style_value = "" }, { name = "50% 50%", style_value = "" }, { name = "10px 20px", style_value = "" }, { name = "right 8px top 4px", style_value = "" }]
+bad = [{ value = "middle", kind = "css-bad-value" }, { value = "1pt 1pt", kind = "css-bad-unit" }]
+
+[[property]]
+name = "outline"
+area = "paint"
+values = ["<'outline-color'>", "<'outline-style'>", "<'outline-width'>"]
+initial = "auto none medium"
+inherited = false
+applies_to = "all elements"
+animatable = true
+animation_type = "by computed value (color, width); discrete (style)"
+spec = "https://drafts.csswg.org/css-ui-4/#outline"
+samples = [{ name = "none", style_value = "" }, { name = "auto", style_value = "" }, { name = "2px solid #2563eb", style_value = "" }, { name = "1px dashed", style_value = "" }, { name = "thick double red", style_value = "" }]
+bad = [{ value = "2px 3px solid", kind = "css-bad-value" }, { value = "hidden", kind = "css-bad-value" }]
+
+[[property]]
+name = "outline-width"
+area = "paint"
+values = ["thin", "medium", "thick", "<length>"]
+initial = "medium"
+inherited = false
+applies_to = "all elements"
+animatable = true
+animation_type = "by computed value"
+spec = "https://drafts.csswg.org/css-ui-4/#outline-width"
+samples = [{ name = "thin", style_value = "" }, { name = "medium", style_value = "" }, { name = "thick", style_value = "" }, { name = "2px", style_value = "ui.px(2)" }, { name = "0", style_value = "ui.px(0)" }]
+bad = [{ value = "-1px", kind = "css-bad-value" }, { value = "10%", kind = "css-bad-value" }]
+
+# hidden is a border-style but not an outline-style.
+[[property]]
+name = "outline-style"
+area = "paint"
+values = ["auto", "none", "dotted", "dashed", "solid", "double", "groove", "ridge", "inset", "outset"]
+initial = "none"
+inherited = false
+applies_to = "all elements"
+animatable = false
+animation_type = "discrete"
+spec = "https://drafts.csswg.org/css-ui-4/#outline-style"
+samples = [{ name = "auto", style_value = "ui.OutlineStyle.Auto" }, { name = "none", style_value = "ui.OutlineStyle.None" }, { name = "solid", style_value = "ui.OutlineStyle.Solid" }, { name = "dashed", style_value = "ui.OutlineStyle.Dashed" }, { name = "dotted", style_value = "ui.OutlineStyle.Dotted" }]
+bad = [{ value = "hidden", kind = "css-bad-value" }, { value = "wavy", kind = "css-bad-value" }]
+
+[[property]]
+name = "outline-color"
+area = "paint"
+values = ["auto", "<color>"]
+initial = "auto"
+inherited = false
+applies_to = "all elements"
+animatable = true
+animation_type = "by computed value"
+spec = "https://drafts.csswg.org/css-ui-4/#outline-color"
+samples = [{ name = "auto", style_value = "" }, { name = "currentcolor", style_value = "" }, { name = "#2563eb", style_value = "ui.hex(`#2563eb`)" }, { name = "red", style_value = "ui.colors.red" }]
+bad = [{ value = "invert-ish", kind = "css-bad-value" }, { value = "2px", kind = "css-bad-value" }]
+
+# Negative values are valid: the outline is drawn inside the border edge.
+[[property]]
+name = "outline-offset"
+area = "paint"
+values = ["<length>"]
+initial = "0"
+inherited = false
+applies_to = "all elements"
+animatable = true
+animation_type = "by computed value"
+spec = "https://drafts.csswg.org/css-ui-4/#outline-offset"
+samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "2px", style_value = "ui.px(2)" }, { name = "-2px", style_value = "ui.px(-2)" }, { name = "0.25em", style_value = "ui.em(0.25)" }]
+bad = [{ value = "2", kind = "css-bad-value" }, { value = "10%", kind = "css-bad-value" }]

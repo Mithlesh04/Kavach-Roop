@@ -1,0 +1,93 @@
+schema = 1
+item = "ui.div"
+category = "places"
+about = "A div made in {about}."
+api = "1.1, 1.4, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.text, roop.test_app, roop.App.text"
+template = '''{code}'''
+expect_output = ["{output}"]
+columns = ["name", "about", "code", "output"]
+rows = [
+  ["module-constant", "a module constant, read by main", '''
+use roop.{div, text, test_app}
+
+const closed_note = div(id: "note", children: [text("Closed on Mondays")])
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(closed_note)
+    }
+    print(app.text())
+}
+''', "Closed on Mondays"],
+  ["match-arm", "the arms of a match", '''
+use roop.{div, text, test_app, Node}
+
+type Stock = InStock | SoldOut
+
+fn badge(stock: Stock) -> Node {
+    match stock {
+        Stock.InStock => div(id: "badge", children: [text("In stock")]),
+        Stock.SoldOut => div(id: "badge", children: [text("Sold out")]),
+    }
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(badge(Stock.SoldOut))
+    }
+    print(app.text())
+}
+''', "Sold out"],
+  ["if-expression", "the branches of an if expression", '''
+use roop.{div, text, test_app, Node}
+
+fn greeting(hour: Int) -> Node {
+    if hour < 12 {
+        div(children: [text("Good morning")])
+    } else {
+        div(children: [text("Good evening")])
+    }
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(greeting(9))
+    }
+    print(app.text())
+}
+''', "Good morning"],
+  ["record-field", "a record field, as a value like any other", '''
+use roop.{div, text, test_app, Node}
+
+type Tab {
+    title: String
+    body: Node
+}
+
+fn main() {
+    const orders = Tab(title: "Orders", body: div(children: [text("3 open orders")]))
+    const app = test_app()
+    while app.wait() {
+        app.show(orders.body)
+    }
+    print(app.text())
+}
+''', "3 open orders"],
+  ["compared", "two places, and compared with ==", '''
+use roop.{div, text}
+
+fn main() {
+    const first = div(class: "row", children: [text("Tea")])
+    const second = div(class: "row", children: [text("Tea")])
+    const other = div(class: "row", children: [text("Coffee")])
+    print(first == second)
+    print(first == other)
+}
+''', "true\nfalse"],
+]

@@ -1,0 +1,24 @@
+// Item: roop.div
+// Category: basic
+// About: A div groups a name and a price in two paragraphs; the text dump, as innerText, puts an empty line between paragraphs.
+// Api: 1.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.p, roop.text, roop.test_app, roop.App.text
+// expect output: Cherry soda
+// expect output:
+// expect output: 120 EUR
+
+use roop.{div, p, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "soda", children: [
+            p(children: [text("Cherry soda")]),
+            p(children: [text("120 EUR")]),
+        ]))
+    }
+    print(app.text())
+}

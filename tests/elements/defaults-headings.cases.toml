@@ -1,0 +1,34 @@
+schema = 1
+item = "ui.{elem}"
+category = "defaults"
+about = "{elem} keeps the HTML standard's default style: a block, bold, with a font of {size}."
+api = "2.4, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.text, roop.test_app, roop.App.style"
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.{elem}(children: [roop.text("Menu")]))
+    }
+    print(app.style("{elem}", "display"))
+    print(app.style("{elem}", "font-weight"))
+    print(app.style("{elem}", "font-size"))
+}
+'''
+# HTML's rendering section: h1 2em, h2 1.5em, h3 1.17em, h4 1em, h5 0.83em, h6 0.67em,
+# of the 16 px body font, and font-weight bold (700). The values are computed values,
+# as getComputedStyle writes them.
+expect_output = ["block", "700", "{size}"]
+columns = ["elem", "size"]
+rows = [
+  ["h1", "32px"],
+  ["h2", "24px"],
+  ["h3", "18.72px"],
+  ["h4", "16px"],
+  ["h5", "13.28px"],
+  ["h6", "10.72px"],
+]

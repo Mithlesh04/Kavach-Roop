@@ -1,0 +1,21 @@
+// Item: roop.behaviour.disabled
+// Category: basic
+// About: A click on a disabled Pay button calls neither its on_click nor its parent's, as on the web.
+// Api: 5.2, 5.1, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.button, roop.handler.on_click, roop.Do.Click
+// expect output: done
+
+use roop.{div, button, text, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#pay")])
+    while app.wait() {
+        app.show(div(id: "checkout", on_click: () => print("checkout"), children: [
+            button(id: "pay", disabled: true, on_click: () => print("pay"), children: [text("Pay")]),
+        ]))
+    }
+    print("done")
+}

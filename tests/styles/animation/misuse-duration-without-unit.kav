@@ -1,0 +1,31 @@
+// Item: css.animation
+// Category: misuse
+// About: animation-duration needs a unit: 200 alone is refused when compiling, 200ms is taken.
+// Api: 2.1, 2.6
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: css.animation-duration
+// Fix:
+//     use roop.{div, css, test_app}
+//
+//     const pulse = css"animation-name: grow; animation-duration: 200ms"
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(div(style: pulse))
+//         }
+//     }
+// expect compile error
+
+use roop.{div, css, test_app}
+
+const pulse = css"animation-name: grow; animation-duration: 200"    // error: literal/css-bad-value
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: pulse))
+    }
+}

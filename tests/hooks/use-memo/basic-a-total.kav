@@ -1,0 +1,25 @@
+// Item: roop.use_memo
+// Category: basic
+// About: use_memo gives compute of its inputs, here the total of a cart's prices.
+// Api: 4.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum, roop.App.text
+// expect output: Total 175
+
+use roop
+use roop.{p, text, test_app, use_memo}
+
+fn cart_total(prices: [Int]) -> roop.Node {
+    const total = use_memo(prices, list => list.sum(price => price))
+    p(children: [text(`Total {total}`)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(cart_total([120, 40, 15], key: "root"))
+    }
+    print(app.text())
+}

@@ -1,0 +1,29 @@
+schema = 1
+item = "ui.input.placeholder"
+category = "attrs"
+about = "A {element} with placeholder \"{text}\" shows it in the tree dump; with no label or title, the placeholder is its accessible name, as HTML-AAM says, so no unnamed-control warning is printed."
+api = "5.3, 9.3, 8.2, 8.5"
+since = "0.1.0"
+source = "ai"
+uses = "ui.App.tree, roop.App.a11y, roop.App.warnings"
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.{element}(id: "search", placeholder: "{text}"))
+    }
+    print(app.tree())
+    print(app.a11y())
+    print(app.warnings().len())
+}
+'''
+expect_output = ["{element}#search placeholder=\"{text}\"", "window \"Test\"", "  textbox \"{text}\"", "0"]
+columns = ["name", "element", "text"]
+rows = [
+  ["input-plain",       "input",    "Search products"],
+  ["input-devanagari",  "input",    "खोजें"],
+  ["input-one-letter",  "input",    "Q"],
+  ["textarea",          "textarea", "Tell us about yourself"],
+]

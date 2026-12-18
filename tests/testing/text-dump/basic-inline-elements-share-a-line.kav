@@ -1,0 +1,19 @@
+// Item: roop.App.text
+// Category: basic
+// About: Text in inline elements joins the line it sits on, so a bold total reads as one line.
+// Api: 9.3, 3.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.b
+// expect output: Total: 40 euros
+
+use roop.{p, b, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(p(children: [text("Total: "), b(children: [text("40")]), text(" euros")]))
+    }
+    print(app.text())
+}

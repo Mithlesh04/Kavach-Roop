@@ -1,0 +1,57 @@
+// Item: roop.recipes.image-gallery
+// Category: recipes
+// About: A gallery shows one photo with its alt text and a caption; Next moves to the second photo.
+// Api: 4.3, 7.1, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.img, roop.Image.pixels, roop.use_state, roop.sheet, roop.Do.Click, roop.App.text, std.image.new
+// expect output: 2 of 3: Lake
+// expect output:
+// expect output: Previous
+// expect output: Next
+
+use roop
+use roop.{div, p, img, button, text, sheet, use_state, test_app, Do}
+use std.image
+
+type Photo {
+    title: String
+    red: UInt8
+    green: UInt8
+    blue: UInt8
+}
+
+const photos = [
+    Photo(title: "Beach", red: 240, green: 200, blue: 120),
+    Photo(title: "Lake", red: 40, green: 110, blue: 200),
+    Photo(title: "Forest", red: 30, green: 120, blue: 60),
+]
+
+const gallery_styles = sheet".controls { display: flex; gap: 8px }"
+
+fn picture(photo: Photo) -> roop.Image {
+    roop.Image.pixels(image.new(1, 1, [photo.red, photo.green, photo.blue, 255]))
+}
+
+fn gallery() -> roop.Node {
+    const index = use_state(0)
+    const photo = photos[index.get()]
+    const count = photos.len()
+    div(children: [
+        img(id: "photo", src: picture(photo), alt: photo.title, width: 240),
+        p(id: "caption", children: [text(`{index.get() + 1} of {count}: {photo.title}`)]),
+        div(class: "controls", children: [
+            button(id: "prev", on_click: () => index.update(i => (i + count - 1) % count), children: [text("Previous")]),
+            button(id: "next", on_click: () => index.update(i => (i + 1) % count), children: [text("Next")]),
+        ]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Gallery", styles: [gallery_styles], events: [Do.Click("#next")])
+    while app.wait() {
+        app.show(gallery(key: "root"))
+    }
+    print(app.text())
+}

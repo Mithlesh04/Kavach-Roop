@@ -1,0 +1,25 @@
+// Item: roop.behaviour.links
+// Category: misuse
+// About: on_link belongs to the app, given to roop.open or test_app; the a element has no on_link.
+// Api: 6.1, 1.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 13.6
+// Fix:
+//     const app = test_app(on_link: link => print(`open {link}`))
+// expect compile error
+
+use roop.{p, a, text, test_app}
+use roop
+
+fn footer() -> roop.Node {
+    p(children: [a(href: "/help/returns", on_link: link => print(`open {link}`), children: [text("Returns")])])          // error: arguments
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(footer())
+    }
+}

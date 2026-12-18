@@ -1,0 +1,41 @@
+// Item: roop.recipes.async-loading
+// Category: recipes
+// About: A panic inside use_task's work stays in its task and comes back as Load.Panicked with the panic's message; the app goes on.
+// Api: 4.5, 9.1, 9.3
+// Spec: 5.6
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_task, roop.Load, roop.App.text, match, panic
+// expect output: Loading orders
+// expect output: Stopped: orders file is damaged
+
+use roop
+use roop.{div, p, text, use_task, Load, test_app}
+
+type LoadError = Offline
+
+fn load_orders(user: Int) -> [String] ! LoadError {
+    if user == 0 {
+        fail LoadError.Offline
+    }
+    panic("orders file is damaged")
+}
+
+fn orders_page() -> roop.Node {
+    const orders = use_task(1, load_orders)
+    match orders {
+        Load.Loading => p(children: [text("Loading orders")]),
+        Load.Done(names) => div(children: names.map(n => p(children: [text(n)]))),
+        Load.Panicked(message) => p(children: [text(`Stopped: {message}`)]),
+        Load.Failed(problem) => p(children: [text(`Could not load: {problem}`)]),
+    }
+}
+
+fn main() {
+    const app = test_app(title: "Orders")
+    while app.wait() {
+        app.show(orders_page(key: "root"))
+        print(app.text())
+    }
+}

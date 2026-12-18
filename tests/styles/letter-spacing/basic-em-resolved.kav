@@ -1,0 +1,23 @@
+// Item: css.letter-spacing
+// Category: basic
+// About: letter-spacing: 0.25em computes to px from the element's own font size, and the child inherits the px value.
+// Api: 2.1, 2.4, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: css.font-size
+// expect output: 4px
+// expect output: 4px
+
+use roop.{div, span, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "heading", style: css"letter-spacing: 0.25em", children: [
+            span(id: "total", style: css"font-size: 32px", children: [text("ab")]),
+        ]))
+    }
+    print(app.style("#heading", "letter-spacing"))
+    print(app.style("#total", "letter-spacing"))
+}

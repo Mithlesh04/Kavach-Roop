@@ -1,0 +1,27 @@
+schema = 1
+item = "css.{val.name}"
+category = "values"
+about = "{val.name}: {val} in a css tag gives the computed value a browser gives."
+api = "2.1, 2.4, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+strength = "each"
+expect_from = "web"
+html = '''
+<div id="target" style="{val.name}: {val}">ab</div>
+'''
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "target", style: css"{val.name}: {val}", children: [text("ab")]))
+    }
+    print(app.style("#target", "{val.name}"))
+}
+'''
+
+[axes]
+val = { from = "styles-*", each = "samples" }

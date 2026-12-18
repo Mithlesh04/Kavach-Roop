@@ -1,0 +1,30 @@
+// Item: css.cursor
+// Category: misuse
+// About: cursor: hand, an old browser's name, is refused when compiling; the standard name is pointer.
+// Api: 2.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use roop.{div, css, test_app}
+//
+//     const clickable = css"cursor: pointer"
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(div(style: clickable))
+//         }
+//     }
+// expect compile error
+
+use roop.{div, css, test_app}
+
+const clickable = css"cursor: hand"    // error: literal/css-bad-value
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: clickable))
+    }
+}

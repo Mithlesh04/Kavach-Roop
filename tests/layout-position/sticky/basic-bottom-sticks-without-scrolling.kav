@@ -1,0 +1,28 @@
+// Item: roop.behaviour.position-sticky
+// Category: basic
+// About: A total row with sticky bottom 0, laid out below the feed's visible part, is held at the feed's bottom edge.
+// Api: 3.1, 3.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.css, css.position, css.bottom, css.overflow, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   div#cart 0,0 400x100
+// expect output:     div#items 0,0 400x320
+// expect output:       div#rows 0,0 400x300
+// expect output:       div#total 0,80 400x20
+
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "cart", style: css"height: 100px; overflow: auto", children: [
+            div(id: "items", children: [
+                div(id: "rows", style: css"height: 300px"),
+                div(id: "total", style: css"position: sticky; bottom: 0; height: 20px"),
+            ]),
+        ]))
+    }
+    print(app.layout())
+}

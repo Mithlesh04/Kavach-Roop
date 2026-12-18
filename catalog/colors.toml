@@ -1,0 +1,456 @@
+# CSS named colours: the 148 of CSS Color 4, and transparent. Taken in
+# sheets, css literals and roop.style (API 2.2). One [[color]] per name:
+#   name  the colour's name, lowercase (CSS names ignore case)
+#   rgb   its value as getComputedStyle writes it, and so as app.style
+#         gives it (API 9.3)
+# Source: https://drafts.csswg.org/css-color-4/#named-colors
+
+schema = 1
+
+[[color]]
+name = "aliceblue"
+rgb = "rgb(240, 248, 255)"
+[[color]]
+name = "antiquewhite"
+rgb = "rgb(250, 235, 215)"
+[[color]]
+name = "aqua"
+rgb = "rgb(0, 255, 255)"
+[[color]]
+name = "aquamarine"
+rgb = "rgb(127, 255, 212)"
+[[color]]
+name = "azure"
+rgb = "rgb(240, 255, 255)"
+[[color]]
+name = "beige"
+rgb = "rgb(245, 245, 220)"
+[[color]]
+name = "bisque"
+rgb = "rgb(255, 228, 196)"
+[[color]]
+name = "black"
+rgb = "rgb(0, 0, 0)"
+[[color]]
+name = "blanchedalmond"
+rgb = "rgb(255, 235, 205)"
+[[color]]
+name = "blue"
+rgb = "rgb(0, 0, 255)"
+[[color]]
+name = "blueviolet"
+rgb = "rgb(138, 43, 226)"
+[[color]]
+name = "brown"
+rgb = "rgb(165, 42, 42)"
+[[color]]
+name = "burlywood"
+rgb = "rgb(222, 184, 135)"
+[[color]]
+name = "cadetblue"
+rgb = "rgb(95, 158, 160)"
+[[color]]
+name = "chartreuse"
+rgb = "rgb(127, 255, 0)"
+[[color]]
+name = "chocolate"
+rgb = "rgb(210, 105, 30)"
+[[color]]
+name = "coral"
+rgb = "rgb(255, 127, 80)"
+[[color]]
+name = "cornflowerblue"
+rgb = "rgb(100, 149, 237)"
+[[color]]
+name = "cornsilk"
+rgb = "rgb(255, 248, 220)"
+[[color]]
+name = "crimson"
+rgb = "rgb(220, 20, 60)"
+[[color]]
+name = "cyan"
+rgb = "rgb(0, 255, 255)"
+[[color]]
+name = "darkblue"
+rgb = "rgb(0, 0, 139)"
+[[color]]
+name = "darkcyan"
+rgb = "rgb(0, 139, 139)"
+[[color]]
+name = "darkgoldenrod"
+rgb = "rgb(184, 134, 11)"
+[[color]]
+name = "darkgray"
+rgb = "rgb(169, 169, 169)"
+[[color]]
+name = "darkgreen"
+rgb = "rgb(0, 100, 0)"
+[[color]]
+name = "darkgrey"
+rgb = "rgb(169, 169, 169)"
+[[color]]
+name = "darkkhaki"
+rgb = "rgb(189, 183, 107)"
+[[color]]
+name = "darkmagenta"
+rgb = "rgb(139, 0, 139)"
+[[color]]
+name = "darkolivegreen"
+rgb = "rgb(85, 107, 47)"
+[[color]]
+name = "darkorange"
+rgb = "rgb(255, 140, 0)"
+[[color]]
+name = "darkorchid"
+rgb = "rgb(153, 50, 204)"
+[[color]]
+name = "darkred"
+rgb = "rgb(139, 0, 0)"
+[[color]]
+name = "darksalmon"
+rgb = "rgb(233, 150, 122)"
+[[color]]
+name = "darkseagreen"
+rgb = "rgb(143, 188, 143)"
+[[color]]
+name = "darkslateblue"
+rgb = "rgb(72, 61, 139)"
+[[color]]
+name = "darkslategray"
+rgb = "rgb(47, 79, 79)"
+[[color]]
+name = "darkslategrey"
+rgb = "rgb(47, 79, 79)"
+[[color]]
+name = "darkturquoise"
+rgb = "rgb(0, 206, 209)"
+[[color]]
+name = "darkviolet"
+rgb = "rgb(148, 0, 211)"
+[[color]]
+name = "deeppink"
+rgb = "rgb(255, 20, 147)"
+[[color]]
+name = "deepskyblue"
+rgb = "rgb(0, 191, 255)"
+[[color]]
+name = "dimgray"
+rgb = "rgb(105, 105, 105)"
+[[color]]
+name = "dimgrey"
+rgb = "rgb(105, 105, 105)"
+[[color]]
+name = "dodgerblue"
+rgb = "rgb(30, 144, 255)"
+[[color]]
+name = "firebrick"
+rgb = "rgb(178, 34, 34)"
+[[color]]
+name = "floralwhite"
+rgb = "rgb(255, 250, 240)"
+[[color]]
+name = "forestgreen"
+rgb = "rgb(34, 139, 34)"
+[[color]]
+name = "fuchsia"
+rgb = "rgb(255, 0, 255)"
+[[color]]
+name = "gainsboro"
+rgb = "rgb(220, 220, 220)"
+[[color]]
+name = "ghostwhite"
+rgb = "rgb(248, 248, 255)"
+[[color]]
+name = "gold"
+rgb = "rgb(255, 215, 0)"
+[[color]]
+name = "goldenrod"
+rgb = "rgb(218, 165, 32)"
+[[color]]
+name = "gray"
+rgb = "rgb(128, 128, 128)"
+[[color]]
+name = "green"
+rgb = "rgb(0, 128, 0)"
+[[color]]
+name = "greenyellow"
+rgb = "rgb(173, 255, 47)"
+[[color]]
+name = "grey"
+rgb = "rgb(128, 128, 128)"
+[[color]]
+name = "honeydew"
+rgb = "rgb(240, 255, 240)"
+[[color]]
+name = "hotpink"
+rgb = "rgb(255, 105, 180)"
+[[color]]
+name = "indianred"
+rgb = "rgb(205, 92, 92)"
+[[color]]
+name = "indigo"
+rgb = "rgb(75, 0, 130)"
+[[color]]
+name = "ivory"
+rgb = "rgb(255, 255, 240)"
+[[color]]
+name = "khaki"
+rgb = "rgb(240, 230, 140)"
+[[color]]
+name = "lavender"
+rgb = "rgb(230, 230, 250)"
+[[color]]
+name = "lavenderblush"
+rgb = "rgb(255, 240, 245)"
+[[color]]
+name = "lawngreen"
+rgb = "rgb(124, 252, 0)"
+[[color]]
+name = "lemonchiffon"
+rgb = "rgb(255, 250, 205)"
+[[color]]
+name = "lightblue"
+rgb = "rgb(173, 216, 230)"
+[[color]]
+name = "lightcoral"
+rgb = "rgb(240, 128, 128)"
+[[color]]
+name = "lightcyan"
+rgb = "rgb(224, 255, 255)"
+[[color]]
+name = "lightgoldenrodyellow"
+rgb = "rgb(250, 250, 210)"
+[[color]]
+name = "lightgray"
+rgb = "rgb(211, 211, 211)"
+[[color]]
+name = "lightgreen"
+rgb = "rgb(144, 238, 144)"
+[[color]]
+name = "lightgrey"
+rgb = "rgb(211, 211, 211)"
+[[color]]
+name = "lightpink"
+rgb = "rgb(255, 182, 193)"
+[[color]]
+name = "lightsalmon"
+rgb = "rgb(255, 160, 122)"
+[[color]]
+name = "lightseagreen"
+rgb = "rgb(32, 178, 170)"
+[[color]]
+name = "lightskyblue"
+rgb = "rgb(135, 206, 250)"
+[[color]]
+name = "lightslategray"
+rgb = "rgb(119, 136, 153)"
+[[color]]
+name = "lightslategrey"
+rgb = "rgb(119, 136, 153)"
+[[color]]
+name = "lightsteelblue"
+rgb = "rgb(176, 196, 222)"
+[[color]]
+name = "lightyellow"
+rgb = "rgb(255, 255, 224)"
+[[color]]
+name = "lime"
+rgb = "rgb(0, 255, 0)"
+[[color]]
+name = "limegreen"
+rgb = "rgb(50, 205, 50)"
+[[color]]
+name = "linen"
+rgb = "rgb(250, 240, 230)"
+[[color]]
+name = "magenta"
+rgb = "rgb(255, 0, 255)"
+[[color]]
+name = "maroon"
+rgb = "rgb(128, 0, 0)"
+[[color]]
+name = "mediumaquamarine"
+rgb = "rgb(102, 205, 170)"
+[[color]]
+name = "mediumblue"
+rgb = "rgb(0, 0, 205)"
+[[color]]
+name = "mediumorchid"
+rgb = "rgb(186, 85, 211)"
+[[color]]
+name = "mediumpurple"
+rgb = "rgb(147, 112, 219)"
+[[color]]
+name = "mediumseagreen"
+rgb = "rgb(60, 179, 113)"
+[[color]]
+name = "mediumslateblue"
+rgb = "rgb(123, 104, 238)"
+[[color]]
+name = "mediumspringgreen"
+rgb = "rgb(0, 250, 154)"
+[[color]]
+name = "mediumturquoise"
+rgb = "rgb(72, 209, 204)"
+[[color]]
+name = "mediumvioletred"
+rgb = "rgb(199, 21, 133)"
+[[color]]
+name = "midnightblue"
+rgb = "rgb(25, 25, 112)"
+[[color]]
+name = "mintcream"
+rgb = "rgb(245, 255, 250)"
+[[color]]
+name = "mistyrose"
+rgb = "rgb(255, 228, 225)"
+[[color]]
+name = "moccasin"
+rgb = "rgb(255, 228, 181)"
+[[color]]
+name = "navajowhite"
+rgb = "rgb(255, 222, 173)"
+[[color]]
+name = "navy"
+rgb = "rgb(0, 0, 128)"
+[[color]]
+name = "oldlace"
+rgb = "rgb(253, 245, 230)"
+[[color]]
+name = "olive"
+rgb = "rgb(128, 128, 0)"
+[[color]]
+name = "olivedrab"
+rgb = "rgb(107, 142, 35)"
+[[color]]
+name = "orange"
+rgb = "rgb(255, 165, 0)"
+[[color]]
+name = "orangered"
+rgb = "rgb(255, 69, 0)"
+[[color]]
+name = "orchid"
+rgb = "rgb(218, 112, 214)"
+[[color]]
+name = "palegoldenrod"
+rgb = "rgb(238, 232, 170)"
+[[color]]
+name = "palegreen"
+rgb = "rgb(152, 251, 152)"
+[[color]]
+name = "paleturquoise"
+rgb = "rgb(175, 238, 238)"
+[[color]]
+name = "palevioletred"
+rgb = "rgb(219, 112, 147)"
+[[color]]
+name = "papayawhip"
+rgb = "rgb(255, 239, 213)"
+[[color]]
+name = "peachpuff"
+rgb = "rgb(255, 218, 185)"
+[[color]]
+name = "peru"
+rgb = "rgb(205, 133, 63)"
+[[color]]
+name = "pink"
+rgb = "rgb(255, 192, 203)"
+[[color]]
+name = "plum"
+rgb = "rgb(221, 160, 221)"
+[[color]]
+name = "powderblue"
+rgb = "rgb(176, 224, 230)"
+[[color]]
+name = "purple"
+rgb = "rgb(128, 0, 128)"
+[[color]]
+name = "rebeccapurple"
+rgb = "rgb(102, 51, 153)"
+[[color]]
+name = "red"
+rgb = "rgb(255, 0, 0)"
+[[color]]
+name = "rosybrown"
+rgb = "rgb(188, 143, 143)"
+[[color]]
+name = "royalblue"
+rgb = "rgb(65, 105, 225)"
+[[color]]
+name = "saddlebrown"
+rgb = "rgb(139, 69, 19)"
+[[color]]
+name = "salmon"
+rgb = "rgb(250, 128, 114)"
+[[color]]
+name = "sandybrown"
+rgb = "rgb(244, 164, 96)"
+[[color]]
+name = "seagreen"
+rgb = "rgb(46, 139, 87)"
+[[color]]
+name = "seashell"
+rgb = "rgb(255, 245, 238)"
+[[color]]
+name = "sienna"
+rgb = "rgb(160, 82, 45)"
+[[color]]
+name = "silver"
+rgb = "rgb(192, 192, 192)"
+[[color]]
+name = "skyblue"
+rgb = "rgb(135, 206, 235)"
+[[color]]
+name = "slateblue"
+rgb = "rgb(106, 90, 205)"
+[[color]]
+name = "slategray"
+rgb = "rgb(112, 128, 144)"
+[[color]]
+name = "slategrey"
+rgb = "rgb(112, 128, 144)"
+[[color]]
+name = "snow"
+rgb = "rgb(255, 250, 250)"
+[[color]]
+name = "springgreen"
+rgb = "rgb(0, 255, 127)"
+[[color]]
+name = "steelblue"
+rgb = "rgb(70, 130, 180)"
+[[color]]
+name = "tan"
+rgb = "rgb(210, 180, 140)"
+[[color]]
+name = "teal"
+rgb = "rgb(0, 128, 128)"
+[[color]]
+name = "thistle"
+rgb = "rgb(216, 191, 216)"
+[[color]]
+name = "tomato"
+rgb = "rgb(255, 99, 71)"
+[[color]]
+name = "turquoise"
+rgb = "rgb(64, 224, 208)"
+[[color]]
+name = "violet"
+rgb = "rgb(238, 130, 238)"
+[[color]]
+name = "wheat"
+rgb = "rgb(245, 222, 179)"
+[[color]]
+name = "white"
+rgb = "rgb(255, 255, 255)"
+[[color]]
+name = "whitesmoke"
+rgb = "rgb(245, 245, 245)"
+[[color]]
+name = "yellow"
+rgb = "rgb(255, 255, 0)"
+[[color]]
+name = "yellowgreen"
+rgb = "rgb(154, 205, 50)"
+[[color]]
+name = "transparent"
+rgb = "rgba(0, 0, 0, 0)"

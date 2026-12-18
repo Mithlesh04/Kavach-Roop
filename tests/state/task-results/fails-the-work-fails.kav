@@ -1,0 +1,41 @@
+// Item: roop.behaviour.task-results
+// Category: fails
+// About: When the work fails, use_task gives Failed with its error at the render the task's end causes.
+// Api: 4.5, 9.1
+// Spec: 5.1, 1.11
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_task, roop.Load, roop.App.text
+// expect output: Loading
+// expect output: Failed: Missing(id: 0)
+
+use roop
+use roop.{p, text, test_app, use_task, Load}
+
+type PriceError = Missing(id: Int)
+
+fn order_total(order_id: Int) -> Int ! PriceError {
+    if order_id == 0 {
+        fail PriceError.Missing(id: order_id)
+    }
+    order_id * 10
+}
+
+fn order_summary(order_id: Int) -> roop.Node {
+    const shown = match use_task(order_id, order_total) {
+        Load.Loading => "Loading",
+        Load.Done(value) => `Total {value}`,
+        Load.Failed(error) => `Failed: {error}`,
+        Load.Panicked(message) => `Panicked: {message}`,
+    }
+    p(children: [text(shown)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(order_summary(0, key: "root"))
+        print(app.text())
+    }
+}

@@ -1,0 +1,21 @@
+// Item: roop.tw
+// Category: mix
+// About: A tw style joined with a css one by and: where both set padding-top the css one wins, the rest stays.
+// Api: 2.1, 2.2, 2.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.css, roop.Style.and, tw.p-4, roop.test_app, roop.App.style
+// expect output: 2px
+// expect output: 16px
+
+use roop.{div, text, tw, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "card", style: tw"p-4".and(css"padding-top: 2px"), children: [text("Tea")]))
+    }
+    print(app.style("#card", "padding-top"))
+    print(app.style("#card", "padding-bottom"))
+}

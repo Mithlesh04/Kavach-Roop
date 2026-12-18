@@ -1,0 +1,19 @@
+// Item: roop.handler.on_focus
+// Category: basic
+// About: on_focus gets true when the field gains focus and false when it loses it.
+// Api: 5.1, 5.4, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.input, roop.Do.Focus, roop.Do.Blur
+// expect output: focused true
+// expect output: focused false
+
+use roop.{input, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Focus("#city"), Do.Blur])
+    while app.wait() {
+        app.show(input(id: "city", label: "City", on_focus: gained => print(`focused {gained}`)))
+    }
+}

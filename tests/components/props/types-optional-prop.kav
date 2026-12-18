@@ -1,0 +1,32 @@
+// Item: roop.behaviour.props
+// Category: types
+// About: An optional prop defaults to none, and the component adds a line only when it holds a value.
+// Api: 1.4, 1.5, 9.3
+// Spec: 2.7, 3.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.p, roop.text, roop.test_app, roop.App.text
+// expect output: Anna
+// expect output:
+// expect output: Liam
+// expect output:
+// expect output: 555-0101
+
+use roop.{div, p, text, test_app, Node}
+
+fn contact(name: String, phone: String? = none) -> Node {
+    let lines = [p(children: [text(name)])]
+    if let number = phone {
+        lines.push(p(children: [text(number)]))
+    }
+    div(children: lines)
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [contact("Anna"), contact("Liam", phone: "555-0101")]))
+    }
+    print(app.text())
+}

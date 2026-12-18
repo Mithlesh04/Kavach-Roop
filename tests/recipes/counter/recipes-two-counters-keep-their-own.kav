@@ -1,0 +1,39 @@
+// Item: roop.recipes.counter
+// Category: recipes
+// About: One counter component called twice in one list keeps two counts, as each call place has its own state.
+// Api: 1.5, 4.2, 4.3, 9.3
+// Spec: 3.11
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.button, roop.Do.Click, roop.App.a11y
+// expect output: window "Drinks"
+// expect output:   paragraph
+// expect output:     text "Tea: 2"
+// expect output:   button "Add Tea"
+// expect output:   paragraph
+// expect output:     text "Coffee: 1"
+// expect output:   button "Add Coffee" focused
+
+use roop
+use roop.{div, p, button, text, use_state, test_app, Do}
+
+fn counter(name: String) -> roop.Node {
+    const count = use_state(0)
+    div(children: [
+        p(children: [text(`{name}: {count.get()}`)]),
+        button(id: `{name.lower()}-plus`, on_click: () => count.update(n => n + 1), children: [text(`Add {name}`)]),
+    ])
+}
+
+fn drinks() -> roop.Node {
+    div(children: [counter("Tea"), counter("Coffee")])
+}
+
+fn main() {
+    const app = test_app(title: "Drinks", events: [Do.Click("#tea-plus"), Do.Click("#tea-plus"), Do.Click("#coffee-plus")])
+    while app.wait() {
+        app.show(drinks(key: "root"))
+    }
+    print(app.a11y())
+}

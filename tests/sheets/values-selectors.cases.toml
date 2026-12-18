@@ -1,0 +1,68 @@
+schema = 1
+item = "css.selector.{form}"
+category = "values"
+about = "The selector {selector} colours the elements it matches in a small menu, and the rest inherit or keep black."
+api = "2.3, 2.4, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.sheet, roop.test_app, roop.App.style"
+tier = "web"
+expect_from = "web"
+html = '''
+<style>{selector} { color: rgb(220, 38, 38) }</style>
+<div class="menu">
+  <p id="intro" class="note">Pick one</p>
+  <ul id="items">
+    <li id="tea" class="item">Tea</li>
+    <li id="coffee" class="item done">Coffee</li>
+    <li id="juice" class="item">Juice</li>
+  </ul>
+</div>
+'''
+template = '''
+use roop.{div, p, ul, li, text, sheet, test_app}
+
+const menu_styles = sheet"{selector} { color: rgb(220, 38, 38) }"
+
+fn main() {
+    const app = test_app(styles: [menu_styles])
+    while app.wait() {
+        app.show(div(class: "menu", children: [
+            p(id: "intro", class: "note", children: [text("Pick one")]),
+            ul(id: "items", children: [
+                li(id: "tea", class: "item", children: [text("Tea")]),
+                li(id: "coffee", class: "item done", children: [text("Coffee")]),
+                li(id: "juice", class: "item", children: [text("Juice")]),
+            ]),
+        ]))
+    }
+    for target in ["#intro", "#items", "#tea", "#coffee", "#juice"] {
+        print(app.style(target, "color"))
+    }
+}
+'''
+columns = ["id", "form", "selector"]
+rows = [
+  ["class",              "class",       ".item"],
+  ["several-classes",    "class",       ".item.done"],
+  ["element",            "element",     "li"],
+  ["element-and-class",  "element",     "p.note"],
+  ["id",                 "id",          "#coffee"],
+  ["root",               "root",        ":root"],
+  ["universal",          "universal",   "*"],
+  ["first-child",        "first-child", ".item:first-child"],
+  ["first-child-p",      "first-child", "p:first-child"],
+  ["last-child",         "last-child",  ".item:last-child"],
+  ["nth-child-2",        "nth-child",   ".item:nth-child(2)"],
+  ["nth-child-odd",      "nth-child",   "li:nth-child(odd)"],
+  ["not-class",          "not",         ".item:not(.done)"],
+  ["not-id",             "not",         "li:not(#tea)"],
+  ["descendant",         "descendant",  ".menu .item"],
+  ["descendant-deep",    "descendant",  ".menu li"],
+  ["child-none",         "child",       ".menu > .item"],
+  ["child-list",         "child",       "ul > li"],
+  ["child-note",         "child",       ".menu > p"],
+  ["child-then-desc",    "child",       ".menu > ul .done"],
+  ["list-classes",       "list",        ".note, .done"],
+  ["list-ids",           "list",        "#tea, #juice"],
+]

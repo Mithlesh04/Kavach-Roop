@@ -1,0 +1,33 @@
+schema = 1
+item = "css.box-sizing"
+category = "edges"
+about = "An empty div with {own} has the border box {at} {size}."
+api = "2.1, 3.1, 3.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "css.width, css.height, css.padding, css.border"
+template = '''
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "card", style: css"{own}"))
+    }
+    print(app.layout())
+}
+'''
+expect_output = ["body 0,0 400x300", "  div#card {at} {size}"]
+columns = ["name", "own", "at", "size"]
+rows = [
+  ["content-box",        "box-sizing: content-box; width: 100px; padding: 10px",                 "0,0", "120x20"],
+  ["border-box",         "box-sizing: border-box; width: 100px; padding: 10px",                  "0,0", "100x20"],
+  ["border-box-height",  "box-sizing: border-box; height: 50px; padding: 10px",                  "0,0", "400x50"],
+  ["padding-too-big",    "box-sizing: border-box; width: 10px; padding: 10px",                   "0,0", "20x20"],
+  ["all-zero",           "box-sizing: border-box; width: 0; padding: 0",                         "0,0", "0x0"],
+  ["percent-width",      "box-sizing: border-box; width: 50%; padding: 0 20px",                  "0,0", "200x0"],
+  ["max-width",          "box-sizing: border-box; max-width: 100px; padding: 10px",              "0,0", "100x20"],
+  ["min-height",         "box-sizing: border-box; min-height: 30px; padding: 10px",              "0,0", "400x30"],
+  ["with-border",        "box-sizing: border-box; width: 100px; padding: 5px; border: 5px solid", "0,0", "100x20"],
+  ["auto-width",         "box-sizing: border-box; padding: 10px; margin: 0 50px",                "50,0", "300x20"],
+]

@@ -1,0 +1,31 @@
+schema = 1
+item = "ui.behaviour.graphemes"
+category = "layout"
+about = "{what}, in a box one character wide where any two characters may break, keeps each grapheme cluster whole on its line."
+api = "3.3, 3.4, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+uses = "ui.div, roop.text, roop.css, css.word-break, roop.App.layout"
+expect_from = "web"
+html = '''<div id="label" style="width: 16px; word-break: break-all">{html_chars}</div>'''
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "label", style: css"width: 16px; word-break: break-all", children: [text(`{chars}`)]))
+    }
+    print(app.layout())
+}
+'''
+columns = ["id", "what", "chars", "html_chars"]
+rows = [
+  ["plain",          "Three letters",                                   'abc',                                  'abc'],
+  ["zwj-emoji",      "Two letters and a woman-at-a-laptop emoji made of three code points", 'ab\u{1F469}\u{200D}\u{1F4BB}', 'ab&#x1F469;&#x200D;&#x1F4BB;'],
+  ["combining-mark", "café written with a combining acute accent",      'cafe\u{301}',                          'cafe&#x301;'],
+  ["flag",           "A flag made of two regional indicators, then x",  '\u{1F1EE}\u{1F1F3}x',                  '&#x1F1EE;&#x1F1F3;x'],
+  ["skin-tone",      "A waving hand with a skin tone, then y",          '\u{1F44B}\u{1F3FD}y',                  '&#x1F44B;&#x1F3FD;y'],
+  ["family",         "A family emoji of four people joined by ZWJ",     'a\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}\u{200D}\u{1F466}', 'a&#x1F468;&#x200D;&#x1F469;&#x200D;&#x1F467;&#x200D;&#x1F466;'],
+]

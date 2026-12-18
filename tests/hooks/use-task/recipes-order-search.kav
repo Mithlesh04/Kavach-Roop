@@ -1,0 +1,46 @@
+// Item: roop.use_task
+// Category: recipes
+// About: An order search runs in a task and lists the matches when it ends, or says when none match.
+// Api: 4.5, 9.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Load, list.filter, list.map, roop.App.text
+// expect output: Searching
+// expect output: Tea, 2 kg
+// expect output:
+// expect output: Tea bags
+
+use roop
+use roop.{div, p, text, test_app, use_task, Load}
+
+type SearchError = TooShort(query: String)
+
+fn search_orders(query: String) -> [String] ! SearchError {
+    if query.len() < 3 {
+        fail SearchError.TooShort(query: query)
+    }
+    ["Tea, 2 kg", "Rice, 5 kg", "Tea bags"].filter(line => line.starts_with(query))
+}
+
+fn search_results(query: String) -> roop.Node {
+    const rows = match use_task(query, search_orders) {
+        Load.Loading => [p(children: [text("Searching")])],
+        Load.Done(value) => if value.is_empty() {
+            [p(children: [text("No orders")])]
+        } else {
+            value.map(line => p(children: [text(line)]))
+        },
+        Load.Failed(error) => [p(children: [text(`Bad search: {error}`)])],
+        Load.Panicked(message) => [p(children: [text(`Search broke: {message}`)])],
+    }
+    div(children: rows)
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(search_results("Tea", key: "root"))
+        print(app.text())
+    }
+}

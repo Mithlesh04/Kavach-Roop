@@ -1,0 +1,40 @@
+// Item: roop.habits.react
+// Category: misuse
+// About: A React habit: calling use_state only while a panel is open breaks the rules of hooks, which Kavach checks when compiling; call it every time, at the top.
+// Api: 4.2
+// Spec: 3.11, 13.6
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, if
+// Fix:
+//     fn notes() -> roop.Node {
+//         const open = use_state(false)
+//         const draft = use_state("")
+//         let parts = [button(id: "toggle", on_click: () => open.update(o => not o), children: [text("Notes")])]
+//         if open.get() {
+//             parts.push(input(id: "note", label: "Note", value: draft.get(), on_input: v => draft.set(v)))
+//         }
+//         div(children: parts)
+//     }
+// expect compile error
+
+use roop
+use roop.{div, button, input, text, use_state, test_app}
+
+fn notes() -> roop.Node {
+    const open = use_state(false)
+    let parts = [button(id: "toggle", on_click: () => open.update(o => not o), children: [text("Notes")])]
+    if open.get() {
+        const draft = use_state("")     // error: wrong-place
+        parts.push(input(id: "note", label: "Note", value: draft.get(), on_input: v => draft.set(v)))
+    }
+    div(children: parts)
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(notes(key: "root"))
+    }
+}

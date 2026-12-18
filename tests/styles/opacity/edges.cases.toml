@@ -1,0 +1,31 @@
+schema = 1
+item = "css.opacity"
+category = "edges"
+about = "opacity: {value} computes to {shown}: a percentage becomes a number, and values outside 0 to 1 are clamped."
+api = "2.1, 9.3"
+since = "0.1.0"
+source = "ai"
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "layer", style: css"opacity: {value}", children: [text("ab")]))
+    }
+    print(app.style("#layer", "opacity"))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "value", "shown"]
+rows = [
+  ["zero",          "0",       "0"],
+  ["one",           "1",       "1"],
+  ["quarter",       "0.25",    "0.25"],
+  ["no-leading-0",  ".5",      "0.5"],
+  ["percent",       "50%",     "0.5"],
+  ["above-one",     "1.5",     "1"],
+  ["negative",      "-0.5",    "0"],
+  ["huge",          "1000",    "1"],
+  ["initial",       "initial", "1"],
+]

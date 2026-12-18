@@ -1,0 +1,40 @@
+// Item: roop.recipes.chat-view
+// Category: recipes
+// About: A message that looks like markup is shown as the characters typed, since text is never read as markup.
+// Api: 1.2, 4.3, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.text, roop.use_state, roop.Do.Type, roop.Do.Click, roop.App.text
+// expect output: Me: <b>hi</b>
+// expect output:
+// expect output: Send
+
+use roop
+use roop.{div, p, input, button, text, sheet, use_state, test_app, Do}
+
+const chat_styles = sheet".composer { display: flex; gap: 8px }"
+
+fn chat() -> roop.Node {
+    const messages = use_state<[String]>([])
+    const draft = use_state("")
+    const send = () => {
+        messages.update(all => all + [draft.get()])
+        draft.set("")
+    }
+    div(children: [
+        div(id: "messages", children: messages.get().map(m => p(children: [text(`Me: {m}`)]))),
+        div(class: "composer", children: [
+            input(id: "draft", label: "Message", value: draft.get(), on_input: v => draft.set(v)),
+            button(id: "send", on_click: send, children: [text("Send")]),
+        ]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Chat", styles: [chat_styles], events: [Do.Type("#draft", "<b>hi</b>"), Do.Click("#send")])
+    while app.wait() {
+        app.show(chat(key: "root"))
+    }
+    print(app.text())
+}

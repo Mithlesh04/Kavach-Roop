@@ -1,0 +1,31 @@
+// Item: roop.habits.react
+// Category: misuse
+// About: A React habit: useEffect(fn, [deps]) puts the function first; use_effect takes its inputs first, then the function, which gets them.
+// Api: 4.2, 4.5
+// Spec: 2.16, 13.6
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_effect, roop.use_state
+// Fix:
+//     use_effect(count.get(), n => print(`count is {n}`))
+// expect compile error
+
+use roop
+use roop.{div, p, button, text, use_state, use_effect, test_app}
+
+fn counter() -> roop.Node {
+    const count = use_state(0)
+    use_effect(() => print(`count is {count.get()}`), [count.get()])     // error: type-mismatch
+    div(children: [
+        p(children: [text(`Count: {count.get()}`)]),
+        button(id: "plus", on_click: () => count.update(n => n + 1), children: [text("+1")]),
+    ])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(counter(key: "root"))
+    }
+}

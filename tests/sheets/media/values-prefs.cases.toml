@@ -1,0 +1,31 @@
+schema = 1
+item = "css.at.media"
+category = "values"
+about = "@media {query} {before_word} with the test app's default settings, and {after_word} after {event}."
+api = "2.3, 4.1, 6.6, 9.2, 9.3, 9.4"
+since = "0.1.0"
+source = "ai"
+uses = "ui.sheet, roop.test_app, roop.Do.Prefs, roop.Prefs, roop.App.style"
+template = '''
+use roop.{div, h1, text, sheet, test_app, Prefs, Do}
+
+const page_styles = sheet"h1 { color: rgb(0, 0, 0) } @media {query} { h1 { color: rgb(37, 99, 235) } }"
+
+fn main() {
+    const app = test_app(styles: [page_styles], events: [{event}])
+    while app.wait() {
+        app.show(div(children: [h1(id: "title", children: [text("Inbox")])]))
+        print(app.style("#title", "color"))
+    }
+}
+'''
+expect_output = ["{before}", "{after}"]
+columns = ["id", "query", "event", "before_word", "after_word", "before", "after"]
+rows = [
+  ["dark",             "(prefers-color-scheme: dark)",            "Do.Prefs(Prefs(dark: true))",           "doesn't match", "matches",       "rgb(0, 0, 0)",     "rgb(37, 99, 235)"],
+  ["light",            "(prefers-color-scheme: light)",           "Do.Prefs(Prefs(dark: true))",           "matches",       "doesn't match", "rgb(37, 99, 235)", "rgb(0, 0, 0)"],
+  ["reduce-motion",    "(prefers-reduced-motion: reduce)",        "Do.Prefs(Prefs(reduced_motion: true))", "doesn't match", "matches",       "rgb(0, 0, 0)",     "rgb(37, 99, 235)"],
+  ["motion-allowed",   "(prefers-reduced-motion: no-preference)", "Do.Prefs(Prefs(reduced_motion: true))", "matches",       "doesn't match", "rgb(37, 99, 235)", "rgb(0, 0, 0)"],
+  ["more-contrast",    "(prefers-contrast: more)",                "Do.Prefs(Prefs(high_contrast: true))",  "doesn't match", "matches",       "rgb(0, 0, 0)",     "rgb(37, 99, 235)"],
+  ["no-contrast-pref", "(prefers-contrast: no-preference)",       "Do.Prefs(Prefs(high_contrast: true))",  "matches",       "doesn't match", "rgb(37, 99, 235)", "rgb(0, 0, 0)"],
+]

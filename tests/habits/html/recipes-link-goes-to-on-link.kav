@@ -1,0 +1,24 @@
+// Item: roop.habits.html
+// Category: recipes
+// About: An `a` with href doesn't open a browser: a click calls the app's on_link, and a test app records the link instead.
+// Api: 6.1, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.a, roop.a.href, roop.Do.Click, roop.App.links
+// expect output: ["https://example.com/help"]
+
+use roop
+use roop.{p, a, text, test_app, Do}
+
+fn footer() -> roop.Node {
+    p(children: [a(id: "help", href: "https://example.com/help", children: [text("Help")])])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#help")])
+    while app.wait() {
+        app.show(footer())
+    }
+    print(app.links())
+}

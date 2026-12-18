@@ -1,0 +1,37 @@
+schema = 1
+item = "ui.behaviour.slots"
+category = "inputs"
+about = "A panel whose actions slot is {what} shows {about_shown}."
+api = "1.4, 1.5, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.text, roop.fragment, roop.nothing, roop.test_app, roop.App.text"
+template = '''
+use roop.{div, text, {imports}nothing, test_app, Node}
+
+fn panel(title: Node, body: Node, actions: Node = nothing()) -> Node {
+    div(children: [
+        div(id: "title", children: [title]),
+        div(id: "body", children: [body]),
+        div(id: "actions", children: [actions]),
+    ])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show({call})
+    }
+    print(app.text())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "imports", "call", "shown", "about_shown"]
+rows = [
+  ["left-out",    "left out",                 "",           'panel(title: text("Cart"), body: text("2 items"))',                           "Cart\n2 items",          "the title and the body only"],
+  ["nothing",     "nothing()",                "",           'panel(title: text("Cart"), body: text("2 items"), actions: nothing())',       "Cart\n2 items",          "the title and the body only"],
+  ["one-node",    "one text node",            "",           'panel(title: text("Cart"), body: text("2 items"), actions: text("Pay"))',     "Cart\n2 items\nPay",     "three lines"],
+  ["by-position", "given by position",        "",           'panel(text("Cart"), text("2 items"), text("Pay"))',                           "Cart\n2 items\nPay",     "three lines"],
+  ["fragment",    "a fragment of two blocks", "fragment, ", 'panel(title: text("Cart"), body: text("2 items"), actions: fragment(children: [div(children: [text("Pay")]), div(children: [text("Later")])]))', "Cart\n2 items\nPay\nLater", "both blocks in the slot's place"],
+  ["named-order", "given first, by name",     "",           'panel(actions: text("Pay"), body: text("2 items"), title: text("Cart"))',     "Cart\n2 items\nPay",     "the slots in the component's order, not the call's"],
+]

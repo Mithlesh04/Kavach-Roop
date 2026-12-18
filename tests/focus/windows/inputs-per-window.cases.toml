@@ -1,0 +1,35 @@
+schema = 1
+item = "ui.behaviour.focus-in-windows"
+category = "inputs"
+about = "{about}"
+api = "5.4, 6.2, 8.5, 9.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.window, roop.Do.Click, roop.Do.Tab, roop.App.focused"
+template = '''
+use roop.{div, p, window, input, button, text, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [{script}])
+    while app.wait() {
+        app.show(div(children: [
+            p(id: "intro", children: [text("Your shop")]),
+            input(id: "name", label: "Shop name"),
+            window(title: "Settings", width: 300, height: 200, on_close: () => print("closed"), children: [
+                input(id: "theme", label: "Theme"),
+                button(id: "apply", children: [text("Apply")]),
+            ]),
+        ]))
+    }
+    print(`[{{app.focused()}}]`)
+}
+'''
+expect_output = ["[{focused}]"]
+columns = ["name", "script", "focused", "about"]
+rows = [
+  ["click-in-window",      'Do.Click("#theme")',                                         "body > input#theme",         "A click in the window focuses the field there, and app.focused() looks in that window, whose content is its own body."],
+  ["tab-in-window",        'Do.Click("#theme"), Do.Tab',                                 "body > button#apply",        "Tab moves within the window that has focus."],
+  ["tab-stays-in-window",  'Do.Click("#theme"), Do.Tab, Do.Tab',                         "body > input#theme",         "Tab after the window's last element wraps to its first; it never leaves the window."],
+  ["back-to-main",         'Do.Click("#theme"), Do.Click("#name")',                      "body > div > input#name",    "A click in the main window makes it the window last focused."],
+  ["main-kept-its-focus",  'Do.Click("#name"), Do.Click("#theme"), Do.Click("#intro")',  "body > div > input#name",    "Each window keeps its own focus: back in the main window, its field still has focus."],
+]

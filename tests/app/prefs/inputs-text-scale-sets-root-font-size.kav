@@ -1,0 +1,26 @@
+// Item: roop.prefs
+// Category: inputs
+// About: text_scale sets the root font size to 16px times the scale, so default text and rem grow with it.
+// Api: 6.6, 9.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Prefs, roop.App.style
+// expect output: 24px
+// expect output: 48px
+
+use roop.{div, p, text, sheet, test_app, Prefs}
+
+const sizes = sheet"#title { font-size: 2rem }"
+
+fn main() {
+    const app = test_app(prefs: Prefs(text_scale: 1.5), styles: [sizes])
+    while app.wait() {
+        app.show(div(children: [
+            p(id: "title", children: [text("Orders")]),
+            p(id: "note", children: [text("No orders yet")]),
+        ]))
+    }
+    print(app.style("#note", "font-size"))
+    print(app.style("#title", "font-size"))
+}

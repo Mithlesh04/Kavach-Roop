@@ -1,0 +1,36 @@
+// Item: roop.habits.swiftui
+// Category: recipes
+// About: SwiftUI's .environment(value) on a view becomes Kavach's provide around the part of the tree that reads it; a view deep inside reads it with current().
+// Api: 4.8, 9.3
+// Spec: 3.12
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: provide, record, optional, roop.App.text
+// expect output: Price: 40 EUR
+
+use roop
+use roop.{div, p, text, test_app}
+
+type Currency {
+    code: String
+}
+
+fn price_line(amount: Int) -> roop.Node {
+    const currency = Currency.current() ?? Currency(code: "USD")
+    p(children: [text(`Price: {amount} {currency.code}`)])
+}
+
+fn shop() -> roop.Node {
+    div(children: [price_line(40)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        provide Currency = Currency(code: "EUR") {
+            app.show(shop())
+        }
+    }
+    print(app.text())
+}

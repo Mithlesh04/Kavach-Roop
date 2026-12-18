@@ -1,0 +1,21 @@
+// Item: roop.test_app
+// Category: defaults
+// About: A test app given no title is titled "Test": its window list and its accessibility tree both say so.
+// Api: 9.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.nothing, roop.App.windows, roop.App.a11y
+// expect output: Test
+// expect output: window "Test"
+
+use roop.{nothing, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(nothing())
+    }
+    print(app.windows().join(", "))
+    print(app.a11y())
+}

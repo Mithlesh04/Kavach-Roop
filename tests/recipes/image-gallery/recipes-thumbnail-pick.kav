@@ -1,0 +1,58 @@
+// Item: roop.recipes.image-gallery
+// Category: recipes
+// About: A row of thumbnail buttons, one per photo, made in a loop; clicking the third shows it large with its caption.
+// Api: 4.3, 7.1, 8.2, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.img, roop.img.alt, roop.Image.pixels, roop.use_state, roop.Do.Click, roop.App.text, list.enumerate
+// expect output: Beach
+// expect output: Lake
+// expect output: Forest
+// expect output:
+// expect output: 3 of 3: Forest
+
+use roop
+use roop.{div, p, img, button, text, sheet, use_state, test_app, Do}
+use std.image
+
+type Photo {
+    title: String
+    red: UInt8
+    green: UInt8
+    blue: UInt8
+}
+
+const photos = [
+    Photo(title: "Beach", red: 240, green: 200, blue: 120),
+    Photo(title: "Lake", red: 40, green: 110, blue: 200),
+    Photo(title: "Forest", red: 30, green: 120, blue: 60),
+]
+
+const gallery_styles = sheet".thumbs { display: flex; gap: 4px }"
+
+fn picture(photo: Photo) -> roop.Image {
+    roop.Image.pixels(image.new(1, 1, [photo.red, photo.green, photo.blue, 255]))
+}
+
+fn gallery() -> roop.Node {
+    const index = use_state(0)
+    const photo = photos[index.get()]
+    let thumbs: [roop.Node] = []
+    for (i, each) in photos.enumerate() {
+        thumbs.push(button(id: `thumb-{i}`, on_click: () => index.set(i), children: [text(each.title)]))
+    }
+    div(children: [
+        div(class: "thumbs", children: thumbs),
+        img(id: "photo", src: picture(photo), alt: photo.title, width: 240),
+        p(id: "caption", children: [text(`{index.get() + 1} of {photos.len()}: {photo.title}`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Gallery", styles: [gallery_styles], events: [Do.Click("#thumb-2")])
+    while app.wait() {
+        app.show(gallery(key: "root"))
+    }
+    print(app.text())
+}

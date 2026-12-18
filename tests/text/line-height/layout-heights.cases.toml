@@ -1,0 +1,30 @@
+schema = 1
+item = "ui.behaviour.line-height"
+category = "layout"
+about = "Two lines of 16px text with line-height {lh} make a box {h}px tall: {why}."
+api = "3.3, 3.4, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.text, roop.css, css.line-height, roop.App.box"
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "note", style: css"width: 80px; line-height: {lh}", children: [text("aa bb cc")]))
+    }
+    print(app.box("#note").height)
+}
+'''
+expect_output = ["{h}"]
+columns = ["id", "lh", "h", "why"]
+rows = [
+  ["normal",   "normal", "32.0", "normal is 1em in Ahem, 16px a line"],
+  ["px",       "24px",   "48.0", "24px a line"],
+  ["number",   "1.5",    "48.0", "1.5 times the 16px font"],
+  ["percent",  "200%",   "64.0", "200% of the font size, 32px a line"],
+  ["em",       "2em",    "64.0", "2em is 32px a line"],
+  ["small",    "10px",   "20.0", "a line height below the font size is kept"],
+  ["zero",     "0",      "0.0",  "line-height 0 makes every line 0px tall"],
+]

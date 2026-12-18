@@ -1,0 +1,36 @@
+schema = 1
+item = "ui.use_state"
+category = "edges"
+about = "use_state holds {what}, and a click sets {next_what}."
+api = "4.3"
+spec = "1.11"
+since = "0.1.0"
+source = "ai"
+uses = "ui.State.set, roop.Do.Click"
+template = '''
+use roop
+use roop.{button, text, test_app, use_state, Do}
+
+fn picker() -> roop.Node {
+    const value = use_state{call}
+    print(value.get())
+    button(id: "change", on_click: () => value.set({next}), children: [text("Change")])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#change")])
+    while app.wait() {
+        app.show(picker(key: "root"))
+    }
+}
+'''
+expect_output = ["{first_shown}", "{next_shown}"]
+columns = ["id", "what", "call", "next_what", "next", "first_shown", "next_shown"]
+rows = [
+  ["empty-text",  "the empty String",   "(\"\")",                   "a word",          "\"tea\"",     "",                     "tea"],
+  ["empty-list",  "an empty list",      "<[String]>([])",           "one item",        "[\"tea\"]",   "[]",                   "[\"tea\"]"],
+  ["largest-int", "the largest Int",    "(9223372036854775807)",    "zero",            "0",           "9223372036854775807",  "0"],
+  ["unicode",     "Devanagari text",    "(\"नमस्ते\")",             "Tamil text",      "\"வணக்கம்\"", "नमस्ते",               "வணக்கம்"],
+  ["emoji",       "an emoji",           "(\"👍\")",                 "it with a skin tone", "\"👍🏽\"",  "👍",                   "👍🏽"],
+  ["some-to-none", "an optional holding a value", "<Int?>(3)",       "none",            "none",        "3",                    "none"],
+]

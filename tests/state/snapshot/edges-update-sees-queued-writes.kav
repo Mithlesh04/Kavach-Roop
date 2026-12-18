@@ -1,0 +1,33 @@
+// Item: roop.behaviour.snapshot
+// Category: edges
+// About: An update's change gets the value the writes queued before it give, though get() in the same handler doesn't see them.
+// Api: 4.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.State.set, roop.State.update, roop.Do.Click
+// expect output: render 0
+// expect output: the change gets 5
+// expect output: render 6
+
+use roop
+use roop.{button, text, test_app, use_state, Do}
+
+fn counter() -> roop.Node {
+    const count = use_state(0)
+    print(`render {count.get()}`)
+    button(id: "bump", on_click: () => {
+        count.set(5)
+        count.update(n => {
+            print(`the change gets {n}`)
+            n + 1
+        })
+    }, children: [text("Bump")])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#bump")])
+    while app.wait() {
+        app.show(counter(key: "root"))
+    }
+}

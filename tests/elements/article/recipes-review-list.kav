@@ -1,0 +1,43 @@
+// Item: roop.article
+// Category: recipes
+// About: A list of reviews, one article per review, each with the reviewer and the stars.
+// Api: 1.1, 1.4, 1.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.h3, roop.p, roop.text, roop.test_app, roop.App.text
+// expect output: Anna
+// expect output:
+// expect output: 5 stars: Strong, sweet.
+// expect output:
+// expect output: Liam
+// expect output:
+// expect output: 3 stars: Too much sugar.
+
+use roop.{article, div, h3, p, text, test_app, Node}
+
+type Review {
+    id: Int
+    by: String
+    stars: Int
+    note: String
+}
+
+fn review_card(review: Review) -> Node {
+    article(id: `review-{review.id}`, children: [
+        h3(children: [text(review.by)]),
+        p(children: [text(`{review.stars} stars: {review.note}`)]),
+    ])
+}
+
+fn main() {
+    const reviews = [
+        Review(id: 1, by: "Anna", stars: 5, note: "Strong, sweet."),
+        Review(id: 2, by: "Liam", stars: 3, note: "Too much sugar."),
+    ]
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: reviews.map(review_card)))
+    }
+    print(app.text())
+}

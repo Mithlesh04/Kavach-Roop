@@ -1,0 +1,47 @@
+// Item: roop.recipes.form-record
+// Category: recipes
+// About: A button component takes one props record; the other buttons are made from a base with `with`, so each changes only what differs.
+// Api: 1.5, 8.4, 9.2, 9.3
+// Spec: 2.4
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.button, roop.sheet, roop.Do.Click, roop.App.a11y, record, with
+// expect output: deleting
+// expect output: window "Actions"
+// expect output:   button "Save"
+// expect output:   button "Delete" focused
+// expect output:   button "Archive" disabled
+
+use roop
+use roop.{div, button, text, sheet, test_app, Do}
+
+type ButtonProps {
+    id: String
+    label: String
+    kind: String = "primary"
+    disabled: Bool = false
+}
+
+const button_styles = sheet".btn { padding: 4px 8px } .btn-primary { color: white; background: #2563eb } .btn-danger { color: white; background: #dc2626 }"
+
+fn fancy_button(props: ButtonProps, on_click: fn()) -> roop.Node {
+    button(id: props.id, class: `btn btn-{props.kind}`, disabled: props.disabled, on_click: on_click, children: [text(props.label)])
+}
+
+fn actions() -> roop.Node {
+    const base = ButtonProps(id: "save", label: "Save")
+    div(children: [
+        fancy_button(base, () => print("saving")),
+        fancy_button(base with { id: "delete", label: "Delete", kind: "danger" }, () => print("deleting")),
+        fancy_button(base with { id: "archive", label: "Archive", disabled: true }, () => print("archiving")),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Actions", styles: [button_styles], events: [Do.Click("#delete")])
+    while app.wait() {
+        app.show(actions())
+    }
+    print(app.a11y())
+}

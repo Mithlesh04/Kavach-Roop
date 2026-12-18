@@ -1,0 +1,30 @@
+schema = 1
+item = "ui.text"
+category = "edges"
+about = "Text holding {what} comes back from app.text() unchanged."
+api = "1.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.App.text"
+template = '''
+use roop.{div, text, test_app}
+
+fn main() {
+    const note = {code}
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [text(note)]))
+    }
+    print(app.text() == note)
+}
+'''
+expect_output = ["true"]
+columns = ["id", "what", "code"]
+rows = [
+  ["nul",        "a NUL character",                                '`order\u{0}42`'],
+  ["bell",       "a control character",                            '`ring\u{7}bell`'],
+  ["long",       "ten thousand characters with no break between them", '"ab".repeat(5000)'],
+  ["combining",  "a letter and a combining mark",                  '`cafe\u{301}`'],
+  ["rtl-override", "a right-to-left override, kept in the order written", '`\u{202E}fdp.exe`'],
+  ["hebrew",     "Hebrew letters, in the order written",           '"שלום"'],
+]

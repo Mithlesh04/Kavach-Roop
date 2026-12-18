@@ -1,0 +1,27 @@
+// Item: roop.p
+// Category: misuse
+// About: A paragraph's words are not a text argument; they go in children as text().
+// Api: 1.1, 1.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.text, roop.test_app
+// Fix:
+//     use roop.{p, text, test_app}
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(p(children: [text("We open at 7.")]))
+//         }
+//     }
+// expect compile error
+
+use roop.{p, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(p(text: "We open at 7."))    // error: arguments
+    }
+}

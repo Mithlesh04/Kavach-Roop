@@ -1,0 +1,28 @@
+// Item: roop.habits.html
+// Category: misuse
+// About: An HTML habit (innerHTML) that runs but shows the tags: text is shown exactly as given and never read as markup, so bold text is built from a b element.
+// Api: 1.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.text, roop.App.a11y
+// Fix:
+//     p(children: [text("Price: "), b(children: [text("40")])])
+// expect output: window "Shop"
+// expect output:   paragraph
+// expect output:     text "Price: <b>40</b>"
+
+use roop
+use roop.{p, text, test_app}
+
+fn price() -> roop.Node {
+    p(children: [text("Price: <b>40</b>")])
+}
+
+fn main() {
+    const app = test_app(title: "Shop")
+    while app.wait() {
+        app.show(price())
+    }
+    print(app.a11y())
+}

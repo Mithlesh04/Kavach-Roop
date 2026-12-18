@@ -1,0 +1,259 @@
+# Utility classes of the `tw` tag (API 2.5), family `padding`: padding,
+# on Tailwind's spacing scale.
+#
+# Same schema as utilities-layout.toml (fields name, css, variants), whose
+# header gives the source (Tailwind CSS v3.4's docs) and the variants.
+# The spacing scale taken (v3): 0 = 0px, px = 1px, 0.5 = 0.125rem,
+# 1 = 0.25rem, 2 = 0.5rem, 3 = 0.75rem, 4 = 1rem, 5 = 1.25rem,
+# 6 = 1.5rem, 8 = 2rem, 10 = 2.5rem, 12 = 3rem, 16 = 4rem. At the default
+# 16 px root size, 1rem is 16 px, so p-4 is 16 px and p-1 is 4 px.
+
+schema = 1
+
+# --- p- (all sides) ------------------------------------------------------------
+
+[[utility]]
+name = "p-0"
+css = "padding: 0px"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "p-px"
+css = "padding: 1px"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "p-0.5"
+css = "padding: 0.125rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "p-1"
+css = "padding: 0.25rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "p-2"
+css = "padding: 0.5rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "p-3"
+css = "padding: 0.75rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "p-4"
+css = "padding: 1rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "p-5"
+css = "padding: 1.25rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "p-6"
+css = "padding: 1.5rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "p-8"
+css = "padding: 2rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "p-10"
+css = "padding: 2.5rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "p-12"
+css = "padding: 3rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "p-16"
+css = "padding: 4rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+
+# --- px- (left and right) ------------------------------------------------------
+
+[[utility]]
+name = "px-0"
+css = "padding-left: 0px; padding-right: 0px"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "px-px"
+css = "padding-left: 1px; padding-right: 1px"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "px-0.5"
+css = "padding-left: 0.125rem; padding-right: 0.125rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "px-1"
+css = "padding-left: 0.25rem; padding-right: 0.25rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "px-2"
+css = "padding-left: 0.5rem; padding-right: 0.5rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "px-3"
+css = "padding-left: 0.75rem; padding-right: 0.75rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "px-4"
+css = "padding-left: 1rem; padding-right: 1rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "px-5"
+css = "padding-left: 1.25rem; padding-right: 1.25rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "px-6"
+css = "padding-left: 1.5rem; padding-right: 1.5rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "px-8"
+css = "padding-left: 2rem; padding-right: 2rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "px-10"
+css = "padding-left: 2.5rem; padding-right: 2.5rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "px-12"
+css = "padding-left: 3rem; padding-right: 3rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "px-16"
+css = "padding-left: 4rem; padding-right: 4rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+
+# --- py- (top and bottom) ------------------------------------------------------
+
+[[utility]]
+name = "py-0"
+css = "padding-top: 0px; padding-bottom: 0px"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "py-px"
+css = "padding-top: 1px; padding-bottom: 1px"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "py-0.5"
+css = "padding-top: 0.125rem; padding-bottom: 0.125rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "py-1"
+css = "padding-top: 0.25rem; padding-bottom: 0.25rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "py-2"
+css = "padding-top: 0.5rem; padding-bottom: 0.5rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "py-3"
+css = "padding-top: 0.75rem; padding-bottom: 0.75rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "py-4"
+css = "padding-top: 1rem; padding-bottom: 1rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "py-5"
+css = "padding-top: 1.25rem; padding-bottom: 1.25rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "py-6"
+css = "padding-top: 1.5rem; padding-bottom: 1.5rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "py-8"
+css = "padding-top: 2rem; padding-bottom: 2rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "py-10"
+css = "padding-top: 2.5rem; padding-bottom: 2.5rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "py-12"
+css = "padding-top: 3rem; padding-bottom: 3rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "py-16"
+css = "padding-top: 4rem; padding-bottom: 4rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+
+# --- pt-, pr-, pb-, pl- (one side) ----------------------------------------------
+
+[[utility]]
+name = "pt-0"
+css = "padding-top: 0px"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "pt-1"
+css = "padding-top: 0.25rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "pt-2"
+css = "padding-top: 0.5rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "pt-4"
+css = "padding-top: 1rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "pt-8"
+css = "padding-top: 2rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "pr-0"
+css = "padding-right: 0px"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "pr-1"
+css = "padding-right: 0.25rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "pr-2"
+css = "padding-right: 0.5rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "pr-4"
+css = "padding-right: 1rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "pr-8"
+css = "padding-right: 2rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "pb-0"
+css = "padding-bottom: 0px"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "pb-1"
+css = "padding-bottom: 0.25rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "pb-2"
+css = "padding-bottom: 0.5rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "pb-4"
+css = "padding-bottom: 1rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "pb-8"
+css = "padding-bottom: 2rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "pl-0"
+css = "padding-left: 0px"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "pl-1"
+css = "padding-left: 0.25rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "pl-2"
+css = "padding-left: 0.5rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "pl-4"
+css = "padding-left: 1rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "pl-8"
+css = "padding-left: 2rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]

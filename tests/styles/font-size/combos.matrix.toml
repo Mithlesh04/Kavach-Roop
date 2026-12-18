@@ -1,0 +1,33 @@
+schema = 1
+item = "css.font-size"
+category = "combos"
+about = "font-size: {own} with line-height: {lh}, in a parent with font-size: {outer}: the layout and the computed size."
+api = "2.1, 2.4, 3.1, 3.4, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "css.line-height"
+tier = "web"
+strength = "pairwise"
+expect_from = "web"
+html = '''
+<div style="font-size: {outer}"><div id="target" style="font-size: {own}; line-height: {lh}">ab cd</div></div>
+'''
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: css"font-size: {outer}", children: [
+            div(id: "target", style: css"font-size: {own}; line-height: {lh}", children: [text("ab cd")]),
+        ]))
+    }
+    print(app.layout())
+    print(app.style("#target", "font-size"))
+}
+'''
+
+[axes]
+own = ["12px", "1.5em", "2rem", "150%", "larger", "smaller", "x-large", "calc(1em + 4px)"]
+outer = ["16px", "10px", "2em"]
+lh = ["normal", "1", "1.5", "24px", "2em"]

@@ -1,0 +1,31 @@
+// Item: roop.fragment
+// Category: basic
+// About: A fragment's children take its place in the parent: the layout dump has no line for it, and the paragraphs stack as siblings.
+// Api: 1.4, 3.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.p, roop.text, roop.sheet, roop.test_app, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   div 0,0 400x48
+// expect output:     p 0,0 400x16
+// expect output:       "Tea" 0,0 48x16
+// expect output:     p 0,16 400x16
+// expect output:       "Milk" 0,16 64x16
+// expect output:     p 0,32 400x16
+// expect output:       "Sugar" 0,32 80x16
+
+use roop.{div, p, fragment, text, sheet, test_app}
+
+const reset = sheet"* { margin: 0; padding: 0; border: 0 }"
+
+fn main() {
+    const app = test_app(styles: [reset])
+    while app.wait() {
+        app.show(div(children: [
+            fragment(children: [p(children: [text("Tea")]), p(children: [text("Milk")])]),
+            p(children: [text("Sugar")]),
+        ]))
+    }
+    print(app.layout())
+}

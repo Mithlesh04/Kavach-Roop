@@ -1,0 +1,82 @@
+schema = 1
+item = "ui.recipes.shopping-cart"
+category = "recipes"
+about = "The shop after {about}."
+api = "1.5, 4.3, 9.2, 9.3"
+spec = "1.11, 2.1"
+since = "0.1.0"
+source = "ai"
+uses = "ui.use_state, roop.sheet, roop.Do.Click, roop.App.text, Decimal, record, with, list.any, list.filter"
+template = '''
+use roop
+use roop.{{div, p, span, button, text, sheet, use_state, test_app, Do}}
+
+type Product {
+    id: Int
+    name: String
+    price: Decimal
+}
+
+type Line {
+    product: Product
+    qty: Int
+}
+
+const products = [Product(id: 1, name: "Tea", price: 2.50), Product(id: 2, name: "Cake", price: 4.25)]
+
+const shop_styles = sheet".row { display: flex; gap: 8px }"
+
+fn add_line(lines: [Line], product: Product) -> [Line] {
+    if lines.any(l => l.product.id == product.id) {
+        lines.map(l => if l.product.id == product.id { l with { qty: l.qty + 1 } } else { l })
+    } else {
+        lines + [Line(product: product, qty: 1)]
+    }
+}
+
+fn cart_total(lines: [Line]) -> Decimal {
+    let total: Decimal = 0.00
+    for line in lines {
+        total += line.product.price * Decimal(line.qty)
+    }
+    total
+}
+
+fn shop() -> roop.Node {
+    const lines = use_state<[Line]>([])
+    let parts = products.map(item => div(class: "row", children: [
+        span(children: [text(`{{item.name}} {{item.price}}`)]),
+        button(id: `add-{{item.id}}`, label: `Add {{item.name}}`, on_click: () => lines.update(ls => add_line(ls, item)), children: [text("Add")]),
+    ]))
+    if lines.get().is_empty() {
+        parts.push(p(id: "total", children: [text("Your cart is empty")]))
+    } else {
+        for line in lines.get() {
+            const id = line.product.id
+            parts.push(div(class: "row", children: [
+                span(children: [text(`{{line.product.name}} x{{line.qty}}`)]),
+                button(id: `remove-{{id}}`, label: `Remove {{line.product.name}}`, on_click: () => lines.update(ls => ls.filter(l => l.product.id != id)), children: [text("Remove")]),
+            ]))
+        }
+        parts.push(p(id: "total", children: [text(`Total: {{cart_total(lines.get())}}`)]))
+    }
+    div(children: parts)
+}
+
+fn main() {
+    const app = test_app(title: "Shop", styles: [shop_styles], events: [{events}])
+    while app.wait() {
+        app.show(shop(key: "root"))
+    }
+    print(app.text())
+}
+'''
+expect_output = ["{output}"]
+columns = ["id", "events", "output", "about"]
+rows = [
+  ["empty-cart", "", "Tea 2.50\nAdd\nCake 4.25\nAdd\n\nYour cart is empty", "no click: the cart says it is empty"],
+  ["same-item-twice", 'Do.Click("#add-1"), Do.Click("#add-1")', "Tea 2.50\nAdd\nCake 4.25\nAdd\nTea x2\nRemove\n\nTotal: 5.00", "Tea added twice: one line of two, and 2.50 times 2 keeps two places"],
+  ["remove-a-line", 'Do.Click("#add-1"), Do.Click("#add-2"), Do.Click("#remove-1")', "Tea 2.50\nAdd\nCake 4.25\nAdd\nCake x1\nRemove\n\nTotal: 4.25", "Tea added and removed again: only Cake is left"],
+  ["remove-the-last-line", 'Do.Click("#add-2"), Do.Click("#remove-2")', "Tea 2.50\nAdd\nCake 4.25\nAdd\n\nYour cart is empty", "the only line removed: the cart is empty again"],
+  ["three-cakes-and-tea", 'Do.Click("#add-2"), Do.Click("#add-2"), Do.Click("#add-2"), Do.Click("#add-1")', "Tea 2.50\nAdd\nCake 4.25\nAdd\nCake x3\nRemove\nTea x1\nRemove\n\nTotal: 15.25", "three Cakes and a Tea: lines in the order first added, total 15.25"],
+]

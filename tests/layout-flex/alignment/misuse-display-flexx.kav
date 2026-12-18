@@ -1,0 +1,20 @@
+// Item: roop.behaviour.flex-alignment
+// Category: misuse
+// About: A misspelled display value is refused when compiling, at its place in the css text.
+// Api: 2.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.css, css.display
+// Fix:
+//     app.show(div(id: "actions", style: css"display: flex; justify-content: center"))
+// expect compile error
+
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "actions", style: css"display: flexx; justify-content: center"))   // error: literal/css-bad-value
+    }
+}

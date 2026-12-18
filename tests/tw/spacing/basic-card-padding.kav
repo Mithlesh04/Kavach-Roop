@@ -1,0 +1,24 @@
+// Item: tw.p-4
+// Category: basic
+// About: p-4 gives a card 1rem of padding, 16px with the default font size, and px-2 8px at the sides.
+// Api: 2.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.tw, tw.px-2, roop.test_app, roop.App.style
+// expect output: 16px
+// expect output: 8px
+
+use roop.{div, text, tw, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [
+            div(id: "card", style: tw"p-4", children: [text("Tea")]),
+            div(id: "chip", style: tw"px-2", children: [text("New")]),
+        ]))
+    }
+    print(app.style("#card", "padding-top"))
+    print(app.style("#chip", "padding-left"))
+}

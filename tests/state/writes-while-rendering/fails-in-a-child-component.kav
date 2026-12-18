@@ -1,0 +1,29 @@
+// Item: roop.behaviour.writes-while-rendering
+// Category: fails
+// About: A child that writes its parent's state while it renders panics too: the write is during the render, whoever owns the state.
+// Api: 4.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.State.set
+// expect panic: a state was written while rendering
+
+use roop
+use roop.{div, p, text, test_app, use_state}
+
+fn item_count(items: [String], shown: roop.State<Int>) -> roop.Node {
+    shown.set(items.len())
+    p(children: [text(`{items.len()} items`)])
+}
+
+fn cart() -> roop.Node {
+    const shown = use_state(0)
+    div(children: [p(children: [text(`Badge {shown.get()}`)]), item_count(["tea", "rice"], shown)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(cart(key: "root"))
+    }
+}

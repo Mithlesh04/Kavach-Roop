@@ -1,0 +1,288 @@
+# Utility classes of the `tw` tag (API 2.5), family `grid`: grid templates, placement,
+# auto flow, and gaps.
+#
+# Same schema as utilities-layout.toml (fields name, css, variants), whose
+# header gives the source (Tailwind CSS v3.4's docs) and the variants.
+# Gaps use the spacing scale of utilities-padding.toml.
+
+schema = 1
+
+# --- Columns and rows --------------------------------------------------------
+
+[[utility]]
+name = "grid-cols-1"
+css = "grid-template-columns: repeat(1, minmax(0, 1fr))"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "grid-cols-2"
+css = "grid-template-columns: repeat(2, minmax(0, 1fr))"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "grid-cols-3"
+css = "grid-template-columns: repeat(3, minmax(0, 1fr))"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "grid-cols-4"
+css = "grid-template-columns: repeat(4, minmax(0, 1fr))"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "grid-cols-5"
+css = "grid-template-columns: repeat(5, minmax(0, 1fr))"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "grid-cols-6"
+css = "grid-template-columns: repeat(6, minmax(0, 1fr))"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "grid-cols-7"
+css = "grid-template-columns: repeat(7, minmax(0, 1fr))"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "grid-cols-8"
+css = "grid-template-columns: repeat(8, minmax(0, 1fr))"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "grid-cols-9"
+css = "grid-template-columns: repeat(9, minmax(0, 1fr))"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "grid-cols-10"
+css = "grid-template-columns: repeat(10, minmax(0, 1fr))"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "grid-cols-11"
+css = "grid-template-columns: repeat(11, minmax(0, 1fr))"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "grid-cols-12"
+css = "grid-template-columns: repeat(12, minmax(0, 1fr))"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "grid-cols-none"
+css = "grid-template-columns: none"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "grid-rows-1"
+css = "grid-template-rows: repeat(1, minmax(0, 1fr))"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "grid-rows-2"
+css = "grid-template-rows: repeat(2, minmax(0, 1fr))"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "grid-rows-3"
+css = "grid-template-rows: repeat(3, minmax(0, 1fr))"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "grid-rows-4"
+css = "grid-template-rows: repeat(4, minmax(0, 1fr))"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "grid-rows-5"
+css = "grid-template-rows: repeat(5, minmax(0, 1fr))"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "grid-rows-6"
+css = "grid-template-rows: repeat(6, minmax(0, 1fr))"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "grid-rows-none"
+css = "grid-template-rows: none"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+
+# --- Placement ---------------------------------------------------------------
+
+[[utility]]
+name = "col-auto"
+css = "grid-column: auto"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "col-span-1"
+css = "grid-column: span 1 / span 1"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "col-span-2"
+css = "grid-column: span 2 / span 2"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "col-span-3"
+css = "grid-column: span 3 / span 3"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "col-span-4"
+css = "grid-column: span 4 / span 4"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "col-span-6"
+css = "grid-column: span 6 / span 6"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "col-span-full"
+css = "grid-column: 1 / -1"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "col-start-1"
+css = "grid-column-start: 1"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "col-start-2"
+css = "grid-column-start: 2"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "col-end-3"
+css = "grid-column-end: 3"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "row-auto"
+css = "grid-row: auto"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "row-span-1"
+css = "grid-row: span 1 / span 1"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "row-span-2"
+css = "grid-row: span 2 / span 2"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "row-span-3"
+css = "grid-row: span 3 / span 3"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "row-span-full"
+css = "grid-row: 1 / -1"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+
+# --- Auto flow and auto tracks -----------------------------------------------
+
+[[utility]]
+name = "grid-flow-row"
+css = "grid-auto-flow: row"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "grid-flow-col"
+css = "grid-auto-flow: column"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "grid-flow-dense"
+css = "grid-auto-flow: dense"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "grid-flow-row-dense"
+css = "grid-auto-flow: row dense"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "grid-flow-col-dense"
+css = "grid-auto-flow: column dense"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "auto-cols-auto"
+css = "grid-auto-columns: auto"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "auto-cols-min"
+css = "grid-auto-columns: min-content"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "auto-cols-max"
+css = "grid-auto-columns: max-content"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "auto-cols-fr"
+css = "grid-auto-columns: minmax(0, 1fr)"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "auto-rows-auto"
+css = "grid-auto-rows: auto"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "auto-rows-min"
+css = "grid-auto-rows: min-content"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "auto-rows-max"
+css = "grid-auto-rows: max-content"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "auto-rows-fr"
+css = "grid-auto-rows: minmax(0, 1fr)"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+
+# --- Gaps (flex and grid) ----------------------------------------------------
+
+[[utility]]
+name = "gap-0"
+css = "gap: 0px"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "gap-px"
+css = "gap: 1px"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "gap-0.5"
+css = "gap: 0.125rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "gap-1"
+css = "gap: 0.25rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "gap-2"
+css = "gap: 0.5rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "gap-3"
+css = "gap: 0.75rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "gap-4"
+css = "gap: 1rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "gap-5"
+css = "gap: 1.25rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "gap-6"
+css = "gap: 1.5rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "gap-8"
+css = "gap: 2rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "gap-10"
+css = "gap: 2.5rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "gap-12"
+css = "gap: 3rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "gap-16"
+css = "gap: 4rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "gap-x-2"
+css = "column-gap: 0.5rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "gap-x-4"
+css = "column-gap: 1rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "gap-x-8"
+css = "column-gap: 2rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "gap-y-2"
+css = "row-gap: 0.5rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "gap-y-4"
+css = "row-gap: 1rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "gap-y-8"
+css = "row-gap: 2rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]

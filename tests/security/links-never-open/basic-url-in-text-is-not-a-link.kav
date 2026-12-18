@@ -1,0 +1,24 @@
+// Item: roop.behaviour.links
+// Category: basic
+// About: An address inside text stays text: clicking it opens nothing, since only an a with href is a link.
+// Api: 6.1, 1.2, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.text, roop.Do.Click, roop.App.links
+// expect output: 0
+
+use roop.{p, text, test_app, Do}
+use roop
+
+fn note() -> roop.Node {
+    p(id: "note", children: [text("shop.example/offer")])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#note")])
+    while app.wait() {
+        app.show(note())
+    }
+    print(app.links().len())
+}

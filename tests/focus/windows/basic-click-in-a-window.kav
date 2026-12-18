@@ -1,0 +1,25 @@
+// Item: roop.behaviour.focus-in-windows
+// Category: basic
+// About: A field inside a window element takes focus when clicked, as one in the main window does, and its on_focus is called.
+// Api: 5.4, 6.2, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.window, roop.handler.on_focus, roop.Do.Click
+// expect output: theme focus true
+// expect output: done
+
+use roop.{div, window, input, button, text, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#theme")])
+    while app.wait() {
+        app.show(div(children: [
+            button(id: "open", children: [text("Settings")]),
+            window(title: "Settings", width: 300, height: 200, on_close: () => print("closed"), children: [
+                input(id: "theme", label: "Theme", on_focus: gained => print(`theme focus {gained}`)),
+            ]),
+        ]))
+    }
+    print("done")
+}

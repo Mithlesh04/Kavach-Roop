@@ -1,0 +1,23 @@
+// Item: css.transform
+// Category: values
+// About: skewX(20deg) slants a box's sides into a parallelogram.
+// Api: 2.1, 3.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Tier: visual
+// Uses: roop.css, roop.test_app, roop.App.pixels
+// expect image: refs/transforms-skew.png ±2
+
+use roop.{div, css, test_app}
+
+const frame = css"width: 200px; height: 120px; padding: 30px; box-sizing: border-box; background-color: #ffffff"
+
+fn main() {
+    const app = test_app(width: 200, height: 120)
+    while app.wait() {
+        app.show(div(style: frame, children: [
+            div(style: css"width: 80px; height: 40px; background-color: #dc2626; transform: skewX(20deg)"),
+        ]))
+    }
+}

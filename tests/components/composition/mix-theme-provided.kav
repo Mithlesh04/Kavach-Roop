@@ -1,0 +1,39 @@
+// Item: roop.behaviour.composition
+// Category: mix
+// About: A component deep inside others reads a provided Theme, so no prop passes it down; the value is read when the component is called.
+// Api: 1.5, 4.8, 9.3
+// Spec: 3.12
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.p, roop.text, roop.test_app, roop.App.text, provide
+// expect output: Cart
+// expect output:
+// expect output: Cart (dark)
+
+use roop.{div, p, text, test_app, Node}
+
+type Theme {
+    dark: Bool
+}
+
+fn themed_label(name: String) -> Node {
+    const theme = Theme.current() ?? Theme(dark: false)
+    p(children: [text(if theme.dark { `{name} (dark)` } else { name })])
+}
+
+fn side_panel() -> Node {
+    div(children: [themed_label("Cart")])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        const light = side_panel()
+        const dark = provide Theme = Theme(dark: true) {
+            side_panel()
+        }
+        app.show(div(children: [light, dark]))
+    }
+    print(app.text())
+}

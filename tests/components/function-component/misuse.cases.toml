@@ -1,0 +1,49 @@
+schema = 1
+item = "ui.behaviour.component"
+category = "misuse"
+about = "{about}"
+api = "1.1, 1.2, 1.5"
+spec = "3.2, 13.6"
+since = "0.1.0"
+source = "ai"
+uses = "ui.p, roop.text, roop.test_app"
+template = '''
+use roop.{p, text, test_app, Node}
+
+fn greeting(name: String) -> Node {
+    {body}{body_mark}
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show({call}){call_mark}
+    }
+    print(app.text())
+}
+'''
+fix = '''
+use roop.{p, text, test_app, Node}
+
+fn greeting(name: String) -> Node {
+    p(children: [text(`Hello {{name}}`)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show({fixed_call})
+    }
+    print(app.text())
+}
+'''
+expect_compile_error = true
+columns = ["id", "body", "body_mark", "call", "call_mark", "fixed_call", "about"]
+rows = [
+  ["gives-a-string", '`Hello {name}`', "     // error: type-mismatch", 'greeting("Anna")', "", 'greeting("Anna")', "A component that ends with a String gives no Node; the fix wraps it in an element and text()."],
+  ["shows-a-string", 'p(children: [text(`Hello {name}`)])', "", '"Hello Anna"', "     // error: type-mismatch", 'greeting("Anna")', "show takes a Node, not a String; the fix calls the component."],
+  ["unknown-prop", 'p(children: [text(`Hello {name}`)])', "", 'greeting(nme: "Anna")', "     // error: arguments", 'greeting(name: "Anna")', "A prop the component doesn't have is an arguments error; the fix uses the parameter's name."],
+  ["missing-prop", 'p(children: [text(`Hello {name}`)])', "", 'greeting()', "     // error: arguments", 'greeting("Anna")', "A prop with no default must be given."],
+  ["extra-prop", 'p(children: [text(`Hello {name}`)])', "", 'greeting("Anna", "Liam")', "     // error: arguments", 'greeting("Anna")', "A component with one prop takes one argument; there are no rest parameters."],
+  ["wrong-type", 'p(children: [text(`Hello {name}`)])', "", 'greeting(42)', "     // error: type-mismatch", 'greeting("42")', "An Int given for a String prop is a type-mismatch."],
+]

@@ -1,0 +1,40 @@
+schema = 1
+item = "ui.text"
+category = "edges"
+about = "text(\"{t.value}\") inside {elem} shows the characters as written: {t.what} is never read as markup."
+api = "1.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.{elem}, roop.test_app, roop.App.text"
+strength = "full"
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.{elem}(children: [roop.text("{t.value}")]))
+    }
+    print(app.text())
+}
+'''
+expect_output = ["{t.value}"]
+
+# Elements whose text shows as one line box of its own. Left out: details, summary, dialog
+# (shown only when open), ul, ol and li (list markers), button (an inline-block: how the text
+# dump writes its line is not given). Each value is at most 12 characters, so it fits on one
+# line at h1's 32 px (12 x 32 = 384 < 400).
+[axes]
+elem = [
+  "div", "section", "article", "aside", "header", "footer", "nav", "main", "form", "fieldset",
+  "p", "h1", "h2", "h3", "h4", "h5", "h6", "pre", "blockquote", "label", "legend",
+  "span", "a", "b", "strong", "i", "em", "code", "small", "mark", "sub", "sup", "kbd",
+]
+t = [
+  { name = "tag",         what = "a tag",            value = "<b>hi</b>" },
+  { name = "entity",      what = "an entity",        value = "&amp;" },
+  { name = "escaped-tag", what = "an escaped tag",   value = "&lt;p&gt;" },
+  { name = "line-break",  what = "a br tag",         value = "<br>" },
+  { name = "comment",     what = "a comment",        value = "<!-- x -->" },
+  { name = "script",      what = "a script tag",     value = "<script>" },
+]

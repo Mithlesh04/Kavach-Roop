@@ -1,0 +1,37 @@
+// Item: roop.recipes.login-form
+// Category: recipes
+// About: The forgot-password form: after typing an email, a screen reader finds the named field with its value and an enabled Send link button.
+// Api: 4.3, 5.3, 8.1, 8.2, 8.4, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.input, roop.input.label, roop.button.disabled, roop.use_state, roop.Do.Type, roop.App.a11y
+// expect output: window "Reset password"
+// expect output:   paragraph
+// expect output:     text "We will email you a link."
+// expect output:   textbox "Email" focused value="liam@mail.in"
+// expect output:   button "Send link"
+
+use roop
+use roop.{InputKind, div, p, input, button, text, use_state, test_app, Do}
+
+fn reset_form() -> roop.Node {
+    const email = use_state("")
+    const sent = use_state(false)
+    if sent.get() {
+        return p(children: [text(`Sent to {email.get()}`)])
+    }
+    div(children: [
+        p(children: [text("We will email you a link.")]),
+        input(id: "email", kind: InputKind.Email, label: "Email", value: email.get(), on_input: v => email.set(v)),
+        button(id: "send", disabled: email.get().is_empty(), on_click: () => sent.set(true), children: [text("Send link")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Reset password", events: [Do.Type("#email", "liam@mail.in")])
+    while app.wait() {
+        app.show(reset_form(key: "root"))
+    }
+    print(app.a11y())
+}

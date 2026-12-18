@@ -1,0 +1,42 @@
+schema = 1
+item = "ui.behaviour.bidi"
+category = "layout"
+about = "In a paragraph set {how}, a span holding \"{first}\", then \"{gap}\", then a span holding \"{second}\" are placed as UAX 9 and the paragraph's direction order them, and app.text() keeps the written order."
+api = "1.3, 3.3, 3.4, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+uses = "ui.div, roop.span, roop.text, roop.Dir, css.direction, roop.App.box, roop.App.text"
+expect_from = "web"
+html = '''<div id="line"{html_attrs}><span id="first">{first}</span>{gap}<span id="second">{second}</span></div>'''
+template = '''
+use roop.{names}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "line", {attrs}children: [
+            span(id: "first", children: [text("{first}")]),
+            text("{gap}"),
+            span(id: "second", children: [text("{second}")]),
+        ]))
+    }
+    print(app.box("#first").x)
+    print(app.box("#second").x)
+    print(app.text())
+}
+'''
+columns = ["id", "how", "names", "attrs", "html_attrs", "first", "gap", "second"]
+rows = [
+  ["dir-rtl-latin",          "right to left with dir",         "{div, span, text, test_app, Dir}", "dir: Dir.Rtl, ",  " dir=\"rtl\"",  "tea",  " ", "milk"],
+  ["dir-rtl-hebrew",         "right to left with dir",         "{div, span, text, test_app, Dir}", "dir: Dir.Rtl, ",  " dir=\"rtl\"",  "שלום", " ", "עולם"],
+  ["dir-rtl-hebrew-latin",   "right to left with dir",         "{div, span, text, test_app, Dir}", "dir: Dir.Rtl, ",  " dir=\"rtl\"",  "שלום", " ", "tea"],
+  ["dir-rtl-latin-hebrew",   "right to left with dir",         "{div, span, text, test_app, Dir}", "dir: Dir.Rtl, ",  " dir=\"rtl\"",  "tea",  " ", "שלום"],
+  ["dir-rtl-digits",         "right to left with dir",         "{div, span, text, test_app, Dir}", "dir: Dir.Rtl, ",  " dir=\"rtl\"",  "שלום", " ", "123"],
+  ["dir-rtl-arabic",         "right to left with dir",         "{div, span, text, test_app, Dir}", "dir: Dir.Rtl, ",  " dir=\"rtl\"",  "سلام", " ", "عليكم"],
+  ["dir-ltr-hebrew",         "left to right with dir",         "{div, span, text, test_app, Dir}", "dir: Dir.Ltr, ",  " dir=\"ltr\"",  "שלום", " ", "עולם"],
+  ["dir-auto-hebrew-first",  "to auto, Hebrew first, with dir", "{div, span, text, test_app, Dir}", "dir: Dir.Auto, ", " dir=\"auto\"", "שלום", " ", "tea"],
+  ["dir-auto-latin-first",   "to auto, Latin first, with dir", "{div, span, text, test_app, Dir}", "dir: Dir.Auto, ", " dir=\"auto\"", "tea",  " ", "שלום"],
+  ["direction-rtl-latin",    "right to left with CSS direction", "{div, span, text, css, test_app}", "style: css\"direction: rtl\", ", " style=\"direction: rtl\"", "tea",  " ", "milk"],
+  ["direction-rtl-hebrew",   "right to left with CSS direction", "{div, span, text, css, test_app}", "style: css\"direction: rtl\", ", " style=\"direction: rtl\"", "שלום", " ", "tea"],
+]

@@ -1,0 +1,60 @@
+schema = 1
+item = "ui.habits.html"
+category = "misuse"
+about = "{about}"
+api = "1.1, 1.2, 1.3, 5.1, 5.3, 7.1, 8.2"
+spec = "1.6, 13.6"
+since = "0.1.0"
+source = "ai"
+template = '''
+use roop
+{imports}
+
+const page_styles = sheet"p { margin: 0 }"
+
+fn view(_count: Int) -> roop.Node {
+    {line}     // error: {code}
+}
+
+fn main() {
+    const app = test_app(styles: [page_styles])
+    while app.wait() {
+        app.show(view(3))
+    }
+}
+'''
+fix = '''
+use roop
+{imports}
+
+const page_styles = sheet"p { margin: 0 }"
+
+fn view(_count: Int) -> roop.Node {
+    {fixed}
+}
+
+fn main() {
+    const app = test_app(styles: [page_styles])
+    while app.wait() {
+        app.show(view(3))
+    }
+}
+'''
+expect_compile_error = true
+columns = ["id", "imports", "line", "fixed", "code", "about"]
+rows = [
+  ["type-is-a-keyword", 'use roop.{InputKind, input, sheet, test_app}', 'input(type: "checkbox", label: "Gift wrap")', 'input(kind: InputKind.Checkbox, label: "Gift wrap")', "syntax", "An HTML habit: `type` is a Kavach keyword, so it can't name an argument; HTML's `type` is `kind:`, a `roop.InputKind` variant."],
+  ["for-is-a-keyword", 'use roop.{label, text, sheet, test_app}', 'label(for: "email", children: [text("Email")])', 'label(for_id: "email", children: [text("Email")])', "syntax", "An HTML habit: `for` is a Kavach keyword; a label names its control with `for_id:`."],
+  ["onclick-lowercase", 'use roop.{button, text, sheet, test_app}', 'button(onclick: () => print("saved"), children: [text("Save")])', 'button(on_click: () => print("saved"), children: [text("Save")])', "arguments", "An HTML habit: the handler is `on_click`, with the words split by `_`."],
+  ["onclick-as-text", 'use roop.{button, text, sheet, test_app}', 'button(on_click: "save()", children: [text("Save")])', 'button(on_click: () => print("saved"), children: [text("Save")])', "type-mismatch", "An HTML habit: a handler is a function, never code in a string; nothing turns text into code."],
+  ["tabindex", 'use roop.{div, text, sheet, test_app}', 'div(tabindex: 0, children: [text("Card")])', 'div(tab_index: 0, children: [text("Card")])', "arguments", "An HTML habit: `tabindex` is `tab_index:`."],
+  ["aria-label", 'use roop.{button, text, sheet, test_app}', 'button(aria_label: "Close", children: [text("x")])', 'button(label: "Close", children: [text("x")])', "arguments", "An HTML habit: `aria-label` is `label:`."],
+  ["checked-as-text", 'use roop.{InputKind, input, sheet, test_app}', 'input(kind: InputKind.Checkbox, label: "Gift wrap", checked: "checked")', 'input(kind: InputKind.Checkbox, label: "Gift wrap", checked: true)', "type-mismatch", "An HTML habit: a boolean attribute is a `Bool`, not the attribute's name as text."],
+  ["hidden-as-text", 'use roop.{p, text, sheet, test_app}', 'p(hidden: "hidden", children: [text("Draft")])', 'p(hidden: true, children: [text("Draft")])', "type-mismatch", "An HTML habit: `hidden` takes `true` or `false`."],
+  ["style-as-text", 'use roop.{p, text, css, sheet, test_app}', 'p(style: "color: red", children: [text("Sale")])', 'p(style: css"color: red", children: [text("Sale")])', "type-mismatch", "An HTML habit: a `style` attribute is a `roop.Style`; the `css` tag checks the text while compiling."],
+  ["img-without-alt", "use roop.{img, sheet, test_app}\nuse std.image", 'img(src: roop.Image.pixels(image.new(1, 1, [37, 99, 235, 255])), width: 16)', 'img(src: roop.Image.pixels(image.new(1, 1, [37, 99, 235, 255])), alt: "", width: 16)', "arguments", "An HTML habit: `alt` may be left out in HTML, but here it is required; `alt: \"\"` marks an image that only decorates."],
+  ["br-with-children", 'use roop.{br, text, sheet, test_app}', 'br(children: [text("next line")])', 'br()', "arguments", "An HTML habit: `br` is a void element, with no `children` parameter."],
+  ["form-action", 'use roop.{form, button, text, sheet, test_app}', 'form(action: "/login", children: [button(children: [text("Sign in")])])', 'form(on_submit: () => print("signing in"), children: [button(children: [text("Sign in")])])', "arguments", "An HTML habit: a form posts nowhere; its `on_submit` handler does the work, and the framework never sends a request."],
+  ["table-element", 'use roop.{div, span, text, css, sheet, test_app}', 'table(children: [span(children: [text("Tea")]), span(children: [text("40")])])', 'div(style: css"display: grid; grid-template-columns: 1fr 1fr", children: [span(children: [text("Tea")]), span(children: [text("40")])])', "unknown-name", "An HTML habit: there is no `table` element; rows and columns are a CSS grid."],
+  ["center-element", 'use roop.{p, text, css, sheet, test_app}', 'center(children: [text("Welcome")])', 'p(style: css"text-align: center", children: [text("Welcome")])', "unknown-name", "An HTML habit: `center` left HTML long ago; `text-align: center` does it."],
+]

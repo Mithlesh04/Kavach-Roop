@@ -1,0 +1,26 @@
+// Item: roop.behaviour.props
+// Category: basic
+// About: Two calls of one component, one leaving a prop to its default and one giving it, show different text.
+// Api: 1.5, 9.3
+// Spec: 3.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.p, roop.text, roop.test_app, roop.App.text
+// expect output: Anna, Member
+// expect output:
+// expect output: Liam, Admin
+
+use roop.{div, p, text, test_app, Node}
+
+fn user_card(name: String, role: String = "Member") -> Node {
+    p(children: [text(`{name}, {role}`)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [user_card("Anna"), user_card("Liam", role: "Admin")]))
+    }
+    print(app.text())
+}

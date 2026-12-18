@@ -1,0 +1,30 @@
+// Item: roop.img
+// Category: basic
+// About: An image the program made with std.image is shown at its own size, one CSS pixel per image pixel.
+// Api: 7.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 14.29
+// Uses: roop.Image.pixels, std.image.new, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   img 0,0 40x20
+
+use std.image
+use roop.{img, sheet, test_app}
+use roop
+
+const block_images = sheet"img { display: block }"
+
+fn swatch() -> roop.Node {
+    const picture = image.new(40, 20, List<UInt8, len: 3200>.filled(200))
+    img(src: roop.Image.pixels(picture), alt: "Grey swatch")
+}
+
+fn main() {
+    const app = test_app(styles: [block_images])
+    while app.wait() {
+        app.show(swatch())
+    }
+    print(app.layout())
+}

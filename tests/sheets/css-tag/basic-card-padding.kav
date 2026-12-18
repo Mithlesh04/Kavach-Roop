@@ -1,0 +1,23 @@
+// Item: roop.css
+// Category: basic
+// About: A css literal kept in a const styles one element through its style attribute.
+// Api: 2.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.test_app, roop.App.style
+// expect output: 8px
+// expect output: 12px
+
+use roop.{div, p, text, css, test_app}
+
+const card = css"padding: 8px 12px; border-radius: 6px; background: #fff"
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "card", style: card, children: [p(children: [text("Tea, 2 cups")])]))
+    }
+    print(app.style("#card", "padding-top"))
+    print(app.style("#card", "padding-left"))
+}

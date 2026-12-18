@@ -1,0 +1,18 @@
+// Item: css.background-color
+// Category: basic
+// About: background-color in a css tag computes to its rgb() value.
+// Api: 2.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// expect output: rgb(255, 247, 237)
+
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "offer", style: css"background-color: #fff7ed; padding: 8px", children: [text("Free delivery")]))
+    }
+    print(app.style("#offer", "background-color"))
+}

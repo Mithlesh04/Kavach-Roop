@@ -1,0 +1,30 @@
+schema = 1
+item = "ui.button"
+category = "a11y"
+about = "A button {about}."
+api = "8.2, 8.5, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.text, roop.test_app, roop.App.a11y"
+template = '''
+use roop.{button, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(button({attrs}))
+    }
+    print(app.a11y())
+}
+'''
+# The name, in order (8.2): label, then the text (a button takes its name from content),
+# then title.
+expect_output = ["window \"Test\"", "  {line}"]
+columns = ["name", "about", "attrs", "line"]
+rows = [
+  ["text",            "is named by its text",                  'children: [text("Save")]',                                 "button \"Save\""],
+  ["two-texts",       "is named by all its text, joined",      'children: [text("Save "), text("draft")]',                 "button \"Save draft\""],
+  ["title-only",      "with no text is named by its title",    'title: "Close"',                                           "button \"Close\""],
+  ["text-and-title",  "with text and a title takes the text",  'title: "Saves the order", children: [text("Save")]',       "button \"Save\""],
+  ["label",           "with a label takes the label",          'label: "Close", children: [text("X")]',                    "button \"Close\""],
+]

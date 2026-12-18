@@ -1,0 +1,48 @@
+schema = 1
+item = "ui.css"
+category = "misuse"
+about = "css\"{decl}\" is refused while compiling, with the kind {kind}: {why}."
+api = "2.1, 3.2"
+since = "0.1.0"
+source = "ai"
+uses = "ui.test_app"
+template = '''
+use roop.{div, text, css, test_app}
+
+const card = css"{decl}"    // error: literal/{kind}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "card", style: card, children: [text("Tea, 2 cups")]))
+    }
+}
+'''
+fix = '''
+use roop.{div, text, css, test_app}
+
+const card = css"{fixed}"
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "card", style: card, children: [text("Tea, 2 cups")]))
+    }
+}
+'''
+expect_compile_error = true
+columns = ["id", "decl", "kind", "fixed", "why"]
+rows = [
+  ["unknown-property",  "colr: red",                  "css-unknown-property", "color: red",                 "no property is called colr"],
+  ["unknown-misspelt",  "bakground-color: white",     "css-unknown-property", "background-color: white",    "no property is called bakground-color"],
+  ["float",             "float: left",                "css-unsupported",      "display: flex",              "floats are refused; flex lays things side by side"],
+  ["display-table",     "display: table",             "css-unsupported",      "display: grid",              "tables are refused; grid lays out rows and columns"],
+  ["multi-column",      "column-count: 2",            "css-unsupported",      "display: grid",              "multi-column layout is refused; grid makes columns"],
+  ["cursor-url",        "cursor: url(hand.png)",      "css-unsupported",      "cursor: pointer",            "a cursor from a file is refused"],
+  ["important",        "color: red !important",      "css-unsupported",      "color: red",                 "the cascade's three layers are the whole cascade, so !important is refused"],
+  ["bad-keyword",       "display: flexx",             "css-bad-value",        "display: flex",              "display has no value flexx"],
+  ["bad-type",          "opacity: red",               "css-bad-value",        "opacity: 0.5",               "opacity takes a number"],
+  ["pc-unit",           "width: 10pc",                "css-bad-unit",         "width: 160px",               "pc is not a unit the catalog takes; 10pc is 160px"],
+  ["pt-unit",           "font-size: 12pt",            "css-bad-unit",         "font-size: 16px",            "pt is not a unit the catalog takes; 12pt is 16px"],
+  ["no-colon",          "padding 8px",                "css-syntax",           "padding: 8px",               "a declaration needs a colon"],
+]

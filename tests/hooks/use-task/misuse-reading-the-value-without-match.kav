@@ -1,0 +1,41 @@
+// Item: roop.use_task
+// Category: misuse
+// About: use_task gives a Load, which is Loading, Done, Failed or Panicked, so its value is read with match, not as a field.
+// Api: 4.5
+// Spec: 2.6, 4.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const shown = match load {
+//         Load.Loading => "Loading",
+//         Load.Done(value) => `Total {value}`,
+//         Load.Failed(error) => `Failed: {error}`,
+//         Load.Panicked(message) => `Panicked: {message}`,
+//     }
+//     p(children: [text(shown)])
+// expect compile error
+
+use roop
+use roop.{p, text, test_app, use_task}
+
+type PriceError = Missing(id: Int)
+
+fn order_total(order_id: Int) -> Int ! PriceError {
+    if order_id == 0 {
+        fail PriceError.Missing(id: order_id)
+    }
+    order_id * 10
+}
+
+fn order_summary(order_id: Int) -> roop.Node {
+    const load = use_task(order_id, order_total)
+    p(children: [text(`Total {load.value}`)])      // error: no-field
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(order_summary(3, key: "root"))
+    }
+}

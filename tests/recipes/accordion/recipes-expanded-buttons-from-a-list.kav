@@ -1,0 +1,44 @@
+// Item: roop.recipes.accordion
+// Category: recipes
+// About: The questions come from data with a for inside the list literal; each button says expanded while its answer shows, and an if leaves closed answers out.
+// Api: 1.3, 1.4, 4.3, 8.4, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 2.2
+// Uses: roop.use_state, roop.button.expanded, roop.fragment, roop.Do.Click, roop.App.a11y, for, if
+// expect output: window "Help"
+// expect output:   button "Shipping"
+// expect output:   button "Returns" focused expanded
+// expect output:   paragraph
+// expect output:     text "Free for 30 days"
+
+use roop
+use roop.{div, p, button, fragment, text, use_state, test_app, Do}
+
+type Section {
+    title: String
+    body: String
+}
+
+const sections = [Section(title: "Shipping", body: "Ships in 2 days"), Section(title: "Returns", body: "Free for 30 days")]
+
+fn faq() -> roop.Node {
+    const open = use_state(-1)
+    div(children: [
+        for (i, s) in sections.enumerate() {
+            fragment(children: [
+                button(id: `question-{i}`, expanded: open.get() == i, on_click: () => open.update(o => if o == i { -1 } else { i }), children: [text(s.title)]),
+                if open.get() == i { p(id: `answer-{i}`, children: [text(s.body)]) },
+            ])
+        },
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Help", events: [Do.Click("#question-0"), Do.Click("#question-1")])
+    while app.wait() {
+        app.show(faq(key: "root"))
+    }
+    print(app.a11y())
+}

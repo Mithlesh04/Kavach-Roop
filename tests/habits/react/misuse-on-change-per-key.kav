@@ -1,0 +1,37 @@
+// Item: roop.habits.react
+// Category: misuse
+// About: A React habit that runs but filters nothing: React's onChange fires per key, but on_change here fires only on blur or Enter, so the typed text is lost at the next render and the list stays whole.
+// Api: 5.3, 9.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.input.on_change, roop.input.on_input, roop.Do.Type, roop.App.text
+// Fix:
+//     input(id: "search", kind: InputKind.Search, label: "Search fruit", value: query.get(), on_input: v => query.set(v))
+// expect output: Apple
+// expect output:
+// expect output: Banana
+// expect output:
+// expect output: Mango
+
+use roop
+use roop.{InputKind, div, p, input, text, use_state, test_app, Do}
+
+const fruits = ["Apple", "Banana", "Mango"]
+
+fn fruit_search() -> roop.Node {
+    const query = use_state("")
+    const shown = fruits.filter(f => f.lower().contains(query.get().lower()))
+    div(children: [
+        input(id: "search", kind: InputKind.Search, label: "Search fruit", value: query.get(), on_change: change => query.set(change.value)),
+        div(id: "results", children: shown.map(f => p(children: [text(f)]))),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Fruit", events: [Do.Type("#search", "an")])
+    while app.wait() {
+        app.show(fruit_search(key: "root"))
+    }
+    print(app.text())
+}

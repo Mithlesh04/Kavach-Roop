@@ -1,0 +1,25 @@
+// Item: roop.Do.Reader
+// Category: a11y
+// About: The screen reader's ScrollIntoView on a button 1000px below the top scrolls the window until the button is in view; where in the view it lands is the system's, so the case checks only that it is wholly in view.
+// Api: 8.4, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.ReaderAction, roop.css, roop.App.box
+// expect output: true
+
+use roop
+use roop.{div, button, text, css, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Reader("#pay", roop.ReaderAction.ScrollIntoView)])
+    while app.wait() {
+        app.show(div(children: [
+            div(style: css"height: 1000px", children: []),
+            button(id: "pay", children: [text("Pay")]),
+            div(style: css"height: 1000px", children: []),
+        ]))
+    }
+    const place = app.box("#pay")
+    print(place.y >= 0.0 and place.y + place.height <= 300.0)
+}

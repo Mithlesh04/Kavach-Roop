@@ -1,0 +1,88 @@
+// Item: roop.recipes.wizard
+// Category: recipes
+// About: A sign-up wizard in three steps (a name, a plan, a review), with Next and Back; the review shows both answers.
+// Api: 1.4, 4.3, 5.3, 9.2, 9.3
+// Spec: 2.6
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.input, roop.label, roop.Do.Type, roop.Do.Click, roop.App.text, union, union.name
+// expect output: Step 3 of 3
+// expect output:
+// expect output: Name: Anna
+// expect output:
+// expect output: Plan: Pro
+// expect output:
+// expect output: Back
+// expect output: Finish
+
+use roop
+use roop.{InputKind, div, p, span, label, input, button, text, sheet, use_state, test_app, Do}
+
+type Plan = Free | Pro
+
+const wizard_styles = sheet".nav { display: flex; gap: 8px }"
+
+fn plan_radio(choice: Plan, plan: roop.State<Plan>) -> roop.Node {
+    div(children: [
+        input(
+            id: `plan-{choice.name().lower()}`,
+            kind: InputKind.Radio,
+            name: "plan",
+            label: choice.name(),
+            checked: plan.get() == choice,
+            on_change: change => {
+                if change.checked {
+                    plan.set(choice)
+                }
+            },
+        ),
+        span(children: [text(choice.name())]),
+    ])
+}
+
+fn signup() -> roop.Node {
+    const step = use_state(1)
+    const name = use_state("")
+    const plan = use_state(Plan.Free)
+    const done = use_state(false)
+    if done.get() {
+        return p(children: [text(`Welcome, {name.get()}!`)])
+    }
+    let body = [p(id: "step", children: [text(`Step {step.get()} of 3`)])]
+    if step.get() == 1 {
+        body.push(label(for_id: "name", children: [text("Your name")]))
+        body.push(input(id: "name", value: name.get(), on_input: v => name.set(v)))
+    } else if step.get() == 2 {
+        body.push(plan_radio(Plan.Free, plan))
+        body.push(plan_radio(Plan.Pro, plan))
+    } else {
+        body.push(p(children: [text(`Name: {name.get()}`)]))
+        body.push(p(children: [text(`Plan: {plan.get()}`)]))
+    }
+    let nav: [roop.Node] = []
+    if step.get() > 1 {
+        nav.push(button(id: "back", on_click: () => step.update(s => s - 1), children: [text("Back")]))
+    }
+    if step.get() < 3 {
+        const blocked = step.get() == 1 and name.get().trim().is_empty()
+        nav.push(button(id: "next", disabled: blocked, on_click: () => step.update(s => s + 1), children: [text("Next")]))
+    } else {
+        nav.push(button(id: "finish", on_click: () => done.set(true), children: [text("Finish")]))
+    }
+    body.push(div(class: "nav", children: nav))
+    div(children: body)
+}
+
+fn main() {
+    const app = test_app(title: "Sign up", styles: [wizard_styles], events: [
+        Do.Type("#name", "Anna"),
+        Do.Click("#next"),
+        Do.Click("#plan-pro"),
+        Do.Click("#next"),
+    ])
+    while app.wait() {
+        app.show(signup(key: "root"))
+    }
+    print(app.text())
+}

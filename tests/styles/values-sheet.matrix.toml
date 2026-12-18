@@ -1,0 +1,29 @@
+schema = 1
+item = "css.{val.name}"
+category = "values"
+about = "{val.name}: {val} in a sheet rule for an id gives the computed value a browser gives."
+api = "2.3, 2.4, 9.1, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+strength = "each"
+expect_from = "web"
+html = '''
+<style>#target { {val.name}: {val} }</style><div id="target">ab</div>
+'''
+template = '''
+use roop.{div, text, sheet, test_app}
+
+const page = sheet"#target { {val.name}: {val} }"
+
+fn main() {
+    const app = test_app(styles: [page])
+    while app.wait() {
+        app.show(div(id: "target", children: [text("ab")]))
+    }
+    print(app.style("#target", "{val.name}"))
+}
+'''
+
+[axes]
+val = { from = "styles-*", each = "samples" }

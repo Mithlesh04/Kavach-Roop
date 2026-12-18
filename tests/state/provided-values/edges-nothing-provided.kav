@@ -1,0 +1,31 @@
+// Item: roop.behaviour.provided-values
+// Category: edges
+// About: With nothing provided, current() gives none and the component uses its own default.
+// Api: 4.8
+// Spec: 3.12, 2.7
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: provide, roop.App.text
+// expect output: 120 EUR (light)
+
+use roop
+use roop.{p, text, test_app}
+
+type Theme {
+    dark: Bool
+}
+
+fn price_label(amount: Int) -> roop.Node {
+    const theme = Theme.current() ?? Theme(dark: false)
+    const mode = if theme.dark { "dark" } else { "light" }
+    p(children: [text(`{amount} EUR ({mode})`)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(price_label(120))
+    }
+    print(app.text())
+}

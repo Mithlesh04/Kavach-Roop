@@ -1,0 +1,19 @@
+// Item: roop.a
+// Category: basic
+// About: A click on a link hands its href to the app; with no on_link, the test app keeps the links it was given.
+// Api: 1.1, 6.1, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.text, roop.test_app, roop.Do.Click, roop.App.links
+// expect output: ["/menu"]
+
+use roop.{a, text, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#menu")])
+    while app.wait() {
+        app.show(a(id: "menu", href: "/menu", children: [text("Menu")]))
+    }
+    print(app.links())
+}

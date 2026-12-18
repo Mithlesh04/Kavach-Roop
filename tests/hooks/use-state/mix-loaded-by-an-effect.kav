@@ -1,0 +1,29 @@
+// Item: roop.use_state
+// Category: mix
+// About: An effect that runs after the first render writes the state, and the write makes a second render.
+// Api: 4.3, 4.5, 9.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_effect, roop.State.set, roop.App.text, roop.App.renders
+// expect output: Hello, Guest
+// expect output: Hello, Liam
+// expect output: 2
+
+use roop
+use roop.{p, text, test_app, use_effect, use_state}
+
+fn greeting() -> roop.Node {
+    const name = use_state("Guest")
+    use_effect(0, _ => name.set("Liam"))
+    p(children: [text(`Hello, {name.get()}`)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(greeting(key: "root"))
+        print(app.text())
+    }
+    print(app.renders())
+}

@@ -1,0 +1,47 @@
+// Item: roop.details
+// Category: recipes
+// About: An FAQ from data: each question is a details that keeps its own open state, keyed by the question's id; a click opens only the one clicked.
+// Api: 1.4, 4.2, 4.3, 4.6, 9.2, 9.3
+// Spec: 2.2, 3.11
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.summary, roop.p, roop.text, roop.css, roop.use_state, roop.test_app, roop.Do.Click, roop.App.text
+// expect output: Do you deliver?
+// expect output: Opening hours?
+// expect output:
+// expect output: 7 to 11, every day.
+
+use roop.{div, details, summary, p, text, css, use_state, test_app, Do, Node}
+
+type Question {
+    id: String
+    ask: String
+    answer: String
+}
+
+const no_marker = css"list-style: none"
+
+fn faq_item(q: Question) -> Node {
+    const open = use_state(false)
+    details(id: q.id, open: open.get(), on_toggle: now => open.set(now), children: [
+        summary(id: `{q.id}-question`, style: no_marker, children: [text(q.ask)]),
+        p(children: [text(q.answer)]),
+    ])
+}
+
+fn faq(questions: [Question]) -> Node {
+    div(children: [for q in questions { faq_item(q, key: q.id) }])
+}
+
+fn main() {
+    const questions = [
+        Question(id: "delivery", ask: "Do you deliver?", answer: "Yes, within 3 km."),
+        Question(id: "hours", ask: "Opening hours?", answer: "7 to 11, every day."),
+    ]
+    const app = test_app(events: [Do.Click("#hours-question")])
+    while app.wait() {
+        app.show(faq(questions, key: "root"))
+    }
+    print(app.text())
+}

@@ -1,0 +1,37 @@
+// Item: roop.recipes.search-filter
+// Category: recipes
+// About: A search box filters a list of fruit on every key press, through on_input, ignoring case.
+// Api: 4.3, 5.3, 8.1, 8.2, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.input, roop.input.on_input, roop.use_state, roop.Do.Type, roop.App.a11y, list.filter, string.lower, string.contains
+// expect output: window "Fruit"
+// expect output:   searchbox "Search fruit" focused value="an"
+// expect output:   paragraph
+// expect output:     text "Banana"
+// expect output:   paragraph
+// expect output:     text "Mango"
+
+use roop
+use roop.{InputKind, div, p, input, text, use_state, test_app, Do}
+
+const fruits = ["Apple", "Banana", "Cherry", "Lemon", "Mango", "Melon"]
+
+fn fruit_search() -> roop.Node {
+    const query = use_state("")
+    const needle = query.get().lower()
+    const shown = fruits.filter(f => f.lower().contains(needle))
+    div(children: [
+        input(id: "search", kind: InputKind.Search, label: "Search fruit", value: query.get(), on_input: v => query.set(v)),
+        div(id: "results", children: shown.map(f => p(children: [text(f)]))),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Fruit", events: [Do.Type("#search", "an")])
+    while app.wait() {
+        app.show(fruit_search(key: "root"))
+    }
+    print(app.a11y())
+}

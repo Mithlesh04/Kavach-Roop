@@ -1,0 +1,38 @@
+// Item: roop.habits.react
+// Category: misuse
+// About: A React habit: rows that keep state, made with items.map(item => <Row/>), call a hook inside a lambda, which Kavach refuses; a for loop with a key gives each row its own state.
+// Api: 1.4, 4.2, 4.6
+// Spec: 3.11, 13.6
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, list.map, lambda
+// Fix:
+//     fn todo_list() -> roop.Node {
+//         const items = use_state(["Milk", "Bread"])
+//         ul(children: [for item in items.get() { todo_row(item, key: item) }])
+//     }
+// expect compile error
+
+use roop
+use roop.{ul, li, span, button, text, use_state, test_app}
+
+fn todo_row(title: String) -> roop.Node {
+    const starred = use_state(false)
+    li(children: [
+        span(children: [text(title)]),
+        button(on_click: () => starred.update(s => not s), children: [text(if starred.get() { "Starred" } else { "Star" })]),
+    ])
+}
+
+fn todo_list() -> roop.Node {
+    const items = use_state(["Milk", "Bread"])
+    ul(children: items.get().map(item => todo_row(item)))     // error: wrong-place
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(todo_list(key: "root"))
+    }
+}

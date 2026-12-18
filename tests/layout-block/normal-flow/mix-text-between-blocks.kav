@@ -1,0 +1,28 @@
+// Item: roop.behaviour.normal-flow
+// Category: mix
+// About: Text before and after a block child goes on its own lines above and below it.
+// Api: 1.2, 3.1, 3.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.text, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   div#note 0,0 400x48
+// expect output:     "top" 0,0 48x16
+// expect output:     div#middle 0,16 400x16
+// expect output:       "mid" 0,16 48x16
+// expect output:     "end" 0,32 48x16
+
+use roop.{div, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "note", children: [
+            text("top"),
+            div(id: "middle", children: [text("mid")]),
+            text("end"),
+        ]))
+    }
+    print(app.layout())
+}

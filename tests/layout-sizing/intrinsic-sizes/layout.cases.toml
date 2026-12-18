@@ -1,0 +1,33 @@
+schema = 1
+item = "ui.behaviour.intrinsic-sizes"
+category = "layout"
+about = "A label holding \"milk and bread\" with width {width} in a {frame} frame is {w}px wide and {h}px tall: {why}."
+api = "3.2, 3.3, 3.4, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.text, roop.css, css.width, roop.App.box"
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "frame", style: css"width: {frame}", children: [
+            div(id: "label", style: css"width: {width}", children: [text("milk and bread")]),
+        ]))
+    }
+    print(app.box("#label").width)
+    print(app.box("#label").height)
+}
+'''
+expect_output = ["{w}", "{h}"]
+columns = ["id", "width", "frame", "w", "h", "why"]
+rows = [
+  ["max-content",          "max-content", "400px", "224.0", "16.0", "the text on one line, 14 characters"],
+  ["min-content",          "min-content", "400px", "80.0",  "48.0", "the longest word, bread; one word a line"],
+  ["fit-content-roomy",    "fit-content", "400px", "224.0", "16.0", "max-content fits, so it is used"],
+  ["fit-content-tight",    "fit-content", "100px", "100.0", "48.0", "the frame's 100px, between min and max; one word a line"],
+  ["fit-content-middle",   "fit-content", "160px", "160.0", "32.0", "the frame's 160px fits milk and, then bread"],
+  ["max-content-overflow", "max-content", "100px", "224.0", "16.0", "max-content ignores the frame and overflows it"],
+  ["fit-content-narrow",   "fit-content", "40px",  "80.0",  "48.0", "never below min-content, 80px"],
+]

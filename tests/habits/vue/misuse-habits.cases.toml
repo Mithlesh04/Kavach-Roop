@@ -1,0 +1,51 @@
+schema = 1
+item = "ui.habits.vue"
+category = "misuse"
+about = "{about}"
+api = "1.1, 1.2, 1.3, 1.4, 5.1"
+spec = "13.6"
+since = "0.1.0"
+source = "ai"
+template = '''
+use roop
+{imports}
+
+const page_styles = sheet".active { font-weight: bold }"
+
+fn view(count: Int) -> roop.Node {
+    {line}     // error: {code}
+}
+
+fn main() {
+    const app = test_app(styles: [page_styles])
+    while app.wait() {
+        app.show(view(3))
+    }
+}
+'''
+fix = '''
+use roop
+{imports}
+
+const page_styles = sheet".active { font-weight: bold }"
+
+fn view(count: Int) -> roop.Node {
+    {fixed}
+}
+
+fn main() {
+    const app = test_app(styles: [page_styles])
+    while app.wait() {
+        app.show(view(3))
+    }
+}
+'''
+expect_compile_error = true
+columns = ["id", "imports", "line", "fixed", "code", "about"]
+rows = [
+  ["v-if", 'use roop.{p, text, nothing, sheet, test_app}', 'p(v_if: count > 0, children: [text(`{count} in the cart`)])', 'if count > 0 { p(children: [text(`{count} in the cart`)]) } else { nothing() }', "arguments", "A Vue habit: there is no `v-if` attribute; an `if` chooses the node, or `nothing()`."],
+  ["v-show", 'use roop.{p, text, sheet, test_app}', 'p(v_show: count > 0, children: [text(`{count} in the cart`)])', 'p(hidden: count == 0, children: [text(`{count} in the cart`)])', "arguments", "A Vue habit: `v-show` is the `hidden` attribute, the other way round."],
+  ["v-html", 'use roop.{div, b, text, sheet, test_app}', 'div(v_html: `<b>{count}</b>`)', 'div(children: [b(children: [text(`{count}`)])])', "arguments", "A Vue habit: there is no `v-html`; markup is built from elements, and text is never read as markup."],
+  ["class-object", 'use roop.{p, text, sheet, test_app}', 'p(class: {active: count > 0}, children: [text(`{count} in the cart`)])', 'p(class: if count > 0 { "active" } else { "" }, children: [text(`{count} in the cart`)])', "type-mismatch", "A Vue habit: `:class=\"{ active: isActive }\"` written as a dict is refused; `class` is a `String`, chosen with `if`."],
+  ["at-click", 'use roop.{button, text, sheet, test_app}', 'button(@click: () => print("added"), children: [text(`Add {count}`)])', 'button(on_click: () => print("added"), children: [text(`Add {count}`)])', "syntax", "A Vue habit: `@click` can't be read; a handler is the argument `on_click:`."],
+]

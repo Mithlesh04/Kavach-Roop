@@ -1,0 +1,50 @@
+// Item: roop.behaviour.recursive-components
+// Category: basic
+// About: A tree view is a component that calls itself for each child of a folder, indenting each level by 16 px.
+// Api: 1.5, 2.1, 3.1, 9.3
+// Spec: 2.6, 3.8
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.text, roop.css, roop.test_app, roop.App.layout, list.map
+// expect output: body 0,0 400x300
+// expect output:   div 0,0 400x64
+// expect output:     div 0,0 400x16
+// expect output:       "src/" 0,0 64x16
+// expect output:     div 0,16 400x48
+// expect output:       div 16,16 384x16
+// expect output:         "main.kav" 16,16 128x16
+// expect output:       div 16,32 384x32
+// expect output:         div 16,32 384x16
+// expect output:           "ui/" 16,32 48x16
+// expect output:         div 16,48 384x16
+// expect output:           div 32,48 368x16
+// expect output:             "cart.kav" 32,48 128x16
+
+use roop.{div, text, css, test_app, Node}
+
+type Entry = File(name: String) | Folder(name: String, items: [Entry])
+
+const indent = css"padding-left: 16px"
+
+fn entry_view(entry: Entry) -> Node {
+    match entry {
+        Entry.File(name) => div(children: [text(name)]),
+        Entry.Folder(name, items) => div(children: [
+            div(children: [text(`{name}/`)]),
+            div(style: indent, children: items.map(entry_view)),
+        ]),
+    }
+}
+
+fn main() {
+    const tree = Entry.Folder(name: "src", items: [
+        Entry.File(name: "main.kav"),
+        Entry.Folder(name: "ui", items: [Entry.File(name: "cart.kav")]),
+    ])
+    const app = test_app()
+    while app.wait() {
+        app.show(entry_view(tree))
+    }
+    print(app.layout())
+}

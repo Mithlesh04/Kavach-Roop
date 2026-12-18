@@ -1,0 +1,23 @@
+// Item: roop.b
+// Category: recipes
+// About: A menu line per dish, with the dish's name drawn bold and its price after it on the same line.
+// Api: 1.1, 1.4, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.text, roop.test_app, roop.App.text, roop.App.style
+// expect output: Soda 60
+// expect output: Muffin 35
+// expect output: 700
+
+use roop.{div, b, text, test_app}
+
+fn main() {
+    const dishes = [("Soda", 60), ("Muffin", 35)]
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "menu", children: dishes.map(d => div(children: [b(children: [text(d.0)]), text(` {d.1}`)]))))
+    }
+    print(app.text())
+    print(app.style("b", "font-weight"))
+}

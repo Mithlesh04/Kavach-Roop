@@ -1,0 +1,32 @@
+// Item: roop.behaviour.keys
+// Category: misuse
+// About: A stateful row can't be made inside map's lambda, even with a key: build the list with a for and a key.
+// Api: 4.6, 1.4
+// Spec: 3.11, 2.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, list.map
+// Fix:
+//     div(id: `list-{marked.get()}`, children: [for name in names { grocery_row(name, key: name) }])
+// expect compile error
+
+use roop
+use roop.{div, p, text, test_app, use_state}
+
+fn grocery_row(name: String) -> roop.Node {
+    const done = use_state(false)
+    p(id: `row-{name}`, on_click: () => done.update(d => not d), children: [text(name)])
+}
+
+fn grocery_list(names: [String]) -> roop.Node {
+    const marked = use_state(0)
+    div(id: `list-{marked.get()}`, children: names.map(name => grocery_row(name, key: name)))     // error: wrong-place
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(grocery_list(["milk", "eggs"], key: "root"))
+    }
+}

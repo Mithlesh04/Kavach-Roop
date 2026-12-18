@@ -1,0 +1,29 @@
+// Item: css.selector.element
+// Category: basic
+// About: An element selector styles every element with that name, whatever its class, and nothing else.
+// Api: 2.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.sheet, roop.test_app, roop.App.style
+// expect output: 6px
+// expect output: 6px
+// expect output: 0px
+
+use roop.{div, button, p, text, sheet, test_app}
+
+const form_styles = sheet"button { padding-top: 6px } p { margin-top: 0 }"
+
+fn main() {
+    const app = test_app(styles: [form_styles])
+    while app.wait() {
+        app.show(div(children: [
+            p(id: "hint", children: [text("Save your order")]),
+            button(id: "save", class: "primary", children: [text("Save")]),
+            button(id: "cancel", children: [text("Cancel")]),
+        ]))
+    }
+    print(app.style("#save", "padding-top"))
+    print(app.style("#cancel", "padding-top"))
+    print(app.style("#hint", "padding-top"))
+}

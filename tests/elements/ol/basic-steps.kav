@@ -1,0 +1,26 @@
+// Item: roop.ol
+// Category: basic
+// About: An ol holds the steps of a recipe in order, as the tree dump shows.
+// Api: 1.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.li, roop.text, roop.test_app, roop.App.tree
+// expect output: ol#steps
+// expect output:   li
+// expect output:     "Boil water"
+// expect output:   li
+// expect output:     "Add tea"
+// expect output:   li
+// expect output:     "Add milk"
+
+use roop.{ol, li, text, test_app}
+
+fn main() {
+    const steps = ["Boil water", "Add tea", "Add milk"]
+    const app = test_app()
+    while app.wait() {
+        app.show(ol(id: "steps", children: steps.map(s => li(children: [text(s)]))))
+    }
+    print(app.tree())
+}

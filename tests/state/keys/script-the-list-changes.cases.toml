@@ -1,0 +1,46 @@
+schema = 1
+item = "ui.behaviour.keys"
+category = "script"
+about = "Rows keyed by name keep their own state when the list is {what}: eggs, marked done, stays done wherever it goes."
+api = "4.6, 4.7"
+spec = "3.11"
+since = "0.1.0"
+source = "ai"
+uses = "ui.use_state, for, roop.Do.Click"
+template = '''
+use roop
+use roop.{button, div, p, text, test_app, use_state, Do}
+
+fn grocery_row(name: String) -> roop.Node {
+    const done = use_state(false)
+    const shown = if done.get() { "done" } else { "open" }
+    print(`{{name}}: {{shown}}`)
+    p(id: `row-{{name}}`, on_click: () => done.update(d => not d), children: [text(name)])
+}
+
+fn grocery_list() -> roop.Node {
+    const names = use_state(["milk", "eggs", "rice"])
+    print("--")
+    let rows = [button(id: "change", on_click: () => names.set({next}), children: [text("Change")])]
+    for name in names.get() {
+        rows.push(grocery_row(name, key: name))
+    }
+    div(children: rows)
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#row-eggs"), Do.Click("#change")])
+    while app.wait() {
+        app.show(grocery_list(key: "root"))
+    }
+}
+'''
+expect_output = ["--", "milk: open", "eggs: open", "rice: open", "--", "milk: open", "eggs: done", "rice: open", "--", "{after}"]
+columns = ["id", "what", "next", "after"]
+rows = [
+  ["reordered",        "reversed",                    "[\"rice\", \"eggs\", \"milk\"]",          "rice: open\neggs: done\nmilk: open"],
+  ["moved-to-the-top", "changed to put eggs first",   "[\"eggs\", \"milk\", \"rice\"]",          "eggs: done\nmilk: open\nrice: open"],
+  ["inserted-before",  "given a new row at the top",  "[\"tea\", \"milk\", \"eggs\", \"rice\"]", "tea: open\nmilk: open\neggs: done\nrice: open"],
+  ["removed-before",   "left without the row before eggs", "[\"eggs\", \"rice\"]",              "eggs: done\nrice: open"],
+  ["removed-itself",   "left without eggs",           "[\"milk\", \"rice\"]",                    "milk: open\nrice: open"],
+]

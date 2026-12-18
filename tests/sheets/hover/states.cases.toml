@@ -1,0 +1,37 @@
+schema = 1
+item = "css.selector.hover"
+category = "states"
+about = "After {what}, .row:hover gives the first row the background {shown}."
+api = "2.3, 9.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.sheet, roop.test_app, roop.Do.Hover, roop.Do.Unhover, roop.App.style"
+template = '''
+use roop.{div, button, text, sheet, test_app, Do}
+
+const ledger_styles = sheet".row:hover { background-color: rgb(241, 245, 249) }"
+
+fn main() {
+    const app = test_app(styles: [ledger_styles], events: [{events}])
+    while app.wait() {
+        app.show(div(children: [
+            div(id: "rent", class: "row", children: [
+                text("Rent"),
+                button(id: "delete", children: [text("Delete")]),
+            ]),
+            div(id: "food", class: "row", children: [text("Food")]),
+        ]))
+    }
+    print(app.style("#rent", "background-color"))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "events", "shown"]
+rows = [
+  ["no-pointer",    "no pointer event",                  "",                                  "rgba(0, 0, 0, 0)"],
+  ["on-row",        "hovering the row",                  'Do.Hover("#rent")',                 "rgb(241, 245, 249)"],
+  ["on-child",      "hovering a button inside the row",  'Do.Hover("#delete")',               "rgb(241, 245, 249)"],
+  ["on-other-row",  "hovering the other row",            'Do.Hover("#food")',                 "rgba(0, 0, 0, 0)"],
+  ["moved-away",    "hovering the row and then leaving", 'Do.Hover("#rent"), Do.Unhover',    "rgba(0, 0, 0, 0)"],
+  ["moved-on",      "hovering the row, then the other",  'Do.Hover("#rent"), Do.Hover("#food")', "rgba(0, 0, 0, 0)"],
+]

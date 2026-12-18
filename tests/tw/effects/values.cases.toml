@@ -1,0 +1,17 @@
+schema = 1
+item = "tw.{name}"
+category = "values"
+about = "tw\"{name}\" gives the declarations the catalog lists for it, {css}."
+api = "2.1, 2.5"
+since = "0.1.0"
+source = "ai"
+uses = "ui.tw, roop.css"
+rows_from = "utilities-effects"
+template = '''
+use roop.{tw, css}
+
+fn main() {
+    print(tw"{name}" == css`{css}`)
+}
+'''
+expect_output = ["true"]

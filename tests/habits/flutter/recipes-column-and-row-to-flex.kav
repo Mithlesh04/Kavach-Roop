@@ -1,0 +1,35 @@
+// Item: roop.habits.flutter
+// Category: recipes
+// About: Flutter's Column of a title and a Row of two buttons becomes a flex column holding a flex row; each button is its own line of the text dump.
+// Api: 2.3, 3.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: css.display, css.flex-direction, css.gap, roop.sheet, roop.App.text
+// expect output: Order 7
+// expect output:
+// expect output: Cancel
+// expect output: Pay
+
+use roop
+use roop.{div, p, button, text, sheet, test_app}
+
+const order_styles = sheet".column { display: flex; flex-direction: column; gap: 8px } .row { display: flex; gap: 8px }"
+
+fn order_card() -> roop.Node {
+    div(class: "column", children: [
+        p(children: [text("Order 7")]),
+        div(class: "row", children: [
+            button(id: "cancel", on_click: () => print("cancelled"), children: [text("Cancel")]),
+            button(id: "pay", on_click: () => print("paid"), children: [text("Pay")]),
+        ]),
+    ])
+}
+
+fn main() {
+    const app = test_app(styles: [order_styles])
+    while app.wait() {
+        app.show(order_card())
+    }
+    print(app.text())
+}

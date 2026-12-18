@@ -1,0 +1,23 @@
+// Item: css.at.media
+// Category: mix
+// About: A query joined with and matches only once both the width and the dark setting hold.
+// Api: 2.3, 4.1, 6.6, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.sheet, roop.test_app, roop.Do.Resize, roop.Do.Prefs, roop.Prefs, roop.App.style
+// expect output: rgb(0, 0, 0)
+// expect output: rgb(0, 0, 0)
+// expect output: rgb(37, 99, 235)
+
+use roop.{div, h1, text, sheet, test_app, Prefs, Do}
+
+const page_styles = sheet"h1 { color: rgb(0, 0, 0) } @media (min-width: 600px) and (prefers-color-scheme: dark) { h1 { color: rgb(37, 99, 235) } }"
+
+fn main() {
+    const app = test_app(styles: [page_styles], events: [Do.Resize(800, 300), Do.Prefs(Prefs(dark: true))])
+    while app.wait() {
+        app.show(div(children: [h1(id: "title", children: [text("Inbox")])]))
+        print(app.style("#title", "color"))
+    }
+}

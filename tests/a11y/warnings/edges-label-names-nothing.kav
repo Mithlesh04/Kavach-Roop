@@ -1,0 +1,25 @@
+// Item: roop.behaviour.a11y-warnings
+// Category: edges
+// About: A label(for_id:) whose for_id names no element, here a typo, gets a warning naming the for_id; the field it meant is named by its title, so it gets none.
+// Api: 8.5, 8.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.label, roop.App.warnings
+// expect stderr: roop: label for "emial" names no element
+// expect output: roop: label for "emial" names no element
+
+use roop.{form, label, input, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(form(children: [
+            label(for_id: "emial", children: [text("Email")]),
+            input(id: "email", title: "Email"),
+        ]))
+    }
+    for warning in app.warnings() {
+        print(warning)
+    }
+}

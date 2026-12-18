@@ -1,0 +1,33 @@
+schema = 1
+item = "ui.behaviour.text-wrapping"
+category = "layout"
+about = "\"{words}\" in a box {width} wide is laid out as {lines}: {why}."
+api = "3.3, 3.4, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+uses = "ui.div, roop.text, roop.css, roop.App.layout"
+expect_from = "web"
+html = '''<div id="note" style="width: {width}">{words}</div>'''
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "note", style: css"width: {width}", children: [text("{words}")]))
+    }
+    print(app.layout())
+}
+'''
+columns = ["id", "words", "width", "lines", "why"]
+rows = [
+  ["fits",              "aa bb cc",     "400px", "one line",                  "128px fits on one line"],
+  ["exactly-fits",      "aa bb cc",     "128px", "one line",                  "a line exactly as wide as the box fits"],
+  ["two-lines",         "aa bb cc",     "80px",  "aa bb, then cc",            "aa bb is 80px"],
+  ["one-pixel-short",   "aa bb cc",     "79px",  "three lines",               "aa bb no longer fits"],
+  ["word-per-line",     "aa bb cc",     "32px",  "three lines",               "each word just fits"],
+  ["words-too-wide",    "aa bb cc",     "16px",  "three lines",               "a word wider than the box overflows on its own line"],
+  ["after-hyphen",      "pay-day sale", "64px",  "pay-, day and sale",        "a line may break after a hyphen"],
+  ["spaces-collapse",   "tea   time",   "400px", "one line of 8 characters",  "several spaces show as one"],
+]

@@ -1,0 +1,36 @@
+// Item: roop.style
+// Category: misuse
+// About: px takes a Float; an Int variable must be converted with Float(...) first, as Kavach never converts numbers by itself.
+// Api: 2.2
+// Spec: 1.7
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.px
+// Fix:
+//     use roop.{div, style, px, test_app, Node}
+//
+//     fn column(width: Int) -> Node {
+//         div(style: style(width: px(Float(width))))
+//     }
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(column(240))
+//         }
+//     }
+// expect compile error
+
+use roop.{div, style, px, test_app, Node}
+
+fn column(width: Int) -> Node {
+    div(style: style(width: px(width)))    // error: type-mismatch
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(column(240))
+    }
+}

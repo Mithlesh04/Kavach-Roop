@@ -1,0 +1,64 @@
+# Utility classes of the `tw` tag (API 2.5), family `interaction`: cursor,
+# pointer events, text selection.
+#
+# Same schema as utilities-layout.toml (fields name, css, variants), whose
+# header gives the source (Tailwind CSS v3.4's docs) and the variants.
+
+schema = 1
+
+[[utility]]
+name = "cursor-auto"
+css = "cursor: auto"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "cursor-default"
+css = "cursor: default"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "cursor-pointer"
+css = "cursor: pointer"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "cursor-wait"
+css = "cursor: wait"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "cursor-text"
+css = "cursor: text"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "cursor-move"
+css = "cursor: move"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "cursor-not-allowed"
+css = "cursor: not-allowed"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "cursor-grab"
+css = "cursor: grab"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "pointer-events-none"
+css = "pointer-events: none"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "pointer-events-auto"
+css = "pointer-events: auto"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "select-none"
+css = "user-select: none"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "select-text"
+css = "user-select: text"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "select-all"
+css = "user-select: all"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "select-auto"
+css = "user-select: auto"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]

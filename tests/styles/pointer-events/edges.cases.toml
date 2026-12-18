@@ -1,0 +1,28 @@
+schema = 1
+item = "css.pointer-events"
+category = "edges"
+about = "A child with {own}, in a parent with {parent}, computes pointer-events as {shown}: it inherits."
+api = "2.1, 2.4, 9.3"
+since = "0.1.0"
+source = "ai"
+template = '''
+use roop.{div, span, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: css"{parent}", children: [
+            span(id: "target", style: css"{own}", children: [text("ab")]),
+        ]))
+    }
+    print(app.style("#target", "pointer-events"))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "parent", "own", "shown"]
+rows = [
+  ["not-set",          "color: red",             "color: red",              "auto"],
+  ["inherits-none",    "pointer-events: none",   "color: red",              "none"],
+  ["auto-again",       "pointer-events: none",   "pointer-events: auto",    "auto"],
+  ["initial-in-none",  "pointer-events: none",   "pointer-events: initial", "auto"],
+]

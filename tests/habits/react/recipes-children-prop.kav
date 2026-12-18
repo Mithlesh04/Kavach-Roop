@@ -1,0 +1,30 @@
+// Item: roop.habits.react
+// Category: recipes
+// About: React's props.children is an ordinary parameter, children: [roop.Node] = [], and a named slot such as a footer is one more parameter.
+// Api: 1.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.section, roop.App.text, default-argument
+// expect output: Today
+// expect output:
+// expect output: Tea at 4
+// expect output:
+// expect output: 2 events
+
+use roop
+use roop.{section, h2, p, text, sheet, test_app}
+
+const card_styles = sheet".card { padding: 8px }"
+
+fn card(title: String, footer: roop.Node, children: [roop.Node] = []) -> roop.Node {
+    section(class: "card", children: [h2(children: [text(title)])] + children + [footer])
+}
+
+fn main() {
+    const app = test_app(styles: [card_styles])
+    while app.wait() {
+        app.show(card("Today", p(children: [text("2 events")]), children: [p(children: [text("Tea at 4")])]))
+    }
+    print(app.text())
+}

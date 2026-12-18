@@ -1,0 +1,29 @@
+schema = 1
+item = "ui.behaviour.white-space"
+category = "layout"
+about = "Text with two spaces and a line break, under white-space {mode} in a wide box, is shown as these lines: {why}."
+api = "1.2, 3.3, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.text, roop.css, css.white-space, roop.App.text"
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "poem", style: css"white-space: {mode}", children: [text(`rain  falls\nsoftly`)]))
+    }
+    print(app.text())
+}
+'''
+expect_output = ["{lines}"]
+columns = ["id", "mode", "lines", "why"]
+rows = [
+  ["normal",       "normal",       "rain falls softly",     "spaces and line breaks collapse into one space"],
+  ["nowrap",       "nowrap",       "rain falls softly",     "spaces and line breaks collapse, as in normal"],
+  ["pre",          "pre",          "rain  falls\nsoftly",   "spaces and line breaks are kept"],
+  ["pre-wrap",     "pre-wrap",     "rain  falls\nsoftly",   "spaces and line breaks are kept"],
+  ["pre-line",     "pre-line",     "rain falls\nsoftly",    "spaces collapse, line breaks are kept"],
+  ["break-spaces", "break-spaces", "rain  falls\nsoftly",   "spaces and line breaks are kept"],
+]

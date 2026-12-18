@@ -1,0 +1,29 @@
+// Item: css.selector.list
+// Category: basic
+// About: The selector list h1, h2 gives one rule to both headings, and not to the paragraph.
+// Api: 2.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.sheet, roop.test_app, roop.App.style
+// expect output: rgb(15, 23, 42)
+// expect output: rgb(15, 23, 42)
+// expect output: rgb(0, 0, 0)
+
+use roop.{div, h1, h2, p, text, sheet, test_app}
+
+const page_styles = sheet"h1, h2 { color: rgb(15, 23, 42) }"
+
+fn main() {
+    const app = test_app(styles: [page_styles])
+    while app.wait() {
+        app.show(div(children: [
+            h1(id: "title", children: [text("Orders")]),
+            h2(id: "subtitle", children: [text("This week")]),
+            p(id: "note", children: [text("None yet")]),
+        ]))
+    }
+    print(app.style("#title", "color"))
+    print(app.style("#subtitle", "color"))
+    print(app.style("#note", "color"))
+}

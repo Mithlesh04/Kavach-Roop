@@ -1,0 +1,41 @@
+// Item: roop.behaviour.composition
+// Category: misuse
+// About: A parent that calls a stateful child only under if is refused, as the call would not run every render; a key gives the call its own id.
+// Api: 1.4, 4.2
+// Spec: 3.11, 13.6
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.text, roop.use_state
+// Fix:
+//     fn scoreboard(show_away: Bool) -> Node {
+//         let rows = [counter("home")]
+//         if show_away {
+//             rows.push(counter("away", key: "away"))
+//         }
+//         div(children: rows)
+//     }
+// expect compile error
+
+use roop.{div, text, use_state, test_app, Node}
+
+fn counter(name: String) -> Node {
+    const count = use_state(0)
+    div(id: name, on_click: () => count.update(n => n + 1), children: [text(`{name}: {count.get()}`)])
+}
+
+fn scoreboard(show_away: Bool) -> Node {
+    let rows = [counter("home")]
+    if show_away {
+        rows.push(counter("away"))     // error: wrong-place
+    }
+    div(children: rows)
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(scoreboard(true, key: "root"))
+    }
+    print(app.text())
+}

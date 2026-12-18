@@ -1,0 +1,22 @@
+// Item: css.opacity
+// Category: basic
+// About: opacity: 0.5 computes to 0.5 on the element, and its child keeps its own opacity of 1, as opacity doesn't inherit.
+// Api: 2.1, 2.4, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// expect output: 0.5
+// expect output: 1
+
+use roop.{div, span, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "draft", style: css"opacity: 0.5", children: [
+            span(id: "title", children: [text("Unsaved")]),
+        ]))
+    }
+    print(app.style("#draft", "opacity"))
+    print(app.style("#title", "opacity"))
+}

@@ -1,0 +1,30 @@
+// Item: css.box-sizing
+// Category: misuse
+// About: box-sizing takes content-box or border-box; padding-box, dropped from CSS, is refused when compiling.
+// Api: 2.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use roop.{div, css, test_app}
+//
+//     const card = css"box-sizing: border-box; width: 100px; padding: 10px"
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(div(style: card))
+//         }
+//     }
+// expect compile error
+
+use roop.{div, css, test_app}
+
+const card = css"box-sizing: padding-box; width: 100px; padding: 10px"    // error: literal/css-bad-value
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: card))
+    }
+}

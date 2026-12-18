@@ -1,0 +1,35 @@
+// Item: roop.behaviour.heading-levels
+// Category: a11y
+// About: A page's headings keep their own levels in the tree, so a screen reader can list them as an outline.
+// Api: 8.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.App.a11y
+// expect output: window "Test"
+// expect output:   heading "Recipes" level=1
+// expect output:     text "Recipes"
+// expect output:   heading "Breakfast" level=2
+// expect output:     text "Breakfast"
+// expect output:   paragraph
+// expect output:     text "Poha with peanuts"
+// expect output:   heading "Dinner" level=2
+// expect output:     text "Dinner"
+// expect output:   heading "Sides" level=3
+// expect output:     text "Sides"
+
+use roop.{div, h1, h2, h3, p, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [
+            h1(children: [text("Recipes")]),
+            h2(children: [text("Breakfast")]),
+            p(children: [text("Poha with peanuts")]),
+            h2(children: [text("Dinner")]),
+            h3(children: [text("Sides")]),
+        ]))
+    }
+    print(app.a11y())
+}

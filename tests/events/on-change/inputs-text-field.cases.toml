@@ -1,0 +1,42 @@
+schema = 1
+item = "ui.handler.on_change"
+category = "inputs"
+about = "{about}"
+api = "5.3, 9.2"
+since = "0.1.0"
+source = "ai"
+uses = "ui.input, roop.use_state, roop.State.set, roop.Do.Type, roop.Do.Blur, roop.Do.Key, roop.Do.Paste"
+template = '''
+use roop
+use roop.{div, input, button, text, test_app, use_state, Do}
+
+fn city_form() -> roop.Node {
+    const city = use_state("")
+    div(children: [
+        input(id: "city", label: "City", value: city.get(), on_input: v => city.set(v), on_change: c => print(`change {{c.value}}`)),
+        button(id: "send", children: [text("Send")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [{script}])
+    while app.wait() {
+        app.show(city_form(key: "root"))
+    }
+    print("done")
+}
+'''
+expect_output = ["{out}done"]
+columns = ["name", "script", "out", "about"]
+rows = [
+  ["type-then-blur",        'Do.Type("#city", "Rome"), Do.Blur',                                   "change Rome\n",                  "Losing focus after a change calls on_change with the text."],
+  ["type-then-enter",       'Do.Type("#city", "Rome"), Do.Key("Enter")',                           "change Rome\n",                  "Enter after a change calls on_change."],
+  ["type-then-tab",         'Do.Type("#city", "Rome"), Do.Key("Tab")',                             "change Rome\n",                  "Tab moves focus to the button, so the field loses focus after a change."],
+  ["enter-then-blur",       'Do.Type("#city", "Rome"), Do.Key("Enter"), Do.Blur',                  "change Rome\n",                  "After Enter, blur with no new change calls nothing more."],
+  ["two-changes",           'Do.Type("#city", "Rome"), Do.Key("Enter"), Do.Type("#city", "!"), Do.Blur', "change Rome\nchange Rome!\n", "A new change after Enter calls on_change again on blur."],
+  ["paste-then-blur",       'Do.Paste("#city", "Agra"), Do.Blur',                                  "change Agra\n",                  "A pasted change counts as a change."],
+  ["typing-only",           'Do.Type("#city", "Rome")',                                            "",                               "While the field keeps focus, typing alone never calls on_change."],
+  ["focus-then-blur",       'Do.Focus("#city"), Do.Blur',                                          "",                               "Focus and blur with no change call nothing."],
+  ["enter-without-change",  'Do.Focus("#city"), Do.Key("Enter")',                                  "",                               "Enter with no change calls nothing."],
+  ["changed-back",          'Do.Type("#city", "P"), Do.Key("Backspace"), Do.Blur',                 "",                               "Text changed and changed back to what it was is no change, as on the web."],
+]

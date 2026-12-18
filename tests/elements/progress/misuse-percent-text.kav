@@ -1,0 +1,27 @@
+// Item: roop.progress
+// Category: misuse
+// About: A progress value is a number, not CSS-like text such as "40%"; with max 1.0 it is 0.4.
+// Api: 1.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.test_app
+// Fix:
+//     use roop.{progress, test_app}
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(progress(label: "Upload", value: 0.4))
+//         }
+//     }
+// expect compile error
+
+use roop.{progress, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(progress(label: "Upload", value: "40%"))    // error: type-mismatch
+    }
+}

@@ -1,0 +1,36 @@
+// Item: roop.behaviour.component-lists
+// Category: misuse
+// About: key: is only for a hook's call, so giving it to a stateless component is refused; a stateless row tells siblings apart by id.
+// Api: 4.1, 4.6
+// Spec: 3.11, 13.6
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.text, roop.test_app
+// Fix:
+//     for name in names {
+//         rows.push(grocery_row(name))
+//     }
+// expect compile error
+
+use roop.{div, text, test_app, Node}
+
+fn grocery_row(name: String) -> Node {
+    div(id: name, children: [text(name)])
+}
+
+fn grocery_list(names: [String]) -> Node {
+    let rows: [Node] = []
+    for name in names {
+        rows.push(grocery_row(name, key: name))     // error: arguments
+    }
+    div(children: rows)
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(grocery_list(["tea", "rice"]))
+    }
+    print(app.text())
+}

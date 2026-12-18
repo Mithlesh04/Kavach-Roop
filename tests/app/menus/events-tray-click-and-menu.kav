@@ -1,0 +1,34 @@
+// Item: roop.tray
+// Category: events
+// About: Do.Tray clicks the tray icon and calls its on_click; Do.Menu("tray/Quit") picks from the tray's menu.
+// Api: 6.3, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 10.16
+// Uses: roop.menu_item, roop.Do.Tray, roop.Do.Menu, embed
+// expect output: show the window
+// expect output: quit
+// expect output: done
+
+use roop.{div, p, tray, menu_item, text, test_app, Do}
+use roop
+
+const tray_icon = embed("assets/tray-16x16.png")
+
+fn timer_app() -> roop.Node {
+    div(children: [
+        tray(icon: tray_icon, tooltip: "Tea timer", on_click: () => print("show the window"), children: [
+            menu_item(label: "Quit", on_click: () => print("quit")),
+        ]),
+        p(children: [text("3 minutes left")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Tray, Do.Menu("tray/Quit")])
+    while app.wait() {
+        app.show(timer_app())
+    }
+    print("done")
+}

@@ -1,0 +1,31 @@
+// Item: roop.input
+// Category: recipes
+// About: A search box that filters a list of teas as the person types.
+// Api: 1.4, 4.1, 4.3, 5.3, 8.4, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.InputKind, roop.div, roop.p, roop.text, roop.use_state, roop.test_app, roop.Do.Type, roop.App.a11y
+// expect output: window "Test"
+// expect output:   searchbox "Search teas" focused value="soda"
+// expect output:   paragraph
+// expect output:     text "Cherry soda"
+// expect output:   paragraph
+// expect output:     text "Ginger soda"
+
+use roop.{div, input, p, text, InputKind, use_state, test_app, Do, Node}
+
+fn tea_search(teas: [String]) -> Node {
+    const query = use_state("")
+    const shown = teas.filter(t => t.lower().contains(query.get().lower()))
+    div(children: [input(id: "q", kind: InputKind.Search, label: "Search teas", value: query.get(), on_input: q => query.set(q))] + shown.map(t => p(children: [text(t)])))
+}
+
+fn main() {
+    const teas = ["Cherry soda", "Green tea", "Ginger soda"]
+    const app = test_app(events: [Do.Type("#q", "soda")])
+    while app.wait() {
+        app.show(tea_search(teas, key: "root"))
+    }
+    print(app.a11y())
+}

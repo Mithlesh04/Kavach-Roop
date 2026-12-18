@@ -1,0 +1,25 @@
+// Item: roop.open
+// Category: forms
+// About: The loop written for roop.open runs unchanged on a test app, since both give an App.
+// Api: 6.1, 9.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.test_app, roop.App.layout
+// expect output: body 0,0 640x480
+// expect output:   div 0,0 640x16
+// expect output:     "No notes yet" 0,0 192x16
+
+use roop.{div, text, test_app}
+use roop
+
+fn run(app: roop.App) -> String {
+    while app.wait() {
+        app.show(div(children: [text("No notes yet")]))
+    }
+    app.layout()
+}
+
+fn main() {
+    print(run(test_app(title: "Notes", width: 640, height: 480)))
+}

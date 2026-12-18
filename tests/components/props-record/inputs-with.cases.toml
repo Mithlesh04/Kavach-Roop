@@ -1,0 +1,43 @@
+schema = 1
+item = "ui.behaviour.props-record"
+category = "inputs"
+about = "The props record given as {what} gives the button {shown}."
+api = "1.5, 8.2, 8.4, 9.3"
+spec = "2.4"
+since = "0.1.0"
+source = "ai"
+uses = "ui.button, roop.text, roop.test_app, roop.App.a11y"
+template = '''
+use roop.{button, text, test_app, Node}
+
+type ButtonProps {
+    label: String
+    kind: String = "primary"
+    disabled: Bool = false
+}
+
+fn fancy_button(props: ButtonProps) -> Node {
+    button(id: "action", disabled: props.disabled, children: [text(props.label)])
+}
+
+fn main() {
+    {setup}
+    const app = test_app()
+    while app.wait() {
+        app.show(fancy_button({props}))
+    }
+    print(app.a11y())
+}
+'''
+expect_output = ["window \"Test\"", "  {shown}"]
+# setup: the base record, left out where the row doesn't use it, so no name is unused (K1).
+columns = ["id", "what", "setup", "props", "shown"]
+rows = [
+  ["base",            "the base record",                          'const base = ButtonProps(label: "Save")', 'base',                                             'button "Save"'],
+  ["with-disabled",   "a copy with disabled set",                 'const base = ButtonProps(label: "Save")', 'base with { disabled: true }',                     'button "Save" disabled'],
+  ["with-label",      "a copy with a new label",                  'const base = ButtonProps(label: "Save")', 'base with { label: "Save draft" }',                'button "Save draft"'],
+  ["with-two-fields", "a copy with two fields changed",           'const base = ButtonProps(label: "Save")', 'base with { label: "Delete", disabled: true }',    'button "Delete" disabled'],
+  ["with-twice",      "a copy of a copy",                         'const base = ButtonProps(label: "Save")', '(base with { label: "Send" }) with { disabled: true }', 'button "Send" disabled'],
+  ["new-record",      "a new record, with no base",               '',                                        'ButtonProps(label: "Undo", disabled: true)',       'button "Undo" disabled'],
+  ["kind-only",       "a copy that changes only an unseen field", 'const base = ButtonProps(label: "Save")', 'base with { kind: "danger" }',                     'button "Save"'],
+]

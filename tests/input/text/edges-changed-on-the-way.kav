@@ -1,0 +1,26 @@
+// Item: roop.input
+// Category: edges
+// About: The program may give back other text than was typed: here it upper-cases it, and the field shows the upper-case text after the render.
+// Api: 5.3, 4.3, 9.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.handler.on_input, roop.use_state, roop.State.set, roop.Do.Type, roop.App.a11y
+// expect output: window "Test"
+// expect output:   textbox "Code" focused value="AB12"
+
+use roop
+use roop.{input, test_app, use_state, Do}
+
+fn code_field() -> roop.Node {
+    const code = use_state("")
+    input(id: "code", label: "Code", value: code.get(), on_input: v => code.set(v.upper()))
+}
+
+fn main() {
+    const app = test_app(events: [Do.Type("#code", "ab12")])
+    while app.wait() {
+        app.show(code_field(key: "root"))
+    }
+    print(app.a11y())
+}

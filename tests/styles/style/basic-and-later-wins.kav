@@ -1,0 +1,27 @@
+// Item: roop.style
+// Category: basic
+// About: card.and(style(width: px(w))) keeps the card's other declarations, and where both set width, the later style wins.
+// Api: 2.1, 2.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Style.and, roop.css, roop.px
+// expect output: 240px
+// expect output: 6px
+
+use roop.{div, css, style, px, test_app, Node}
+
+const card = css"width: 100px; border-radius: 6px"
+
+fn sized_card(w: Float) -> Node {
+    div(id: "card", style: card.and(style(width: px(w))))
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(sized_card(240.0))
+    }
+    print(app.style("#card", "width"))
+    print(app.style("#card", "border-top-left-radius"))
+}

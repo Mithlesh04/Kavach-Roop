@@ -1,0 +1,38 @@
+schema = 1
+item = "ui.handler.on_change"
+category = "inputs"
+about = "{about}"
+api = "5.3, 9.2"
+since = "0.1.0"
+source = "ai"
+uses = "ui.input, roop.use_state, roop.State.set, roop.Do.Click, roop.Do.Key"
+template = '''
+use roop
+use roop.{input, InputKind, test_app, use_state, Do}
+
+fn terms() -> roop.Node {
+    const agreed = use_state(false)
+    input(id: "agree", kind: InputKind.Checkbox, label: "I agree", checked: agreed.get(), on_change: c => {
+        print(`change {{c.checked}}`)
+        agreed.set(c.checked)
+    })
+}
+
+fn main() {
+    const app = test_app(events: [{script}])
+    while app.wait() {
+        app.show(terms(key: "root"))
+    }
+    print("done")
+}
+'''
+expect_output = ["{out}done"]
+columns = ["name", "script", "out", "about"]
+rows = [
+  ["click",          'Do.Click("#agree")',                         "change true\n",               "A click on an unchecked box calls on_change with true."],
+  ["click-twice",    'Do.Click("#agree"), Do.Click("#agree")',     "change true\nchange false\n", "A second click calls on_change with false."],
+  ["space",          'Do.Focus("#agree"), Do.Key(" ")',            "change true\n",               "Space on a focused box toggles it, as on the web."],
+  ["enter",          'Do.Focus("#agree"), Do.Key("Enter")',        "",                            "Enter doesn't toggle a checkbox."],
+  ["focus",          'Do.Focus("#agree")',                         "",                            "Focus alone changes nothing."],
+  ["right-click",    'Do.RightClick("#agree")',                    "",                            "The secondary button doesn't toggle it."],
+]

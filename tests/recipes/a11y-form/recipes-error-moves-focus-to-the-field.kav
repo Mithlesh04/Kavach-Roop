@@ -1,0 +1,52 @@
+// Item: roop.recipes.a11y-form
+// Category: recipes
+// About: Sending with an empty email shows the message after the field and moves focus to the field with roop.focus, so a keyboard user lands where the fix goes.
+// Api: 5.4, 8.1, 8.5, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.focus, roop.role, roop.Role, roop.use_state, roop.Do.Click, roop.App.focused, roop.App.text
+// expect output: Email
+// expect output:
+// expect output: Enter your email
+// expect output:
+// expect output: Send
+// expect output: body > form#contact > div > input#email
+
+use roop
+use roop.{InputKind, form, div, p, label, input, button, text, sheet, use_state, test_app, Do}
+
+const form_styles = sheet".field { display: flex; flex-direction: column }"
+
+fn contact_form() -> roop.Node {
+    const email = use_state("")
+    const error = use_state("")
+    const send = () => {
+        if not email.get().contains("@") {
+            error.set("Enter your email")
+            const _ = roop.focus("email")
+        } else {
+            error.set("")
+        }
+    }
+    let parts = [
+        div(class: "field", children: [
+            label(for_id: "email", children: [text("Email")]),
+            input(id: "email", kind: InputKind.Email, value: email.get(), on_input: v => email.set(v)),
+        ]),
+    ]
+    if not error.get().is_empty() {
+        parts.push(p(id: "email-error", role: roop.Role.Alert, children: [text(error.get())]))
+    }
+    parts.push(button(id: "send", on_click: send, children: [text("Send")]))
+    form(id: "contact", children: parts)
+}
+
+fn main() {
+    const app = test_app(title: "Contact", styles: [form_styles], events: [Do.Click("#send")])
+    while app.wait() {
+        app.show(contact_form(key: "root"))
+    }
+    print(app.text())
+    print(app.focused())
+}

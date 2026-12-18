@@ -1,0 +1,44 @@
+// Item: roop.recipes.counter
+// Category: recipes
+// About: A counter with -1, +1 and Reset buttons; three ups, one down, a reset and one more up leave it at 1.
+// Api: 4.1, 4.3, 5.4, 8.1, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.State.update, roop.State.set, roop.button, roop.Do.Click, roop.App.a11y
+// expect output: window "Counter"
+// expect output:   paragraph
+// expect output:     text "Count: 1"
+// expect output:   button "-1"
+// expect output:   button "+1" focused
+// expect output:   button "Reset"
+
+use roop
+use roop.{div, p, button, text, use_state, test_app, Do}
+
+fn counter() -> roop.Node {
+    const count = use_state(0)
+    div(children: [
+        p(children: [text(`Count: {count.get()}`)]),
+        div(children: [
+            button(id: "minus", on_click: () => count.update(n => n - 1), children: [text("-1")]),
+            button(id: "plus", on_click: () => count.update(n => n + 1), children: [text("+1")]),
+            button(id: "reset", on_click: () => count.set(0), children: [text("Reset")]),
+        ]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Counter", events: [
+        Do.Click("#plus"),
+        Do.Click("#plus"),
+        Do.Click("#plus"),
+        Do.Click("#minus"),
+        Do.Click("#reset"),
+        Do.Click("#plus"),
+    ])
+    while app.wait() {
+        app.show(counter(key: "root"))
+    }
+    print(app.a11y())
+}

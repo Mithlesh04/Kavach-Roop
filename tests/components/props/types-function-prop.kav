@@ -1,0 +1,23 @@
+// Item: roop.behaviour.props
+// Category: types
+// About: A prop of a function type is handed to an element's handler, so the caller decides what a click does.
+// Api: 1.5, 5.1, 9.2
+// Spec: 3.4
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.button, roop.text, roop.test_app, roop.Do.Click
+// expect output: saved the draft
+
+use roop.{button, text, test_app, Do, Node}
+
+fn save_button(on_save: fn()) -> Node {
+    button(id: "save", on_click: on_save, children: [text("Save")])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#save")])
+    while app.wait() {
+        app.show(save_button(on_save: () => print("saved the draft")))
+    }
+}

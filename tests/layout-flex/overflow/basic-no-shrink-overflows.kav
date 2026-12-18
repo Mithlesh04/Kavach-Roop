@@ -1,0 +1,25 @@
+// Item: roop.behaviour.flex-overflow
+// Category: basic
+// About: Items with flex-shrink 0 keep their 150px, so the second runs past the end of the 200px row.
+// Api: 3.1, 3.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.css, css.flex-shrink, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   div#cards 0,0 200x50
+// expect output:     div#visa 0,0 150x50
+// expect output:     div#upi 150,0 150x50
+
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "cards", style: css"display: flex; width: 200px", children: [
+            div(id: "visa", style: css"flex-shrink: 0; width: 150px; height: 50px"),
+            div(id: "upi", style: css"flex-shrink: 0; width: 150px; height: 50px"),
+        ]))
+    }
+    print(app.layout())
+}

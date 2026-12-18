@@ -1,0 +1,30 @@
+// Item: css.clamp
+// Category: misuse
+// About: clamp takes three values, the smallest, the preferred and the largest; two are refused when compiling.
+// Api: 2.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use roop.{div, css, test_app}
+//
+//     const article = css"width: clamp(100px, 50%, 300px)"
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(div(style: article))
+//         }
+//     }
+// expect compile error
+
+use roop.{div, css, test_app}
+
+const article = css"width: clamp(100px, 50%)"    // error: literal/css-bad-value
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: article))
+    }
+}

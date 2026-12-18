@@ -1,0 +1,21 @@
+// Item: roop.behaviour.bubbling
+// Category: basic
+// About: A click on a button inside a card runs the button's on_click first, then the card's, as the DOM bubbles.
+// Api: 5.2, 5.1, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.handler.on_click, roop.button, roop.div, roop.Do.Click
+// expect output: buy
+// expect output: card
+
+use roop.{div, button, text, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#buy")])
+    while app.wait() {
+        app.show(div(id: "card", on_click: () => print("card"), children: [
+            button(id: "buy", on_click: () => print("buy"), children: [text("Buy")]),
+        ]))
+    }
+}

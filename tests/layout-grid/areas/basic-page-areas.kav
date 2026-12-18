@@ -1,0 +1,29 @@
+// Item: roop.behaviour.grid-areas
+// Category: basic
+// About: grid-template-areas names a header row, a sidebar beside the content, and a footer row; each child takes its area by name.
+// Api: 3.1, 3.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.header, roop.aside, roop.footer, roop.css, css.grid-template-areas, css.grid-area, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   div#page 0,0 400x300
+// expect output:     header 0,0 400x40
+// expect output:     aside 0,40 100x230
+// expect output:     div#content 100,40 300x230
+// expect output:     footer 0,270 400x30
+
+use roop.{div, header, aside, footer, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "page", style: css"display: grid; height: 100%; grid-template-areas: 'head head' 'side main' 'foot foot'; grid-template-columns: 100px 1fr; grid-template-rows: 40px 1fr 30px", children: [
+            header(style: css"grid-area: head"),
+            aside(style: css"grid-area: side"),
+            div(id: "content", style: css"grid-area: main"),
+            footer(style: css"grid-area: foot"),
+        ]))
+    }
+    print(app.layout())
+}

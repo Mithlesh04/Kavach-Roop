@@ -1,0 +1,25 @@
+// Item: roop.i
+// Category: recipes
+// About: A dish card that gives the dish's local name in i, in italics, after its English name.
+// Api: 1.1, 1.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.p, roop.text, roop.test_app, roop.App.text, roop.App.style
+// expect output: Green tea (matcha)
+// expect output: italic
+
+use roop.{p, i, text, test_app, Node}
+
+fn dish(english: String, local: String) -> Node {
+    p(id: "dish", children: [text(`{english} (`), i(children: [text(local)]), text(")")])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(dish("Green tea", "matcha"))
+    }
+    print(app.text())
+    print(app.style("i", "font-style"))
+}

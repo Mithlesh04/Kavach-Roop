@@ -1,0 +1,40 @@
+schema = 1
+item = "ui.behaviour.graphemes"
+category = "edges"
+about = "Do.Type types {about} one grapheme cluster per key press, so on_input is called once per cluster and never with half a cluster."
+api = "5.5, 5.3, 3.3, 9.2"
+since = "0.1.0"
+source = "ai"
+uses = "ui.input, roop.handler.on_input, roop.use_state, roop.State.set, roop.Do.Type"
+template = '''
+use roop
+use roop.{input, test_app, use_state, Do}
+
+fn note_field() -> roop.Node {
+    const draft = use_state("")
+    input(id: "note", label: "Note", value: draft.get(), on_input: v => {
+        print(v)
+        draft.set(v)
+    })
+}
+
+fn main() {
+    const app = test_app(events: [Do.Type("#note", "{typed}")])
+    while app.wait() {
+        app.show(note_field(key: "root"))
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "typed", "out", "about"]
+rows = [
+  ["latin",              'soda',                                     "c\nch\ncha\nchai",                                   "four Latin letters,"],
+  ["combining-accent",   'e\u{301}',                                 "é",                                            "e with a combining acute accent,"],
+  ["precomposed-accent", '\u{e9}',                                   "é",                                             "a precomposed é,"],
+  ["zwj-family",         '\u{1F469}\u{200D}\u{1F469}\u{200D}\u{1F467}', "\U0001F469‍\U0001F469‍\U0001F467",    "a family emoji joined with zero-width joiners,"],
+  ["flag",               '\u{1F1EE}\u{1F1F3}',                       "\U0001F1EE\U0001F1F3",                               "a flag made of two regional indicators,"],
+  ["two-flags",          '\u{1F1EE}\u{1F1F3}\u{1F1EF}\u{1F1F5}',     "\U0001F1EE\U0001F1F3\n\U0001F1EE\U0001F1F3\U0001F1EF\U0001F1F5", "two flags, paired from the left,"],
+  ["skin-tone",          '\u{1F44D}\u{1F3FD}',                       "\U0001F44D\U0001F3FD",                               "a thumbs-up with a skin tone,"],
+  ["devanagari-conjunct", '\u{915}\u{94D}\u{937}\u{93F}',            "क्षि",                           "the Devanagari conjunct क्षि (one cluster under Unicode 15.1 and later),"],
+  ["mixed",              'ok\u{1F44D}\u{1F3FD}',                     "o\nok\nok\U0001F44D\U0001F3FD",                      "two letters and an emoji with a skin tone,"],
+]

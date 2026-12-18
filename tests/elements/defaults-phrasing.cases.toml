@@ -1,0 +1,40 @@
+schema = 1
+item = "ui.{elem}"
+category = "defaults"
+about = "{elem} keeps the HTML standard's default {prop}: {value}."
+api = "2.4, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.text, roop.test_app, roop.App.style"
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.{elem}({attrs}children: [roop.text("Fresh")]))
+    }
+    print(app.style("{elem}", "{prop}"))
+}
+'''
+# From the HTML standard's rendering section: b, strong { font-weight: bolder } (700 over the
+# body's 400); i, em { font-style: italic }; mark { background: yellow; color: black };
+# sub and sup { vertical-align: sub / super }; :link { color: #0000EE; text-decoration: underline }.
+# Font sizes of small, sub and sup and the monospace fonts of code and kbd are left to the
+# web oracle (defaults.matrix.toml).
+expect_output = ["{value}"]
+columns = ["id", "elem", "attrs", "prop", "value"]
+rows = [
+  ["span-display",     "span",   "",              "display",              "inline"],
+  ["b-weight",         "b",      "",              "font-weight",          "700"],
+  ["strong-weight",    "strong", "",              "font-weight",          "700"],
+  ["i-style",          "i",      "",              "font-style",           "italic"],
+  ["em-style",         "em",     "",              "font-style",           "italic"],
+  ["mark-background",  "mark",   "",              "background-color",     "rgb(255, 255, 0)"],
+  ["mark-color",       "mark",   "",              "color",                "rgb(0, 0, 0)"],
+  ["sub-align",        "sub",    "",              "vertical-align",       "sub"],
+  ["sup-align",        "sup",    "",              "vertical-align",       "super"],
+  ["a-link-color",     "a",      'href: "/menu", ', "color",                "rgb(0, 0, 238)"],
+  ["a-link-underline", "a",      'href: "/menu", ', "text-decoration-line", "underline"],
+  ["label-display",    "label",  "",              "display",              "inline"],
+]

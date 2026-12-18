@@ -1,0 +1,35 @@
+// Item: roop.use_state
+// Category: recipes
+// About: A cart line's quantity stepper never goes below zero, and a minus at zero, on the button that already has focus, makes no render.
+// Api: 4.3, 4.1, 9.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.State.update, roop.Do.Click, roop.App.renders
+// expect output: Tea: 0
+// expect output: Tea: 1
+// expect output: Tea: 2
+// expect output: Tea: 1
+// expect output: Tea: 0
+// expect output: 5
+
+use roop
+use roop.{button, div, span, text, test_app, use_state, Do}
+
+fn cart_line(name: String) -> roop.Node {
+    const quantity = use_state(0)
+    print(`{name}: {quantity.get()}`)
+    div(children: [
+        span(children: [text(name)]),
+        button(id: "less", on_click: () => quantity.update(n => if n > 0 { n - 1 } else { 0 }), children: [text("-")]),
+        button(id: "more", on_click: () => quantity.update(n => n + 1), children: [text("+")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#more"), Do.Click("#more"), Do.Click("#less"), Do.Click("#less"), Do.Click("#less")])
+    while app.wait() {
+        app.show(cart_line("Tea", key: "root"))
+    }
+    print(app.renders())
+}

@@ -1,0 +1,23 @@
+// Item: roop.footer
+// Category: basic
+// About: A footer at the bottom of the page is the contentinfo landmark, and its small print is generic text.
+// Api: 1.1, 8.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.small, roop.text, roop.test_app, roop.App.a11y, roop.App.text
+// expect output: window "Test"
+// expect output:   contentinfo
+// expect output:     text "Rome, since 1998"
+// expect output: Rome, since 1998
+
+use roop.{footer, small, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(footer(id: "bottom", children: [small(children: [text("Rome, since 1998")])]))
+    }
+    print(app.a11y())
+    print(app.text())
+}

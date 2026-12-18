@@ -1,0 +1,23 @@
+// Item: css.border
+// Category: values
+// About: A 4px dashed border: the dashes' length and their place at the corners, as a browser draws them.
+// Api: 2.1, 3.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Tier: visual
+// Uses: roop.css, roop.test_app, roop.App.pixels
+// expect image: refs/borders-dashed.png ±2
+
+use roop.{div, css, test_app}
+
+const frame = css"width: 200px; height: 120px; padding: 20px; box-sizing: border-box; background-color: #ffffff"
+
+fn main() {
+    const app = test_app(width: 200, height: 120)
+    while app.wait() {
+        app.show(div(style: frame, children: [
+            div(style: css"width: 80px; height: 40px; border: 4px dashed #2563eb"),
+        ]))
+    }
+}

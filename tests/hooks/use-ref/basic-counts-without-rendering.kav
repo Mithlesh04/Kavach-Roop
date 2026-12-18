@@ -1,0 +1,31 @@
+// Item: roop.use_ref
+// Category: basic
+// About: A ref counts clicks across renders, its set is seen at once by the next get, and it never causes a render: the only render after the first is for the focus the first click gives the button.
+// Api: 4.2, 4.4
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Ref.get, roop.Ref.set, roop.Do.Click, roop.App.renders
+// expect output: clicks: 1
+// expect output: clicks: 2
+// expect output: clicks: 3
+// expect output: 2
+
+use roop
+use roop.{button, text, test_app, use_ref, Do}
+
+fn help_button() -> roop.Node {
+    const clicks = use_ref(0)
+    button(id: "help", on_click: () => {
+        clicks.set(clicks.get() + 1)
+        print(`clicks: {clicks.get()}`)
+    }, children: [text("Help")])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#help"), Do.Click("#help"), Do.Click("#help")])
+    while app.wait() {
+        app.show(help_button(key: "root"))
+    }
+    print(app.renders())
+}

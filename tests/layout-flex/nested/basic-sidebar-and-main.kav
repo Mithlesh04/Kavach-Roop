@@ -1,0 +1,30 @@
+// Item: roop.behaviour.nested-flex
+// Category: basic
+// About: A row holds a 100px sidebar and a content area that grows; the content area is itself a column whose section grows under a 30px header.
+// Api: 3.1, 3.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.aside, roop.header, roop.section, roop.css, css.flex, css.flex-direction, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   div#app 0,0 400x200
+// expect output:     aside 0,0 100x200
+// expect output:     div#content 100,0 300x200
+// expect output:       header 100,0 300x30
+// expect output:       section 100,30 300x170
+
+use roop.{div, aside, header, section, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "app", style: css"display: flex; height: 200px", children: [
+            aside(style: css"width: 100px"),
+            div(id: "content", style: css"flex: 1; display: flex; flex-direction: column", children: [
+                header(style: css"height: 30px"),
+                section(style: css"flex: 1"),
+            ]),
+        ]))
+    }
+    print(app.layout())
+}

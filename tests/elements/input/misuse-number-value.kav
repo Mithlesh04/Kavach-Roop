@@ -1,0 +1,30 @@
+// Item: roop.input
+// Category: misuse
+// About: A number input's value is the text in the field, a String, so an Int is refused; convert it.
+// Api: 5.3
+// Spec: 1.7
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.InputKind, roop.test_app
+// Fix:
+//     use roop.{input, InputKind, test_app}
+//
+//     fn main() {
+//         const cups = 2
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(input(kind: InputKind.Number, label: "Cups", value: `{cups}`))
+//         }
+//     }
+// expect compile error
+
+use roop.{input, InputKind, test_app}
+
+fn main() {
+    const cups = 2
+    const app = test_app()
+    while app.wait() {
+        app.show(input(kind: InputKind.Number, label: "Cups", value: cups))    // error: type-mismatch
+    }
+}

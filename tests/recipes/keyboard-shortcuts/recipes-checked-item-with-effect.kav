@@ -1,0 +1,33 @@
+// Item: roop.recipes.keyboard-shortcuts
+// Category: recipes
+// About: A checked menu item for word wrap flips a state; an effect with the state as its input prints it after the first render and after each change.
+// Api: 4.2, 4.5, 6.3, 9.1, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.menu_item.checked, roop.use_state, roop.use_effect, roop.Do.Menu
+// expect output: word wrap false
+// expect output: word wrap true
+
+use roop
+use roop.{div, p, menu_bar, menu, menu_item, text, use_state, use_effect, test_app, Do}
+
+fn editor() -> roop.Node {
+    const wrap = use_state(false)
+    use_effect(wrap.get(), is_on => print(`word wrap {is_on}`))
+    div(children: [
+        menu_bar(children: [
+            menu(label: "View", children: [
+                menu_item(label: "Word wrap", shortcut: "Alt+Z", checked: wrap.get(), on_click: () => wrap.update(w => not w)),
+            ]),
+        ]),
+        p(children: [text("Draft")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Notes", events: [Do.Menu("View/Word wrap")])
+    while app.wait() {
+        app.show(editor(key: "root"))
+    }
+}

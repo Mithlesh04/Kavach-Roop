@@ -1,0 +1,35 @@
+schema = 1
+item = "ui.behaviour.inline-elements"
+category = "layout"
+about = "Text with a {tag} in the middle, in a box {width} wide, is laid out as {lines}: {why}."
+api = "1.2, 3.3, 3.4, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+uses = "ui.div, roop.text, roop.span, roop.b, roop.a, roop.em, roop.code, roop.css, roop.App.layout"
+expect_from = "web"
+html = '''<div id="note" style="width: {width}">{before}<{tag}>bb</{tag}>{after}</div>'''
+template = '''
+use roop.{div, text, {tag}, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "note", style: css"width: {width}", children: [
+            text("{before}"),
+            {tag}(children: [text("bb")]),
+            text("{after}"),
+        ]))
+    }
+    print(app.layout())
+}
+'''
+columns = ["id", "tag", "before", "after", "width", "lines", "why"]
+rows = [
+  ["span-wide",        "span", "aa ", " cc", "400px", "one line",       "the span's text joins its line"],
+  ["b-narrow",         "b",    "aa ", " cc", "48px",  "three lines",    "lines break at the spaces around the element"],
+  ["a-narrow",         "a",    "aa ", " cc", "48px",  "three lines",    "lines break at the spaces around the element"],
+  ["em-two-lines",     "em",   "aa ", " cc", "80px",  "aa bb, then cc", "the element ends the first line"],
+  ["code-no-spaces",   "code", "aa",  "cc",  "48px",  "one line",       "with no spaces there is no break between elements, so the word overflows"],
+  ["span-one-side",    "span", "aa ", "cc",  "48px",  "aa, then bbcc",  "bb and cc form one word"],
+]

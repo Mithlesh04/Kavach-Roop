@@ -1,0 +1,27 @@
+// Item: roop.style
+// Category: misuse
+// About: style's arguments are CSS's property names with - made _; a name that is no property, as colour, is refused when compiling.
+// Api: 2.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.rgb
+// Fix:
+//     use roop.{p, text, style, rgb, test_app}
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(p(style: style(color: rgb(185, 28, 28)), children: [text("Out of stock")]))
+//         }
+//     }
+// expect compile error
+
+use roop.{p, text, style, rgb, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(p(style: style(colour: rgb(185, 28, 28)), children: [text("Out of stock")]))    // error: arguments
+    }
+}

@@ -1,0 +1,26 @@
+// Item: css.selector.focus-within
+// Category: basic
+// About: :focus-within matches the form that holds the focused field, and not a form beside it.
+// Api: 2.3, 5.4, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.sheet, roop.test_app, roop.Do.Click, roop.App.style
+// expect output: rgb(239, 246, 255)
+// expect output: rgba(0, 0, 0, 0)
+
+use roop.{div, form, input, text, sheet, test_app, Do}
+
+const form_styles = sheet".box:focus-within { background-color: rgb(239, 246, 255) }"
+
+fn main() {
+    const app = test_app(styles: [form_styles], events: [Do.Click("#email")])
+    while app.wait() {
+        app.show(div(children: [
+            form(id: "signup", class: "box", children: [input(id: "email", label: "Email")]),
+            form(id: "search", class: "box", children: [input(id: "query", label: "Search")]),
+        ]))
+    }
+    print(app.style("#signup", "background-color"))
+    print(app.style("#search", "background-color"))
+}

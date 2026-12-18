@@ -1,0 +1,46 @@
+schema = 1
+item = "ui.behaviour.margin-collapsing"
+category = "layout"
+about = "A parent with margin-top {parent_margin} and {guard}, holding a first child with margin-top {child_margin}."
+api = "3.1, 3.2, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+strength = "full"
+uses = "ui.div, roop.css, roop.App.layout"
+expect_from = "web"
+html = '''
+<div id="page" style="padding: 10px">
+  <div id="card" style="margin-top: {parent_margin}; {guard.css}">
+    <div id="title" style="height: 20px; margin-top: {child_margin}"></div>
+  </div>
+</div>
+'''
+template = '''
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "page", style: css"padding: 10px", children: [
+            div(id: "card", style: css"margin-top: {parent_margin}; {guard.css}", children: [
+                div(id: "title", style: css"height: 20px; margin-top: {child_margin}"),
+            ]),
+        ]))
+    }
+    print(app.layout())
+}
+'''
+
+[axes]
+guard = [
+  { name = "nothing between",  css = "height: auto" },
+  { name = "top padding",      css = "padding-top: 1px" },
+  { name = "top border",       css = "border-top: 1px solid black" },
+  { name = "overflow hidden",  css = "overflow: hidden" },
+  { name = "a flex column",    css = "display: flex; flex-direction: column" },
+  { name = "a grid",           css = "display: grid" },
+  { name = "inline-block",     css = "display: inline-block; width: 100%" },
+]
+child_margin = ["20px", "-10px", "0", "1em"]
+parent_margin = ["0", "15px", "-5px"]

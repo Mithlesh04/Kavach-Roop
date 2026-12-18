@@ -1,0 +1,29 @@
+// Item: roop.a
+// Category: recipes
+// About: Breadcrumbs built from a path; the app's on_link gets the link clicked, and the last crumb is plain text.
+// Api: 1.1, 1.4, 6.1, 9.1, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.nav, roop.span, roop.text, roop.test_app, roop.Do.Click
+// expect output: go to /menu
+
+use roop.{nav, a, span, text, test_app, Do, Node}
+
+type Crumb {
+    title: String
+    href: String
+}
+
+fn breadcrumbs(trail: [Crumb], here: String) -> Node {
+    const links = trail.map(c => a(id: c.title.lower(), href: c.href, children: [text(c.title)]))
+    nav(label: "Breadcrumbs", children: links + [span(children: [text(here)])])
+}
+
+fn main() {
+    const trail = [Crumb(title: "Home", href: "/"), Crumb(title: "Menu", href: "/menu")]
+    const app = test_app(events: [Do.Click("#menu")], on_link: link => print(`go to {link}`))
+    while app.wait() {
+        app.show(breadcrumbs(trail, "Cherry soda"))
+    }
+}

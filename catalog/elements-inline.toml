@@ -1,0 +1,155 @@
+# Elements of kind `inline`: runs of text inside a line.
+#
+# Same schema as elements-container.toml (fields name, kind, display,
+# ua_style, role, attrs, children, sample, html); see that file's header
+# and catalog/README.md.
+#
+# Every one is display: inline (the initial value), so ua_style lists only
+# what HTML 15.3.4 adds. Every one also gets HTML's `:focus-visible
+# { outline: auto }` when it has focus.
+#
+# Sources: https://html.spec.whatwg.org/multipage/rendering.html (15.3.4),
+# https://www.w3.org/TR/html-aam-1.0/.
+
+schema = 1
+
+[[element]]
+name = "span"
+kind = "inline"
+display = "inline"
+ua_style = ""
+role = "generic"
+attrs = []
+children = "inline"
+sample = "ui.span(children: [roop.text(`New`)])"
+html = '<span>New</span>'
+
+# ua_style is HTML's `:link` rule, which applies only when href is set:
+# a without href has no style and the role generic. The framework has no
+# visited links, so `:visited` (#551A8B) never applies. Content model:
+# transparent (what its parent takes), with no interactive descendants.
+[[element]]
+name = "a"
+kind = "inline"
+display = "inline"
+ua_style = "color: #0000EE; text-decoration: underline; cursor: pointer"
+role = "link"
+attrs = ["href:String?=none"]
+children = "any"
+sample = "ui.a(href: `/orders`, children: [roop.text(`Orders`)])"
+html = '<a href="/orders">Orders</a>'
+
+[[element]]
+name = "b"
+kind = "inline"
+display = "inline"
+ua_style = "font-weight: bolder"
+role = "generic"
+attrs = []
+children = "inline"
+sample = "ui.b(children: [roop.text(`Sold out`)])"
+html = '<b>Sold out</b>'
+
+[[element]]
+name = "strong"
+kind = "inline"
+display = "inline"
+ua_style = "font-weight: bolder"
+role = "strong"
+attrs = []
+children = "inline"
+sample = "ui.strong(children: [roop.text(`Hot`)])"
+html = '<strong>Hot</strong>'
+
+[[element]]
+name = "i"
+kind = "inline"
+display = "inline"
+ua_style = "font-style: italic"
+role = "generic"
+attrs = []
+children = "inline"
+sample = "ui.i(children: [roop.text(`soda`)])"
+html = '<i>soda</i>'
+
+[[element]]
+name = "em"
+kind = "inline"
+display = "inline"
+ua_style = "font-style: italic"
+role = "emphasis"
+attrs = []
+children = "inline"
+sample = "ui.em(children: [roop.text(`today`)])"
+html = '<em>today</em>'
+
+[[element]]
+name = "code"
+kind = "inline"
+display = "inline"
+ua_style = "font-family: monospace"
+role = "code"
+attrs = []
+children = "inline"
+sample = "ui.code(children: [roop.text(`ORD-42`)])"
+html = '<code>ORD-42</code>'
+
+# smaller: 16px becomes 13.333px in Chromium and Firefox (a ratio of 1.2).
+[[element]]
+name = "small"
+kind = "inline"
+display = "inline"
+ua_style = "font-size: smaller"
+role = "generic"
+attrs = []
+children = "inline"
+sample = "ui.small(children: [roop.text(`incl. tax`)])"
+html = '<small>incl. tax</small>'
+
+# HTML writes `background: Mark; color: MarkText` in its newest text and
+# `background: yellow; color: black` before; both give yellow and black in
+# Chromium and Firefox. Role `mark` is WAI-ARIA 1.3's; 1.2 has none.
+[[element]]
+name = "mark"
+kind = "inline"
+display = "inline"
+ua_style = "background-color: yellow; color: black"
+role = "mark"
+attrs = []
+children = "inline"
+sample = "ui.mark(children: [roop.text(`soda`)])"
+html = '<mark>soda</mark>'
+
+[[element]]
+name = "sub"
+kind = "inline"
+display = "inline"
+ua_style = "vertical-align: sub; line-height: normal; font-size: smaller"
+role = "subscript"
+attrs = []
+children = "inline"
+sample = "ui.sub(children: [roop.text(`2`)])"
+html = '<sub>2</sub>'
+
+[[element]]
+name = "sup"
+kind = "inline"
+display = "inline"
+ua_style = "vertical-align: super; line-height: normal; font-size: smaller"
+role = "superscript"
+attrs = []
+children = "inline"
+sample = "ui.sup(children: [roop.text(`3`)])"
+html = '<sup>3</sup>'
+
+# HTML-AAM gives kbd no role.
+[[element]]
+name = "kbd"
+kind = "inline"
+display = "inline"
+ua_style = "font-family: monospace"
+role = ""
+attrs = []
+children = "inline"
+sample = "ui.kbd(children: [roop.text(`Ctrl+S`)])"
+html = '<kbd>Ctrl+S</kbd>'

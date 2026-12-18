@@ -1,0 +1,41 @@
+schema = 1
+item = "ui.text"
+category = "inputs"
+about = "Text holding {what} is shown exactly as given, as plain characters."
+api = "1.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.App.text"
+template = '''
+use roop.{div, text, test_app}
+use roop
+
+fn comment(body: String) -> roop.Node {
+    div(children: [text(body)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(comment("{shown}"))
+    }
+    print(app.text())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "shown"]
+rows = [
+  ["script",         "a script element",                 '<script>alert(1)</script>'],
+  ["bold",           "an HTML tag",                      '<b>hi</b>'],
+  ["closing-tags",   "closing tags",                     '</div></body>'],
+  ["img-onerror",    "an image with a handler",          '<img src=x onerror=f()>'],
+  ["comment",        "an HTML comment",                  '<!-- hidden -->'],
+  ["named-entity",   "named HTML entities",              '&lt;b&gt;'],
+  ["numeric-entity", "numeric HTML entities",            '&#60;i&#62;'],
+  ["amp",            "an escaped ampersand",             'Tea &amp; biscuits'],
+  ["css",            "CSS declarations",                 'color:red;display:none'],
+  ["style-tag",      "a style element",                  '<style>*{}</style>'],
+  ["braces",         "a template-like brace",            '{7*7}'],
+  ["backslashes",    "backslashes, which plain text keeps", 'C:\new\table'],
+  ["format",         "format specifiers",                '%s %d %n'],
+]

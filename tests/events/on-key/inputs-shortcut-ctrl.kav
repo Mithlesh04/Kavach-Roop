@@ -1,0 +1,26 @@
+// Item: roop.handler.on_key
+// Category: inputs
+// About: On Windows and Linux, Do.Shortcut("Ctrl+S") reaches on_key with ctrl set and meta not set.
+// Api: 5.1, 5.4, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.KeyPress, roop.Do.Shortcut
+// Only: windows, linux
+// expect output: ctrl=true meta=false
+
+use roop
+use roop.{div, text, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Focus("#editor"), Do.Shortcut("Ctrl+S")])
+    while app.wait() {
+        app.show(div(id: "editor", tab_index: 0, on_key: k => {
+            if k.code != "KeyS" {
+                return roop.Handled.No
+            }
+            print(`ctrl={k.ctrl} meta={k.meta}`)
+            roop.Handled.Yes
+        }, children: [text("Draft")]))
+    }
+}

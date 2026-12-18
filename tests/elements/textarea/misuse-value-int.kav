@@ -1,0 +1,29 @@
+// Item: roop.textarea
+// Category: misuse
+// About: A textarea's value is its text, a String; a number is converted first.
+// Api: 5.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.test_app
+// Fix:
+//     use roop.{textarea, test_app}
+//
+//     fn main() {
+//         const table = 4
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(textarea(label: "Note", value: `Table {table}`))
+//         }
+//     }
+// expect compile error
+
+use roop.{textarea, test_app}
+
+fn main() {
+    const table = 4
+    const app = test_app()
+    while app.wait() {
+        app.show(textarea(label: "Note", value: table))    // error: type-mismatch
+    }
+}

@@ -1,0 +1,23 @@
+// Item: roop.behaviour.a11y-warnings
+// Category: misuse
+// About: alt is a required parameter of img, so an image without it is refused when compiling; write alt: "" for an image that only decorates.
+// Api: 8.5, 7.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.img, roop.Image, std.image.new
+// Fix:
+//     app.show(img(src: logo, alt: "Green Leaf Tea"))
+// expect compile error
+
+use roop
+use roop.{img, test_app}
+use std.image
+
+fn main() {
+    const logo = roop.Image.pixels(image.new(1, 1, [30, 140, 60, 255]))
+    const app = test_app()
+    while app.wait() {
+        app.show(img(src: logo))     // error: arguments
+    }
+}

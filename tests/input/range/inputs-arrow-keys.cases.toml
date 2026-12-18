@@ -1,0 +1,41 @@
+schema = 1
+item = "ui.input"
+category = "inputs"
+about = "A range from 0 to 100, step 1, at \"{start}\": {about} Its value is a String, as on the web."
+api = "5.3, 9.2"
+since = "0.1.0"
+source = "ai"
+uses = "ui.handler.on_input, roop.use_state, roop.State.set, roop.Do.Focus, roop.Do.Key"
+template = '''
+use roop
+use roop.{input, InputKind, test_app, use_state, Do}
+
+fn volume() -> roop.Node {
+    const level = use_state("{start}")
+    input(id: "volume", kind: InputKind.Range, label: "Volume", value: level.get(), on_input: v => {
+        print(v)
+        level.set(v)
+    })
+}
+
+fn main() {
+    const app = test_app(events: [Do.Focus("#volume"), {keys}])
+    while app.wait() {
+        app.show(volume(key: "root"))
+    }
+    print("done")
+}
+'''
+expect_output = ["{out}done"]
+columns = ["name", "start", "keys", "out", "about"]
+rows = [
+  ["right",          "30",  'Do.Key("ArrowRight")',                        "31\n",        "ArrowRight adds one step."],
+  ["up",             "30",  'Do.Key("ArrowUp")',                           "31\n",        "ArrowUp adds one step."],
+  ["left",           "30",  'Do.Key("ArrowLeft")',                         "29\n",        "ArrowLeft takes one step away."],
+  ["down",           "30",  'Do.Key("ArrowDown")',                         "29\n",        "ArrowDown takes one step away."],
+  ["right-twice",    "30",  'Do.Key("ArrowRight"), Do.Key("ArrowRight")',  "31\n32\n",    "Each key is its own change, given back before the next."],
+  ["right-at-max",   "100", 'Do.Key("ArrowRight")',                        "",            "At the largest value ArrowRight changes nothing, so on_input isn't called."],
+  ["left-at-min",    "0",   'Do.Key("ArrowLeft")',                         "",            "At the smallest value ArrowLeft changes nothing."],
+  ["empty-is-midpoint", "", 'Do.Key("ArrowRight")',                        "51\n",        "The value \"\" means the midpoint, 50, as in HTML, so ArrowRight gives 51."],
+  ["letter",         "30",  'Do.Key("a")',                                 "",            "A letter does nothing to a range."],
+]

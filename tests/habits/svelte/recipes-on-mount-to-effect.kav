@@ -1,0 +1,28 @@
+// Item: roop.habits.svelte
+// Category: recipes
+// About: Svelte's onMount is use_effect with inputs that never change: it runs after the first render and not after the click's render.
+// Api: 4.2, 4.5, 9.1, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_effect, roop.use_state, roop.Do.Click, roop.App.a11y
+// expect output: shown
+// expect output: window "Test"
+// expect output:   button "Count: 1" focused
+
+use roop
+use roop.{button, text, use_state, use_effect, test_app, Do}
+
+fn counter() -> roop.Node {
+    const count = use_state(0)
+    use_effect(0, _ => print("shown"))
+    button(id: "plus", on_click: () => count.update(n => n + 1), children: [text(`Count: {count.get()}`)])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#plus")])
+    while app.wait() {
+        app.show(counter(key: "root"))
+    }
+    print(app.a11y())
+}

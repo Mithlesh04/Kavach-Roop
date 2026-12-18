@@ -1,0 +1,31 @@
+schema = 1
+item = "ui.behaviour.component-fragments"
+category = "edges"
+about = "A badge component given a count of {count} {what}."
+api = "1.4, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.text, roop.nothing, roop.test_app, roop.App.text"
+template = '''
+use roop.{div, text, nothing, test_app, Node}
+
+fn badge(count: Int) -> Node {
+    if count <= 0 { nothing() } else { div(id: "badge", children: [text(`{{count}} new`)]) }
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [div(children: [text("Inbox")]), badge({count})]))
+    }
+    print(app.text())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "count", "what", "shown"]
+rows = [
+  ["zero",     "0",   "gives nothing(), so only the title shows",  "Inbox"],
+  ["negative", "-2",  "gives nothing(), so only the title shows",  "Inbox"],
+  ["one",      "1",   "shows one line under the title",            "Inbox\n1 new"],
+  ["many",     "99",  "shows one line under the title",            "Inbox\n99 new"],
+]

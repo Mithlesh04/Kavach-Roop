@@ -1,0 +1,30 @@
+// Item: roop.textarea
+// Category: recipes
+// About: A delivery note with a count of characters left, worked out from the text in state.
+// Api: 4.1, 4.3, 5.3, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.p, roop.text, roop.use_state, roop.test_app, roop.Do.Type, roop.App.a11y
+// expect output: window "Test"
+// expect output:   textbox "Delivery note" focused value="Ring twice"
+// expect output:   paragraph
+// expect output:     text "30 characters left"
+
+use roop.{div, textarea, p, text, use_state, test_app, Do, Node}
+
+fn note_field(limit: Int) -> Node {
+    const note = use_state("")
+    div(children: [
+        textarea(id: "note", label: "Delivery note", value: note.get(), on_input: v => note.set(v)),
+        p(children: [text(`{limit - note.get().len()} characters left`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Type("#note", "Ring twice")])
+    while app.wait() {
+        app.show(note_field(40, key: "root"))
+    }
+    print(app.a11y())
+}

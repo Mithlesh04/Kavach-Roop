@@ -1,0 +1,44 @@
+schema = 1
+item = "css.{prop}"
+category = "values"
+about = "style({arg}) on a div in a 400 x 300 window gives {prop} the computed value {shown}."
+api = "2.2, 3.1, 3.4, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.style"
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.div(id: "target", style: roop.style({arg}), children: [roop.text("ab")]))
+    }
+    print(app.style("#target", "{prop}"))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "prop", "arg", "shown"]
+rows = [
+  ["width-px",           "width",            'width: roop.px(120)',                   "120px"],
+  ["width-percent",      "width",            'width: roop.pct(50)',                   "200px"],
+  ["width-em",           "width",            'width: roop.em(5)',                     "80px"],
+  ["width-rem",          "width",            'width: roop.rem(5)',                    "80px"],
+  ["width-vw",           "width",            'width: roop.vw(50)',                    "200px"],
+  ["width-vh",           "width",            'width: roop.vh(50)',                    "150px"],
+  ["width-auto",         "width",            'width: roop.auto()',                    "400px"],
+  ["height-px",          "height",           'height: roop.px(40)',                   "40px"],
+  ["height-percent",     "height",           'height: roop.pct(50)',                  "150px"],
+  ["max-width-percent",  "max-width",        'max_width: roop.pct(50)',               "50%"],
+  ["padding-left",       "padding-left",     'padding_left: roop.px(8)',              "8px"],
+  ["margin-top-em",      "margin-top",       'margin_top: roop.em(1)',                "16px"],
+  ["border-radius",      "border-top-left-radius", 'border_radius: roop.px(6)',       "6px"],
+  ["font-size-px",       "font-size",        'font_size: roop.px(20)',                "20px"],
+  ["font-size-em",       "font-size",        'font_size: roop.em(1.5)',               "24px"],
+  ["color-rgb",          "color",            'color: roop.rgb(30, 140, 60)',          "rgb(30, 140, 60)"],
+  ["color-hex",          "color",            'color: roop.hex("#1e8c3c")',            "rgb(30, 140, 60)"],
+  ["background-rgba",    "background-color", 'background_color: roop.rgba(0, 0, 0, 0.5)', "rgba(0, 0, 0, 0.5)"],
+  ["display-flex",       "display",          'display: roop.Display.Flex',            "flex"],
+  ["display-none",       "display",          'display: roop.Display.None',            "none"],
+  ["position-relative",  "position",         'position: roop.Position.Relative',      "relative"],
+]

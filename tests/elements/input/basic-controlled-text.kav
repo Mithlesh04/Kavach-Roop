@@ -1,0 +1,30 @@
+// Item: roop.input
+// Category: basic
+// About: A text input whose value lives in state: typing calls on_input, the text comes back as value, and the paragraph follows it.
+// Api: 4.1, 4.3, 5.3, 8.2, 8.4, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.p, roop.text, roop.use_state, roop.test_app, roop.Do.Type, roop.App.a11y
+// expect output: window "Test"
+// expect output:   textbox "Name" focused value="Anna"
+// expect output:   paragraph
+// expect output:     text "Hello, Anna"
+
+use roop.{div, input, p, text, use_state, test_app, Do, Node}
+
+fn greeter() -> Node {
+    const name = use_state("")
+    div(children: [
+        input(id: "name", label: "Name", value: name.get(), on_input: v => name.set(v)),
+        p(children: [text(`Hello, {name.get()}`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Type("#name", "Anna")])
+    while app.wait() {
+        app.show(greeter(key: "root"))
+    }
+    print(app.a11y())
+}

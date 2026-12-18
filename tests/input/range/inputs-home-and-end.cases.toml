@@ -1,0 +1,34 @@
+schema = 1
+item = "ui.input"
+category = "inputs"
+about = "A range from 0 to 100 at \"30\": {key} moves it to \"{out}\", as on the web."
+api = "5.3, 9.2"
+since = "0.1.0"
+source = "ai"
+only = "windows, linux"
+uses = "ui.handler.on_input, roop.use_state, roop.State.set, roop.Do.Focus, roop.Do.Key"
+template = '''
+use roop
+use roop.{input, InputKind, test_app, use_state, Do}
+
+fn volume() -> roop.Node {
+    const level = use_state("30")
+    input(id: "volume", kind: InputKind.Range, label: "Volume", value: level.get(), on_input: v => {
+        print(v)
+        level.set(v)
+    })
+}
+
+fn main() {
+    const app = test_app(events: [Do.Focus("#volume"), Do.Key("{key}")])
+    while app.wait() {
+        app.show(volume(key: "root"))
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["key", "out"]
+rows = [
+  ["Home", "0"],
+  ["End",  "100"],
+]

@@ -1,0 +1,33 @@
+// Item: roop.behaviour.snapshot
+// Category: mix
+// About: An effect's get gives the value of the render the effect was made in, as a handler's does.
+// Api: 4.3, 4.5
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.use_effect, roop.State.update, roop.State.get, roop.App.text
+// expect output: effect sees 0
+// expect output: effect sees 0
+// expect output: render 2
+
+use roop
+use roop.{p, text, test_app, use_effect, use_state}
+
+fn counter() -> roop.Node {
+    const count = use_state(0)
+    use_effect(0, _ => {
+        count.update(n => n + 1)
+        print(`effect sees {count.get()}`)
+        count.update(n => n + 1)
+        print(`effect sees {count.get()}`)
+    })
+    p(children: [text(`render {count.get()}`)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(counter(key: "root"))
+    }
+    print(app.text())
+}

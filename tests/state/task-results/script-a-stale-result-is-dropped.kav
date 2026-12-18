@@ -1,0 +1,51 @@
+// Item: roop.behaviour.task-results
+// Category: script
+// About: The order changes while its task runs: the render that sees the new order gives Loading again, and when both tasks end only the new total is shown.
+// Api: 4.5, 9.1, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_task, roop.use_state, roop.Load, roop.Do.Click, roop.Do.FinishTasks, roop.App.text
+// expect output: Loading
+// expect output:
+// expect output: Next
+// expect output: Loading
+// expect output:
+// expect output: Next
+// expect output: Total 40
+// expect output:
+// expect output: Next
+
+use roop
+use roop.{div, p, button, text, test_app, use_state, use_task, Load, Do}
+
+type PriceError = Missing(id: Int)
+
+fn order_total(order_id: Int) -> Int ! PriceError {
+    if order_id == 0 {
+        fail PriceError.Missing(id: order_id)
+    }
+    order_id * 10
+}
+
+fn order_view() -> roop.Node {
+    const order_id = use_state(3)
+    const shown = match use_task(order_id.get(), order_total) {
+        Load.Loading => "Loading",
+        Load.Done(value) => `Total {value}`,
+        Load.Failed(error) => `Failed: {error}`,
+        Load.Panicked(message) => `Panicked: {message}`,
+    }
+    div(children: [
+        p(id: "shown", children: [text(shown)]),
+        button(id: "next", on_click: () => order_id.set(4), children: [text("Next")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(finish_tasks: false, events: [Do.Click("#next"), Do.FinishTasks])
+    while app.wait() {
+        app.show(order_view(key: "root"))
+        print(app.text())
+    }
+}

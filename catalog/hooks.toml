@@ -1,0 +1,75 @@
+# The hooks of package `roop` (API 4.2). Each is a Kavach `hook fn`
+# (Kavach spec 3.11): no call under if, match, a loop, a lambda, spawn,
+# after an early return, try or fail, or right of and, or, ??, unless its
+# call has a key where the spec allows one. A component that calls one is
+# a hook too. I and T must support == (API 4.2).
+# One [[hook]] per hook:
+#   name       the function: use_state
+#   signature  as API 4.2 writes it
+#   renders    when it causes a render
+#   sample     one call as Kavach code, with every call written roop.name(...)
+#              and no double quote; names the case defines first:
+#              items ([Item] with a price field), log_search (fn(String)),
+#              stop_search (fn(String)), load_orders (fn(String) -> [Order]
+#              ! LoadError), customer_id (String), query (String),
+#              tick (fn())
+#
+# type Load<T, E> = Loading | Done(value: T) | Failed(error: E)
+#                 | Panicked(message: String)          (API 4.5)
+
+schema = 1
+
+# State<T>: get() -> T (the value at this render), set(value: T) and
+# update(change: fn(T) -> T), both queued and applied together before the
+# next render (API 4.3). Writing while rendering is a panic: a state was
+# written while rendering. first is used only by the first render of its id.
+[[hook]]
+name = "use_state"
+signature = "use_state<T>(first: T) -> State<T>"
+renders = "after a handler or effect queues writes that leave the value not == to what it was (API 4.3)"
+sample = "const count = roop.use_state(0)"
+
+# Ref<T>: get() -> T and set(value: T); a set is seen at once, may happen
+# in a component's body, and never renders (API 4.4).
+[[hook]]
+name = "use_ref"
+signature = "use_ref<T>(first: T) -> Ref<T>"
+renders = "never"
+sample = "const draft = roop.use_ref(``)"
+
+[[hook]]
+name = "use_memo"
+signature = "use_memo<I, T>(inputs: I, compute: fn(I) -> T) -> T"
+renders = "never; compute runs again only when inputs are not == to the last ones"
+sample = "const total = roop.use_memo(items, xs => xs.sum(.price))"
+
+# run(inputs) runs after the render whose show ended, when inputs changed
+# and always after the first render of its id; children's effects before
+# parents'. The last run's cleanup runs before the next run and when the
+# component leaves the tree. A panic in run or cleanup prints
+# roop: panic in use_effect at <path>: <message> (API 4.5).
+[[hook]]
+name = "use_effect"
+signature = "use_effect<I>(inputs: I, run: fn(I), cleanup: (fn(I))? = none)"
+renders = "never by itself; a state write in run renders once per round of effects (API 9.1)"
+sample = "ui.use_effect(query, log_search, cleanup: stop_search)"
+
+# work(inputs) starts in a task after the render, when inputs changed. A
+# panic in work gives Load.Panicked(message), whatever E is. When inputs
+# change before the task ends, its result is dropped and never shown.
+[[hook]]
+name = "use_task"
+signature = "use_task<I, T, E>(inputs: I, work: fn(I) -> T ! E) -> Load<T, E>"
+renders = "when the task ends (Done, Failed or Panicked); the render that sees new inputs gives Loading again (API 4.5)"
+sample = "const orders = roop.use_task(customer_id, load_orders)"
+
+# run is called every ms milliseconds of the window's clock while its
+# component is in the tree; in a test app the clock moves only by Do.Wait,
+# so Wait(1000) with ms 300 calls it 3 times, in order. Each call is like a
+# handler: its writes are queued, one render after. A panic in run prints
+# roop: panic in use_interval at <path>: <message> (API 4.5).
+[[hook]]
+name = "use_interval"
+signature = "use_interval(ms: Int, run: fn())"
+renders = "never by itself; writes queued by a run render once after it, as a handler's (API 4.5)"
+sample = "ui.use_interval(1000, tick)"

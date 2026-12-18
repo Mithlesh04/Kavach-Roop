@@ -1,0 +1,41 @@
+schema = 1
+item = "ui.tw"
+category = "misuse"
+about = "tw\"{typed}\": {why}, so it is refused while compiling with the kind tw-unknown-variant."
+api = "2.5"
+since = "0.1.0"
+source = "ai"
+uses = "ui.test_app"
+template = '''
+use roop.{div, text, tw, test_app}
+
+const panel = tw"{typed}"    // error: literal/tw-unknown-variant
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "panel", style: panel, children: [text("Orders")]))
+    }
+}
+'''
+fix = '''
+use roop.{div, text, tw, test_app}
+
+const panel = tw"{fixed}"
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "panel", style: panel, children: [text("Orders")]))
+    }
+}
+'''
+expect_compile_error = true
+# API 2.5: a variant not in the catalog is kind tw-unknown-variant. The fixes use variants the
+# catalog lists for p-4 (hover, focus, disabled, dark, sm, md, lg).
+columns = ["id", "typed", "fixed", "why"]
+rows = [
+  ["misspelt",  "hovr:p-4",   "hover:p-4", "hovr is no variant"],
+  ["not-taken", "active:p-4", "hover:p-4", "active is not a variant the catalog takes"],
+  ["xl",        "xl:p-4",     "lg:p-4",    "xl is not a breakpoint the catalog takes"],
+]

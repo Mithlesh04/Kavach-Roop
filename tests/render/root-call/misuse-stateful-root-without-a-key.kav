@@ -1,0 +1,27 @@
+// Item: roop.behaviour.root-call
+// Category: misuse
+// About: A root that calls a hook is a hook, and a hook called in the while loop without a key is refused.
+// Api: 4.1, 4.2
+// Spec: 3.11
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state
+// Fix:
+//     app.show(counter(key: "root"))
+// expect compile error
+
+use roop
+use roop.{button, text, test_app, use_state}
+
+fn counter() -> roop.Node {
+    const count = use_state(0)
+    button(id: "plus", on_click: () => count.update(n => n + 1), children: [text("+1")])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(counter())     // error: wrong-place
+    }
+}

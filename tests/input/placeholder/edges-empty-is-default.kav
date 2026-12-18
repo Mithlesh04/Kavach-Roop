@@ -1,0 +1,19 @@
+// Item: roop.input.placeholder
+// Category: edges
+// About: An empty placeholder is the default, so the tree dump leaves it out.
+// Api: 5.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.App.tree
+// expect output: input#search title="Search"
+
+use roop.{input, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(input(id: "search", title: "Search", placeholder: ""))
+    }
+    print(app.tree())
+}

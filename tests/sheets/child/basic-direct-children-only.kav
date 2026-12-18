@@ -1,0 +1,26 @@
+// Item: css.selector.child
+// Category: basic
+// About: .menu > .item matches an item directly inside the menu, and not one a level deeper.
+// Api: 2.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.sheet, roop.test_app, roop.App.style
+// expect output: 700
+// expect output: 400
+
+use roop.{div, nav, a, text, sheet, test_app}
+
+const nav_styles = sheet".menu > .item { font-weight: 700 }"
+
+fn main() {
+    const app = test_app(styles: [nav_styles])
+    while app.wait() {
+        app.show(nav(class: "menu", children: [
+            a(id: "home", class: "item", href: "/", children: [text("Home")]),
+            div(children: [a(id: "faq", class: "item", href: "/faq", children: [text("FAQ")])]),
+        ]))
+    }
+    print(app.style("#home", "font-weight"))
+    print(app.style("#faq", "font-weight"))
+}

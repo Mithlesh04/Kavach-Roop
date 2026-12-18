@@ -1,0 +1,29 @@
+schema = 1
+item = "css.z-index"
+category = "edges"
+about = "z-index: {value} on a relative box computes to {shown}."
+api = "2.1, 9.3"
+since = "0.1.0"
+source = "ai"
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "layer", style: css"position: relative; z-index: {value}", children: [text("ab")]))
+    }
+    print(app.style("#layer", "z-index"))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "value", "shown"]
+rows = [
+  ["auto",          "auto",          "auto"],
+  ["zero",          "0",             "0"],
+  ["negative",      "-1",            "-1"],
+  ["large",         "2147483647",    "2147483647"],
+  ["smallest",      "-2147483648",   "-2147483648"],
+  ["plus-sign",     "+5",            "5"],
+  ["initial",       "initial",       "auto"],
+]

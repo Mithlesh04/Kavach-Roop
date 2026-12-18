@@ -1,0 +1,40 @@
+// Item: roop.recipes.wizard
+// Category: recipes
+// About: On the first step Next is disabled while the name is empty, so clicking it stays on step 1.
+// Api: 4.3, 5.2, 9.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.button.disabled, roop.Do.Click, roop.App.text
+// expect output: Step 1 of 3
+// expect output:
+// expect output: Your name
+// expect output: Next
+
+use roop
+use roop.{div, p, label, input, button, text, sheet, use_state, test_app, Do}
+
+const wizard_styles = sheet".nav { display: flex; gap: 8px }"
+
+fn signup() -> roop.Node {
+    const step = use_state(1)
+    const name = use_state("")
+    let body = [p(id: "step", children: [text(`Step {step.get()} of 3`)])]
+    if step.get() == 1 {
+        body.push(label(for_id: "name", children: [text("Your name")]))
+        body.push(input(id: "name", value: name.get(), on_input: v => name.set(v)))
+    }
+    const blocked = step.get() == 1 and name.get().trim().is_empty()
+    body.push(div(class: "nav", children: [
+        button(id: "next", disabled: blocked, on_click: () => step.update(s => s + 1), children: [text("Next")]),
+    ]))
+    div(children: body)
+}
+
+fn main() {
+    const app = test_app(title: "Sign up", styles: [wizard_styles], events: [Do.Click("#next")])
+    while app.wait() {
+        app.show(signup(key: "root"))
+    }
+    print(app.text())
+}

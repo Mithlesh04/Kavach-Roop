@@ -1,0 +1,25 @@
+// Item: roop.App.set_styles
+// Category: edges
+// About: set_styles with an empty list leaves only the elements' default styles.
+// Api: 2.3, 2.4, 4.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.sheet, roop.test_app, roop.App.style, roop.App.renders
+// expect output: 20px
+// expect output: 32px
+
+use roop.{div, h1, text, sheet, test_app}
+
+const compact = sheet"h1 { font-size: 20px }"
+
+fn main() {
+    const app = test_app(styles: [compact])
+    while app.wait() {
+        app.show(div(children: [h1(id: "title", children: [text("Settings")])]))
+        print(app.style("#title", "font-size"))
+        if app.renders() == 1 {
+            app.set_styles([])
+        }
+    }
+}

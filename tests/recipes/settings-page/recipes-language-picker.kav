@@ -1,0 +1,42 @@
+// Item: roop.recipes.settings-page
+// Category: recipes
+// About: A language picker: a select with one option per language, made with a for in the list literal; picking Hindi calls on_change, and an effect saves the new choice.
+// Api: 4.3, 4.5, 5.3, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 2.2
+// Uses: roop.select, roop.option, roop.Change, roop.use_state, roop.use_effect, roop.Do.Select, for
+// expect output: saved language en
+// expect output: saved language hi
+
+use roop
+use roop.{div, select, option, text, use_state, use_effect, test_app, Do}
+
+type Language {
+    code: String
+    name: String
+}
+
+const languages = [
+    Language(code: "en", name: "English"),
+    Language(code: "hi", name: "Hindi"),
+    Language(code: "ta", name: "Tamil"),
+]
+
+fn language_setting() -> roop.Node {
+    const code = use_state("en")
+    use_effect(code.get(), picked => print(`saved language {picked}`))
+    div(children: [
+        select(id: "language", label: "Language", value: code.get(), on_change: change => code.set(change.value), children: [
+            for l in languages { option(value: l.code, children: [text(l.name)]) },
+        ]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Settings", events: [Do.Select("#language", "hi")])
+    while app.wait() {
+        app.show(language_setting(key: "root"))
+    }
+}

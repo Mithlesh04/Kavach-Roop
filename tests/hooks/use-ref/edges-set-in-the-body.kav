@@ -1,0 +1,28 @@
+// Item: roop.use_ref
+// Category: edges
+// About: Unlike a state, a ref may be set in the component's body; it counts the renders and causes none itself.
+// Api: 4.4, 4.1, 9.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Ref.set, roop.Ref.get, roop.Do.Resize, roop.App.text, roop.App.renders
+// expect output: Drawn 2 times
+// expect output: 2
+
+use roop
+use roop.{p, text, test_app, use_ref, Do}
+
+fn draw_counter() -> roop.Node {
+    const drawn = use_ref(0)
+    drawn.set(drawn.get() + 1)
+    p(children: [text(`Drawn {drawn.get()} times`)])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Resize(500, 300)])
+    while app.wait() {
+        app.show(draw_counter(key: "root"))
+    }
+    print(app.text())
+    print(app.renders())
+}

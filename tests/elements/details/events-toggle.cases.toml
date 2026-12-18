@@ -1,0 +1,42 @@
+schema = 1
+item = "ui.details.on_toggle"
+category = "events"
+about = "A details first {first_word}, with on_toggle: {handler}, after {what}."
+api = "4.3, 5.1, 9.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.details, roop.summary, roop.p, roop.text, roop.css, roop.use_state, roop.test_app, roop.Do.Click, roop.Do.Focus, roop.Do.Key, roop.App.text"
+template = '''
+use roop.{details, summary, p, text, css, use_state, test_app, Do, Node}
+
+fn faq() -> Node {
+    const open = use_state({first})
+    details(id: "delivery", open: open.get(), on_toggle: {handler}, children: [
+        summary(id: "question", style: css"list-style: none", children: [text("Do you deliver?")]),
+        p(id: "answer", children: [text("Yes, within 3 km.")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [{events}])
+    while app.wait() {
+        app.show(faq(key: "root"))
+    }
+    print(app.text())
+}
+'''
+# Answers A5: details is controlled. A click on its summary, or Enter or Space on it, calls
+# on_toggle with the opposite of open; it opens only when the program gives open: true back.
+# The summary hides its marker, so app.text() (innerText) holds only texts: the p adds two
+# line breaks before it.
+expect_output = ["{shown}"]
+columns = ["id", "first", "first_word", "handler", "events", "what", "shown"]
+rows = [
+  ["click-opens",      "false", "closed", "now => open.set(now)", 'Do.Click("#question")',                     "a click on its summary",          "Do you deliver?\n\nYes, within 3 km."],
+  ["not-given-back",   "false", "closed", "now => print(now)",    'Do.Click("#question")',                     "a click, when open isn't given back", "true\nDo you deliver?"],
+  ["click-twice",      "false", "closed", "now => open.set(now)", 'Do.Click("#question"), Do.Click("#question")', "two clicks on its summary",     "Do you deliver?"],
+  ["enter",            "false", "closed", "now => open.set(now)", 'Do.Focus("#question"), Do.Key("Enter")',   "Enter on its focused summary",    "Do you deliver?\n\nYes, within 3 km."],
+  ["space",            "false", "closed", "now => open.set(now)", 'Do.Focus("#question"), Do.Key(" ")',       "Space on its focused summary",    "Do you deliver?\n\nYes, within 3 km."],
+  ["open-asks-close",  "true",  "open",   "now => print(now)",    'Do.Click("#question")',                     "a click, when open isn't given back", "false\nDo you deliver?\n\nYes, within 3 km."],
+  ["answer-click",     "true",  "open",   "now => open.set(now)", 'Do.Click("#answer")',                       "a click on the answer, not the summary", "Do you deliver?\n\nYes, within 3 km."],
+]

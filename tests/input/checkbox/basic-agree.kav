@@ -1,0 +1,26 @@
+// Item: roop.input
+// Category: basic
+// About: A controlled checkbox: a click calls on_change with true, the program gives it back as checked, and the box shows as checked and focused.
+// Api: 5.3, 5.4, 8.4, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.handler.on_change, roop.use_state, roop.State.set, roop.Do.Click, roop.App.a11y
+// expect output: window "Test"
+// expect output:   checkbox "I agree" focused checked
+
+use roop
+use roop.{input, InputKind, test_app, use_state, Do}
+
+fn terms() -> roop.Node {
+    const agreed = use_state(false)
+    input(id: "agree", kind: InputKind.Checkbox, label: "I agree", checked: agreed.get(), on_change: c => agreed.set(c.checked))
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#agree")])
+    while app.wait() {
+        app.show(terms(key: "root"))
+    }
+    print(app.a11y())
+}

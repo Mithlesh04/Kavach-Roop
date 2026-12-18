@@ -1,0 +1,40 @@
+schema = 1
+item = "ui.input"
+category = "events"
+about = "A focused range input with value \"{value}\"{about_more}, then {what}: on_input {result}."
+api = "5.3, 5.4, 8.4, 9.2"
+since = "0.1.0"
+source = "ai"
+uses = "ui.InputKind, roop.test_app, roop.Do.Focus, roop.Do.Key, roop.Do.Reader"
+template = '''
+use roop.{input, InputKind, test_app, Do{imports}}
+
+fn main() {
+    const app = test_app(events: [Do.Focus("#volume"), {events}])
+    while app.wait() {
+        app.show(input(id: "volume", kind: InputKind.Range, label: "Volume", value: "{value}"{more}, on_input: v => print(`on_input {{v}}`)))
+    }
+    print("done")
+}
+'''
+# Answers A1, A2: a range's value is a String, as HTML's input.value; "" means the midpoint;
+# min, max and step are Float?, and with none the range is 0 to 100 in steps of 1, as HTML.
+# on_input gets the new value as a String. The arrow keys, Home and End move a focused range
+# as browsers do, by one step or to an end; a key that would leave the value as it is
+# fires nothing. The value is never given back here, so each row is one move from "{value}".
+expect_output = ["{output}"]
+columns = ["id", "value", "more", "about_more", "imports", "events", "what", "result", "output"]
+rows = [
+  ["arrow-right",   "50",  "",                                       "",                     "", 'Do.Key("ArrowRight")', "ArrowRight", "gets \"51\"",  "on_input 51\ndone"],
+  ["arrow-left",    "50",  "",                                       "",                     "", 'Do.Key("ArrowLeft")',  "ArrowLeft",  "gets \"49\"",  "on_input 49\ndone"],
+  ["arrow-up",      "50",  "",                                       "",                     "", 'Do.Key("ArrowUp")',    "ArrowUp",    "gets \"51\"",  "on_input 51\ndone"],
+  ["home",          "50",  "",                                       "",                     "", 'Do.Key("Home")',       "Home",       "gets \"0\"",   "on_input 0\ndone"],
+  ["end",           "50",  "",                                       "",                     "", 'Do.Key("End")',        "End",        "gets \"100\"", "on_input 100\ndone"],
+  ["step",          "50",  ", step: 5.0",                            " and step 5",          "", 'Do.Key("ArrowRight")', "ArrowRight", "gets \"55\"",  "on_input 55\ndone"],
+  ["at-max",        "100", "",                                       "",                     "", 'Do.Key("ArrowRight")', "ArrowRight", "isn't called", "done"],
+  ["midpoint",      "",    "",                                       "",                     "", 'Do.Key("ArrowRight")', "ArrowRight", "gets \"51\", one step past the midpoint", "on_input 51\ndone"],
+  ["midpoint-max",  "",    ", max: 10.0",                            " and max 10",          "", 'Do.Key("ArrowRight")', "ArrowRight", "gets \"6\"",   "on_input 6\ndone"],
+  ["fractions",     "0.5", ", min: 0.0, max: 1.0, step: 0.1",        " from 0 to 1 by 0.1",  "", 'Do.Key("ArrowRight")', "ArrowRight", "gets \"0.6\"", "on_input 0.6\ndone"],
+  ["letter",        "50",  "",                                       "",                     "", 'Do.Key("a")',          "the a key",  "isn't called", "done"],
+  ["reader-increment", "50", "",                                     "",                     ", ReaderAction", 'Do.Reader("#volume", ReaderAction.Increment)', "a screen reader's increment", "gets \"51\"", "on_input 51\ndone"],
+]

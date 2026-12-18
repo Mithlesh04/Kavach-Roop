@@ -1,0 +1,33 @@
+schema = 1
+item = "css.transform"
+category = "edges"
+about = "transform: {value} on a 400 x 16 div computes to {shown}; functions apply right to left, so order matters."
+api = "2.1, 9.3"
+since = "0.1.0"
+source = "ai"
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "layer", style: css"transform: {value}", children: [text("ab")]))
+    }
+    print(app.style("#layer", "transform"))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "value", "shown"]
+rows = [
+  ["none",                 "none",                         "none"],
+  ["zero",                 "translateX(0)",                "matrix(1, 0, 0, 1, 0, 0)"],
+  ["negative",             "translateX(-10px)",            "matrix(1, 0, 0, 1, -10, 0)"],
+  ["huge",                 "translateY(100000px)",         "matrix(1, 0, 0, 1, 0, 100000)"],
+  ["percent-of-own-box",   "translate(50%, 50%)",          "matrix(1, 0, 0, 1, 200, 8)"],
+  ["em",                   "translateX(2em)",              "matrix(1, 0, 0, 1, 32, 0)"],
+  ["scale",                "scale(2)",                     "matrix(2, 0, 0, 2, 0, 0)"],
+  ["scale-zero",           "scale(0)",                     "matrix(0, 0, 0, 0, 0, 0)"],
+  ["flip",                 "scaleX(-1)",                   "matrix(-1, 0, 0, 1, 0, 0)"],
+  ["translate-then-scale", "translateX(10px) scale(2)",    "matrix(2, 0, 0, 2, 10, 0)"],
+  ["scale-then-translate", "scale(2) translateX(10px)",    "matrix(2, 0, 0, 2, 20, 0)"],
+]

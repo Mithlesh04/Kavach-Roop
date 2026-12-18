@@ -1,0 +1,20 @@
+// Item: roop.tw
+// Category: states
+// About: dark:hidden hides the sun icon once the system switches to dark, which renders again.
+// Api: 2.5, 2.3, 4.1, 6.6, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: tw.hidden, css.at.media, roop.test_app, roop.Do.Prefs, roop.Prefs, roop.App.style
+// expect output: block
+// expect output: none
+
+use roop.{div, text, tw, test_app, Prefs, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Prefs(Prefs(dark: true))])
+    while app.wait() {
+        app.show(div(children: [div(id: "sun", style: tw"dark:hidden", children: [text("Light mode")])]))
+        print(app.style("#sun", "display"))
+    }
+}

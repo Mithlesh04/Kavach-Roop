@@ -1,0 +1,23 @@
+// Item: roop.behaviour.position-absolute
+// Category: basic
+// About: With no positioned ancestor, an absolute box is placed against the window.
+// Api: 3.1, 3.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.css, css.position, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   div#page 0,0 400x40
+// expect output:     div#help 350,250 50x50
+
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "page", style: css"height: 40px", children: [
+            div(id: "help", style: css"position: absolute; right: 0; bottom: 0; width: 50px; height: 50px"),
+        ]))
+    }
+    print(app.layout())
+}

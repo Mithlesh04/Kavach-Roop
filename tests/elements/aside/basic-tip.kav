@@ -1,0 +1,27 @@
+// Item: roop.aside
+// Category: basic
+// About: An aside beside the main text is the complementary landmark.
+// Api: 1.1, 8.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.p, roop.text, roop.test_app, roop.App.a11y
+// expect output: window "Test"
+// expect output:   paragraph
+// expect output:     text "Fresh soda all day"
+// expect output:   complementary
+// expect output:     paragraph
+// expect output:       text "Tip: ask for less sugar"
+
+use roop.{aside, div, p, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [
+            p(children: [text("Fresh soda all day")]),
+            aside(id: "tip", children: [p(children: [text("Tip: ask for less sugar")])]),
+        ]))
+    }
+    print(app.a11y())
+}

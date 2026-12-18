@@ -1,0 +1,36 @@
+schema = 1
+item = "ui.focus"
+category = "edges"
+about = "ui.focus(\"{id}\") {about}"
+api = "5.4, 9.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.handler.on_click, roop.Do.Click, roop.App.focused"
+template = '''
+use roop
+use roop.{div, p, input, InputKind, button, text, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#edit")])
+    while app.wait() {
+        app.show(div(children: [
+            button(id: "edit", on_click: () => print(roop.focus("{id}")), children: [text("Edit email")]),
+            input(id: "email", kind: InputKind.Email, label: "Email"),
+            div(id: "notes", tab_index: -1, children: [text("Notes")]),
+            p(id: "intro", children: [text("Plain text")]),
+        ]))
+    }
+    print(app.focused())
+}
+'''
+expect_output = ["{moved}", "{focused}"]
+columns = ["name", "id", "moved", "focused", "about"]
+rows = [
+  ["known-id",         "email",  "true",  "body > div > input#email", "names an element, so focus moves to it and it gives true."],
+  ["minus-one",        "notes",  "true",  "body > div > div#notes",   "names an element with tab_index -1, which code may focus."],
+  ["not-focusable",    "intro",  "false", "body > div > button#edit", "names a paragraph, which can't take focus, so it does nothing and gives false."],
+  ["typo",            "emial",  "false", "body > div > button#edit", "names no element, so it does nothing and gives false; the clicked button keeps focus."],
+  ["selector-not-id",  "#email", "false", "body > div > button#edit", "is given a selector, not an id: no element has the id \"#email\", so it gives false."],
+  ["empty",            "",       "false", "body > div > button#edit", "with an empty id names no element."],
+  ["case-matters",     "Email",  "false", "body > div > button#edit", "matches ids with case, so Email is not email."],
+]

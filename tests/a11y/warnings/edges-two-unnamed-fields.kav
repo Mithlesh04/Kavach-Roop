@@ -1,0 +1,27 @@
+// Item: roop.behaviour.a11y-warnings
+// Category: edges
+// About: Two unnamed fields have two paths, so each gets its own warning, in tree order; app.warnings() gives them as printed.
+// Api: 8.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.form, roop.App.warnings
+// expect stderr: roop: the input at body > form > input#first-name has no name
+// expect stderr: roop: the input at body > form > input#last-name has no name
+// expect output: roop: the input at body > form > input#first-name has no name
+// expect output: roop: the input at body > form > input#last-name has no name
+
+use roop.{form, input, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(form(children: [
+            input(id: "first-name"),
+            input(id: "last-name"),
+        ]))
+    }
+    for warning in app.warnings() {
+        print(warning)
+    }
+}

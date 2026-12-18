@@ -1,0 +1,30 @@
+// Item: css.text-transform
+// Category: misuse
+// About: text-transform has no value upper; it is refused when compiling, and uppercase is the word.
+// Api: 2.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use roop.{span, text, css, test_app}
+//
+//     const shouting = css"text-transform: uppercase"
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(span(style: shouting, children: [text("sale")]))
+//         }
+//     }
+// expect compile error
+
+use roop.{span, text, css, test_app}
+
+const shouting = css"text-transform: upper"    // error: literal/css-bad-value
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(span(style: shouting, children: [text("sale")]))
+    }
+}

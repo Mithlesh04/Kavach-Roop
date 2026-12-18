@@ -1,0 +1,25 @@
+// Item: css.font-family
+// Category: basic
+// About: font-family keeps the list as written and inherits it; under the test app every font is laid out as Ahem, so the text is still 16px per character.
+// Api: 2.1, 2.4, 3.4, 7.4, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// expect output: Brand, sans-serif
+// expect output: body 0,0 400x300
+// expect output:   div#title 0,0 400x16
+// expect output:     span 0,0 64x16
+// expect output:       "Menu" 0,0 64x16
+
+use roop.{div, span, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "title", style: css"font-family: Brand, sans-serif", children: [
+            span(children: [text("Menu")]),
+        ]))
+    }
+    print(app.style("span", "font-family"))
+    print(app.layout())
+}

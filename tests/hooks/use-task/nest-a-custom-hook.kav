@@ -1,0 +1,51 @@
+// Item: roop.use_task
+// Category: nest
+// About: A custom hook wraps use_task and gives a line of text, and each order it is called for loads on its own.
+// Api: 4.2, 4.5, 9.1
+// Spec: 3.11
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Load, match, roop.App.text
+// expect output: Order 3: Loading
+// expect output:
+// expect output: Order 4: Loading
+// expect output: Order 3: 30
+// expect output:
+// expect output: Order 4: 40
+
+use roop
+use roop.{div, p, text, test_app, use_task, Load}
+
+type PriceError = Missing(id: Int)
+
+fn order_total(order_id: Int) -> Int ! PriceError {
+    if order_id == 0 {
+        fail PriceError.Missing(id: order_id)
+    }
+    order_id * 10
+}
+
+fn use_total_line(order_id: Int) -> String {
+    const shown = match use_task(order_id, order_total) {
+        Load.Loading => "Loading",
+        Load.Done(value) => `{value}`,
+        Load.Failed(error) => `{error}`,
+        Load.Panicked(message) => message,
+    }
+    `Order {order_id}: {shown}`
+}
+
+fn orders() -> roop.Node {
+    const first = use_total_line(3)
+    const second = use_total_line(4)
+    div(children: [p(children: [text(first)]), p(children: [text(second)])])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(orders(key: "root"))
+        print(app.text())
+    }
+}

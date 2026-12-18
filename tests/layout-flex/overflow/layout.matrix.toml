@@ -1,0 +1,51 @@
+schema = 1
+item = "ui.behaviour.flex-overflow"
+category = "layout"
+about = "A 200x80 {direction} container with flex-wrap {wrap}, overflow {overflow} and justify-content {justify} holds three items that {fit}."
+api = "3.1, 3.2, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+strength = "pairwise"
+uses = "ui.div, roop.text, roop.css, css.overflow, css.flex-wrap, css.flex-shrink, roop.App.layout"
+expect_from = "web"
+html = '''
+<div id="page" style="padding: 10px">
+  <div id="cards" style="display: flex; flex-direction: {direction}; flex-wrap: {wrap}; overflow: {overflow}; justify-content: {justify}; width: 200px; height: 80px">
+    <div id="visa" style="{fit.css}">visa</div>
+    <div id="upi" style="{fit.css}">upi</div>
+    <div id="cash" style="{fit.css}">cash</div>
+  </div>
+  <div id="footer" style="height: 20px"></div>
+</div>
+'''
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "page", style: css"padding: 10px", children: [
+            div(id: "cards", style: css"display: flex; flex-direction: {direction}; flex-wrap: {wrap}; overflow: {overflow}; justify-content: {justify}; width: 200px; height: 80px", children: [
+                div(id: "visa", style: css"{fit.css}", children: [text("visa")]),
+                div(id: "upi", style: css"{fit.css}", children: [text("upi")]),
+                div(id: "cash", style: css"{fit.css}", children: [text("cash")]),
+            ]),
+            div(id: "footer", style: css"height: 20px"),
+        ]))
+    }
+    print(app.layout())
+}
+'''
+
+[axes]
+direction = ["row", "column", "row-reverse"]
+wrap = ["nowrap", "wrap"]
+overflow = ["visible", "hidden", "auto", "clip"]
+justify = ["flex-start", "center", "flex-end", "safe center", "unsafe center", "space-between"]
+fit = [
+  { name = "can't shrink",          css = "flex: 0 0 100px; min-height: 50px" },
+  { name = "shrink to their words", css = "flex: 0 1 150px; min-height: 30px" },
+  { name = "have min-width 0",      css = "flex: 0 1 150px; min-width: 0; min-height: 0" },
+  { name = "fit",                   css = "flex: 0 1 50px; height: 20px" },
+]

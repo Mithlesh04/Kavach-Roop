@@ -1,0 +1,25 @@
+// Item: roop.behaviour.grid-implicit-tracks
+// Category: basic
+// About: An item placed in column 4 of a two-column grid makes implicit columns 3 and 4, each as wide as grid-auto-columns says.
+// Api: 3.1, 3.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.css, css.grid-auto-columns, css.grid-column, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   div#week 0,0 400x20
+// expect output:     div#monday 0,0 100x20
+// expect output:     div#thursday 250,0 50x20
+
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "week", style: css"display: grid; grid-template-columns: 100px 100px; grid-auto-columns: 50px; grid-auto-rows: 20px", children: [
+            div(id: "monday"),
+            div(id: "thursday", style: css"grid-column: 4"),
+        ]))
+    }
+    print(app.layout())
+}

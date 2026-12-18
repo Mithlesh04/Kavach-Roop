@@ -1,0 +1,30 @@
+// Item: roop.behaviour.flex-text-items
+// Category: basic
+// About: Two 144px labels in a 200px row shrink to 100px each, and their two words wrap onto two lines.
+// Api: 3.1, 3.2, 3.4, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.text, roop.css, roop.behaviour.flexing, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   div#tags 0,0 200x32
+// expect output:     div#fruit 0,0 100x32
+// expect output:       "kiwi" 0,0 64x16
+// expect output:       "pear" 0,16 64x16
+// expect output:     div#grain 100,0 100x32
+// expect output:       "rice" 100,0 64x16
+// expect output:       "corn" 100,16 64x16
+
+use roop.{div, text, css, test_app}
+
+// Each label is "xxxx xxxx": 9 characters, 144px on one line, 64px at its narrowest.
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "tags", style: css"display: flex; width: 200px", children: [
+            div(id: "fruit", children: [text("kiwi pear")]),
+            div(id: "grain", children: [text("rice corn")]),
+        ]))
+    }
+    print(app.layout())
+}

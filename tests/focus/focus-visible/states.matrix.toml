@@ -1,0 +1,44 @@
+schema = 1
+item = "css.selector.focus-visible"
+category = "states"
+about = "A {elem.name} focused {how.name} {how.says}: .target:focus-visible gives it letter-spacing 2px only when browsers would show a focus ring."
+api = "5.4, 2.3, 9.2, 9.3"
+since = "0.1.0"
+source = "ai"
+strength = "full"
+uses = "ui.sheet, roop.App.style, roop.App.focused, roop.Do.Tab, roop.Do.Click"
+template = '''
+use roop.{div, button, text, sheet, {elem.imports}test_app, Do}
+
+const focus_ring = sheet".target:focus-visible {{ letter-spacing: 2px; }}"
+
+fn main() {
+    const app = test_app(styles: [focus_ring], events: [{how.script}])
+    while app.wait() {
+        app.show(div(children: [
+            button(id: "start", children: [text("Start")]),
+            {elem.code}
+        ]))
+    }
+    print(app.focused())
+    print(app.style("#target", "letter-spacing"))
+}
+'''
+expect_output = ["{how.focused}", "{how.spacing}"]
+
+[axes]
+how = [
+  { name = "by Tab",                   says = "from the keyboard",                    script = 'Do.Tab, Do.Tab',                     focused = "body > div > {elem.path}", spacing = "2px" },
+  { name = "by Tab after a click",     says = "from the keyboard after a click on another button", script = 'Do.Click("#start"), Do.Tab', focused = "body > div > {elem.path}", spacing = "2px" },
+  { name = "by a click",               says = "with the pointer",                     script = 'Do.Click("#target")',                focused = "body > div > {elem.path}", spacing = "{elem.on_click}" },
+  { name = "not at all",               says = "never, as hovering doesn't focus",     script = 'Do.Hover("#target")',                focused = "",                         spacing = "normal" },
+]
+elem = [
+  { name = "button",      imports = "",            path = "button#target",   on_click = "normal", code = 'button(id: "target", class: "target", children: [text("Save")]),' },
+  { name = "link",        imports = "a, ",         path = "a#target",        on_click = "normal", code = 'a(id: "target", class: "target", href: "/help", children: [text("Help")]),' },
+  { name = "card",        imports = "",            path = "div#target",      on_click = "normal", code = 'div(id: "target", class: "target", tab_index: 0, children: [text("Card")]),' },
+  { name = "checkbox",    imports = "input, InputKind, ", path = "input#target", on_click = "normal", code = 'input(id: "target", class: "target", kind: InputKind.Checkbox, label: "Agree"),' },
+  { name = "text field",  imports = "input, ",     path = "input#target",    on_click = "2px",    code = 'input(id: "target", class: "target", label: "Name"),' },
+  { name = "email field", imports = "input, InputKind, ", path = "input#target", on_click = "2px",  code = 'input(id: "target", class: "target", kind: InputKind.Email, label: "Email"),' },
+  { name = "textarea",    imports = "textarea, ",  path = "textarea#target", on_click = "2px",    code = 'textarea(id: "target", class: "target", label: "Notes"),' },
+]

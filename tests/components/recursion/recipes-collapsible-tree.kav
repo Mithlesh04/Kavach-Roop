@@ -1,0 +1,46 @@
+// Item: roop.behaviour.recursive-components
+// Category: recipes
+// About: A collapsible file tree: each folder keeps whether it is open, calls itself for each child with a key, and a click on its name closes it.
+// Api: 1.4, 4.2, 4.3, 4.6, 4.7, 9.2, 9.3
+// Spec: 2.6, 3.11
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.text, roop.use_state, roop.test_app, roop.Do.Click, roop.App.renders, list.enumerate
+// expect output: src/
+// expect output: main.kav
+// expect output: ui/
+// expect output: 2
+
+use roop.{div, text, use_state, test_app, Do, Node}
+
+type Entry = File(name: String) | Folder(name: String, items: [Entry])
+
+fn folder_view(entry: Entry) -> Node {
+    const open = use_state(true)
+    match entry {
+        Entry.File(name) => div(children: [text(name)]),
+        Entry.Folder(name, items) => {
+            let rows = [div(id: name, on_click: () => open.update(o => not o), children: [text(`{name}/`)])]
+            if open.get() {
+                for (i, item) in items.enumerate() {
+                    rows.push(folder_view(item, key: i))
+                }
+            }
+            div(children: rows)
+        },
+    }
+}
+
+fn main() {
+    const tree = Entry.Folder(name: "src", items: [
+        Entry.File(name: "main.kav"),
+        Entry.Folder(name: "ui", items: [Entry.File(name: "cart.kav")]),
+    ])
+    const app = test_app(events: [Do.Click("#ui")])
+    while app.wait() {
+        app.show(folder_view(tree, key: "root"))
+    }
+    print(app.text())
+    print(app.renders())
+}

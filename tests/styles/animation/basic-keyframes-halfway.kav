@@ -1,0 +1,22 @@
+// Item: css.animation
+// Category: basic
+// About: A 200ms linear animation of width from 0px to 200px, from a sheet's @keyframes, is 100px after 100ms.
+// Api: 2.3, 2.6, 9.1, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: css.at.keyframes, roop.Do.Wait
+// expect output: 100px
+
+use roop.{div, sheet, test_app, Do}
+
+const motion = sheet"@keyframes grow { from { width: 0px } to { width: 200px } }"
+const loader = sheet"#bar { height: 10px; animation: grow 200ms linear }"
+
+fn main() {
+    const app = test_app(styles: [motion, loader], events: [Do.Wait(100)])
+    while app.wait() {
+        app.show(div(id: "bar"))
+    }
+    print(app.style("#bar", "width"))
+}

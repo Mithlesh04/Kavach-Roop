@@ -1,0 +1,23 @@
+// Item: roop.App.a11y
+// Category: attrs
+// About: An element with visibility hidden is left out of the accessibility tree, though it keeps its space on screen.
+// Api: 9.3, 8.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.css, css.visibility
+// expect output: window "Test"
+// expect output:   button "Save"
+
+use roop.{div, button, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [
+            button(children: [text("Save")]),
+            button(style: css"visibility: hidden", children: [text("Delete")]),
+        ]))
+    }
+    print(app.a11y())
+}

@@ -1,0 +1,23 @@
+// Item: roop.behaviour.left-out
+// Category: edges
+// About: visibility: hidden on a parent hides its children too, but a child that sets visibility: visible is shown and stays in the accessibility tree, as on the web.
+// Api: 8.3, 2.4, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.css, roop.App.a11y
+// expect output: window "Test"
+// expect output:   button "Shown"
+
+use roop.{div, button, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: css"visibility: hidden", children: [
+            button(children: [text("Hidden")]),
+            button(style: css"visibility: visible", children: [text("Shown")]),
+        ]))
+    }
+    print(app.a11y())
+}

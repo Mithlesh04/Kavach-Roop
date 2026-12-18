@@ -1,0 +1,34 @@
+// Item: roop.behaviour.handler-panic
+// Category: basic
+// About: A panic in one handler is caught by the framework, and the next event's handler still runs.
+// Api: 5.1, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.Do.Click, roop.App.text
+// expect stderr: roop: panic in on_click of body > div > p#checkout: payment service is down
+// expect output: Checkout
+// expect output:
+// expect output: Add tea
+// expect output:
+// expect output: Items: 1
+
+use roop.{div, p, text, use_state, test_app, Do}
+use roop
+
+fn cart() -> roop.Node {
+    const items = use_state(0)
+    div(children: [
+        p(id: "checkout", on_click: () => panic("payment service is down"), children: [text("Checkout")]),
+        p(id: "add", on_click: () => items.update(n => n + 1), children: [text("Add tea")]),
+        p(children: [text(`Items: {items.get()}`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#checkout"), Do.Click("#add")])
+    while app.wait() {
+        app.show(cart(key: "root"))
+    }
+    print(app.text())
+}

@@ -1,0 +1,44 @@
+// Item: roop.recipes.modal-dialog
+// Category: recipes
+// About: A confirm dialog drawn inside the window with the dialog element: it shows while open is true, Escape calls on_close, and Delete in it removes the note.
+// Api: 4.3, 5.3, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.dialog, roop.dialog.open, roop.dialog.modal, roop.dialog.on_close, roop.ButtonKind, roop.use_state, roop.Do.Click, roop.Do.Key, roop.App.text, list.slice
+// expect output: dialog closed
+// expect output: Call Liam
+// expect output:
+// expect output: Delete first
+
+use roop
+use roop.{div, p, button, dialog, text, use_state, test_app, Do}
+
+fn notes_app() -> roop.Node {
+    const notes = use_state(["Groceries", "Call Liam"])
+    const asking = use_state(false)
+    const confirm = () => {
+        notes.update(all => all[1:])
+        asking.set(false)
+    }
+    const close = () => {
+        print("dialog closed")
+        asking.set(false)
+    }
+    div(children: [
+        for n in notes.get() { p(children: [text(n)]) },
+        button(id: "delete", on_click: () => asking.set(true), children: [text("Delete first")]),
+        dialog(id: "confirm-dialog", open: asking.get(), modal: true, label: "Delete note?", on_close: close, children: [
+            p(children: [text("Delete it for good?")]),
+            button(id: "confirm", on_click: confirm, children: [text("Delete")]),
+        ]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Notes", events: [Do.Click("#delete"), Do.Key("Escape"), Do.Click("#delete"), Do.Click("#confirm")])
+    while app.wait() {
+        app.show(notes_app(key: "root"))
+    }
+    print(app.text())
+}

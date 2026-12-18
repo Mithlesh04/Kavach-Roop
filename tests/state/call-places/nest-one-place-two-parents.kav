@@ -1,0 +1,37 @@
+// Item: roop.behaviour.call-places
+// Category: nest
+// About: A component called at one place inside a parent that is itself called twice gets an id per parent, so it keeps two states.
+// Api: 4.2
+// Spec: 3.11
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.Do.Click
+// expect output: north 0
+// expect output: south 0
+// expect output: north 0
+// expect output: south 1
+
+use roop
+use roop.{button, div, h2, text, test_app, use_state, Do}
+
+fn stock_counter(shop: String) -> roop.Node {
+    const count = use_state(0)
+    print(`{shop} {count.get()}`)
+    button(id: `add-{shop}`, on_click: () => count.update(n => n + 1), children: [text("+1")])
+}
+
+fn shop_panel(shop: String) -> roop.Node {
+    div(children: [h2(children: [text(shop)]), stock_counter(shop)])
+}
+
+fn shops() -> roop.Node {
+    div(children: [shop_panel("north"), shop_panel("south")])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#add-south")])
+    while app.wait() {
+        app.show(shops(key: "root"))
+    }
+}

@@ -1,0 +1,60 @@
+schema = 1
+item = "ui.behaviour.bubbling"
+category = "events"
+about = "A click on a {kind.name} inside two divs runs the click handlers it meets on the way up, child first; handlers are on {on.name}, and a log kept in a State list shows the order."
+api = "5.1, 5.2, 4.3, 9.2, 9.3"
+since = "0.1.0"
+source = "ai"
+strength = "full"
+uses = "ui.handler.on_click, roop.use_state, roop.State.update, roop.Do.Click, roop.App.text"
+template = '''
+use roop
+use roop.{div{kind.import}, p, text, test_app, use_state, Do}
+
+fn note(log: roop.State<[String]>, name: String) -> fn() {
+    () => log.update(l => l + [name])
+}
+
+fn panel() -> roop.Node {
+    const empty: [String] = []
+    const log = use_state(empty)
+    div(children: [
+        div(id: "outer", {on.outer}children: [
+            div(id: "middle", {on.middle}children: [
+                {kind.tag}(id: "inner", {kind.attrs}{on.inner}children: [text("Save")]),
+            ]),
+        ]),
+        div(id: "other", on_click: note(log, "other"), children: [text("Other")]),
+        p(id: "log", children: [text(`log:{{log.get().join(",")}}`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#inner")])
+    while app.wait() {
+        app.show(panel(key: "root"))
+    }
+    print(app.text())
+}
+'''
+expect_output = ["Save", "Other", "", "log:{on.log}"]
+
+[axes]
+kind = [
+  { name = "section", tag = "section", import = ", section", attrs = "" },
+  { name = "span",    tag = "span",    import = ", span",    attrs = "" },
+  { name = "button",  tag = "button",  import = ", button",  attrs = "" },
+  { name = "link",    tag = "a",       import = ", a",       attrs = 'href: "/offers", ' },
+  { name = "em",      tag = "em",      import = ", em",      attrs = "" },
+  { name = "heading", tag = "h3",      import = ", h3",      attrs = "" },
+]
+on = [
+  { name = "none",           outer = '',                                 middle = '',                                  inner = '',                                 log = "" },
+  { name = "inner",          outer = '',                                 middle = '',                                  inner = 'on_click: note(log, "inner"), ',   log = "inner" },
+  { name = "middle",         outer = '',                                 middle = 'on_click: note(log, "middle"), ',   inner = '',                                 log = "middle" },
+  { name = "outer",          outer = 'on_click: note(log, "outer"), ',   middle = '',                                  inner = '',                                 log = "outer" },
+  { name = "inner-middle",   outer = '',                                 middle = 'on_click: note(log, "middle"), ',   inner = 'on_click: note(log, "inner"), ',   log = "inner,middle" },
+  { name = "inner-outer",    outer = 'on_click: note(log, "outer"), ',   middle = '',                                  inner = 'on_click: note(log, "inner"), ',   log = "inner,outer" },
+  { name = "middle-outer",   outer = 'on_click: note(log, "outer"), ',   middle = 'on_click: note(log, "middle"), ',   inner = '',                                 log = "middle,outer" },
+  { name = "all",            outer = 'on_click: note(log, "outer"), ',   middle = 'on_click: note(log, "middle"), ',   inner = 'on_click: note(log, "inner"), ',   log = "inner,middle,outer" },
+]

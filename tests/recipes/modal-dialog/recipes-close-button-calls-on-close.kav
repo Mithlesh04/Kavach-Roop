@@ -1,0 +1,38 @@
+// Item: roop.recipes.modal-dialog
+// Category: recipes
+// About: The window's own close button calls on_close; the window stays open until the next render leaves it out.
+// Api: 6.2, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.window, roop.window.on_close, roop.use_state, roop.Do.Click, roop.Do.CloseWindow, roop.App.windows
+// expect output: ["Notes"]
+// expect output: ["Notes", "Delete note?"]
+// expect output: ["Notes"]
+// expect output: 3
+
+use roop
+use roop.{div, p, button, window, text, use_state, test_app, Do}
+
+fn notes_app() -> roop.Node {
+    const asking = use_state(false)
+    let parts = [
+        p(children: [text("Groceries")]),
+        button(id: "delete", on_click: () => asking.set(true), children: [text("Delete first")]),
+    ]
+    if asking.get() {
+        parts.push(window(title: "Delete note?", width: 240, height: 120, modal: true, on_close: () => asking.set(false), children: [
+            p(children: [text("Delete it for good?")]),
+        ]))
+    }
+    div(children: parts)
+}
+
+fn main() {
+    const app = test_app(title: "Notes", events: [Do.Click("#delete"), Do.CloseWindow("Delete note?")])
+    while app.wait() {
+        app.show(notes_app(key: "root"))
+        print(app.windows())
+    }
+    print(app.renders())
+}

@@ -1,0 +1,31 @@
+// Item: roop.habits.react
+// Category: misuse
+// About: A React and Tailwind habit that runs with warnings: utility names in class match no sheet, so each prints a warning and does nothing; the tw tag turns them into a style.
+// Api: 2.3, 2.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div.class, roop.tw, roop.App.warnings
+// Fix:
+//     div(style: tw"flex gap-2", children: [span(children: [text("Tea")]), span(children: [text("Rice")])])
+// expect output: roop: no style sheet has the class "flex"
+// expect output: roop: no style sheet has the class "gap-2"
+// expect stderr: roop: no style sheet has the class "flex"
+// expect stderr: roop: no style sheet has the class "gap-2"
+
+use roop
+use roop.{div, span, text, test_app}
+
+fn menu_row() -> roop.Node {
+    div(class: "flex gap-2", children: [span(children: [text("Tea")]), span(children: [text("Rice")])])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(menu_row())
+    }
+    for warning in app.warnings() {
+        print(warning)
+    }
+}

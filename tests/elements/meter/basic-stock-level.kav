@@ -1,0 +1,25 @@
+// Item: roop.meter
+// Category: basic
+// About: A meter shows a level, named by a label element; the tree dump shows its value.
+// Api: 1.1, 8.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.label, roop.text, roop.test_app, roop.App.tree
+// expect output: div
+// expect output:   label for_id="milk"
+// expect output:     "Milk left"
+// expect output:   meter#milk value=0.25
+
+use roop.{div, label, meter, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [
+            label(for_id: "milk", children: [text("Milk left")]),
+            meter(id: "milk", value: 0.25),
+        ]))
+    }
+    print(app.tree())
+}

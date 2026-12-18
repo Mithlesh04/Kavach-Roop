@@ -1,0 +1,23 @@
+// Item: css.opacity
+// Category: basic
+// About: A button with opacity: 0 can't be seen but stays in the accessibility tree, unlike visibility: hidden.
+// Api: 2.1, 8.1, 8.2, 8.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: css.visibility
+// expect output: window "Test"
+// expect output:   button "Save"
+
+use roop.{div, button, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [
+            button(id: "save", style: css"opacity: 0", children: [text("Save")]),
+            button(id: "delete", style: css"visibility: hidden", children: [text("Delete")]),
+        ]))
+    }
+    print(app.a11y())
+}

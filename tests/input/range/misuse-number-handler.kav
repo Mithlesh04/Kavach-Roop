@@ -1,0 +1,20 @@
+// Item: roop.input
+// Category: misuse
+// About: A range's on_input gives the new value as a String, as on the web; a handler that takes a Float is refused, so convert inside it.
+// Api: 5.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.InputKind, roop.handler.on_input
+// Fix:
+//     app.show(input(id: "volume", kind: InputKind.Range, label: "Volume", on_input: (level: String) => print(level)))
+// expect compile error
+
+use roop.{input, InputKind, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(input(id: "volume", kind: InputKind.Range, label: "Volume", on_input: (level: Float) => print(level)))     // error: type-mismatch
+    }
+}

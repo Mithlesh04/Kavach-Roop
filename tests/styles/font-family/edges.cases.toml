@@ -1,0 +1,36 @@
+schema = 1
+item = "css.font-family"
+category = "edges"
+about = "font-family: {value} computes as a browser writes it, quotes and all."
+api = "2.1, 7.4, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+expect_from = "web"
+html = '''
+<div id="label" style="font-family: {value}">ab</div>
+'''
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "label", style: css"font-family: {value}", children: [text("ab")]))
+    }
+    print(app.style("#label", "font-family"))
+}
+'''
+columns = ["name", "value"]
+rows = [
+  ["generic",             "serif"],
+  ["several-generics",    "system-ui, monospace"],
+  ["quoted-with-space",   "'Noto Sans', sans-serif"],
+  ["unquoted-with-space", "Noto Sans, sans-serif"],
+  ["devanagari-name",     "'नोटो संस', serif"],
+  ["cjk-name",            "'思源黑体', sans-serif"],
+  ["emoji-in-name",       "'Brand ✨', sans-serif"],
+  ["not-installed",       "NoSuchFontAnywhere, monospace"],
+  ["generic-quoted",      "'serif'"],
+  ["long-list",           "Inter, Roboto, 'Segoe UI', Helvetica, Arial, sans-serif"],
+]

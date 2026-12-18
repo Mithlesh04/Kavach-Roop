@@ -1,0 +1,26 @@
+// Item: roop.behaviour.margin-collapsing
+// Category: basic
+// About: A first child's top margin collapses through a parent with no padding or border, so both boxes start 20px down.
+// Api: 3.1, 3.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.css, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   div#page 0,0 400x60
+// expect output:     div#card 10,30 380x20
+// expect output:       div#title 10,30 380x20
+
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "page", style: css"padding: 10px", children: [
+            div(id: "card", children: [
+                div(id: "title", style: css"height: 20px; margin-top: 20px"),
+            ]),
+        ]))
+    }
+    print(app.layout())
+}

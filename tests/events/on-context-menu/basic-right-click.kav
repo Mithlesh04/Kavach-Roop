@@ -1,0 +1,20 @@
+// Item: roop.handler.on_context_menu
+// Category: basic
+// About: A right click on a row calls its on_context_menu once and never its on_click.
+// Api: 5.1, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.handler.on_click, roop.Do.RightClick
+// expect output: menu
+// expect output: done
+
+use roop.{div, text, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.RightClick("#invoice")])
+    while app.wait() {
+        app.show(div(id: "invoice", on_click: () => print("open"), on_context_menu: _ => print("menu"), children: [text("invoice-42.pdf")]))
+    }
+    print("done")
+}

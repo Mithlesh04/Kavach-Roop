@@ -1,0 +1,29 @@
+// Item: roop.sheet
+// Category: forms
+// About: A sheet in quotes stays on one line; over lines it is written in backticks, where an escaped \{ and \} still write { and }.
+// Api: 2.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 1.7, 10.15
+// Uses: roop.div, roop.text, roop.test_app, roop.App.style
+// expect output: 8px
+// expect output: 12px
+
+use roop.{div, text, sheet, test_app}
+
+const one_line = sheet".card { padding-top: 8px }"
+const over_lines = sheet`
+    .card \{
+        padding-bottom: 12px;
+    \}
+`
+
+fn main() {
+    const app = test_app(styles: [one_line, over_lines])
+    while app.wait() {
+        app.show(div(id: "order", class: "card", children: [text("Order 1042")]))
+    }
+    print(app.style("#order", "padding-top"))
+    print(app.style("#order", "padding-bottom"))
+}

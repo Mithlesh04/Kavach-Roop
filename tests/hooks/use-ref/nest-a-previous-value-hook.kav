@@ -1,0 +1,35 @@
+// Item: roop.use_ref
+// Category: nest
+// About: A custom hook keeps the value of the last render in a ref, set by an effect after each render.
+// Api: 4.4, 4.5
+// Spec: 3.11
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_effect, roop.use_state, roop.Do.Click
+// expect output: now 0, before 0
+// expect output: now 1, before 0
+// expect output: now 2, before 1
+
+use roop
+use roop.{button, text, test_app, use_effect, use_ref, use_state, Do}
+
+fn use_previous(value: Int) -> Int {
+    const kept = use_ref(value)
+    use_effect(value, n => kept.set(n))
+    kept.get()
+}
+
+fn counter() -> roop.Node {
+    const count = use_state(0)
+    const before = use_previous(count.get())
+    print(`now {count.get()}, before {before}`)
+    button(id: "plus", on_click: () => count.update(n => n + 1), children: [text("+1")])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#plus"), Do.Click("#plus")])
+    while app.wait() {
+        app.show(counter(key: "root"))
+    }
+}

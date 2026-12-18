@@ -1,0 +1,24 @@
+// Item: roop.legend
+// Category: basic
+// About: A legend is the caption of its fieldset; the text dump shows it before the fieldset's content.
+// Api: 1.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.fieldset, roop.p, roop.text, roop.test_app, roop.App.text
+// expect output: Payment
+// expect output:
+// expect output: Cash or UPI
+
+use roop.{fieldset, legend, p, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(fieldset(id: "payment", children: [
+            legend(children: [text("Payment")]),
+            p(children: [text("Cash or UPI")]),
+        ]))
+    }
+    print(app.text())
+}

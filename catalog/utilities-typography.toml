@@ -1,0 +1,305 @@
+# Utility classes of the `tw` tag (API 2.5), family `typography`: font
+# sizes, weights and families, alignment, decoration, case, white space,
+# breaking, leading, tracking, list markers, vertical alignment.
+#
+# Same schema as utilities-layout.toml (fields name, css, variants), whose
+# header gives the source (Tailwind CSS v3.4's docs) and the variants.
+# Font family names that Tailwind quotes with double quotes are written
+# with single quotes here, so no css text holds a double quote. Under
+# roop.test every family is Ahem (API 3.4).
+
+schema = 1
+
+# --- Font size (each sets a line-height too) -----------------------------------
+
+[[utility]]
+name = "text-xs"
+css = "font-size: 0.75rem; line-height: 1rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "text-sm"
+css = "font-size: 0.875rem; line-height: 1.25rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "text-base"
+css = "font-size: 1rem; line-height: 1.5rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "text-lg"
+css = "font-size: 1.125rem; line-height: 1.75rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "text-xl"
+css = "font-size: 1.25rem; line-height: 1.75rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "text-2xl"
+css = "font-size: 1.5rem; line-height: 2rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "text-3xl"
+css = "font-size: 1.875rem; line-height: 2.25rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "text-4xl"
+css = "font-size: 2.25rem; line-height: 2.5rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "text-5xl"
+css = "font-size: 3rem; line-height: 1"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "text-6xl"
+css = "font-size: 3.75rem; line-height: 1"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+
+# --- Font weight and style -----------------------------------------------------
+
+[[utility]]
+name = "font-thin"
+css = "font-weight: 100"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "font-extralight"
+css = "font-weight: 200"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "font-light"
+css = "font-weight: 300"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "font-normal"
+css = "font-weight: 400"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "font-medium"
+css = "font-weight: 500"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "font-semibold"
+css = "font-weight: 600"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "font-bold"
+css = "font-weight: 700"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "font-extrabold"
+css = "font-weight: 800"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "font-black"
+css = "font-weight: 900"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "italic"
+css = "font-style: italic"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "not-italic"
+css = "font-style: normal"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "font-sans"
+css = "font-family: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "font-serif"
+css = "font-family: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "font-mono"
+css = "font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+
+# --- Alignment, decoration, case -------------------------------------------------
+
+[[utility]]
+name = "text-left"
+css = "text-align: left"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "text-center"
+css = "text-align: center"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "text-right"
+css = "text-align: right"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "text-justify"
+css = "text-align: justify"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "text-start"
+css = "text-align: start"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "text-end"
+css = "text-align: end"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "underline"
+css = "text-decoration-line: underline"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "overline"
+css = "text-decoration-line: overline"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "line-through"
+css = "text-decoration-line: line-through"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "no-underline"
+css = "text-decoration-line: none"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "uppercase"
+css = "text-transform: uppercase"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "lowercase"
+css = "text-transform: lowercase"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "capitalize"
+css = "text-transform: capitalize"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "normal-case"
+css = "text-transform: none"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+
+# --- White space, overflow, breaking ---------------------------------------------
+
+[[utility]]
+name = "whitespace-normal"
+css = "white-space: normal"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "whitespace-nowrap"
+css = "white-space: nowrap"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "whitespace-pre"
+css = "white-space: pre"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "whitespace-pre-line"
+css = "white-space: pre-line"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "whitespace-pre-wrap"
+css = "white-space: pre-wrap"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "whitespace-break-spaces"
+css = "white-space: break-spaces"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "truncate"
+css = "overflow: hidden; text-overflow: ellipsis; white-space: nowrap"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "text-ellipsis"
+css = "text-overflow: ellipsis"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "text-clip"
+css = "text-overflow: clip"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "break-normal"
+css = "overflow-wrap: normal; word-break: normal"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "break-words"
+css = "overflow-wrap: break-word"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "break-all"
+css = "word-break: break-all"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+
+# --- Leading and tracking ------------------------------------------------------
+
+[[utility]]
+name = "leading-none"
+css = "line-height: 1"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "leading-tight"
+css = "line-height: 1.25"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "leading-snug"
+css = "line-height: 1.375"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "leading-normal"
+css = "line-height: 1.5"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "leading-relaxed"
+css = "line-height: 1.625"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "leading-loose"
+css = "line-height: 2"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "tracking-tighter"
+css = "letter-spacing: -0.05em"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "tracking-tight"
+css = "letter-spacing: -0.025em"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "tracking-normal"
+css = "letter-spacing: 0em"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "tracking-wide"
+css = "letter-spacing: 0.025em"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "tracking-wider"
+css = "letter-spacing: 0.05em"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "tracking-widest"
+css = "letter-spacing: 0.1em"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+
+# --- List markers and vertical alignment -----------------------------------------
+
+[[utility]]
+name = "list-none"
+css = "list-style-type: none"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "list-disc"
+css = "list-style-type: disc"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "list-decimal"
+css = "list-style-type: decimal"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "align-baseline"
+css = "vertical-align: baseline"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "align-top"
+css = "vertical-align: top"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "align-middle"
+css = "vertical-align: middle"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "align-bottom"
+css = "vertical-align: bottom"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]

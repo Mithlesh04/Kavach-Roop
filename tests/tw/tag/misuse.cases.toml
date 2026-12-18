@@ -1,0 +1,42 @@
+schema = 1
+item = "ui.tw"
+category = "misuse"
+about = "tw\"{typed}\" names no utility, so it is refused while compiling; the hint is the nearest name, {fixed}."
+api = "2.5"
+since = "0.1.0"
+source = "ai"
+uses = "ui.test_app"
+template = '''
+use roop.{div, text, tw, test_app}
+
+const toolbar = tw"{typed} p-2"    // error: literal/tw-unknown-class
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "toolbar", style: toolbar, children: [text("Tools")]))
+    }
+}
+'''
+fix = '''
+use roop.{div, text, tw, test_app}
+
+const toolbar = tw"{fixed} p-2"
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "toolbar", style: toolbar, children: [text("Tools")]))
+    }
+}
+'''
+expect_compile_error = true
+columns = ["id", "typed", "fixed"]
+rows = [
+  ["missing-letter",  "flx",              "flex"],
+  ["dropped-i",       "justfy-between",   "justify-between"],
+  ["swapped-letters", "itmes-center",     "items-center"],
+  ["doubled-letter",  "roundd-md",        "rounded-md"],
+  ["colour-typo",     "bg-blu-500",       "bg-blue-500"],
+  ["british",         "text-centre",      "text-center"],
+]

@@ -1,0 +1,32 @@
+// Item: roop.br
+// Category: recipes
+// About: An address from a list of lines, with a br between each pair, in one paragraph.
+// Api: 1.2, 1.4, 1.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.p, roop.text, roop.test_app, roop.App.text
+// expect output: Soda Stall
+// expect output: 12 MG Road
+// expect output: Rome 411001
+
+use roop.{p, br, text, test_app, Node}
+
+fn address(lines: [String]) -> Node {
+    let parts: [Node] = []
+    for (i, line) in lines.enumerate() {
+        if i > 0 {
+            parts.push(br())
+        }
+        parts.push(text(line))
+    }
+    p(id: "address", children: parts)
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(address(["Soda Stall", "12 MG Road", "Rome 411001"]))
+    }
+    print(app.text())
+}

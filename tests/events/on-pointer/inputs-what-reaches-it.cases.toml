@@ -1,0 +1,41 @@
+schema = 1
+item = "ui.handler.on_pointer"
+category = "inputs"
+about = "{about} A State flag records whether on_pointer was called at all."
+api = "5.1, 4.3, 9.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.use_state, roop.State.set, roop.App.text"
+template = '''
+use roop
+use roop.{div, p, text, test_app, use_state, Do}
+
+fn pad() -> roop.Node {
+    const seen = use_state(false)
+    div(children: [
+        div(id: "pad", on_pointer: _ => seen.set(true), children: [text("Draw here")]),
+        div(id: "other", tab_index: 0, children: [text("Other")]),
+        p(children: [text(`seen: {{seen.get()}}`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [{script}])
+    while app.wait() {
+        app.show(pad(key: "root"))
+    }
+    print(app.text())
+}
+'''
+expect_output = ["Draw here", "Other", "", "seen: {seen}"]
+columns = ["name", "script", "seen", "about"]
+rows = [
+  ["click",         'Do.Click("#pad")',                      "true",  "A click on the pad gives it pointer events."],
+  ["pointer-down",  'Do.PointerDown("#pad")',                "true",  "A press on the pad is a pointer event."],
+  ["pointer-up",    'Do.PointerUp("#pad")',                  "true",  "A release over the pad is a pointer event."],
+  ["hover",         'Do.Hover("#pad")',                      "true",  "Moving the pointer onto the pad is a pointer event."],
+  ["right-click",   'Do.RightClick("#pad")',                 "true",  "A secondary button press is a pointer event too."],
+  ["key",           'Do.Focus("#other"), Do.Key("a")',       "false", "A key press is not a pointer event."],
+  ["tab",           'Do.Tab',                                "false", "Moving focus with Tab is not a pointer event."],
+  ["focus",         'Do.Focus("#other")',                    "false", "Focus moved by the script is not a pointer event."],
+]

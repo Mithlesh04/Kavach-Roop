@@ -1,0 +1,114 @@
+schema = 1
+item = "ui.behaviour.batching"
+category = "mix"
+about = "{writes.what}, written from {trigger.what}, are applied together before the next render: {writes.result}."
+api = "4.3, 4.5, 5.1, 5.2, 9.1"
+since = "0.1.0"
+source = "ai"
+strength = "full"
+uses = "ui.use_state, roop.State.set, roop.State.update, roop.State.get, roop.App.renders"
+template = '''
+use roop
+{trigger.use}
+
+fn counter() -> roop.Node {
+    const count = use_state(0)
+    print(`Count: {{count.get()}}`)
+    {trigger.body}
+}
+
+fn main() {
+    const app = test_app(events: [{trigger.events}])
+    while app.wait() {
+        app.show(counter(key: "root"))
+    }
+    print(app.renders())
+}
+'''
+expect_output = ["Count: 0", "{writes.after}"]
+
+# The writes, from a count of 0. `after` is the count the second render prints, then
+# the render count. Writes that leave the value at 0 are in mix-writes-that-end-equal.
+[[axes.writes]]
+name = "set-from-get-once"
+what = "One set of get() + 1"
+result = "the count is 1"
+code = "count.set(count.get() + 1)"
+after = "Count: 1\n2"
+
+[[axes.writes]]
+name = "set-from-get-three-times"
+what = "Three sets of get() + 1"
+result = "get() gives 0 each time, so the count is 1"
+code = "count.set(count.get() + 1)\n        count.set(count.get() + 1)\n        count.set(count.get() + 1)"
+after = "Count: 1\n2"
+
+[[axes.writes]]
+name = "update-three-times"
+what = "Three updates of n + 1"
+result = "each gets the one before, so the count is 3"
+code = "count.update(n => n + 1)\n        count.update(n => n + 1)\n        count.update(n => n + 1)"
+after = "Count: 3\n2"
+
+[[axes.writes]]
+name = "set-then-update"
+what = "A set of 5, then an update of n + 1"
+result = "the update gets 5, so the count is 6"
+code = "count.set(5)\n        count.update(n => n + 1)"
+after = "Count: 6\n2"
+
+[[axes.writes]]
+name = "update-then-set-from-get"
+what = "An update of n + 1, then a set of get() + 10"
+result = "get() still gives 0, so the set wins with 10"
+code = "count.update(n => n + 1)\n        count.set(count.get() + 10)"
+after = "Count: 10\n2"
+
+[[axes.writes]]
+name = "set-twice"
+what = "A set of 4, then a set of 9"
+result = "the last wins, so the count is 9"
+code = "count.set(4)\n        count.set(9)"
+after = "Count: 9\n2"
+
+# Where the writes are made.
+[[axes.trigger]]
+name = "click"
+what = "a click handler"
+use = "use roop.{{button, text, test_app, use_state, Do}}"
+events = 'Do.Click("#add")'
+body = '''
+button(id: "add", on_click: () => {
+        {writes.code}
+    }, children: [text("Add")])'''
+
+[[axes.trigger]]
+name = "double-click"
+what = "a double-click handler"
+use = "use roop.{{button, text, test_app, use_state, Do}}"
+events = 'Do.DoubleClick("#add")'
+body = '''
+button(id: "add", on_double_click: () => {
+        {writes.code}
+    }, children: [text("Add")])'''
+
+[[axes.trigger]]
+name = "bubbled-click"
+what = "a parent's click handler that the click bubbles to"
+use = "use roop.{{div, p, text, test_app, use_state, Do}}"
+events = 'Do.Click("#label")'
+body = '''
+div(id: "panel", on_click: () => {
+        {writes.code}
+    }, children: [p(id: "label", children: [text("Add")])])'''
+
+[[axes.trigger]]
+name = "effect"
+what = "an effect that runs after the first render"
+use = "use roop.{{p, text, test_app, use_effect, use_state}}"
+events = ""
+body = '''
+use_effect(0, _ => {
+        {writes.code}
+    })
+    p(children: [text("Counter")])'''

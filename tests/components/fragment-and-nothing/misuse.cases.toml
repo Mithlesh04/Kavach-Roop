@@ -1,0 +1,47 @@
+schema = 1
+item = "ui.behaviour.component-fragments"
+category = "misuse"
+about = "{about}"
+api = "1.4, 1.5"
+spec = "2.7, 13.6"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.text, roop.fragment, roop.nothing, roop.test_app"
+template = '''
+use roop.{div, text, {imports}test_app, Node}
+
+fn contact_rows(name: String, email: String) -> Node {
+    {body}     // error: {code}
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [contact_rows("Anna", "anna@example.com")]))
+    }
+    print(app.text())
+}
+'''
+fix = '''
+use roop.{div, text, {fix_imports}test_app, Node}
+
+fn contact_rows(name: String, email: String) -> Node {
+    {fixed}
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [contact_rows("Anna", "anna@example.com")]))
+    }
+    print(app.text())
+}
+'''
+expect_compile_error = true
+# imports and fix_imports: the names each program uses besides the shared ones, so the fix has no unused name (K1).
+columns = ["id", "body", "code", "fixed", "imports", "fix_imports", "about"]
+rows = [
+  ["gives-a-list",   '[div(children: [text(name)]), div(children: [text(email)])]', "type-mismatch", 'fragment(children: [div(children: [text(name)]), div(children: [text(email)])])', "", "fragment, ", "A component gives one Node, not a list; a fragment groups several, as React's <>...</> does."],
+  ["gives-none",     'if name == "" { none } else { div(children: [text(email)]) }',  "type-mismatch", 'if name == "" { nothing() } else { div(children: [text(email)]) }',                  "", "nothing, ", "none is not a Node; nothing() is the node that shows nothing."],
+  ["nothing-with-children", 'nothing(children: [div(children: [text(name)]), div(children: [text(email)])])', "arguments", 'fragment(children: [div(children: [text(name)]), div(children: [text(email)])])', "nothing, ", "fragment, ", "nothing() takes no children; a fragment holds them."],
+]

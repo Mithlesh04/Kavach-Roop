@@ -1,0 +1,24 @@
+// Item: tw.flex
+// Category: basic
+// About: flex makes a box a flex container, and hidden takes a box out with display: none.
+// Api: 2.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.tw, tw.hidden, roop.test_app, roop.App.style
+// expect output: flex
+// expect output: none
+
+use roop.{div, text, tw, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [
+            div(id: "toolbar", style: tw"flex", children: [text("Tools")]),
+            div(id: "drawer", style: tw"hidden", children: [text("More")]),
+        ]))
+    }
+    print(app.style("#toolbar", "display"))
+    print(app.style("#drawer", "display"))
+}

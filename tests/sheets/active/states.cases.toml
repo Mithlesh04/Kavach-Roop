@@ -1,0 +1,33 @@
+schema = 1
+item = "css.selector.active"
+category = "states"
+about = "After {what}, button:active gives the Save button the colour {shown}."
+api = "2.3, 9.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.sheet, roop.test_app, roop.Do.PointerDown, roop.Do.PointerUp, roop.Do.Click, roop.App.style"
+template = '''
+use roop.{div, button, text, sheet, test_app, Do}
+
+const button_styles = sheet"button { color: rgb(0, 0, 0) } button:active { color: rgb(220, 38, 38) }"
+
+fn main() {
+    const app = test_app(styles: [button_styles], events: [{events}])
+    while app.wait() {
+        app.show(div(children: [
+            button(id: "save", children: [text("Save")]),
+            button(id: "cancel", children: [text("Cancel")]),
+        ]))
+    }
+    print(app.style("#save", "color"))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "events", "shown"]
+rows = [
+  ["no-pointer",    "no pointer event",                       "",                                              "rgb(0, 0, 0)"],
+  ["pressed",       "the button is pressed on Save",          'Do.PointerDown("#save")',                       "rgb(220, 38, 38)"],
+  ["released",      "the button is pressed and released",     'Do.PointerDown("#save"), Do.PointerUp("#save")', "rgb(0, 0, 0)"],
+  ["clicked",       "a whole click",                          'Do.Click("#save")',                             "rgb(0, 0, 0)"],
+  ["other-pressed", "the button is pressed on Cancel",        'Do.PointerDown("#cancel")',                     "rgb(0, 0, 0)"],
+]

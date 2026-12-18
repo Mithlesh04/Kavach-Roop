@@ -1,0 +1,33 @@
+schema = 1
+item = "ui.{elem}"
+category = "layout"
+about = "A {elem} of two items: its padding, margins and markers are the web's."
+api = "2.4, 3.1, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.li, roop.text, roop.test_app, roop.App.layout, roop.App.text"
+tier = "web"
+expect_from = "web"
+html = '''
+<{elem}><li>Boil</li><li>Steep</li></{elem}>
+'''
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.{elem}(children: [roop.li(children: [roop.text("Boil")]), roop.li(children: [roop.text("Steep")])]))
+    }
+    print(app.layout())
+    print(app.text())
+}
+'''
+# ul and ol keep HTML's margin 1em 0 and padding-left 40px, and li is display: list-item.
+# Whether the text dump holds the markers ("1.", a bullet) is what a browser's innerText gives,
+# so the oracle writes it.
+columns = ["elem"]
+rows = [
+  ["ul"],
+  ["ol"],
+]

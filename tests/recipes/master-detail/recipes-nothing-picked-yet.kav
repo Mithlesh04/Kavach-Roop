@@ -1,0 +1,49 @@
+// Item: roop.recipes.master-detail
+// Category: recipes
+// About: Before any contact is picked, the detail side asks for one, as the selection starts as none.
+// Api: 4.3, 8.1, 9.1, 9.3
+// Spec: 2.7
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.App.a11y, optional, if-let
+// expect output: window "Contacts"
+// expect output:   button "Anna"
+// expect output:   button "Liam"
+// expect output:   paragraph
+// expect output:     text "Pick a contact"
+
+use roop
+use roop.{div, p, button, text, use_state, test_app}
+
+type Contact {
+    id: Int
+    name: String
+    city: String
+}
+
+const contacts = [Contact(id: 1, name: "Anna", city: "Rome"), Contact(id: 2, name: "Liam", city: "Paris")]
+
+fn details(contact: Contact?) -> roop.Node {
+    if let c = contact {
+        p(id: "detail", children: [text(`{c.name}, {c.city}`)])
+    } else {
+        p(id: "detail", children: [text("Pick a contact")])
+    }
+}
+
+fn address_book() -> roop.Node {
+    const selected = use_state<Int?>(none)
+    div(children: [
+        div(id: "list", children: contacts.map(c => button(id: `contact-{c.id}`, on_click: () => selected.set(c.id), children: [text(c.name)]))),
+        details(contacts.find(c => c.id == selected.get())),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Contacts")
+    while app.wait() {
+        app.show(address_book(key: "root"))
+    }
+    print(app.a11y())
+}

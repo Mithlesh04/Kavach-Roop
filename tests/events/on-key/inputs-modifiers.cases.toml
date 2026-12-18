@@ -1,0 +1,33 @@
+schema = 1
+item = "ui.handler.on_key"
+category = "inputs"
+about = "Do.Key(\"s\"{flags}) gives on_key a KeyPress whose modifier fields are {shown}."
+api = "5.1, 5.4, 9.2"
+since = "0.1.0"
+source = "ai"
+uses = "ui.KeyPress, roop.Handled, roop.Do.Focus, roop.Do.Key"
+template = '''
+use roop
+use roop.{div, text, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Focus("#board"), Do.Key("s"{flags})])
+    while app.wait() {
+        app.show(div(id: "board", tab_index: 0, on_key: k => {
+            print(`ctrl={{k.ctrl}} shift={{k.shift}} alt={{k.alt}} meta={{k.meta}} repeat={{k.repeat}}`)
+            roop.Handled.No
+        }, children: [text("Board")]))
+    }
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "flags", "shown"]
+rows = [
+  ["none",        "",                          "ctrl=false shift=false alt=false meta=false repeat=false"],
+  ["ctrl",        ", ctrl: true",              "ctrl=true shift=false alt=false meta=false repeat=false"],
+  ["shift",       ", shift: true",             "ctrl=false shift=true alt=false meta=false repeat=false"],
+  ["alt",         ", alt: true",               "ctrl=false shift=false alt=true meta=false repeat=false"],
+  ["meta",        ", meta: true",              "ctrl=false shift=false alt=false meta=true repeat=false"],
+  ["ctrl-shift",  ", ctrl: true, shift: true", "ctrl=true shift=true alt=false meta=false repeat=false"],
+  ["all-four",    ", ctrl: true, shift: true, alt: true, meta: true", "ctrl=true shift=true alt=true meta=true repeat=false"],
+]

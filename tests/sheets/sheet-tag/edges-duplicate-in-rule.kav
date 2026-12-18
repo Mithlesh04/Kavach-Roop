@@ -1,0 +1,21 @@
+// Item: roop.sheet
+// Category: edges
+// About: A declaration written twice in one rule keeps the last one, as in CSS.
+// Api: 2.1, 2.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.test_app, roop.App.style
+// expect output: 8px
+
+use roop.{div, text, sheet, test_app}
+
+const card_styles = sheet".card { padding-top: 4px; padding-top: 8px }"
+
+fn main() {
+    const app = test_app(styles: [card_styles])
+    while app.wait() {
+        app.show(div(id: "order", class: "card", children: [text("Order 1042")]))
+    }
+    print(app.style("#order", "padding-top"))
+}

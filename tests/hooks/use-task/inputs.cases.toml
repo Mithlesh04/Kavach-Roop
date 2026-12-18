@@ -1,0 +1,41 @@
+schema = 1
+item = "ui.use_task"
+category = "inputs"
+about = "use_task's inputs can be {what}; the work gets them as they are."
+api = "4.5, 9.1"
+since = "0.1.0"
+source = "ai"
+uses = "ui.Load, roop.App.text"
+template = '''
+use roop
+use roop.{p, text, test_app, use_task, Load}
+
+type StockError = Closed(shop: String)
+{top}
+fn stock_line(shop: String, item: String) -> roop.Node {
+    const load = use_task({inputs}, count_stock)
+    const shown = match load {
+        Load.Loading => "Loading",
+        Load.Done(value) => `{{value}} in stock`,
+        Load.Failed(error) => `Failed: {{error}}`,
+        Load.Panicked(message) => `Panicked: {{message}}`,
+    }
+    p(children: [text(`{{item}}: {{shown}}`)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(stock_line("north", "tea", key: "root"))
+        print(app.text())
+    }
+}
+'''
+expect_output = ["tea: Loading", "tea: {count} in stock"]
+columns = ["id", "what", "top", "inputs", "count"]
+rows = [
+  ["a-parameter", "a parameter", "\nfn count_stock(shop: String) -> Int ! StockError {\n    if shop == \"\" {\n        fail StockError.Closed(shop: shop)\n    }\n    shop.len()\n}\n", "shop", "5"],
+  ["a-tuple", "a tuple", "\nfn count_stock(query: (String, String)) -> Int ! StockError {\n    if query.0 == \"\" {\n        fail StockError.Closed(shop: query.0)\n    }\n    query.0.len() + query.1.len()\n}\n", "(shop, item)", "8"],
+  ["a-record", "a record", "\ntype StockQuery {\n    shop: String\n    item: String\n}\n\nfn count_stock(query: StockQuery) -> Int ! StockError {\n    if query.shop == \"\" {\n        fail StockError.Closed(shop: query.shop)\n    }\n    query.shop.len() + query.item.len()\n}\n", "StockQuery(shop: shop, item: item)", "8"],
+  ["a-list", "a list", "\nfn count_stock(names: [String]) -> Int ! StockError {\n    if names.is_empty() {\n        fail StockError.Closed(shop: \"\")\n    }\n    names.len()\n}\n", "[shop, item]", "2"],
+]

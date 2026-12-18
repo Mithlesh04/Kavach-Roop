@@ -1,0 +1,32 @@
+// Item: roop.App.wait
+// Category: places
+// About: The render loop may run inside a provide block, so every component it shows reads the provided value.
+// Api: 4.1, 4.8
+// Spec: 3.12
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: provide, roop.App.text
+// expect output: Dark mode
+
+use roop
+use roop.{p, text, test_app}
+
+type Theme {
+    dark: Bool
+}
+
+fn status_line() -> roop.Node {
+    const theme = Theme.current() ?? Theme(dark: false)
+    p(children: [text(if theme.dark { "Dark mode" } else { "Light mode" })])
+}
+
+fn main() {
+    const app = test_app()
+    provide Theme = Theme(dark: true) {
+        while app.wait() {
+            app.show(status_line())
+        }
+    }
+    print(app.text())
+}

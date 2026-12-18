@@ -1,0 +1,33 @@
+schema = 1
+item = "ui.p"
+category = "layout"
+about = "{about}: p keeps HTML's margins of 1em, and they collapse as CSS says."
+api = "2.4, 3.1, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.text, roop.test_app, roop.App.layout"
+tier = "web"
+expect_from = "web"
+html = '''
+<div>{html}</div>
+'''
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.div(children: [{call}]))
+    }
+    print(app.layout())
+}
+'''
+# Margins collapse between siblings and through a parent with no border or padding, as far as
+# body. Where body's own box ends up is the web's answer, so the oracle writes the dumps.
+columns = ["name", "about", "call", "html"]
+rows = [
+  ["one",       "One paragraph in a div",          'roop.p(children: [roop.text("Tea")])',                                       '<p>Tea</p>'],
+  ["two",       "Two paragraphs, one after the other", 'roop.p(children: [roop.text("Tea")]), roop.p(children: [roop.text("Milk")])', '<p>Tea</p><p>Milk</p>'],
+  ["empty",     "An empty paragraph between two",  'roop.p(children: [roop.text("Tea")]), roop.p(), roop.p(children: [roop.text("Milk")])', '<p>Tea</p><p></p><p>Milk</p>'],
+  ["bigger-font", "A paragraph at 2em",            'roop.p(style: roop.css"font-size: 2em", children: [roop.text("Tea")])',      '<p style="font-size: 2em">Tea</p>'],
+]

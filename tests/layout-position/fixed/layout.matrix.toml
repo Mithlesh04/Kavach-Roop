@@ -1,0 +1,49 @@
+schema = 1
+item = "ui.behaviour.position-fixed"
+category = "layout"
+about = "A fixed item with {inset} and {size}, inside a {parent.name}."
+api = "3.1, 3.2, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+strength = "full"
+uses = "ui.div, roop.text, roop.css, css.position, css.inset, roop.App.layout"
+expect_from = "web"
+html = '''
+<div id="page" style="padding: 10px">
+  <div id="panel" style="{parent.css}">
+    <div id="intro" style="height: 30px">intro</div>
+    <div id="toast" style="position: fixed; {inset}; {size.css}">saved</div>
+  </div>
+</div>
+'''
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "page", style: css"padding: 10px", children: [
+            div(id: "panel", style: css"{parent.css}", children: [
+                div(id: "intro", style: css"height: 30px", children: [text("intro")]),
+                div(id: "toast", style: css"position: fixed; {inset}; {size.css}", children: [text("saved")]),
+            ]),
+        ]))
+    }
+    print(app.layout())
+}
+'''
+
+[axes]
+parent = [
+  { name = "static block",                    css = "width: 200px" },
+  { name = "relative block with padding",     css = "position: relative; width: 200px; padding: 20px" },
+  { name = "scroll box",                      css = "height: 80px; overflow: auto" },
+]
+inset = ["top: auto", "top: 0; left: 0", "right: 0; bottom: 0", "inset: 0", "left: 10%; top: 10%", "left: 0; right: 0; margin: 0 auto"]
+size = [
+  { name = "an auto size",          css = "padding: 0" },
+  { name = "a fixed size",          css = "width: 120px; height: 40px" },
+  { name = "a percentage size",     css = "width: 50%; height: 10%" },
+  { name = "viewport units",        css = "width: 50vw; height: 10vh" },
+]

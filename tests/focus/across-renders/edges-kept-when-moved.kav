@@ -1,0 +1,35 @@
+// Item: roop.behaviour.focus-across-renders
+// Category: edges
+// About: A field keeps focus across renders while it keeps its id, even when a hint added before it moves it to another place among its siblings.
+// Api: 5.4, 4.6, 1.3, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.input, roop.use_state, roop.Do.Type, roop.App.focused, roop.App.a11y
+// expect output: body > div > input#name
+// expect output: window "Test"
+// expect output:   paragraph
+// expect output:     text "Typing..."
+// expect output:   textbox "Name" focused value="Hi"
+
+use roop
+use roop.{div, p, input, text, test_app, use_state, Do}
+
+fn name_form() -> roop.Node {
+    const name = use_state("")
+    let kids: [roop.Node] = []
+    if name.get() != "" {
+        kids.push(p(id: "hint", children: [text("Typing...")]))
+    }
+    kids.push(input(id: "name", label: "Name", value: name.get(), on_input: v => name.set(v)))
+    div(children: kids)
+}
+
+fn main() {
+    const app = test_app(events: [Do.Type("#name", "H"), Do.Type("#name", "i")])
+    while app.wait() {
+        app.show(name_form(key: "root"))
+    }
+    print(app.focused())
+    print(app.a11y())
+}

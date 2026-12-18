@@ -1,0 +1,33 @@
+schema = 1
+item = "ui.hr"
+category = "layout"
+about = "An hr {about}: its margins, border and width are the web's."
+api = "2.4, 3.1, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.p, roop.text, roop.test_app, roop.App.layout, roop.App.style"
+tier = "web"
+expect_from = "web"
+html = '''
+<div>{html}</div>
+'''
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.div(children: [{call}]))
+    }
+    print(app.layout())
+    print(app.style("hr", "border-top-style"))
+}
+'''
+# HTML's rendering section: hr { color: gray; border-style: inset; border-width: 1px;
+# margin: 0.5em auto; }. Where its margins collapse is the web's answer.
+columns = ["name", "about", "call", "html"]
+rows = [
+  ["alone",        "alone in a div",             'roop.hr()',                                                                    '<hr>'],
+  ["between",      "between two paragraphs",     'roop.p(children: [roop.text("Tea")]), roop.hr(), roop.p(children: [roop.text("Milk")])', '<p>Tea</p><hr><p>Milk</p>'],
+  ["narrow",       "with a width of 50%",        'roop.hr(style: roop.css"width: 50%")',                                           '<hr style="width: 50%">'],
+]

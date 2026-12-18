@@ -1,0 +1,23 @@
+// Item: css.at.media
+// Category: basic
+// About: In a test app with dark settings, @media (prefers-color-scheme: dark) gives --accent its dark value.
+// Api: 2.3, 6.6, 9.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.sheet, css.custom-properties, roop.test_app, roop.Prefs, roop.App.style
+// expect output: rgb(96, 165, 250)
+
+use roop.{div, button, text, sheet, test_app, Prefs}
+
+const theme = sheet":root { --accent: #2563eb } .btn { color: var(--accent) } @media (prefers-color-scheme: dark) { :root { --accent: #60a5fa } }"
+
+fn main() {
+    const app = test_app(styles: [theme], prefs: Prefs(dark: true))
+    while app.wait() {
+        app.show(div(children: [
+            button(id: "save", class: "btn", children: [text("Save")]),
+        ]))
+    }
+    print(app.style("#save", "color"))
+}

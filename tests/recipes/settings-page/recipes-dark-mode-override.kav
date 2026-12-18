@@ -1,0 +1,63 @@
+// Item: roop.recipes.settings-page
+// Category: recipes
+// About: The system is dark, but picking Light makes the page light; the choice wins over roop.prefs().
+// Api: 2.3, 4.3, 6.6, 9.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.prefs, roop.Prefs, roop.test_app, roop.use_state, roop.Do.Click, roop.App.text, roop.App.style, union, match
+// expect output: Use system
+// expect output: Light
+// expect output: Dark
+// expect output:
+// expect output: Theme: light
+// expect output: rgb(17, 17, 17)
+
+use roop
+use roop.{InputKind, div, p, span, input, text, sheet, use_state, test_app, Do}
+
+type ThemeChoice = System | Light | Dark
+
+const page_styles = sheet".page { color: #111111 } .dark { color: #eeeeee }"
+
+fn theme_radio(choice: ThemeChoice, caption: String, current: roop.State<ThemeChoice>) -> roop.Node {
+    div(children: [
+        input(
+            id: `theme-{choice.name().lower()}`,
+            kind: InputKind.Radio,
+            name: "theme",
+            label: caption,
+            checked: current.get() == choice,
+            on_change: change => {
+                if change.checked {
+                    current.set(choice)
+                }
+            },
+        ),
+        span(children: [text(caption)]),
+    ])
+}
+
+fn theme_setting() -> roop.Node {
+    const choice = use_state(ThemeChoice.System)
+    const dark = match choice.get() {
+        ThemeChoice.System => roop.prefs().dark,
+        ThemeChoice.Light => false,
+        ThemeChoice.Dark => true,
+    }
+    div(id: "page", class: if dark { "page dark" } else { "page" }, children: [
+        theme_radio(ThemeChoice.System, "Use system", choice),
+        theme_radio(ThemeChoice.Light, "Light", choice),
+        theme_radio(ThemeChoice.Dark, "Dark", choice),
+        p(children: [text(if dark { "Theme: dark" } else { "Theme: light" })]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Settings", styles: [page_styles], prefs: roop.Prefs(dark: true), events: [Do.Click("#theme-light")])
+    while app.wait() {
+        app.show(theme_setting(key: "root"))
+    }
+    print(app.text())
+    print(app.style("#page", "color"))
+}

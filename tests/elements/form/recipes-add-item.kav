@@ -1,0 +1,41 @@
+// Item: roop.form
+// Category: recipes
+// About: An add-to-list form: Enter in the field submits, the item joins the list, and the field is cleared for the next one.
+// Api: 1.4, 4.3, 5.1, 5.3, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.ul, roop.li, roop.input, roop.button, roop.text, roop.use_state, roop.test_app, roop.Do.Type, roop.Do.Key, roop.App.text
+// expect output: Add
+// expect output: tea
+// expect output: rice
+
+use roop.{div, form, ul, li, input, button, text, use_state, test_app, Do, Node}
+
+const no_items: [String] = []
+
+fn shopping_list() -> Node {
+    const draft = use_state("")
+    const items = use_state(no_items)
+    div(children: [
+        form(id: "add", label: "Add item", on_submit: () => {
+            items.update(list => list + [draft.get()])
+            draft.set("")
+        }, children: [
+            input(id: "item", label: "Item", value: draft.get(), on_input: v => draft.set(v)),
+            button(id: "add-button", children: [text("Add")]),
+        ]),
+        ul(id: "items", children: items.get().map(name => li(children: [text(name)]))),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [
+        Do.Type("#item", "tea"), Do.Key("Enter"),
+        Do.Type("#item", "rice"), Do.Key("Enter"),
+    ])
+    while app.wait() {
+        app.show(shopping_list(key: "root"))
+    }
+    print(app.text())
+}

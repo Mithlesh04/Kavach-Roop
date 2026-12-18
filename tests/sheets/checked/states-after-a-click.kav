@@ -1,0 +1,30 @@
+// Item: css.selector.checked
+// Category: states
+// About: A click checks the box through its state, and the next render matches .agree:checked.
+// Api: 2.3, 4.1, 4.3, 5.3, 9.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.sheet, roop.use_state, roop.input.checked, roop.test_app, roop.Do.Click, roop.App.style
+// expect output: 0.6
+// expect output: 1
+
+use roop.{div, input, sheet, test_app, use_state, Do, InputKind, Node}
+
+const terms_styles = sheet".agree { opacity: 0.6 } .agree:checked { opacity: 1 }"
+
+fn terms() -> Node {
+    const agreed = use_state(false)
+    div(children: [
+        input(id: "agree", class: "agree", kind: InputKind.Checkbox, label: "I agree to the terms",
+              checked: agreed.get(), on_change: change => agreed.set(change.checked)),
+    ])
+}
+
+fn main() {
+    const app = test_app(styles: [terms_styles], events: [Do.Click("#agree")])
+    while app.wait() {
+        app.show(terms(key: "root"))
+        print(app.style("#agree", "opacity"))
+    }
+}

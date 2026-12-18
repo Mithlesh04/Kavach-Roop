@@ -1,0 +1,144 @@
+schema = 1
+item = "ui.div"
+category = "inputs"
+about = "div's children given as {about}."
+api = "1.1, 1.4, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.p, roop.text, roop.test_app, roop.App.text"
+template = '''{code}'''
+expect_output = ["{output}"]
+columns = ["name", "about", "code", "output"]
+rows = [
+  ["literal", "a list literal", '''
+use roop.{div, p, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [p(children: [text("Anna")]), p(children: [text("Liam")])]))
+    }
+    print(app.text())
+}
+''', "Anna\n\nRavi"],
+  ["const-list", "a list kept in a const first", '''
+use roop.{div, p, text, test_app}
+
+fn main() {
+    const rows = [p(children: [text("Anna")]), p(children: [text("Liam")])]
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: rows))
+    }
+    print(app.text())
+}
+''', "Anna\n\nRavi"],
+  ["map", "map over data", '''
+use roop.{div, p, text, test_app}
+
+fn main() {
+    const names = ["Anna", "Liam", "Meera"]
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: names.map(n => p(children: [text(n)]))))
+    }
+    print(app.text())
+}
+''', "Anna\n\nRavi\n\nMeera"],
+  ["pushed-when-true", "a list built with push when a flag is true", '''
+use roop.{div, p, text, test_app, Node}
+
+fn menu(signed_in: Bool) -> Node {
+    let items = [p(children: [text("Home")])]
+    if signed_in {
+        items.push(p(children: [text("Account")]))
+    }
+    div(children: items)
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(menu(true))
+    }
+    print(app.text())
+}
+''', "Home\n\nAccount"],
+  ["pushed-when-false", "a list where the flag leaves a child out", '''
+use roop.{div, p, text, test_app, Node}
+
+fn menu(signed_in: Bool) -> Node {
+    let items = [p(children: [text("Home")])]
+    if signed_in {
+        items.push(p(children: [text("Account")]))
+    }
+    div(children: items)
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(menu(false))
+    }
+    print(app.text())
+}
+''', "Home"],
+  ["joined-lists", "two lists joined with +", '''
+use roop.{div, p, text, test_app}
+
+fn main() {
+    const top = [p(children: [text("Starters")])]
+    const rest = [p(children: [text("Mains")]), p(children: [text("Desserts")])]
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: top + rest))
+    }
+    print(app.text())
+}
+''', "Starters\n\nMains\n\nDesserts"],
+  ["function-results", "the results of a component", '''
+use roop.{div, p, text, test_app, Node}
+
+fn guest(person: String) -> Node {
+    p(children: [text(`Guest: {person}`)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [guest("Anna"), guest("Liam")]))
+    }
+    print(app.text())
+}
+''', "Guest: Anna\n\nGuest: Liam"],
+  ["literal-if-and-for", "a list literal holding an if and a for (Kavach spec 2.2)", '''
+use roop.{div, p, text, test_app, Node}
+
+fn menu(signed_in: Bool, extras: [String]) -> Node {
+    div(children: [
+        p(children: [text("Home")]),
+        if signed_in { p(children: [text("Account")]) },
+        for name in extras { p(children: [text(name)]) },
+    ])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(menu(false, ["Offers", "Help"]))
+    }
+    print(app.text())
+}
+''', "Home\n\nOffers\n\nHelp"],
+  ["default", "nothing: the default is an empty list", '''
+use roop.{div, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "empty"))
+    }
+    print(app.layout())
+}
+''', "body 0,0 400x300\n  div#empty 0,0 400x0"],
+]

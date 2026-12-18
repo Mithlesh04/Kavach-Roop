@@ -1,0 +1,47 @@
+schema = 1
+item = "ui.sheet"
+category = "misuse"
+about = "A sheet holding {what} is refused while compiling, with the kind {kind}."
+api = "2.1, 2.3, 3.2, 7.4"
+since = "0.1.0"
+source = "ai"
+uses = "ui.test_app"
+template = '''
+use roop.{div, text, sheet, test_app}
+
+const card_styles = sheet"{rules}"    // error: literal/{kind}
+
+fn main() {
+    const app = test_app(styles: [card_styles])
+    while app.wait() {
+        app.show(div(id: "order", class: "card", children: [text("Order 1042")]))
+    }
+}
+'''
+fix = '''
+use roop.{div, text, sheet, test_app}
+
+const card_styles = sheet"{fixed}"
+
+fn main() {
+    const app = test_app(styles: [card_styles])
+    while app.wait() {
+        app.show(div(id: "order", class: "card", children: [text("Order 1042")]))
+    }
+}
+'''
+expect_compile_error = true
+columns = ["id", "what", "rules", "kind", "fixed"]
+rows = [
+  ["import",           "@import: sheets are given to the window instead",       "@import url(base.css); .card { padding: 8px }",                 "css-unsupported",      ".card { padding: 8px }"],
+  ["layer",            "@layer: the three layers of 2.4 are the whole cascade",  "@layer base { .card { padding: 8px } }",                        "css-unsupported",      ".card { padding: 8px }"],
+  ["font-face",        "@font-face: fonts are given to roop.open",                "@font-face { font-family: Brand } .card { font-family: Brand }", "css-unsupported",     ".card { font-family: Brand, sans-serif }"],
+  ["supports",         "@supports, an at-rule not in the API's list",           "@supports (display: grid) { .card { display: grid } }",        "css-unsupported",      ".card { display: grid }"],
+  ["container",        "@container: container queries are refused",            "@container (min-width: 300px) { .card { padding: 16px } }",    "css-unsupported",      "@media (min-width: 300px) { .card { padding: 16px } }"],
+  ["important",        "!important in a rule",                                  ".card { padding: 8px !important }",                             "css-unsupported",      ".card { padding: 8px }"],
+  ["float",            "a float in a rule",                                     ".card { float: right }",                                        "css-unsupported",      ".card { margin-left: auto }"],
+  ["unknown-property", "a misspelt property in a rule",                         ".card { pading: 8px }",                                         "css-unknown-property", ".card { padding: 8px }"],
+  ["bad-value",        "a value display doesn't take",                          ".card { display: flexx }",                                      "css-bad-value",        ".card { display: flex }"],
+  ["bad-unit",         "a unit the catalog doesn't take",                       ".card { margin-top: 1pc }",                                     "css-bad-unit",         ".card { margin-top: 16px }"],
+  ["no-colon",         "a declaration with no colon",                           ".card { padding 8px }",                                         "css-syntax",           ".card { padding: 8px }"],
+]

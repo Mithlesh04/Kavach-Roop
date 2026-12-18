@@ -1,0 +1,33 @@
+// Item: roop.behaviour.memo-computes
+// Category: basic
+// About: Clicks that change another state render again, but the memo's inputs stay equal, so the total is worked out once.
+// Api: 4.2, 4.3, 9.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_memo, roop.use_state, roop.Do.Click, roop.App.renders
+// expect output: summing
+// expect output: 4
+
+use roop
+use roop.{button, div, p, text, test_app, use_memo, use_state, Do}
+
+fn cart(prices: [Int]) -> roop.Node {
+    const likes = use_state(0)
+    const total = use_memo(prices, list => {
+        print("summing")
+        list.sum(price => price)
+    })
+    div(children: [
+        p(children: [text(`Total {total}`)]),
+        button(id: "like", on_click: () => likes.update(n => n + 1), children: [text(`Likes {likes.get()}`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#like"), Do.Click("#like"), Do.Click("#like")])
+    while app.wait() {
+        app.show(cart([120, 40, 15], key: "root"))
+    }
+    print(app.renders())
+}

@@ -1,0 +1,30 @@
+schema = 1
+item = "css.visibility"
+category = "edges"
+about = "A child with {own}, in a parent with {parent}, computes visibility as {shown}."
+api = "2.1, 2.4, 9.3"
+since = "0.1.0"
+source = "ai"
+template = '''
+use roop.{div, span, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: css"{parent}", children: [
+            span(id: "target", style: css"{own}", children: [text("ab")]),
+        ]))
+    }
+    print(app.style("#target", "visibility"))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "parent", "own", "shown"]
+rows = [
+  ["inherits-hidden",       "visibility: hidden",    "color: red",              "hidden"],
+  ["visible-again",         "visibility: hidden",    "visibility: visible",     "visible"],
+  ["collapse-outside-table", "visibility: visible",  "visibility: collapse",    "collapse"],
+  ["initial-in-hidden",     "visibility: hidden",    "visibility: initial",     "visible"],
+  ["unset-in-hidden",       "visibility: hidden",    "visibility: unset",       "hidden"],
+  ["display-none-parent",   "display: none",         "visibility: hidden",      "hidden"],
+]

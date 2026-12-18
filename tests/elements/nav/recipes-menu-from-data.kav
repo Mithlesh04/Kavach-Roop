@@ -1,0 +1,29 @@
+// Item: roop.nav
+// Category: recipes
+// About: A nav built from a list of pages; clicking a link hands its href to on_link, and the app never opens a browser.
+// Api: 1.1, 1.4, 6.1, 9.1, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.a, roop.text, roop.test_app, roop.Do.Click, roop.App.links
+// expect output: ["/contact"]
+
+use roop.{nav, a, text, test_app, Do, Node}
+
+type Page {
+    slug: String
+    title: String
+}
+
+fn site_nav(pages: [Page]) -> Node {
+    nav(label: "Site", children: pages.map(page => a(id: page.slug, href: `/{page.slug}`, children: [text(page.title)])))
+}
+
+fn main() {
+    const pages = [Page(slug: "menu", title: "Menu"), Page(slug: "contact", title: "Contact")]
+    const app = test_app(events: [Do.Click("#contact")])
+    while app.wait() {
+        app.show(site_nav(pages))
+    }
+    print(app.links())
+}

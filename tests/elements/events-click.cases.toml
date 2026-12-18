@@ -1,0 +1,31 @@
+schema = 1
+item = "ui.{elem}"
+category = "events"
+about = "on_click on {elem} runs once when the element is clicked."
+api = "5.1, 9.2"
+since = "0.1.0"
+source = "ai"
+uses = "ui.text, roop.test_app, roop.Do.Click"
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app(events: [roop.Do.Click("#target")])
+    while app.wait() {
+        app.show(roop.{elem}(id: "target", on_click: () => print("clicked {elem}"), children: [roop.text("Go")]))
+    }
+}
+'''
+# Every element takes on_click (5.1). The click lands on the centre of the element's border
+# box (9.2), which is the element or its text, and the event reaches the element either way
+# (5.2). The handler prints, so no state is needed. Controls, details, summary and dialog have
+# their own cases in their folders: a click there also does what the element does.
+expect_output = ["clicked {elem}"]
+columns = ["elem"]
+rows = [
+  ["div"], ["section"], ["article"], ["aside"], ["header"], ["footer"], ["nav"], ["main"],
+  ["form"], ["fieldset"], ["li"],
+  ["p"], ["h1"], ["h2"], ["h3"], ["h4"], ["h5"], ["h6"], ["pre"], ["blockquote"], ["label"], ["legend"],
+  ["span"], ["a"], ["b"], ["strong"], ["i"], ["em"], ["code"], ["small"], ["mark"], ["sub"], ["sup"], ["kbd"],
+  ["button"],
+]

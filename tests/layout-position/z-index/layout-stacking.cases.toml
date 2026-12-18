@@ -1,0 +1,43 @@
+schema = 1
+item = "ui.behaviour.z-index"
+category = "layout"
+about = "Two absolute boxes cover the same place, the photo with z-index {photo} and the badge after it with z-index {badge}; a click there reaches the {top}: {why}."
+api = "3.1, 3.2, 4.1, 5.2, 9.2"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.p, roop.text, roop.css, css.position, roop.use_state, roop.Do.Click, roop.App.text"
+template = '''
+use roop
+use roop.{div, p, text, css, test_app, use_state, Do}
+
+fn board() -> roop.Node {
+    const hit = use_state("nothing")
+    div(id: "page", style: css"padding: 10px", children: [
+        div(id: "board", style: css"position: relative; height: 100px", children: [
+            div(id: "photo", style: css"position: absolute; inset: 0; z-index: {photo}", on_click: () => hit.set("photo")),
+            div(id: "badge", style: css"position: absolute; inset: 0; z-index: {badge}", on_click: () => hit.set("badge")),
+        ]),
+        p(id: "shown", style: css"margin: 0", children: [text(hit.get())]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#photo")])
+    while app.wait() {
+        app.show(board(key: "root"))
+    }
+    print(app.text())
+}
+'''
+expect_output = ["{top}"]
+columns = ["id", "photo", "badge", "top", "why"]
+rows = [
+  ["higher-first",   "2",    "1",    "photo", "the higher z-index is on top"],
+  ["higher-second",  "1",    "2",    "badge", "the higher z-index is on top"],
+  ["both-auto",      "auto", "auto", "badge", "with equal levels, the later box in tree order is on top"],
+  ["zero-and-auto",  "0",    "auto", "badge", "z-index 0 and auto paint in the same layer, in tree order"],
+  ["auto-and-zero",  "auto", "0",    "badge", "z-index 0 and auto paint in the same layer, in tree order"],
+  ["one-over-auto",  "1",    "auto", "photo", "a positive z-index is above auto"],
+  ["equal",          "3",    "3",    "badge", "equal z-index values keep tree order"],
+  ["negative",       "auto", "-1",   "photo", "a negative z-index is below auto"],
+]

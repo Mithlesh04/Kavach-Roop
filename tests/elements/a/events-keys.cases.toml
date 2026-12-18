@@ -1,0 +1,27 @@
+schema = 1
+item = "ui.a"
+category = "events"
+about = "A focused link and the {key} key: {what}."
+api = "5.1, 5.4, 6.1, 9.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.text, roop.test_app, roop.Do.Focus, roop.Do.Key, roop.App.links"
+template = '''
+use roop.{a, text, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Focus("#menu"), Do.Key("{key}")])
+    while app.wait() {
+        app.show(a(id: "menu", href: "/menu", children: [text("Menu")]))
+    }
+    print(app.links())
+}
+'''
+# As on the web, Enter activates a focused link and Space does not (5.1).
+expect_output = ["{links}"]
+columns = ["name", "key", "what", "links"]
+rows = [
+  ["enter",  "Enter", "Enter follows it",       "[\"/menu\"]"],
+  ["space",  " ",     "Space does nothing",     "[]"],
+  ["letter", "a",     "a letter does nothing",  "[]"],
+]

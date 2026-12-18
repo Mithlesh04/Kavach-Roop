@@ -1,0 +1,35 @@
+schema = 1
+item = "css.var"
+category = "edges"
+about = "With the sheet `{rules}`, {prop}: {value} on a div inside #panel computes to {shown}."
+api = "2.1, 2.3, 2.4, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "css.selector.root, css.calc"
+template = '''
+use roop.{div, text, css, sheet, test_app}
+
+const theme = sheet"{rules}"
+
+fn main() {
+    const app = test_app(styles: [theme])
+    while app.wait() {
+        app.show(div(id: "panel", children: [
+            div(id: "target", style: css"{prop}: {value}", children: [text("ab")]),
+        ]))
+    }
+    print(app.style("#target", "{prop}"))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "rules", "prop", "value", "shown"]
+rows = [
+  ["nearest-wins",        ":root { --accent: red } #panel { --accent: green }",   "color",  "var(--accent)",                 "rgb(0, 128, 0)"],
+  ["set-on-root-only",    ":root { --accent: red }",                              "color",  "var(--accent)",                 "rgb(255, 0, 0)"],
+  ["fallback-unused",     ":root { --accent: red }",                              "color",  "var(--accent, blue)",           "rgb(255, 0, 0)"],
+  ["in-calc",             ":root { --gap: 4px }",                                 "width",  "calc(var(--gap) * 10)",         "40px"],
+  ["em-resolved-late",    ":root { --step: 2em } #target { font-size: 10px }",    "width",  "var(--step)",                   "20px"],
+  ["wrong-type-unsets",   ":root { --size: red }",                                "width",  "var(--size)",                   "400px"],
+  ["wrong-type-inherits", ":root { --size: 12px } #panel { color: blue }",        "color",  "var(--size)",                   "rgb(0, 0, 255)"],
+  ["nested-fallback",     ":root { --base: 8px }",                                "width",  "var(--wide, var(--base))",      "8px"],
+]

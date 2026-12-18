@@ -1,0 +1,46 @@
+// Item: roop.recipes.master-detail
+// Category: recipes
+// About: A Next button in the detail moves to the following contact and wraps from the last one to the first.
+// Api: 4.3, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.State.update, roop.Do.Click, roop.App.a11y, operator.remainder
+// expect output: window "Contacts"
+// expect output:   button "Anna"
+// expect output:   button "Liam"
+// expect output:   paragraph
+// expect output:     text "Anna, Rome"
+// expect output:   button "Next" focused
+
+use roop
+use roop.{div, p, button, text, use_state, test_app, Do}
+
+type Contact {
+    name: String
+    city: String
+}
+
+const contacts = [Contact(name: "Anna", city: "Rome"), Contact(name: "Liam", city: "Paris")]
+
+fn address_book() -> roop.Node {
+    const index = use_state(0)
+    const shown = contacts[index.get()]
+    let names: [roop.Node] = []
+    for (i, c) in contacts.enumerate() {
+        names.push(button(id: `contact-{i}`, on_click: () => index.set(i), children: [text(c.name)]))
+    }
+    div(children: [
+        div(id: "list", children: names),
+        p(id: "detail", children: [text(`{shown.name}, {shown.city}`)]),
+        button(id: "next", on_click: () => index.update(i => (i + 1) % contacts.len()), children: [text("Next")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Contacts", events: [Do.Click("#contact-1"), Do.Click("#next")])
+    while app.wait() {
+        app.show(address_book(key: "root"))
+    }
+    print(app.a11y())
+}

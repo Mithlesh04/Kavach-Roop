@@ -1,0 +1,43 @@
+// Item: roop.behaviour.big-list
+// Category: edges
+// About: In 10,000 keyed stateful rows, a click on one row changes only its state and makes exactly one more render.
+// Api: 4.1, 4.6, 9.1
+// Spec: 3.11
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Tier: stress
+// Uses: roop.use_state, for, roop.Do.Click, roop.App.renders
+// expect output: Row 3: open
+// expect output: Row 4: open
+// expect output: Row 3: done
+// expect output: Row 4: open
+// expect output: 2
+
+use roop
+use roop.{div, p, text, test_app, use_state, Do}
+
+fn task_row(n: Int) -> roop.Node {
+    const done = use_state(false)
+    if n == 3 or n == 4 {
+        const shown = if done.get() { "done" } else { "open" }
+        print(`Row {n}: {shown}`)
+    }
+    p(id: `row-{n}`, on_click: () => done.update(d => not d), children: [text(`Row {n}`)])
+}
+
+fn task_list() -> roop.Node {
+    let rows: [roop.Node] = []
+    for n in 0..10000 {
+        rows.push(task_row(n, key: n))
+    }
+    div(children: rows)
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#row-3")])
+    while app.wait() {
+        app.show(task_list(key: "root"))
+    }
+    print(app.renders())
+}

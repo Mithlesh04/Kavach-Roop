@@ -1,0 +1,69 @@
+// Item: roop.recipes.todo-list
+// Category: recipes
+// About: The Add button adds the typed task with the spaces around it trimmed off.
+// Api: 1.4, 4.3, 5.3, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.input, roop.button, roop.Do.Type, roop.Do.Click, roop.App.text, string.trim
+// expect output: Add
+// expect output: Milk
+// expect output: Delete
+// expect output: Eggs
+// expect output: Delete
+// expect output:
+// expect output: 2 left
+
+use roop
+use roop.{div, ul, li, span, input, button, p, text, sheet, use_state, test_app, Do}
+
+type Todo {
+    id: Int
+    title: String
+    done: Bool = false
+}
+
+const todo_styles = sheet".new { display: flex; gap: 8px } ul { list-style: none; padding: 0 } li { display: flex; gap: 8px }"
+
+fn todo_row(item: Todo, todos: roop.State<[Todo]>) -> roop.Node {
+    li(id: `todo-{item.id}`, children: [
+        span(children: [text(item.title)]),
+        button(
+            id: `delete-{item.id}`,
+            label: `Delete {item.title}`,
+            on_click: () => todos.update(items => items.filter(t => t.id != item.id)),
+            children: [text("Delete")],
+        ),
+    ])
+}
+
+fn todo_app() -> roop.Node {
+    const todos = use_state([Todo(id: 1, title: "Milk")])
+    const draft = use_state("")
+    const next_id = use_state(2)
+    const add = () => {
+        const title = draft.get().trim()
+        if title.is_empty() {
+            return
+        }
+        todos.update(items => items + [Todo(id: next_id.get(), title: title)])
+        next_id.update(n => n + 1)
+        draft.set("")
+    }
+    div(children: [
+        div(class: "new", children: [
+            input(id: "new-todo", label: "New task", value: draft.get(), on_input: v => draft.set(v)),
+            button(id: "add", on_click: add, children: [text("Add")]),
+        ]),
+        ul(children: todos.get().map(item => todo_row(item, todos))),
+        p(id: "left", children: [text(`{todos.get().count(t => not t.done)} left`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Todos", styles: [todo_styles], events: [Do.Type("#new-todo", "  Eggs  "), Do.Click("#add")])
+    while app.wait() {
+        app.show(todo_app(key: "root"))
+    }
+    print(app.text())
+}

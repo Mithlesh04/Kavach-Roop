@@ -1,0 +1,57 @@
+// Item: roop.recipes.drag-and-drop
+// Category: recipes
+// About: A second drop adds its files after the first drop's, and a Remove button takes one out again.
+// Api: 4.3, 6.5, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.on_drop, roop.Dropped, roop.Do.Drop, roop.Do.Click, roop.use_state, roop.sheet, roop.App.text, list.filter
+// expect output: Drop files here
+// expect output:
+// expect output: notes.txt
+// expect output: Remove
+// expect output: photo.png
+// expect output: Remove
+
+use roop
+use roop.{div, p, span, button, text, sheet, use_state, test_app, Do}
+
+const upload_styles = sheet".file { display: flex; gap: 8px }"
+
+fn paths_in(items: [roop.Dropped]) -> [String] {
+    let paths: [String] = []
+    for item in items {
+        match item {
+            roop.Dropped.File(path) => paths.push(path),
+            roop.Dropped.Text(_) => {},
+        }
+    }
+    paths
+}
+
+fn uploads() -> roop.Node {
+    const files = use_state<[String]>([])
+    let rows: [roop.Node] = []
+    for (i, f) in files.get().enumerate() {
+        rows.push(div(class: "file", children: [
+            span(children: [text(f)]),
+            button(id: `remove-{i}`, label: `Remove {f}`, on_click: () => files.update(all => all.filter(x => x != f)), children: [text("Remove")]),
+        ]))
+    }
+    div(id: "drop-zone", on_drop: items => files.update(all => all + paths_in(items)), children: [
+        p(children: [text("Drop files here")]),
+        div(id: "files", children: rows),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Upload", styles: [upload_styles], events: [
+        Do.Drop("#drop-zone", [roop.Dropped.File(path: "notes.txt"), roop.Dropped.File(path: "plan.md")]),
+        Do.Drop("#drop-zone", [roop.Dropped.File(path: "photo.png")]),
+        Do.Click("#remove-1"),
+    ])
+    while app.wait() {
+        app.show(uploads(key: "root"))
+    }
+    print(app.text())
+}

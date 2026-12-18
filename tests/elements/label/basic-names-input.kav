@@ -1,0 +1,22 @@
+// Item: roop.label
+// Category: basic
+// About: A label whose for_id is an input's id names that input, so no unnamed-control warning is printed.
+// Api: 1.1, 8.2, 8.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.input, roop.text, roop.test_app, roop.App.warnings
+// expect output: []
+
+use roop.{div, label, input, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [
+            label(for_id: "email", children: [text("Email")]),
+            input(id: "email", value: "anna@example.com"),
+        ]))
+    }
+    print(app.warnings())
+}

@@ -1,0 +1,21 @@
+// Item: roop.video
+// Category: misuse
+// About: roop.Video.file reads a file, so a pub function that uses it must say `uses Fs`; roop.Video.bytes needs nothing.
+// Api: 7.2, 6.7
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 8.1, 13.6
+// Fix:
+//     pub fn intro() -> roop.Node uses Fs {
+// expect compile error
+
+use roop.{video}
+use roop
+
+pub fn intro() -> roop.Node {
+    video(source: roop.Video.file("media/intro.mp4"), playing: true)          // error: capability
+}
+
+fn main() {
+}

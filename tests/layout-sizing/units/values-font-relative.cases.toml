@@ -1,0 +1,36 @@
+schema = 1
+item = "ui.behaviour.units"
+category = "values"
+about = "In a parent with a 20px font, a label with {decl} is {w}px wide: {why}."
+api = "3.2, 3.4, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.css, css.font-size, css.width, roop.App.layout"
+template = '''
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "page", style: css"font-size: 20px", children: [
+            div(id: "label", style: css"{decl}; height: 10px"),
+        ]))
+    }
+    print(app.layout())
+}
+'''
+expect_output = [
+  "body 0,0 400x300",
+  "  div#page 0,0 400x10",
+  "    div#label 0,0 {w}x10",
+]
+columns = ["id", "decl", "w", "why"]
+rows = [
+  ["em-inherited",    "width: 2em",                      "40", "em is the element's own font size, 20px inherited"],
+  ["rem-root",        "width: 2rem",                     "32", "rem is the root's font size, 16px"],
+  ["em-own-font",     "font-size: 10px; width: 3em",     "30", "the element's own 10px font"],
+  ["em-in-font-size", "font-size: 2em; width: 1em",      "40", "font-size in em is of the parent's 20px"],
+  ["rem-in-font-size","font-size: 2rem; width: 1em",     "32", "font-size in rem is of the root's 16px"],
+  ["ch-ahem",         "width: 3ch",                      "60", "Ahem's 0 is 1em wide, so 1ch is 20px here"],
+  ["percent-font",    "font-size: 50%; width: 4em",      "40", "a 50% font is 10px"],
+]

@@ -1,0 +1,32 @@
+// Item: roop.Handled
+// Category: basic
+// About: An on_key that gives Handled.Yes for digits stops their default action, so digits are never typed into the name field.
+// Api: 5.2, 5.1, 5.3, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.handler.on_key, roop.handler.on_input, roop.input, roop.Do.Type
+// expect output: input A
+// expect output: input As
+// expect output: done
+
+use roop
+use roop.{input, test_app, use_state, Do}
+
+fn name_field() -> roop.Node {
+    const name = use_state("")
+    input(id: "name", label: "Name", value: name.get(),
+        on_key: k => if "0123456789".contains(k.key) { roop.Handled.Yes } else { roop.Handled.No },
+        on_input: v => {
+            print(`input {v}`)
+            name.set(v)
+        })
+}
+
+fn main() {
+    const app = test_app(events: [Do.Type("#name", "A7s")])
+    while app.wait() {
+        app.show(name_field(key: "root"))
+    }
+    print("done")
+}

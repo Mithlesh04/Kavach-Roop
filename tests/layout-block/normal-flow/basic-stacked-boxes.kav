@@ -1,0 +1,27 @@
+// Item: roop.behaviour.normal-flow
+// Category: basic
+// About: Block boxes stack from the top, each as wide as its parent unless it sets a width.
+// Api: 3.1, 3.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.css, roop.test_app, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   div#shelf 0,0 400x90
+// expect output:     div#top 0,0 400x20
+// expect output:     div#middle 0,20 150x30
+// expect output:     div#bottom 0,50 400x40
+
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "shelf", children: [
+            div(id: "top", style: css"height: 20px"),
+            div(id: "middle", style: css"height: 30px; width: 150px"),
+            div(id: "bottom", style: css"height: 40px"),
+        ]))
+    }
+    print(app.layout())
+}

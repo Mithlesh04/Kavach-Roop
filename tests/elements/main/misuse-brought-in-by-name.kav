@@ -1,0 +1,20 @@
+// Item: roop.main
+// Category: misuse
+// About: Bringing main in by name, as other elements are, clashes with the program's own fn main; calling it as roop.main is the fix.
+// Api: 1.1, 8.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.p, roop.text, roop.test_app
+// Fix:
+//     app.show(roop.main(children: [p(children: [text("Open 7 to 11")])]))
+// expect compile error
+
+use roop.{main, p, text, test_app}     // error: duplicate
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(main(children: [p(children: [text("Open 7 to 11")])]))
+    }
+}

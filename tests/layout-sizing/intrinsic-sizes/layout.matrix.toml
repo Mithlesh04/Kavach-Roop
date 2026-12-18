@@ -1,0 +1,42 @@
+schema = 1
+item = "ui.behaviour.intrinsic-sizes"
+category = "layout"
+about = "{prop}: {keyword} on a {display} label holding {words}, in a frame {frame} wide."
+api = "3.1, 3.2, 3.3, 3.4, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+strength = "pairwise"
+uses = "ui.div, roop.text, roop.css, roop.App.layout"
+expect_from = "web"
+html = '''
+<div id="frame" style="width: {frame}; {display.parent}">
+  <div id="label" style="{prop}: {keyword}; padding: 4px; {display.css}">{words}</div>
+</div>
+'''
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "frame", style: css"width: {frame}; {display.parent}", children: [
+            div(id: "label", style: css"{prop}: {keyword}; padding: 4px; {display.css}", children: [text("{words}")]),
+        ]))
+    }
+    print(app.layout())
+}
+'''
+
+[axes]
+prop = ["width", "min-width", "max-width", "height", "flex-basis"]
+keyword = ["min-content", "max-content", "fit-content"]
+words = ["milk and bread", "chamomile", "a b c d e f g h"]
+frame = ["400px", "100px", "40px"]
+display = [
+  { name = "block",                parent = "display: block",  css = "display: block" },
+  { name = "inline-block",         parent = "display: block",  css = "display: inline-block" },
+  { name = "flex item",            parent = "display: flex",   css = "display: block" },
+  { name = "grid item",            parent = "display: grid",   css = "display: block" },
+  { name = "absolute",             parent = "position: relative", css = "position: absolute" },
+]

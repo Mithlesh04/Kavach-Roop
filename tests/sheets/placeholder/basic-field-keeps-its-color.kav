@@ -1,0 +1,23 @@
+// Item: css.selector.placeholder
+// Category: basic
+// About: A sheet with input::placeholder compiles, and the rule styles only the placeholder, not the field's own text.
+// Api: 2.3, 5.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.sheet, roop.input.placeholder, roop.test_app, roop.App.style
+// expect output: rgb(15, 23, 42)
+
+use roop.{div, input, sheet, test_app}
+
+const search_styles = sheet"input { color: rgb(15, 23, 42) } input::placeholder { color: rgb(148, 163, 184) }"
+
+fn main() {
+    const app = test_app(styles: [search_styles])
+    while app.wait() {
+        app.show(div(children: [
+            input(id: "query", label: "Search", placeholder: "Search orders"),
+        ]))
+    }
+    print(app.style("#query", "color"))
+}

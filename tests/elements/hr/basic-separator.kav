@@ -1,0 +1,28 @@
+// Item: roop.hr
+// Category: basic
+// About: An hr between two paragraphs is a separator in the accessibility tree.
+// Api: 1.1, 8.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.p, roop.text, roop.test_app, roop.App.a11y
+// expect output: window "Test"
+// expect output:   paragraph
+// expect output:     text "Hot drinks"
+// expect output:   separator
+// expect output:   paragraph
+// expect output:     text "Cold drinks"
+
+use roop.{div, p, hr, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [
+            p(children: [text("Hot drinks")]),
+            hr(id: "split"),
+            p(children: [text("Cold drinks")]),
+        ]))
+    }
+    print(app.a11y())
+}

@@ -1,0 +1,39 @@
+schema = 1
+item = "ui.img"
+category = "attrs"
+about = "object-fit: {fit} on an image changes how the picture fills its box, never the box: it stays 80 x 80."
+api = "7.1, 2.4, 9.3"
+since = "0.1.0"
+source = "ai"
+spec = "14.29"
+uses = "css.object-fit, roop.Image.pixels, roop.App.style, roop.App.layout"
+template = '''
+use std.image
+use roop.{img, sheet, test_app}
+use roop
+
+const fitted = sheet"img { display: block; object-fit: {fit} }"
+
+fn avatar() -> roop.Node {
+    const picture = image.new(40, 20, List<UInt8, len: 3200>.filled(90))
+    img(src: roop.Image.pixels(picture), alt: "Avatar", width: 80, height: 80)
+}
+
+fn main() {
+    const app = test_app(styles: [fitted])
+    while app.wait() {
+        app.show(avatar())
+    }
+    print(app.style("img", "object-fit"))
+    print(app.layout())
+}
+'''
+expect_output = ["{fit}", "body 0,0 400x300", "  img 0,0 80x80"]
+columns = ["fit"]
+rows = [
+  ["fill"],
+  ["contain"],
+  ["cover"],
+  ["none"],
+  ["scale-down"],
+]

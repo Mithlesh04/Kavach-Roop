@@ -1,0 +1,27 @@
+// Item: roop.button
+// Category: misuse
+// About: React Native's onPress is not a handler of button; a click is on_click.
+// Api: 1.1, 5.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.text, roop.test_app
+// Fix:
+//     use roop.{button, text, test_app}
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(button(on_click: () => print("ordered"), children: [text("Order")]))
+//         }
+//     }
+// expect compile error
+
+use roop.{button, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(button(onPress: () => print("ordered"), children: [text("Order")]))    // error: arguments
+    }
+}

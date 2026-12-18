@@ -1,0 +1,28 @@
+// Item: css.selector.descendant
+// Category: basic
+// About: .menu .item matches an item at any depth inside the menu, and not an item outside it.
+// Api: 2.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.sheet, roop.test_app, roop.App.style
+// expect output: rgb(37, 99, 235)
+// expect output: rgb(0, 0, 0)
+
+use roop.{div, nav, a, text, sheet, test_app}
+
+const nav_styles = sheet".menu .item { color: rgb(37, 99, 235) } .item { color: rgb(0, 0, 0) }"
+
+fn main() {
+    const app = test_app(styles: [nav_styles])
+    while app.wait() {
+        app.show(div(children: [
+            nav(class: "menu", children: [
+                div(children: [a(id: "home", class: "item", href: "/", children: [text("Home")])]),
+            ]),
+            a(id: "help", class: "item", href: "/help", children: [text("Help")]),
+        ]))
+    }
+    print(app.style("#home", "color"))
+    print(app.style("#help", "color"))
+}

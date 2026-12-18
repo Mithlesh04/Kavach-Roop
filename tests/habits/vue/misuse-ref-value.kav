@@ -1,0 +1,27 @@
+// Item: roop.habits.vue
+// Category: misuse
+// About: A Vue habit: a ref is read and written through .value; a State handle has get, set and update instead.
+// Api: 4.3
+// Spec: 13.6
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.State.update
+// Fix:
+//     button(id: "plus", on_click: () => count.update(n => n + 1), children: [text(`Count: {count.get()}`)])
+// expect compile error
+
+use roop
+use roop.{button, text, use_state, test_app}
+
+fn counter() -> roop.Node {
+    const count = use_state(0)
+    button(id: "plus", on_click: () => count.update(n => n + 1), children: [text(`Count: {count.value}`)])     // error: no-field
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(counter(key: "root"))
+    }
+}

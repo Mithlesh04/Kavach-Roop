@@ -1,0 +1,36 @@
+schema = 1
+item = "ui.dialog.open"
+category = "attrs"
+about = "A dialog {about}."
+api = "1.3, 8.1, 8.3, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.dialog, roop.div, roop.p, roop.text, roop.test_app, roop.App.text, roop.App.a11y"
+template = '''
+use roop.{div, dialog, p, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [
+            p(children: [text("Order 42")]),
+            dialog(id: "saved", {attr}children: [p(children: [text("Saved")])]),
+        ]))
+    }
+    print(app.text())
+    print(app.a11y())
+}
+'''
+# A dialog that isn't open is display: none (HTML's rendering section), so it shows nothing
+# and is left out of the accessibility tree (8.3). Open, it shows its content, and its role is
+# `dialog`, named by `label` when it has one (answers A6). An open dialog is blockified by its
+# `position: absolute` (HTML's rendering section), so app.text(), which is innerText, puts its
+# paragraph two line breaks after the one before it.
+expect_output = ["{output}"]
+columns = ["name", "about", "attr", "output"]
+rows = [
+  ["closed", "with no open attribute shows nothing", "", "Order 42\nwindow \"Test\"\n  paragraph\n    text \"Order 42\""],
+  ["open-false", "with open: false shows nothing", "open: false, ", "Order 42\nwindow \"Test\"\n  paragraph\n    text \"Order 42\""],
+  ["open", "with open: true shows its content as a dialog", "open: true, ", "Order 42\n\nSaved\nwindow \"Test\"\n  paragraph\n    text \"Order 42\"\n  dialog\n    paragraph\n      text \"Saved\""],
+  ["open-label", "with open: true and a label is a dialog with that name", "open: true, label: \"Order saved\", ", "Order 42\n\nSaved\nwindow \"Test\"\n  paragraph\n    text \"Order 42\"\n  dialog \"Order saved\"\n    paragraph\n      text \"Saved\""],
+]

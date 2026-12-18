@@ -1,0 +1,24 @@
+// Item: roop.behaviour.focus-in-windows
+// Category: inputs
+// About: roop.focus finds an id inside a window element too, and gives true.
+// Api: 5.4, 6.2, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.focus, roop.window, roop.handler.on_click, roop.Do.Click
+// expect output: true
+
+use roop
+use roop.{div, window, input, button, text, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#jump")])
+    while app.wait() {
+        app.show(div(children: [
+            button(id: "jump", on_click: () => print(roop.focus("theme")), children: [text("Change theme")]),
+            window(title: "Settings", width: 300, height: 200, on_close: () => print("closed"), children: [
+                input(id: "theme", label: "Theme"),
+            ]),
+        ]))
+    }
+}

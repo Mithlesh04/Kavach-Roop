@@ -1,0 +1,25 @@
+// Item: roop.behaviour.normal-flow
+// Category: edges
+// About: An empty div with no height takes no space, so the next box starts where it is.
+// Api: 3.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.css, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   div#page 0,0 400x20
+// expect output:     div#spacer 0,0 400x0
+// expect output:     div#footer 0,0 400x20
+
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "page", children: [
+            div(id: "spacer"),
+            div(id: "footer", style: css"height: 20px"),
+        ]))
+    }
+    print(app.layout())
+}

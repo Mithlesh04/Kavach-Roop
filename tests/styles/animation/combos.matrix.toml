@@ -1,0 +1,36 @@
+schema = 1
+item = "css.animation"
+category = "combos"
+about = "animation: grow {time} {ease} {count} {direction} {fill}, from 0px to 200px wide, read {at} ms after the first render."
+api = "2.3, 2.6, 9.1, 9.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "css.at.keyframes, roop.Do.Wait"
+tier = "web"
+strength = "pairwise"
+expect_from = "web"
+html = '''
+<style>@keyframes grow { from { width: 0px } to { width: 200px } } #bar { height: 10px; animation: grow {time} {ease} {count} {direction} {fill} }</style><div id="bar"></div>
+'''
+template = '''
+use roop.{div, sheet, test_app, Do}
+
+const motion = sheet"@keyframes grow { from { width: 0px } to { width: 200px } }"
+const loader = sheet"#bar { height: 10px; animation: grow {time} {ease} {count} {direction} {fill} }"
+
+fn main() {
+    const app = test_app(styles: [motion, loader], events: [Do.Wait({at})])
+    while app.wait() {
+        app.show(div(id: "bar"))
+    }
+    print(app.style("#bar", "width"))
+}
+'''
+
+[axes]
+time = ["200ms", "1s"]
+ease = ["linear", "ease-in", "steps(2)", "steps(2, start)"]
+count = ["1", "3", "infinite"]
+direction = ["normal", "reverse", "alternate", "alternate-reverse"]
+fill = ["none", "forwards", "backwards", "both"]
+at = ["0", "100", "250", "1200"]

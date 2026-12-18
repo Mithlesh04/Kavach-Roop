@@ -1,0 +1,36 @@
+schema = 1
+item = "ui.{elem}"
+category = "layout"
+about = "With margins reset, {elem} is a block as wide as the window and as tall as its {size} px font."
+api = "3.1, 3.4, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.text, roop.sheet, roop.test_app, roop.App.layout"
+template = '''
+use roop
+
+const reset = roop.sheet"* { margin: 0; padding: 0; border: 0 }"
+
+fn main() {
+    const app = roop.test_app(styles: [reset])
+    while app.wait() {
+        app.show(roop.{elem}(children: [roop.text("Menu")]))
+    }
+    print(app.layout())
+}
+'''
+# Ahem: each character is 1em square and line-height normal is 1em (API 3.4), so "Menu" is
+# 4 em wide and 1 em tall. Only the whole-pixel sizes are here; h3, h5 and h6 have fractional
+# sizes, where a browser rounds the font's ascent and descent, so their boxes are checked by
+# the web oracle in defaults.matrix.toml.
+expect_output = [
+  "body 0,0 400x300",
+  "  {elem} 0,0 400x{size}",
+  "    \"Menu\" 0,0 {width}x{size}",
+]
+columns = ["elem", "size", "width"]
+rows = [
+  ["h1", "32", "128"],
+  ["h2", "24", "96"],
+  ["h4", "16", "64"],
+]

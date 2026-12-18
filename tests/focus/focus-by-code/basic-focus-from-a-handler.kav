@@ -1,0 +1,24 @@
+// Item: roop.focus
+// Category: basic
+// About: roop.focus("email") in a click handler moves focus to the element with that id and gives true.
+// Api: 5.4, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.handler.on_click, roop.App.focused
+// expect output: true
+// expect output: body > div > input#email
+
+use roop
+use roop.{div, input, InputKind, button, text, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#edit")])
+    while app.wait() {
+        app.show(div(children: [
+            button(id: "edit", on_click: () => print(roop.focus("email")), children: [text("Edit email")]),
+            input(id: "email", kind: InputKind.Email, label: "Email"),
+        ]))
+    }
+    print(app.focused())
+}

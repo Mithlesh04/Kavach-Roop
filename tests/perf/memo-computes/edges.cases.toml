@@ -1,0 +1,39 @@
+schema = 1
+item = "ui.behaviour.memo-computes"
+category = "edges"
+about = "Over three clicks that change a count, a memo whose inputs are {what} is worked out {times}."
+api = "4.2, 4.3, 9.1"
+since = "0.1.0"
+source = "ai"
+uses = "ui.use_memo, roop.use_state, roop.Do.Click, roop.App.renders"
+template = '''
+use roop
+use roop.{button, text, test_app, use_memo, use_state, Do}
+
+fn menu() -> roop.Node {
+    const count = use_state(0)
+    const label = use_memo({inputs}, value => {
+        print("computing")
+        `Menu {{value}}`
+    })
+    button(id: "more", on_click: () => count.update(n => n + 1), children: [text(label)])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#more"), Do.Click("#more"), Do.Click("#more")])
+    while app.wait() {
+        app.show(menu(key: "root"))
+    }
+    print(app.renders())
+}
+'''
+expect_output = ["{lines}"]
+columns = ["id", "what", "inputs", "times", "lines"]
+rows = [
+  ["constant",       "a constant",                            "\"lunch\"",        "once",        "computing\n4"],
+  ["the-count",      "the count itself",                      "count.get()",      "four times",  "computing\ncomputing\ncomputing\ncomputing\n4"],
+  ["a-tenth",        "a tenth of the count, 0 each time",     "count.get() / 10", "once",        "computing\n4"],
+  ["over-one",       "whether the count is over 1",           "count.get() > 1",  "twice",       "computing\ncomputing\n4"],
+  ["a-fresh-list",   "a new but equal list made each render", "[1, 2]",           "once",        "computing\n4"],
+  ["a-fresh-tuple",  "a new but equal tuple made each render", "(\"lunch\", 2)",  "once",        "computing\n4"],
+]

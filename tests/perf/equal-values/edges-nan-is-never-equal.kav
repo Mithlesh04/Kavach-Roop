@@ -1,0 +1,32 @@
+// Item: roop.behaviour.equal-values
+// Category: edges
+// About: Writing NaN over NaN renders again each time, as Kavach's == is false for NaN; the first click also moves focus, in the same render.
+// Api: 4.3, 4.1, 9.1
+// Spec: 1.8
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.State.set, roop.Do.Click, roop.App.renders, math.nan
+// expect output: render
+// expect output: render
+// expect output: render
+// expect output: render
+// expect output: 4
+
+use std.math
+use roop
+use roop.{button, text, test_app, use_state, Do}
+
+fn reading() -> roop.Node {
+    const level = use_state(math.nan)
+    print("render")
+    button(id: "reset", on_click: () => level.set(math.nan), children: [text("Reset")])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#reset"), Do.Click("#reset"), Do.Click("#reset")])
+    while app.wait() {
+        app.show(reading(key: "root"))
+    }
+    print(app.renders())
+}

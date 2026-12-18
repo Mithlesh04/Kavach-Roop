@@ -1,0 +1,40 @@
+// Item: roop.behaviour.provided-values
+// Category: basic
+// About: A value provided around a component reaches a component it calls, with nothing passed down between them.
+// Api: 4.8
+// Spec: 3.12
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: provide, roop.App.text
+// expect output: Cart
+// expect output:
+// expect output: 120 EUR (dark)
+
+use roop
+use roop.{div, h1, p, text, test_app}
+
+type Theme {
+    dark: Bool
+}
+
+fn price_label(amount: Int) -> roop.Node {
+    const theme = Theme.current() ?? Theme(dark: false)
+    const mode = if theme.dark { "dark" } else { "light" }
+    p(children: [text(`{amount} EUR ({mode})`)])
+}
+
+fn cart_page() -> roop.Node {
+    div(children: [h1(children: [text("Cart")]), price_label(120)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        const page = provide Theme = Theme(dark: true) {
+            cart_page()
+        }
+        app.show(page)
+    }
+    print(app.text())
+}

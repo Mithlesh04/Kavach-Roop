@@ -1,0 +1,22 @@
+// Item: roop.behaviour.dialogs
+// Category: misuse
+// About: A dialog shows a window, so a pub component whose handler opens one must say `uses Window`.
+// Api: 6.4
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 14.30, 8.1, 13.6
+// Fix:
+//     pub fn save_button() -> roop.Node uses Window {
+// expect compile error
+
+use std.app
+use roop.{button, text}
+use roop
+
+pub fn save_button() -> roop.Node {
+    button(id: "save", on_click: () => app.message("Saved", "Your notes are saved."), children: [text("Save")])          // error: capability
+}
+
+fn main() {
+}

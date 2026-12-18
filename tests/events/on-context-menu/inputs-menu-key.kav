@@ -1,0 +1,20 @@
+// Item: roop.handler.on_context_menu
+// Category: inputs
+// About: The menu key, pressed while a button has focus, calls the button's on_context_menu as a right click does.
+// Api: 5.1, 5.4, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.button, roop.Do.Focus, roop.Do.Key
+// expect output: menu
+// expect output: done
+
+use roop.{button, text, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Focus("#share"), Do.Key("ContextMenu")])
+    while app.wait() {
+        app.show(button(id: "share", on_context_menu: _ => print("menu"), children: [text("Share")]))
+    }
+    print("done")
+}

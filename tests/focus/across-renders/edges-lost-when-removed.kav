@@ -1,0 +1,31 @@
+// Item: roop.behaviour.focus-across-renders
+// Category: edges
+// About: When the focused element leaves the tree, nothing has focus: a Dismiss button that hides itself on click takes focus with it.
+// Api: 5.4, 4.7, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.button, roop.use_state, roop.Do.Click, roop.App.focused
+// expect output: []
+// expect output: Saved to your list
+
+use roop
+use roop.{div, p, button, text, test_app, use_state, Do}
+
+fn banner() -> roop.Node {
+    const shown = use_state(true)
+    let kids = [p(children: [text("Saved to your list")])]
+    if shown.get() {
+        kids.push(button(id: "dismiss", on_click: () => shown.set(false), children: [text("Dismiss")]))
+    }
+    div(children: kids)
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#dismiss")])
+    while app.wait() {
+        app.show(banner(key: "root"))
+    }
+    print(`[{app.focused()}]`)
+    print(app.text())
+}

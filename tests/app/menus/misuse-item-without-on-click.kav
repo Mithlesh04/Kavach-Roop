@@ -1,0 +1,32 @@
+// Item: roop.menu_item
+// Category: misuse
+// About: A menu item must say what it does: on_click has no default.
+// Api: 6.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 3.2, 13.6
+// Fix:
+//     menu_item(label: "Save", shortcut: "Ctrl+S", on_click: () => print("saved")),
+// expect compile error
+
+use roop.{div, menu_bar, menu, menu_item, text, test_app}
+use roop
+
+fn editor() -> roop.Node {
+    div(children: [
+        menu_bar(children: [
+            menu(label: "File", children: [
+                menu_item(label: "Save", shortcut: "Ctrl+S"),          // error: arguments
+            ]),
+        ]),
+        text("Dear diary"),
+    ])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(editor())
+    }
+}

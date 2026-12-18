@@ -1,0 +1,86 @@
+# Elements of kinds `void` and `media`: line breaks, rules, images, video,
+# canvas.
+#
+# Same schema as elements-container.toml (fields name, kind, display,
+# ua_style, role, attrs, children, sample, html); see that file's header
+# and catalog/README.md.
+#
+# Some samples name a value the case defines first:
+#   logo        Bytes of a PNG, e.g. `const logo = embed("assets/logo.png")`
+#   clip        a roop.Video, e.g. `roop.Video.bytes(embed("assets/clip.mp4"))`
+#   draw_chart  a `fn(roop.Painter)`
+# The html twins use the files' names for src.
+#
+# Sources: https://html.spec.whatwg.org/multipage/rendering.html (15.3.4,
+# 15.3.11, 15.4), https://www.w3.org/TR/html-aam-1.0/, API 1.2, 7.
+
+schema = 1
+
+# HTML 15.3.4: `br { display-outside: newline }`: it ends the line box.
+# HTML-AAM gives it no role.
+[[element]]
+name = "br"
+kind = "void"
+display = "inline"
+ua_style = ""
+role = ""
+attrs = []
+children = "none"
+sample = "ui.br()"
+html = '<br>'
+
+# HTML 15.3.11. Its height is its two 1px borders: 2 px, with margins of
+# 8 px above and below at 16 px. margin-inline auto centres it when it has
+# a width.
+[[element]]
+name = "hr"
+kind = "void"
+display = "block"
+ua_style = "display: block; color: gray; border-style: inset; border-width: 1px; margin: 0.5em auto"
+role = "separator"
+attrs = []
+children = "none"
+sample = "ui.hr()"
+html = '<hr>'
+
+# API 7.1: alt is required; alt "" makes it decorative (role none, left
+# out of the a11y tree). With no width or height: the picture's own size;
+# with one, the other keeps the ratio (HTML).
+[[element]]
+name = "img"
+kind = "void"
+display = "inline"
+ua_style = ""
+role = "img"
+attrs = ["src:roop.Image", "alt:String", "width:Int?=none", "height:Int?=none"]
+children = "none"
+sample = "ui.img(src: roop.Image.bytes(logo), alt: `Shop logo`, width: 120, height: 40)"
+html = '<img src="logo.png" alt="Shop logo" width="120" height="40">'
+
+# HTML 15.4: object-fit: contain. With no size of its own, a replaced
+# element is 300 x 150 px (CSS 2). HTML-AAM gives video no ARIA role.
+# Handlers on_time and on_end are in events.toml.
+[[element]]
+name = "video"
+kind = "media"
+display = "inline"
+ua_style = "object-fit: contain"
+role = ""
+attrs = ["source:roop.Video", "playing:Bool=false", "muted:Bool=false", "looped:Bool=false", "at:Float?=none"]
+children = "none"
+sample = "ui.video(source: clip, muted: true)"
+html = '<video src="clip.mp4" muted></video>'
+
+# API 7.5: width and height are required; draw is called after each
+# render that shows it. HTML-AAM gives canvas no role; with a label it is
+# an img with that name (API 7.5).
+[[element]]
+name = "canvas"
+kind = "media"
+display = "inline"
+ua_style = ""
+role = ""
+attrs = ["width:Int", "height:Int", "draw:fn(roop.Painter)"]
+children = "none"
+sample = "ui.canvas(width: 120, height: 80, label: `Sales chart`, draw: draw_chart)"
+html = '<canvas width="120" height="80" aria-label="Sales chart"></canvas>'

@@ -1,0 +1,28 @@
+// Item: roop.behaviour.props
+// Category: types
+// About: A prop of a union type, with a variant as its default, picks what the component shows.
+// Api: 1.5, 9.3
+// Spec: 2.6, 3.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.p, roop.text, roop.test_app, roop.App.text
+// expect output: Info: Saved
+// expect output:
+// expect output: Warning: Low stock
+
+use roop.{div, p, text, test_app, Node}
+
+type Tone = Info | Warning | Danger
+
+fn alert_box(message: String, tone: Tone = Tone.Info) -> Node {
+    p(children: [text(`{tone.name()}: {message}`)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [alert_box("Saved"), alert_box("Low stock", tone: Tone.Warning)]))
+    }
+    print(app.text())
+}

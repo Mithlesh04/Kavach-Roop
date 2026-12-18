@@ -1,0 +1,28 @@
+// Item: roop.App.tree
+// Category: inputs
+// About: tree() writes a union as its variant, a Role as role=Alert, a Style as style, global attributes first in their order, and quotes and backslashes in a text escaped.
+// Api: 9.3, 1.3, 5.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.InputKind, roop.Role, roop.css
+// expect output: div
+// expect output:   input#gift label="Gift wrap" kind=Checkbox
+// expect output:   p role=Alert
+// expect output:     "Saved"
+// expect output:   p style title="Note" tab_index=0
+// expect output:     "Say \"hi\" \\ bye"
+
+use roop.{div, p, input, text, css, test_app, InputKind, Role}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [
+            input(id: "gift", kind: InputKind.Checkbox, label: "Gift wrap"),
+            p(role: Role.Alert, children: [text("Saved")]),
+            p(tab_index: 0, title: "Note", style: css"color: red", children: [text(`Say "hi" \\ bye`)]),
+        ]))
+    }
+    print(app.tree())
+}

@@ -1,0 +1,47 @@
+// Item: roop.recipes.tabs
+// Category: recipes
+// About: A panel that is only hidden is still rendered, so the checkbox state inside it is still there when its tab comes back.
+// Api: 1.3, 4.2, 4.7, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.div.hidden, roop.input.checked, roop.Do.Click, roop.App.a11y
+// expect output: window "Account"
+// expect output:   button "Profile"
+// expect output:   button "Security" focused
+// expect output:   checkbox "Two-step sign-in" checked
+
+use roop
+use roop.{InputKind, div, p, button, input, text, use_state, test_app, Do}
+
+fn security_panel(shown: Bool) -> roop.Node {
+    const two_step = use_state(false)
+    div(id: "panel-1", hidden: not shown, children: [
+        input(id: "two-step", kind: InputKind.Checkbox, label: "Two-step sign-in", checked: two_step.get(), on_change: change => two_step.set(change.checked)),
+    ])
+}
+
+fn account_tabs() -> roop.Node {
+    const active = use_state(0)
+    div(children: [
+        div(id: "tabs", children: [
+            button(id: "tab-0", on_click: () => active.set(0), children: [text("Profile")]),
+            button(id: "tab-1", on_click: () => active.set(1), children: [text("Security")]),
+        ]),
+        div(id: "panel-0", hidden: active.get() != 0, children: [p(children: [text("Name: Anna")])]),
+        security_panel(active.get() == 1),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Account", events: [
+        Do.Click("#tab-1"),
+        Do.Click("#two-step"),
+        Do.Click("#tab-0"),
+        Do.Click("#tab-1"),
+    ])
+    while app.wait() {
+        app.show(account_tabs(key: "root"))
+    }
+    print(app.a11y())
+}

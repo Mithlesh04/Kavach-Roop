@@ -1,0 +1,33 @@
+// Item: roop.ol
+// Category: recipes
+// About: Teas ranked by votes, sorted before they become list items; the list has no markers so the a11y dump is plain.
+// Api: 1.1, 1.4, 2.1, 8.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.li, roop.text, roop.css, roop.test_app, roop.App.a11y
+// expect output: window "Test"
+// expect output:   list "Top teas"
+// expect output:     listitem
+// expect output:       text "Cherry soda: 42"
+// expect output:     listitem
+// expect output:       text "Ginger tea: 30"
+// expect output:     listitem
+// expect output:       text "Green tea: 12"
+
+use roop.{ol, li, text, css, test_app}
+
+type Vote {
+    tea: String
+    count: Int
+}
+
+fn main() {
+    const votes = [Vote(tea: "Green tea", count: 12), Vote(tea: "Cherry soda", count: 42), Vote(tea: "Ginger tea", count: 30)]
+    const ranked = votes.sort_by(v => -v.count)
+    const app = test_app()
+    while app.wait() {
+        app.show(ol(label: "Top teas", style: css"list-style: none", children: ranked.map(v => li(children: [text(`{v.tea}: {v.count}`)]))))
+    }
+    print(app.a11y())
+}

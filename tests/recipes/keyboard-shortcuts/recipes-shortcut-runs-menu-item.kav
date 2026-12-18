@@ -1,0 +1,31 @@
+// Item: roop.recipes.keyboard-shortcuts
+// Category: recipes
+// About: A menu item with the shortcut Ctrl+S runs its on_click when the keys are pressed, with no menu opened.
+// Api: 6.3, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.menu_bar, roop.menu, roop.menu_item, roop.menu_item.shortcut, roop.Do.Shortcut
+// expect output: saved notes.txt
+
+use roop
+use roop.{div, p, menu_bar, menu, menu_item, text, test_app, Do}
+
+fn editor() -> roop.Node {
+    div(children: [
+        menu_bar(children: [
+            menu(label: "File", children: [
+                menu_item(label: "New", shortcut: "Ctrl+N", on_click: () => print("new note")),
+                menu_item(label: "Save", shortcut: "Ctrl+S", on_click: () => print("saved notes.txt")),
+            ]),
+        ]),
+        p(children: [text("Draft")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Notes", events: [Do.Shortcut("Ctrl+S")])
+    while app.wait() {
+        app.show(editor())
+    }
+}

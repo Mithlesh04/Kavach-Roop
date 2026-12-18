@@ -1,0 +1,35 @@
+schema = 1
+item = "css.clamp"
+category = "combos"
+about = "{prop}: clamp({low}, {mid}, {high}) in a {parent}px wide parent: the layout and the computed value."
+api = "2.1, 3.1, 3.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "css.width, css.font-size, css.padding-left"
+tier = "web"
+strength = "pairwise"
+expect_from = "web"
+html = '''
+<div style="width: {parent}px"><div id="target" style="{prop}: clamp({low}, {mid}, {high})">ab</div></div>
+'''
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: css"width: {parent}px", children: [
+            div(id: "target", style: css"{prop}: clamp({low}, {mid}, {high})", children: [text("ab")]),
+        ]))
+    }
+    print(app.layout())
+    print(app.style("#target", "{prop}"))
+}
+'''
+
+[axes]
+prop = ["width", "font-size", "padding-left", "margin-left"]
+low = ["0px", "1rem", "20%"]
+mid = ["50%", "5vw", "2em", "calc(10% + 8px)"]
+high = ["40px", "300px", "100%"]
+parent = ["100", "300", "800"]

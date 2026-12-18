@@ -1,0 +1,28 @@
+// Item: roop.habits.css
+// Category: misuse
+// About: A misspelt class compiles, as class names are matched while running: the element shows unstyled, and a warning names the class once.
+// Api: 2.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div.class, roop.sheet, roop.App.warnings, roop.App.style
+// Fix:
+//     div(id: "notes", class: "panel", children: [text("Notes")])
+// expect output: roop: no style sheet has the class "pannel"
+// expect output: 0px
+// expect stderr: roop: no style sheet has the class "pannel"
+
+use roop.{div, text, sheet, test_app}
+
+const page_styles = sheet".panel { padding: 8px }"
+
+fn main() {
+    const app = test_app(styles: [page_styles])
+    while app.wait() {
+        app.show(div(id: "notes", class: "pannel", children: [text("Notes")]))
+    }
+    for warning in app.warnings() {
+        print(warning)
+    }
+    print(app.style("#notes", "padding-top"))
+}

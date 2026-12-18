@@ -1,0 +1,41 @@
+schema = 1
+item = "ui.behaviour.line-height"
+category = "layout"
+about = "A paragraph with line-height {lh} and font-size {font}, holding a span with {span}, in a 120px box."
+api = "3.3, 3.4, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+strength = "full"
+uses = "ui.div, roop.span, roop.text, roop.css, css.line-height, css.font-size, css.vertical-align, roop.App.layout"
+expect_from = "web"
+html = '''
+<div id="note" style="width: 120px; line-height: {lh}; font-size: {font}">tea <span id="price" style="{span}">and toast</span> today</div>
+'''
+template = '''
+use roop.{div, span, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "note", style: css"width: 120px; line-height: {lh}; font-size: {font}", children: [
+            text("tea "),
+            span(id: "price", style: css"{span}", children: [text("and toast")]),
+            text(" today"),
+        ]))
+    }
+    print(app.layout())
+}
+'''
+
+[axes]
+lh = ["normal", "24px", "1.5", "150%", "0.5"]
+font = ["16px", "10px"]
+span = [
+  "font-size: 16px",
+  "font-size: 32px",
+  "line-height: 40px",
+  "font-size: 8px; line-height: 1",
+  "vertical-align: top; font-size: 24px",
+  "vertical-align: 10px",
+]

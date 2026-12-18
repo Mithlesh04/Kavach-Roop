@@ -1,0 +1,21 @@
+// Item: css.overflow
+// Category: basic
+// About: overflow: hidden on a card stops its paragraph's margins from collapsing through it, so the card grows to hold them.
+// Api: 2.1, 2.4, 3.1, 3.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// expect output: body 0,0 400x300
+// expect output:   div#card 0,0 400x48
+// expect output:     p 0,16 400x16
+// expect output:       "ab" 0,16 32x16
+
+use roop.{div, p, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "card", style: css"overflow: hidden", children: [p(children: [text("ab")])]))
+    }
+    print(app.layout())
+}

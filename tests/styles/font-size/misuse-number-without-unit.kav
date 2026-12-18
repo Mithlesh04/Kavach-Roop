@@ -1,0 +1,30 @@
+// Item: css.font-size
+// Category: misuse
+// About: A font size needs a unit: 16 alone is refused when compiling, 16px is taken.
+// Api: 2.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use roop.{p, text, css, test_app}
+//
+//     const body_text = css"font-size: 16px"
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(p(style: body_text, children: [text("Thanks for your order")]))
+//         }
+//     }
+// expect compile error
+
+use roop.{p, text, css, test_app}
+
+const body_text = css"font-size: 16"    // error: literal/css-bad-value
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(p(style: body_text, children: [text("Thanks for your order")]))
+    }
+}

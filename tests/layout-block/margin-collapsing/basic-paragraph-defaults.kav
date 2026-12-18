@@ -1,0 +1,27 @@
+// Item: roop.behaviour.margin-collapsing
+// Category: basic
+// About: Two paragraphs keep their default 1em margins, and the margins between them collapse into one 16px gap.
+// Api: 2.4, 3.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.p, roop.text, roop.div, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   div#page 0,0 400x100
+// expect output:     p 10,26 380x16
+// expect output:       "Tea" 10,26 48x16
+// expect output:     p 10,58 380x16
+// expect output:       "Milk" 10,58 64x16
+
+use roop.{div, p, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "page", style: css"padding: 10px", children: [
+            p(children: [text("Tea")]),
+            p(children: [text("Milk")]),
+        ]))
+    }
+    print(app.layout())
+}

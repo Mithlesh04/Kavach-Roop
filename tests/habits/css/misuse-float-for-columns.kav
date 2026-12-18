@@ -1,0 +1,31 @@
+// Item: roop.habits.css
+// Category: misuse
+// About: A CSS habit: a sidebar floated left beside the content is refused; the parent becomes a flex row instead.
+// Api: 2.1, 2.3, 3.2
+// Spec: 10.15, 13.6
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.sheet, css.float, css.display
+// Fix:
+//     const layout_styles = sheet".layout { display: flex } .sidebar { width: 100px }"
+// expect compile error
+
+use roop
+use roop.{div, nav, text, sheet, test_app}
+
+const layout_styles = sheet".sidebar { float: left; width: 100px }"     // error: literal/css-unsupported
+
+fn page() -> roop.Node {
+    div(class: "layout", children: [
+        nav(class: "sidebar", children: [text("Menu")]),
+        roop.main(children: [text("Inbox")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(styles: [layout_styles])
+    while app.wait() {
+        app.show(page())
+    }
+}

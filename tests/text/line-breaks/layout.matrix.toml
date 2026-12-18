@@ -1,0 +1,36 @@
+schema = 1
+item = "ui.behaviour.line-breaks"
+category = "layout"
+about = "{kids.name}, under white-space {mode}, in a box {width} wide."
+api = "1.2, 3.3, 3.4, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+strength = "full"
+uses = "ui.br, roop.div, roop.span, roop.text, roop.css, roop.App.layout"
+expect_from = "web"
+html = '''
+<div id="address" style="width: {width}; white-space: {mode}">{kids.html}</div>
+'''
+template = '''
+use roop.{div, br, css{kids.uses}, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "address", style: css"width: {width}; white-space: {mode}", children: [{kids.kav}]))
+    }
+    print(app.layout())
+}
+'''
+
+[axes]
+mode = ["normal", "nowrap", "pre-wrap"]
+width = ["400px", "64px"]
+kids = [
+  { name = "a br first",               uses = ", text",       kav = 'br(), text("Rome")',                                 html = '<br>Rome' },
+  { name = "two br in a row",          uses = ", text",       kav = 'text("Lake"), br(), br(), text("Road")',            html = 'Lake<br><br>Road' },
+  { name = "only a br",                uses = "",             kav = 'br()',                                               html = '<br>' },
+  { name = "a br in a span with text", uses = ", span, text", kav = 'span(children: [text("12 Lake"), br(), text("Road")]), text(" Rome")', html = '<span>12 Lake<br>Road</span> Rome' },
+  { name = "a long line before a br",  uses = ", text",       kav = 'text("Lake View Road"), br(), text("Rome")',          html = 'Lake View Road<br>Rome' },
+]

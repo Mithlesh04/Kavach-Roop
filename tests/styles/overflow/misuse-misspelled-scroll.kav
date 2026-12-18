@@ -1,0 +1,30 @@
+// Item: css.overflow
+// Category: misuse
+// About: An overflow value with a typo is refused when compiling, at its place in the css tag.
+// Api: 2.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use roop.{div, css, test_app}
+//
+//     const log_panel = css"height: 120px; overflow: scroll"
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(div(style: log_panel))
+//         }
+//     }
+// expect compile error
+
+use roop.{div, css, test_app}
+
+const log_panel = css"height: 120px; overflow: scrol"    // error: literal/css-bad-value
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: log_panel))
+    }
+}

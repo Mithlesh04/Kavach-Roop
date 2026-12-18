@@ -1,0 +1,34 @@
+// Item: roop.em
+// Category: recipes
+// About: A warning whose key word is stressed with em only when the drink is hot.
+// Api: 1.1, 1.4, 1.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.p, roop.text, roop.test_app, roop.App.tree
+// expect output: p#warning
+// expect output:   "Careful, it is "
+// expect output:   em
+// expect output:     "very"
+// expect output:   " hot."
+
+use roop.{p, em, text, test_app, Node}
+
+fn warning(temperature: Int) -> Node {
+    let parts = [text("Careful, it is ")]
+    if temperature > 80 {
+        parts.push(em(children: [text("very")]))
+        parts.push(text(" hot."))
+    } else {
+        parts.push(text("warm."))
+    }
+    p(id: "warning", children: parts)
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(warning(90))
+    }
+    print(app.tree())
+}

@@ -1,0 +1,29 @@
+// Item: roop.Do.Menu
+// Category: fails
+// About: A menu path that names no item is a panic that quotes the path.
+// Api: 6.3, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.menu_bar, roop.menu, roop.menu_item
+// expect panic: no menu item "File/Opn"
+
+use roop.{div, menu_bar, menu, menu_item, test_app, Do}
+use roop
+
+fn editor() -> roop.Node {
+    div(children: [
+        menu_bar(children: [
+            menu(label: "File", children: [
+                menu_item(label: "Open", on_click: () => print("open")),
+            ]),
+        ]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Menu("File/Opn")])
+    while app.wait() {
+        app.show(editor())
+    }
+}

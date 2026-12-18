@@ -1,0 +1,27 @@
+schema = 1
+item = "ui.behaviour.units"
+category = "values"
+about = "A width of 1{unit.name} is {unit.px_at_16}px with a 16px font in a 400x300 window."
+api = "3.2, 3.4, 9.3"
+since = "0.1.0"
+source = "ai"
+strength = "each"
+uses = "ui.div, roop.css, css.width, roop.App.layout"
+template = '''
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "ruler", style: css"width: 1{unit.name}; height: 10px"))
+    }
+    print(app.layout())
+}
+'''
+expect_output = [
+  "body 0,0 400x300",
+  "  div#ruler 0,0 {unit.px_at_16}x10",
+]
+
+[axes]
+unit = { from = "units", where = { name = ["px", "em", "rem", "vw", "vh", "vmin", "vmax", "ch"] } }

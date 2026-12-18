@@ -1,0 +1,42 @@
+// Item: roop.habits.react
+// Category: recipes
+// About: React's useEffect that fetches and then calls setState becomes one use_task, which gives Loading, then the result, with no state of its own to write.
+// Api: 4.5, 9.1, 9.3
+// Spec: 2.6
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_task, roop.Load, roop.App.text, match
+// expect output: Loading
+// expect output: Hello, Anna
+
+use roop
+use roop.{p, text, use_task, Load, test_app}
+
+type FetchError = NotFound
+
+fn fetch_name(user: Int) -> String ! FetchError {
+    if user != 7 {
+        fail FetchError.NotFound
+    }
+    "Anna"
+}
+
+fn greeting() -> roop.Node {
+    const name = use_task(7, fetch_name)
+    const words = match name {
+        Load.Loading => "Loading",
+        Load.Done(value) => `Hello, {value}`,
+        Load.Failed(problem) => `Could not load: {problem}`,
+        Load.Panicked(message) => `Stopped: {message}`,
+    }
+    p(children: [text(words)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(greeting(key: "root"))
+        print(app.text())
+    }
+}

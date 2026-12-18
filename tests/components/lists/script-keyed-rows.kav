@@ -1,0 +1,39 @@
+// Item: roop.behaviour.component-lists
+// Category: script
+// About: A stateful row is called in a for loop with a key; when the list's order flips, each count moves with its row.
+// Api: 1.4, 4.2, 4.3, 4.6, 9.1, 9.2
+// Spec: 3.11
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.text, roop.use_state, roop.test_app, roop.Do.Click, roop.App.renders
+// expect output: Flip
+// expect output: rice: 1
+// expect output: tea: 3
+// expect output: 4
+
+use roop.{div, text, use_state, test_app, Do, Node}
+
+fn qty_row(name: String) -> Node {
+    const qty = use_state(1)
+    div(id: name, on_click: () => qty.update(n => n + 1), children: [text(`{name}: {qty.get()}`)])
+}
+
+fn basket() -> Node {
+    const flipped = use_state(false)
+    const names = if flipped.get() { ["rice", "tea"] } else { ["tea", "rice"] }
+    let rows = [div(id: "flip", on_click: () => flipped.set(true), children: [text("Flip")])]
+    for name in names {
+        rows.push(qty_row(name, key: name))
+    }
+    div(children: rows)
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#tea"), Do.Click("#tea"), Do.Click("#flip")])
+    while app.wait() {
+        app.show(basket(key: "root"))
+    }
+    print(app.text())
+    print(app.renders())
+}

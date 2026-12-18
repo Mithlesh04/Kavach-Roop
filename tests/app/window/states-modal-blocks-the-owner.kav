@@ -1,0 +1,32 @@
+// Item: roop.window.modal
+// Category: states
+// About: While a modal window is open, a click on its owner reaches no handler; once it closes, clicks work again.
+// Api: 6.2, 6.3, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.Do.Click, roop.Do.CloseWindow
+// expect output: Saves: 1
+
+use roop.{div, button, window, text, use_state, test_app, Do}
+use roop
+
+fn root() -> roop.Node {
+    const saves = use_state(0)
+    const asking = use_state(true)
+    let kids = [button(id: "save", on_click: () => saves.update(n => n + 1), children: [text(`Saves: {saves.get()}`)])]
+    if asking.get() {
+        kids.push(window(title: "Unsaved changes", width: 300, height: 120, modal: true, on_close: () => asking.set(false), children: [
+            div(children: [text("Save first?")]),
+        ]))
+    }
+    div(children: kids)
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#save"), Do.CloseWindow("Unsaved changes"), Do.Click("#save")])
+    while app.wait() {
+        app.show(root(key: "root"))
+    }
+    print(app.text())
+}

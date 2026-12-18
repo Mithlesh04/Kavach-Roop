@@ -1,0 +1,75 @@
+schema = 1
+item = "ui.recipes.data-table"
+category = "recipes"
+about = "The grid table after {about}."
+api = "2.3, 3.2, 4.3, 9.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.use_state, roop.sheet, roop.Do.Click, roop.App.text, list.sort_by, list.slice, union, match"
+template = '''
+use roop
+use roop.{{div, p, span, button, text, sheet, use_state, test_app, Do}}
+
+type Dish {
+    name: String
+    price: Int
+}
+
+type SortKey = Unsorted | ByName | ByPrice
+
+const menu = [Dish(name: "Tea", price: 40), Dish(name: "Dal", price: 120), Dish(name: "Rice", price: 65)]
+
+const table_styles = sheet"#table { display: grid; grid-template-columns: 1fr 1fr }"
+
+fn menu_table() -> roop.Node {
+    const sort_key = use_state(SortKey.Unsorted)
+    const ascending = use_state(true)
+    const pick = (key: SortKey) => {
+        if sort_key.get() == key {
+            ascending.update(a => not a)
+        } else {
+            sort_key.set(key)
+            ascending.set(true)
+        }
+    }
+    let rows = match sort_key.get() {
+        SortKey.Unsorted => menu,
+        SortKey.ByName => menu.sort_by(d => d.name),
+        SortKey.ByPrice => menu.sort_by(d => d.price),
+    }
+    if not ascending.get() {
+        rows = rows[::-1]
+    }
+    const caption = match sort_key.get() {
+        SortKey.Unsorted => "Sort: none",
+        SortKey.ByName => if ascending.get() { "Sort: name up" } else { "Sort: name down" },
+        SortKey.ByPrice => if ascending.get() { "Sort: price up" } else { "Sort: price down" },
+    }
+    let cells = [
+        button(id: "sort-name", on_click: () => pick(SortKey.ByName), children: [text("Dish")]),
+        button(id: "sort-price", on_click: () => pick(SortKey.ByPrice), children: [text("Price")]),
+    ]
+    for d in rows {
+        cells.push(span(children: [text(d.name)]))
+        cells.push(span(children: [text(`{{d.price}}`)]))
+    }
+    div(children: [p(id: "caption", children: [text(caption)]), div(id: "table", children: cells)])
+}
+
+fn main() {
+    const app = test_app(title: "Menu", styles: [table_styles], events: [{events}])
+    while app.wait() {
+        app.show(menu_table(key: "root"))
+    }
+    print(app.text())
+}
+'''
+expect_output = ["{output}"]
+columns = ["id", "events", "output", "about"]
+rows = [
+  ["unsorted-at-start", "", "Sort: none\n\nDish\nPrice\nTea\n40\nDal\n120\nRice\n65", "no click: the rows in the order they were written"],
+  ["by-name", 'Do.Click("#sort-name")', "Sort: name up\n\nDish\nPrice\nDal\n120\nRice\n65\nTea\n40", "one click on Dish: A to Z"],
+  ["by-name-twice", 'Do.Click("#sort-name"), Do.Click("#sort-name")', "Sort: name down\n\nDish\nPrice\nTea\n40\nRice\n65\nDal\n120", "a second click on Dish: Z to A"],
+  ["by-price-twice", 'Do.Click("#sort-price"), Do.Click("#sort-price")', "Sort: price down\n\nDish\nPrice\nDal\n120\nRice\n65\nTea\n40", "two clicks on Price: dearest first"],
+  ["name-then-price", 'Do.Click("#sort-name"), Do.Click("#sort-name"), Do.Click("#sort-price")', "Sort: price up\n\nDish\nPrice\nTea\n40\nRice\n65\nDal\n120", "a new column starts from up again, whatever the last one was"],
+]

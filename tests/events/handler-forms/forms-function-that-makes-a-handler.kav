@@ -1,0 +1,37 @@
+// Item: roop.behaviour.handler-forms
+// Category: forms
+// About: A function that takes a State handle and a step gives back a handler; each lambda it makes writes to the same state.
+// Api: 5.1, 4.3, 9.2, 9.3
+// Spec: 3.3, 3.4
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.handler.on_click, roop.use_state, roop.State.update, roop.App.text
+// expect output: Total: 11
+// expect output:
+// expect output: +1
+// expect output: +10
+
+use roop
+use roop.{div, p, button, text, test_app, use_state, Do}
+
+fn add(total: roop.State<Int>, step: Int) -> fn() {
+    () => total.update(n => n + step)
+}
+
+fn counter() -> roop.Node {
+    const total = use_state(0)
+    div(children: [
+        p(children: [text(`Total: {total.get()}`)]),
+        div(children: [button(id: "one", on_click: add(total, 1), children: [text("+1")])]),
+        div(children: [button(id: "ten", on_click: add(total, 10), children: [text("+10")])]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#one"), Do.Click("#ten")])
+    while app.wait() {
+        app.show(counter(key: "root"))
+    }
+    print(app.text())
+}

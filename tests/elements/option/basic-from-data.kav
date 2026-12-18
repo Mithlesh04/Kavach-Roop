@@ -1,0 +1,35 @@
+// Item: roop.option
+// Category: basic
+// About: Options made from data, each with the value the select reports and the text a person reads.
+// Api: 1.1, 1.4, 5.3, 8.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.label, roop.select, roop.text, roop.test_app, roop.App.tree
+// expect output: div
+// expect output:   label for_id="tea"
+// expect output:     "Tea"
+// expect output:   select#tea value="ginger"
+// expect output:     option value="cherry"
+// expect output:       "Cherry soda"
+// expect output:     option value="ginger"
+// expect output:       "Ginger tea"
+
+use roop.{div, label, select, option, text, test_app}
+
+type Tea {
+    code: String
+    name: String
+}
+
+fn main() {
+    const teas = [Tea(code: "cherry", name: "Cherry soda"), Tea(code: "ginger", name: "Ginger tea")]
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [
+            label(for_id: "tea", children: [text("Tea")]),
+            select(id: "tea", value: "ginger", children: teas.map(t => option(value: t.code, children: [text(t.name)]))),
+        ]))
+    }
+    print(app.tree())
+}

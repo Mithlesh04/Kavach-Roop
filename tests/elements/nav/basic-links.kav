@@ -1,0 +1,27 @@
+// Item: roop.nav
+// Category: basic
+// About: A nav holding two links is the navigation landmark, and each link is named by its text.
+// Api: 1.1, 8.1, 8.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.a, roop.text, roop.test_app, roop.App.a11y
+// expect output: window "Test"
+// expect output:   navigation
+// expect output:     link "Menu"
+// expect output:       text "Menu"
+// expect output:     link "Contact"
+// expect output:       text "Contact"
+
+use roop.{nav, a, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(nav(id: "site-nav", children: [
+            a(href: "/menu", children: [text("Menu")]),
+            a(href: "/contact", children: [text("Contact")]),
+        ]))
+    }
+    print(app.a11y())
+}

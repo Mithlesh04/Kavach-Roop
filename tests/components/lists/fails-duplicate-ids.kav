@@ -1,0 +1,24 @@
+// Item: roop.behaviour.component-lists
+// Category: fails
+// About: A stateless row mapped over data with a repeated name gives two siblings the same id, which is a panic that names the id.
+// Api: 1.3, 1.4, 4.6
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.text, roop.test_app, list.map
+// expect panic: tea
+
+use roop.{div, text, test_app, Node}
+
+fn grocery_row(name: String) -> Node {
+    div(id: name, children: [text(name)])
+}
+
+fn main() {
+    const groceries = ["tea", "rice", "tea"]
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: groceries.map(grocery_row)))
+    }
+    print(app.text())
+}

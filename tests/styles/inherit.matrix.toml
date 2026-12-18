@@ -1,0 +1,30 @@
+schema = 1
+item = "css.{val.name}"
+category = "inherit"
+about = "A parent with {val.name}: {val}; its child sets nothing and gets the parent's value only when {val.name} inherits ({val.inherited})."
+api = "2.4, 3.1, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+strength = "each"
+expect_from = "web"
+html = '''
+<div id="parent" style="{val.name}: {val}"><span id="child">ab</span></div>
+'''
+template = '''
+use roop.{div, span, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "parent", style: css"{val.name}: {val}", children: [
+            span(id: "child", children: [text("ab")]),
+        ]))
+    }
+    print(app.style("#parent", "{val.name}"))
+    print(app.style("#child", "{val.name}"))
+}
+'''
+
+[axes]
+val = { from = "styles-*", each = "samples" }

@@ -1,0 +1,47 @@
+schema = 1
+item = "ui.behaviour.grid-auto-placement"
+category = "layout"
+about = "With grid-auto-flow {flow}, five items where the second has {second} and the fourth has {fourth}, in a grid with {tracks}."
+api = "3.1, 3.2, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+strength = "pairwise"
+uses = "ui.div, roop.css, css.grid-auto-flow, css.grid-column, css.grid-row, roop.App.layout"
+expect_from = "web"
+html = '''
+<div id="feed" style="display: grid; grid-auto-flow: {flow}; {tracks.css}">
+  <div id="one" style="min-height: 10px"></div>
+  <div id="two" style="{second}"></div>
+  <div id="three" style="min-height: 10px"></div>
+  <div id="four" style="{fourth}"></div>
+  <div id="five" style="min-height: 10px"></div>
+</div>
+'''
+template = '''
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "feed", style: css"display: grid; grid-auto-flow: {flow}; {tracks.css}", children: [
+            div(id: "one", style: css"min-height: 10px"),
+            div(id: "two", style: css"{second}"),
+            div(id: "three", style: css"min-height: 10px"),
+            div(id: "four", style: css"{fourth}"),
+            div(id: "five", style: css"min-height: 10px"),
+        ]))
+    }
+    print(app.layout())
+}
+'''
+
+[axes]
+flow = ["row", "column", "row dense", "column dense", "dense"]
+tracks = [
+  { name = "three 100px columns",          css = "grid-template-columns: repeat(3, 100px); grid-auto-rows: 30px" },
+  { name = "three rows and auto columns",  css = "grid-template-rows: repeat(3, 30px); grid-auto-columns: 80px" },
+  { name = "two by two",                   css = "grid-template-columns: 1fr 1fr; grid-template-rows: 40px 40px" },
+]
+second = ["grid-column: span 2", "grid-row: span 2", "grid-column: 3", "grid-row: 2", "grid-area: span 2 / span 2", "min-height: 10px"]
+fourth = ["grid-column: span 3", "grid-column: 1", "grid-row: 1", "grid-column: span 2; grid-row: span 2", "min-height: 10px"]

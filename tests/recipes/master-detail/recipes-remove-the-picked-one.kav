@@ -1,0 +1,50 @@
+// Item: roop.recipes.master-detail
+// Category: recipes
+// About: Removing the contact being shown leaves the selection pointing at nothing, so the detail asks for a contact again.
+// Api: 4.3, 9.2, 9.3
+// Spec: 2.7
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.Do.Click, roop.App.a11y, list.find, list.filter, if-let
+// expect output: window "Contacts"
+// expect output:   button "Anna"
+// expect output:   paragraph
+// expect output:     text "Pick a contact"
+
+use roop
+use roop.{div, p, button, text, use_state, test_app, Do}
+
+type Contact {
+    id: Int
+    name: String
+    city: String
+}
+
+fn details(contact: Contact?, people: roop.State<[Contact]>) -> roop.Node {
+    if let c = contact {
+        div(id: "detail", children: [
+            p(children: [text(`{c.name}, {c.city}`)]),
+            button(id: "remove", on_click: () => people.update(all => all.filter(x => x.id != c.id)), children: [text("Remove")]),
+        ])
+    } else {
+        p(id: "detail", children: [text("Pick a contact")])
+    }
+}
+
+fn address_book() -> roop.Node {
+    const people = use_state([Contact(id: 1, name: "Anna", city: "Rome"), Contact(id: 2, name: "Liam", city: "Paris")])
+    const selected = use_state<Int?>(none)
+    div(children: [
+        div(id: "list", children: people.get().map(c => button(id: `contact-{c.id}`, on_click: () => selected.set(c.id), children: [text(c.name)]))),
+        details(people.get().find(c => c.id == selected.get()), people),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Contacts", events: [Do.Click("#contact-2"), Do.Click("#remove")])
+    while app.wait() {
+        app.show(address_book(key: "root"))
+    }
+    print(app.a11y())
+}

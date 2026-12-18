@@ -1,0 +1,29 @@
+// Item: roop.App.warnings
+// Category: basic
+// About: app.warnings() holds each unknown class's warning once, as printed on standard error.
+// Api: 2.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.sheet, roop.test_app, roop.behaviour.unknown-class
+// expect output: 2
+// expect output: true
+// expect output: true
+
+use roop.{div, button, text, sheet, test_app}
+
+const page_styles = sheet".card { padding: 8px } .btn { padding: 4px }"
+
+fn main() {
+    const app = test_app(styles: [page_styles])
+    while app.wait() {
+        app.show(div(class: "cardd", children: [
+            button(id: "save", class: "btnn", children: [text("Save")]),
+            button(id: "send", class: "btn btnn", children: [text("Send")]),
+        ]))
+    }
+    const warnings = app.warnings()
+    print(warnings.len())
+    print(warnings.contains(`roop: no style sheet has the class "cardd"`))
+    print(warnings.contains(`roop: no style sheet has the class "btnn"`))
+}

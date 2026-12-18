@@ -1,0 +1,18 @@
+// Item: css.user-select
+// Category: basic
+// About: user-select: none on a toolbar label computes to none.
+// Api: 2.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// expect output: none
+
+use roop.{span, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(span(id: "label", style: css"user-select: none", children: [text("Bold")]))
+    }
+    print(app.style("#label", "user-select"))
+}

@@ -1,0 +1,29 @@
+schema = 1
+item = "ui.behaviour.heading-levels"
+category = "a11y"
+about = "An {tag} is a heading of level {level}, named by its text, which stays its child."
+api = "8.1, 8.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.App.a11y"
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.{tag}(children: [roop.text("Menu")]))
+    }
+    print(app.a11y())
+}
+'''
+expect_output = ['window "Test"', '  heading "Menu" level={level}', '    text "Menu"']
+columns = ["tag", "level"]
+rows = [
+  ["h1", "1"],
+  ["h2", "2"],
+  ["h3", "3"],
+  ["h4", "4"],
+  ["h5", "5"],
+  ["h6", "6"],
+]

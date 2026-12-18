@@ -1,0 +1,23 @@
+// Item: roop.label
+// Category: recipes
+// About: A field component that always pairs a label with its input by one id, so every field has a name.
+// Api: 1.1, 1.5, 8.2, 8.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.input, roop.text, roop.test_app, roop.App.warnings
+// expect output: []
+
+use roop.{div, label, input, text, test_app, Node}
+
+fn field(id: String, caption: String, value: String) -> Node {
+    div(children: [label(for_id: id, children: [text(caption)]), input(id: id, value: value)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "address", children: [field("city", "City", "Rome"), field("pin", "PIN code", "411001")]))
+    }
+    print(app.warnings())
+}

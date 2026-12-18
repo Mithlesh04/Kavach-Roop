@@ -1,0 +1,28 @@
+// Item: roop.behaviour.render-causes
+// Category: edges
+// About: An effect that writes the value the state already has makes no render, so the body runs once.
+// Api: 4.1, 4.3, 4.5, 9.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.State.set, roop.use_effect, roop.App.renders
+// expect output: Plan: free
+// expect output: 1
+
+use roop
+use roop.{p, text, test_app, use_state, use_effect}
+
+fn plan_label() -> roop.Node {
+    const plan = use_state("free")
+    use_effect(0, _ => plan.set("free"))
+    print(`Plan: {plan.get()}`)
+    p(children: [text(plan.get())])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(plan_label(key: "root"))
+    }
+    print(app.renders())
+}

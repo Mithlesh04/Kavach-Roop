@@ -1,0 +1,19 @@
+// Item: tw.bg-white
+// Category: basic
+// About: bg-white gives a card a white background.
+// Api: 2.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.tw, roop.test_app, roop.App.style
+// expect output: rgb(255, 255, 255)
+
+use roop.{div, text, tw, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [div(id: "card", style: tw"bg-white", children: [text("Tea")])]))
+    }
+    print(app.style("#card", "background-color"))
+}

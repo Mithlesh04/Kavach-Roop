@@ -1,0 +1,38 @@
+// Item: roop.recipes.a11y-form
+// Category: recipes
+// About: A phone field with no label, title or label(for_id:) has no name; the framework warns once, naming the field's path.
+// Api: 8.2, 8.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.label, roop.input, roop.App.warnings
+// expect output: roop: the input at body > form#contact > div > input#phone has no name
+// expect stderr: roop: the input at body > form#contact > div > input#phone has no name
+
+use roop
+use roop.{InputKind, form, div, label, input, button, text, use_state, test_app}
+
+fn contact_form() -> roop.Node {
+    const email = use_state("")
+    const phone = use_state("")
+    form(id: "contact", children: [
+        div(children: [
+            label(for_id: "email", children: [text("Email")]),
+            input(id: "email", kind: InputKind.Email, value: email.get(), on_input: v => email.set(v)),
+        ]),
+        div(children: [
+            input(id: "phone", kind: InputKind.Tel, value: phone.get(), on_input: v => phone.set(v)),
+        ]),
+        button(id: "send", children: [text("Send")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Contact")
+    while app.wait() {
+        app.show(contact_form(key: "root"))
+    }
+    for warning in app.warnings() {
+        print(warning)
+    }
+}

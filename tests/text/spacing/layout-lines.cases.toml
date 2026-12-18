@@ -1,0 +1,30 @@
+schema = 1
+item = "ui.behaviour.text-spacing"
+category = "layout"
+about = "\"aa bb cc\" in an 80px box with {rule} is laid out as {lines}: {why}."
+api = "3.3, 3.4, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+uses = "ui.div, roop.text, roop.css, css.letter-spacing, css.word-spacing, roop.App.layout"
+expect_from = "web"
+html = '''<div id="tags" style="width: 80px; {rule}">aa bb cc</div>'''
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "tags", style: css"width: 80px; {rule}", children: [text("aa bb cc")]))
+    }
+    print(app.layout())
+}
+'''
+columns = ["id", "rule", "lines", "why"]
+rows = [
+  ["none",             "letter-spacing: normal", "aa bb, then cc", "aa bb is exactly 80px"],
+  ["word-spacing",     "word-spacing: 16px",     "three lines",    "the space grows to 32px, so aa bb is 96px"],
+  ["letter-spacing",   "letter-spacing: 4px",    "three lines",    "each letter grows by 4px, so aa bb no longer fits"],
+  ["negative-letters", "letter-spacing: -4px",   "aa bb, then cc", "each character is 12px, so aa bb cc needs over 90px"],
+  ["word-spacing-em",  "word-spacing: 0.5em",    "three lines",    "each space is 24px, so aa bb is 88px"],
+]

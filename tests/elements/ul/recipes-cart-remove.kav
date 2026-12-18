@@ -1,0 +1,35 @@
+// Item: roop.ul
+// Category: recipes
+// About: A cart list where each row has a Remove button; removing sugar leaves tea and milk.
+// Api: 1.1, 1.4, 4.1, 4.3, 5.1, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.li, roop.button, roop.text, roop.use_state, roop.State.update, roop.test_app, roop.Do.Click, roop.App.tree
+// expect output: ul#cart
+// expect output:   li#tea
+// expect output:     "tea"
+// expect output:     button#remove-tea on_click
+// expect output:       "Remove"
+// expect output:   li#milk
+// expect output:     "milk"
+// expect output:     button#remove-milk on_click
+// expect output:       "Remove"
+
+use roop.{ul, li, button, text, use_state, test_app, Do, Node}
+
+fn cart() -> Node {
+    const items = use_state(["tea", "sugar", "milk"])
+    ul(id: "cart", children: items.get().map(item => li(id: item, children: [
+        text(item),
+        button(id: `remove-{item}`, on_click: () => items.update(list => list.filter(x => x != item)), children: [text("Remove")]),
+    ])))
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#remove-sugar")])
+    while app.wait() {
+        app.show(cart(key: "root"))
+    }
+    print(app.tree())
+}

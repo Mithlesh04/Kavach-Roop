@@ -1,0 +1,21 @@
+// Item: css.at.keyframes
+// Category: edges
+// About: With reduced motion set, an animation still runs: the framework adds no rule of its own.
+// Api: 2.6, 6.6, 9.1, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.sheet, css.animation, roop.test_app, roop.Prefs, roop.Do.Wait, roop.App.style
+// expect output: 0.5
+
+use roop.{div, text, sheet, test_app, Prefs, Do}
+
+const toast_styles = sheet"@keyframes fade-in { from { opacity: 0 } to { opacity: 1 } } .toast { animation: fade-in 400ms linear }"
+
+fn main() {
+    const app = test_app(styles: [toast_styles], prefs: Prefs(reduced_motion: true), events: [Do.Wait(200)])
+    while app.wait() {
+        app.show(div(children: [div(id: "saved", class: "toast", children: [text("Saved")])]))
+    }
+    print(app.style("#saved", "opacity"))
+}

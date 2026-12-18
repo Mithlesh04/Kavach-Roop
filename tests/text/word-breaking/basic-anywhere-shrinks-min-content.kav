@@ -1,0 +1,29 @@
+// Item: roop.behaviour.word-breaking
+// Category: basic
+// About: overflow-wrap: anywhere lets a min-content box break between any letters, so "tea" takes one letter per line; break-word doesn't, so its box stays one word wide.
+// Api: 3.2, 3.3, 3.4, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.text, roop.css, css.overflow-wrap, css.width, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   div#tags 0,0 400x64
+// expect output:     div#anywhere 0,0 16x48
+// expect output:       "t" 0,0 16x16
+// expect output:       "e" 0,16 16x16
+// expect output:       "a" 0,32 16x16
+// expect output:     div#break-word 0,48 48x16
+// expect output:       "tea" 0,48 48x16
+
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "tags", children: [
+            div(id: "anywhere", style: css"width: min-content; overflow-wrap: anywhere", children: [text("tea")]),
+            div(id: "break-word", style: css"width: min-content; overflow-wrap: break-word", children: [text("tea")]),
+        ]))
+    }
+    print(app.layout())
+}

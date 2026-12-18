@@ -1,0 +1,27 @@
+// Item: roop.details.open
+// Category: misuse
+// About: open is a Bool, not HTML's attribute text; "open" in quotes is refused.
+// Api: 1.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.details, roop.summary, roop.text, roop.test_app
+// Fix:
+//     use roop.{details, summary, text, test_app}
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(details(open: true, children: [summary(children: [text("Hours")]), text("7 to 11")]))
+//         }
+//     }
+// expect compile error
+
+use roop.{details, summary, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(details(open: "open", children: [summary(children: [text("Hours")]), text("7 to 11")]))    // error: type-mismatch
+    }
+}

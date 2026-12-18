@@ -1,0 +1,48 @@
+schema = 1
+item = "ui.behaviour.children-prop"
+category = "misuse"
+about = "{about}"
+api = "1.2, 1.4, 1.5"
+spec = "13.6"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.h2, roop.p, roop.text, roop.test_app"
+template = '''
+use roop.{div, h2, {imports}text, test_app, Node}
+
+fn card(title: String, children: [Node] = []) -> Node {
+    div(children: [h2(children: [text(title)])] + children)
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show({call})     // error: {code}
+    }
+    print(app.text())
+}
+'''
+fix = '''
+use roop.{div, h2, {imports}text, test_app, Node}
+
+fn card(title: String, children: [Node] = []) -> Node {
+    div(children: [h2(children: [text(title)])] + children)
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show({fixed})
+    }
+    print(app.text())
+}
+'''
+expect_compile_error = true
+# imports: what the fix needs besides the card's own names, so it compiles with no unused-name warning (K1).
+columns = ["id", "call", "code", "fixed", "imports", "about"]
+rows = [
+  ["string-child",   'card("Cart", children: ["Empty"])',                        "type-mismatch", 'card("Cart", children: [text("Empty")])',                  "",    "A String in a component's children is refused, as in an element's; text() makes it a Node."],
+  ["string-among",   'card("Cart", children: [p(children: [text("tea")]), "rice"])', "type-mismatch", 'card("Cart", children: [p(children: [text("tea")]), text("rice")])', "p, ", "One String among Nodes is refused too."],
+  ["node-not-list",  'card("Cart", children: p(children: [text("Empty")]))',     "type-mismatch", 'card("Cart", children: [p(children: [text("Empty")])])',   "p, ", "children is a list: one Node goes in brackets."],
+  ["strings-list",   'card("Cart", children: ["tea", "rice"])',                  "type-mismatch", 'card("Cart", children: ["tea", "rice"].map(n => text(n)))', "",    "A list of Strings is not a list of Nodes; map them through text()."],
+]

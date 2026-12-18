@@ -1,0 +1,79 @@
+// Item: roop.recipes.todo-list
+// Category: recipes
+// About: Filter buttons show all tasks, only active ones or only done ones; the text dump is printed after each render.
+// Api: 4.1, 4.3, 9.1, 9.3
+// Spec: 2.6, 4.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.Do.Click, roop.App.text, union, match, list.filter
+// expect output: Milk
+// expect output: Bread
+// expect output: All
+// expect output: Active
+// expect output: Done
+// expect output: Milk
+// expect output: Bread
+// expect output: All
+// expect output: Active
+// expect output: Done
+// expect output: Milk
+// expect output: All
+// expect output: Active
+// expect output: Done
+// expect output: Bread
+// expect output: All
+// expect output: Active
+// expect output: Done
+
+use roop
+use roop.{InputKind, div, ul, li, span, input, button, text, sheet, use_state, test_app, Do}
+
+type Todo {
+    id: Int
+    title: String
+    done: Bool = false
+}
+
+type Filter = All | Active | Done
+
+const todo_styles = sheet"ul { list-style: none; padding: 0 } li { display: flex; gap: 8px } .filters { display: flex; gap: 8px }"
+
+fn todo_row(item: Todo, todos: roop.State<[Todo]>) -> roop.Node {
+    li(id: `todo-{item.id}`, children: [
+        input(
+            id: `done-{item.id}`,
+            kind: InputKind.Checkbox,
+            label: item.title,
+            checked: item.done,
+            on_change: change => todos.update(items => items.map(t => if t.id == item.id { t with { done: change.checked } } else { t })),
+        ),
+        span(children: [text(item.title)]),
+    ])
+}
+
+fn todo_app() -> roop.Node {
+    const todos = use_state([Todo(id: 1, title: "Milk"), Todo(id: 2, title: "Bread")])
+    const filter = use_state(Filter.All)
+    const shown = match filter.get() {
+        Filter.All => todos.get(),
+        Filter.Active => todos.get().filter(t => not t.done),
+        Filter.Done => todos.get().filter(t => t.done),
+    }
+    div(children: [
+        ul(children: shown.map(item => todo_row(item, todos))),
+        div(class: "filters", children: [
+            button(id: "show-all", on_click: () => filter.set(Filter.All), children: [text("All")]),
+            button(id: "show-active", on_click: () => filter.set(Filter.Active), children: [text("Active")]),
+            button(id: "show-done", on_click: () => filter.set(Filter.Done), children: [text("Done")]),
+        ]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Todos", styles: [todo_styles], events: [Do.Click("#done-1"), Do.Click("#show-done"), Do.Click("#show-active")])
+    while app.wait() {
+        app.show(todo_app(key: "root"))
+        print(app.text())
+    }
+}

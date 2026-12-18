@@ -1,0 +1,28 @@
+schema = 1
+item = "ui.br"
+category = "edges"
+about = "A div of texts with {about}."
+api = "1.2, 3.3, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.text, roop.test_app, roop.App.text"
+template = '''
+use roop.{div, br, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [{children}]))
+    }
+    print(app.text())
+}
+'''
+# A br ends the line it is on (1.2, as HTML's br). Spaces before a br are at a line's end, so
+# they go (white-space: normal).
+expect_output = ["{output}"]
+columns = ["name", "about", "children", "output"]
+rows = [
+  ["between",       "a br between two",                  'text("Tea"), br(), text("Milk")',                "Tea\nMilk"],
+  ["space-before",  "a space before the br",             'text("Tea "), br(), text("Milk")',               "Tea\nMilk"],
+  ["three-lines",   "two brs between three",             'text("Tea"), br(), text("Milk"), br(), text("Sugar")', "Tea\nMilk\nSugar"],
+]

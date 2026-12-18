@@ -1,0 +1,29 @@
+schema = 1
+item = "ui.css"
+category = "forms"
+about = "css\"{decl}\" and {call} give equal styles."
+api = "2.1, 2.2"
+since = "0.1.0"
+source = "ai"
+uses = "ui.style"
+template = '''
+use roop.{css, style, {helper}}
+
+fn main() {
+    print(css"{decl}" == {call})
+}
+'''
+expect_output = ["true"]
+columns = ["id", "decl", "call", "helper"]
+rows = [
+  ["px",       "width: 4px",                 "style(width: px(4))",                          "px"],
+  ["percent",  "width: 50%",                 "style(width: pct(50))",                        "pct"],
+  ["em",       "font-size: 2em",             "style(font_size: em(2))",                      "em"],
+  ["rem",      "padding-top: 1.5rem",        "style(padding_top: rem(1.5))",                 "rem"],
+  ["auto",     "margin-left: auto",          "style(margin_left: auto())",                   "auto"],
+  ["rgb",      "color: rgb(30, 140, 60)",    "style(color: rgb(30, 140, 60))",               "rgb"],
+  ["hex",      "background-color: #1e8c3c",  'style(background_color: hex("#1e8c3c"))',      "hex"],
+  ["keyword",  "display: flex",              "style(display: Display.Flex)",                 "Display"],
+  ["upper-case", "display: FLEX",            "style(display: Display.Flex)",                 "Display"],
+  ["two",     "width: 4px; height: 2px",    "style(width: px(4), height: px(2))",           "px"],
+]

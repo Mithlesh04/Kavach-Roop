@@ -1,0 +1,33 @@
+schema = 1
+item = "css.at.media"
+category = "values"
+about = "@media {query} {before_word} in a 400 x 300 window, and {after_word} after {event}."
+api = "2.3, 4.1, 9.1, 9.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.sheet, roop.test_app, roop.Do.Resize, roop.App.style"
+template = '''
+use roop.{div, h1, text, sheet, test_app, Do}
+
+const page_styles = sheet"h1 { color: rgb(0, 0, 0) } @media {query} { h1 { color: rgb(37, 99, 235) } }"
+
+fn main() {
+    const app = test_app(width: 400, height: 300, styles: [page_styles], events: [{event}])
+    while app.wait() {
+        app.show(div(children: [h1(id: "title", children: [text("Inbox")])]))
+        print(app.style("#title", "color"))
+    }
+}
+'''
+expect_output = ["{before}", "{after}"]
+columns = ["id", "query", "event", "before_word", "after_word", "before", "after"]
+rows = [
+  ["min-width",         "(min-width: 600px)",  "Do.Resize(800, 300)", "doesn't match", "matches",       "rgb(0, 0, 0)",     "rgb(37, 99, 235)"],
+  ["max-width",         "(max-width: 500px)",  "Do.Resize(800, 300)", "matches",       "doesn't match", "rgb(37, 99, 235)", "rgb(0, 0, 0)"],
+  ["min-width-edge",    "(min-width: 400px)",  "Do.Resize(399, 300)", "matches",       "doesn't match", "rgb(37, 99, 235)", "rgb(0, 0, 0)"],
+  ["max-width-edge",    "(max-width: 400px)",  "Do.Resize(401, 300)", "matches",       "doesn't match", "rgb(37, 99, 235)", "rgb(0, 0, 0)"],
+  ["min-width-em",      "(min-width: 40em)",   "Do.Resize(640, 300)", "doesn't match", "matches",       "rgb(0, 0, 0)",     "rgb(37, 99, 235)"],
+  ["min-height",        "(min-height: 400px)", "Do.Resize(400, 500)", "doesn't match", "matches",       "rgb(0, 0, 0)",     "rgb(37, 99, 235)"],
+  ["max-height",        "(max-height: 300px)", "Do.Resize(400, 301)", "matches",       "doesn't match", "rgb(37, 99, 235)", "rgb(0, 0, 0)"],
+  ["max-height-shrink", "(max-height: 250px)", "Do.Resize(400, 250)", "doesn't match", "matches",       "rgb(0, 0, 0)",     "rgb(37, 99, 235)"],
+]

@@ -1,0 +1,36 @@
+// Item: roop.mark
+// Category: recipes
+// About: Search results that mark the word searched for in each dish name; the tree keeps the empty text after it.
+// Api: 1.1, 1.4, 1.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.p, roop.text, roop.test_app, roop.App.tree
+// expect output: div#results
+// expect output:   p
+// expect output:     "Cherry "
+// expect output:     mark
+// expect output:       "soda"
+// expect output:     ""
+// expect output:   p
+// expect output:     "Iced "
+// expect output:     mark
+// expect output:       "soda"
+// expect output:     ""
+
+use roop.{div, p, mark, text, test_app, Node}
+
+fn result_row(name: String, query: String) -> Node {
+    const at = name.index_of(query) ?? 0
+    p(children: [text(name[:at]), mark(children: [text(query)]), text(name[at + query.len():])])
+}
+
+fn main() {
+    const dishes = ["Cherry soda", "Muffin", "Iced soda"]
+    const query = "soda"
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "results", children: dishes.filter(d => d.contains(query)).map(d => result_row(d, query))))
+    }
+    print(app.tree())
+}

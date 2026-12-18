@@ -1,0 +1,25 @@
+// Item: roop.behaviour.position-fixed
+// Category: script
+// About: After the feed scrolls 50px, its rows move up 50px but the fixed banner inside it stays at the window's top right.
+// Api: 3.1, 3.2, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.css, css.position, css.overflow, roop.Do.Scroll, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   div#feed 0,0 400x100
+// expect output:     div#rows 0,-50 400x400
+// expect output:     div#banner 300,0 100x20
+
+use roop.{div, css, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Scroll("#feed", 0.0, 50.0)])
+    while app.wait() {
+        app.show(div(id: "feed", style: css"height: 100px; overflow: auto", children: [
+            div(id: "rows", style: css"height: 400px"),
+            div(id: "banner", style: css"position: fixed; top: 0; right: 0; width: 100px; height: 20px"),
+        ]))
+    }
+    print(app.layout())
+}

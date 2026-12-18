@@ -1,0 +1,26 @@
+// Item: roop.handler.on_click
+// Category: misuse
+// About: on_click takes a function; writing count.set(0) calls it at once and gives nothing, so it is refused.
+// Api: 5.1, 4.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.button, roop.use_state, roop.State.set
+// Fix:
+//     button(id: "reset", on_click: () => count.set(0), children: [text(`Reset {count.get()}`)])
+// expect compile error
+
+use roop
+use roop.{button, text, test_app, use_state}
+
+fn reset_button() -> roop.Node {
+    const count = use_state(3)
+    button(id: "reset", on_click: count.set(0), children: [text(`Reset {count.get()}`)])     // error: no-value
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(reset_button(key: "root"))
+    }
+}

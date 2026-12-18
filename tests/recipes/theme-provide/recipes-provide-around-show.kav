@@ -1,0 +1,34 @@
+// Item: roop.recipes.theme-provide
+// Category: recipes
+// About: provide may wrap the show call in main itself, so the whole window is rendered dark.
+// Api: 2.3, 4.1, 4.8, 9.3
+// Spec: 3.12
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: provide, roop.sheet, roop.App.show, roop.App.style
+// expect output: rgb(238, 238, 238)
+
+use roop
+use roop.{h1, text, sheet, test_app}
+
+type Theme {
+    dark: Bool
+}
+
+const theme_styles = sheet".title { color: #111111 } .title-dark { color: #eeeeee }"
+
+fn page_title(words: String) -> roop.Node {
+    const theme = Theme.current() ?? Theme(dark: false)
+    h1(id: "title", class: if theme.dark { "title-dark" } else { "title" }, children: [text(words)])
+}
+
+fn main() {
+    const app = test_app(title: "Mail", styles: [theme_styles])
+    while app.wait() {
+        provide Theme = Theme(dark: true) {
+            app.show(page_title("Inbox"))
+        }
+    }
+    print(app.style("#title", "color"))
+}

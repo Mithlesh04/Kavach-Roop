@@ -1,0 +1,38 @@
+// Item: roop.behaviour.component-fragments
+// Category: nest
+// About: A component's fragment holding another component's fragment and a nothing() flattens into the parent: three rows, one after another.
+// Api: 1.4, 3.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.text, roop.fragment, roop.nothing, roop.test_app, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   div#list 0,0 400x48
+// expect output:     div#tea 0,0 400x16
+// expect output:       "tea" 0,0 48x16
+// expect output:     div#rice 0,16 400x16
+// expect output:       "rice" 0,16 64x16
+// expect output:     div#salt 0,32 400x16
+// expect output:       "salt" 0,32 64x16
+
+use roop.{div, text, fragment, nothing, test_app, Node}
+
+fn row(name: String) -> Node {
+    div(id: name, children: [text(name)])
+}
+
+fn staples() -> Node {
+    fragment(children: [row("tea"), nothing(), row("rice")])
+}
+
+fn groceries() -> Node {
+    fragment(children: [staples(), row("salt")])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "list", children: [groceries()]))
+    }
+    print(app.layout())
+}

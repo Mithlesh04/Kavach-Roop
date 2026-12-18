@@ -1,0 +1,47 @@
+// Item: roop.behaviour.keys
+// Category: edges
+// About: Rows keyed by their position keep state by place, so when the first row goes, the done mark moves to the next name.
+// Api: 4.6
+// Spec: 3.11
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, for, roop.Do.Click
+// expect output: --
+// expect output: milk: open
+// expect output: eggs: open
+// expect output: --
+// expect output: milk: open
+// expect output: eggs: done
+// expect output: --
+// expect output: eggs: open
+// expect output: rice: done
+
+use roop
+use roop.{button, div, p, text, test_app, use_state, Do}
+
+fn grocery_row(name: String) -> roop.Node {
+    const done = use_state(false)
+    const shown = if done.get() { "done" } else { "open" }
+    print(`{name}: {shown}`)
+    p(id: `row-{name}`, on_click: () => done.update(d => not d), children: [text(name)])
+}
+
+fn grocery_list() -> roop.Node {
+    const names = use_state(["milk", "eggs"])
+    print("--")
+    let rows = [button(id: "change", on_click: () => names.set(["eggs", "rice"]), children: [text("Change")])]
+    let place = 0
+    for name in names.get() {
+        rows.push(grocery_row(name, key: place))
+        place += 1
+    }
+    div(children: rows)
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#row-eggs"), Do.Click("#change")])
+    while app.wait() {
+        app.show(grocery_list(key: "root"))
+    }
+}

@@ -1,0 +1,31 @@
+schema = 1
+item = "ui.behaviour.overflow"
+category = "values"
+about = "overflow-x {x} with overflow-y {y} computes to {cx} and {cy}: {why}."
+api = "2.4, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.css, css.overflow-x, css.overflow-y, roop.App.style"
+template = '''
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "panel", style: css"overflow-x: {x}; overflow-y: {y}; height: 50px"))
+    }
+    print(app.style("#panel", "overflow-x"))
+    print(app.style("#panel", "overflow-y"))
+}
+'''
+expect_output = ["{cx}", "{cy}"]
+columns = ["id", "x", "y", "cx", "cy", "why"]
+rows = [
+  ["both-visible",     "visible", "visible", "visible", "visible", "nothing changes"],
+  ["hidden-visible",   "hidden",  "visible", "hidden",  "auto",    "visible beside a scroll container value becomes auto"],
+  ["visible-hidden",   "visible", "hidden",  "auto",    "hidden",  "visible beside a scroll container value becomes auto"],
+  ["scroll-visible",   "scroll",  "visible", "scroll",  "auto",    "visible beside a scroll container value becomes auto"],
+  ["clip-visible",     "clip",    "visible", "clip",    "visible", "clip and visible go together unchanged"],
+  ["hidden-clip",      "hidden",  "clip",    "hidden",  "hidden",  "clip beside a scroll container value becomes hidden"],
+  ["auto-clip",        "auto",    "clip",    "auto",    "hidden",  "clip beside a scroll container value becomes hidden"],
+]

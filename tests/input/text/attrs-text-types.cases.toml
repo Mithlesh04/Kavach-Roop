@@ -1,0 +1,34 @@
+schema = 1
+item = "ui.input"
+category = "attrs"
+about = "An input of kind InputKind.{kind} is controlled the same way: typed text given back shows, and the field has the {role} role."
+api = "5.3, 8.1, 8.4, 9.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.InputKind, roop.handler.on_input, roop.use_state, roop.State.set, roop.Do.Type, roop.App.a11y"
+template = '''
+use roop
+use roop.{input, InputKind, test_app, use_state, Do}
+
+fn field() -> roop.Node {
+    const typed = use_state("")
+    input(id: "field", kind: InputKind.{kind}, label: "Field", value: typed.get(), on_input: v => typed.set(v))
+}
+
+fn main() {
+    const app = test_app(events: [Do.Type("#field", "{typed}")])
+    while app.wait() {
+        app.show(field(key: "root"))
+    }
+    print(app.a11y())
+}
+'''
+expect_output = ['window "Test"', '  {role} "Field" focused value="{typed}"']
+columns = ["kind", "typed", "role"]
+rows = [
+  ["Text",    "Anna Rao",            "textbox"],
+  ["Search",  "cherry tea",          "searchbox"],
+  ["Email",   "anna@example.com",    "textbox"],
+  ["Url",     "https://example.com", "textbox"],
+  ["Tel",     "+91 98765 43210",     "textbox"],
+]

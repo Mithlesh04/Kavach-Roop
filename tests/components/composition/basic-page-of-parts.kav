@@ -1,0 +1,42 @@
+// Item: roop.behaviour.composition
+// Category: basic
+// About: A page is made of smaller components, each a function that calls others; the accessibility tree shows the parts in order.
+// Api: 1.5, 8.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.header, roop.h1, roop.p, roop.text, roop.test_app, roop.App.a11y
+// expect output: window "Test"
+// expect output:   banner
+// expect output:     heading "Green Grocer" level=1
+// expect output:       text "Green Grocer"
+// expect output:   paragraph
+// expect output:     text "2 x tea"
+// expect output:   paragraph
+// expect output:     text "1 x rice"
+
+use roop.{div, header, h1, p, text, test_app, Node}
+
+fn top_bar(shop: String) -> Node {
+    header(children: [h1(children: [text(shop)])])
+}
+
+fn cart_line(name: String, qty: Int) -> Node {
+    p(children: [text(`{qty} x {name}`)])
+}
+
+fn cart(lines: [(String, Int)]) -> Node {
+    div(id: "cart", children: lines.map(line => cart_line(line.0, line.1)))
+}
+
+fn page() -> Node {
+    div(children: [top_bar("Green Grocer"), cart([("tea", 2), ("rice", 1)])])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(page())
+    }
+    print(app.a11y())
+}

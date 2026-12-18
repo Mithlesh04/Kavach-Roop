@@ -1,0 +1,25 @@
+// Item: roop.behaviour.z-index
+// Category: basic
+// About: z-index changes which box is drawn on top, not where boxes are: the layout dump lists them in tree order with their places.
+// Api: 3.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.css, css.position, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   div#board 0,0 400x100
+// expect output:     div#photo 0,0 400x100
+// expect output:     div#badge 350,0 50x20
+
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "board", style: css"position: relative; height: 100px", children: [
+            div(id: "photo", style: css"position: absolute; inset: 0; z-index: 5"),
+            div(id: "badge", style: css"position: absolute; top: 0; right: 0; width: 50px; height: 20px; z-index: 1"),
+        ]))
+    }
+    print(app.layout())
+}

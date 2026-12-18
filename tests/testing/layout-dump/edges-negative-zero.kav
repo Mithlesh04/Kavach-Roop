@@ -1,0 +1,20 @@
+// Item: roop.App.layout
+// Category: edges
+// About: A position just left of 0 rounds to -0, and -0 is written 0.
+// Api: 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.css, css.left
+// expect output: body 0,0 400x300
+// expect output:   div 0,0 40x16
+
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: css"position: relative; left: -0.004px; width: 40px; height: 16px"))
+    }
+    print(app.layout())
+}

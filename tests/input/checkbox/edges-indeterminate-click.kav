@@ -1,0 +1,21 @@
+// Item: roop.input
+// Category: edges
+// About: A click on an unchecked box shown as partly checked (indeterminate: true) calls on_change with checked true, as a click on an HTML checkbox does.
+// Api: 5.3, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.handler.on_change, roop.Change, roop.Do.Click
+// expect output: change true
+// expect output: done
+
+use roop.{input, InputKind, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#all")])
+    while app.wait() {
+        app.show(input(id: "all", kind: InputKind.Checkbox, label: "Select all", checked: false, indeterminate: true,
+            on_change: c => print(`change {c.checked}`)))
+    }
+    print("done")
+}

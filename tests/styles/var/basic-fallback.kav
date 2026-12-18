@@ -1,0 +1,19 @@
+// Item: css.var
+// Category: basic
+// About: var(--brand, red) takes its fallback when no rule sets --brand.
+// Api: 2.1, 2.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: css.color
+// expect output: rgb(255, 0, 0)
+
+use roop.{span, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(span(id: "tag", style: css"color: var(--brand, red)", children: [text("New")]))
+    }
+    print(app.style("#tag", "color"))
+}

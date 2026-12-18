@@ -1,0 +1,23 @@
+// Item: css.custom-properties
+// Category: basic
+// About: A custom property declared on :root is read with var() in a class rule.
+// Api: 2.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.sheet, css.selector.root, roop.test_app, roop.App.style
+// expect output: rgb(37, 99, 235)
+
+use roop.{div, button, text, sheet, test_app}
+
+const app_styles = sheet":root { --accent: #2563eb } .btn { color: var(--accent) }"
+
+fn main() {
+    const app = test_app(styles: [app_styles])
+    while app.wait() {
+        app.show(div(children: [
+            button(id: "save", class: "btn", children: [text("Save")]),
+        ]))
+    }
+    print(app.style("#save", "color"))
+}

@@ -1,0 +1,34 @@
+schema = 1
+item = "ui.use_state"
+category = "forms"
+about = "use_state written {what} keeps the count the same way."
+api = "4.2, 4.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.State.update, roop.Do.Click"
+template = '''
+use roop
+use roop.{names}
+
+fn counter() -> roop.Node {
+    {line}
+    print(`Count: {{count.get()}}`)
+    button(id: "plus", on_click: () => count.update(n => n + 1), children: [text("+1")])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#plus")])
+    while app.wait() {
+        app.show(counter(key: "root"))
+    }
+}
+'''
+expect_output = ["Count: 0", "Count: 1"]
+columns = ["id", "what", "names", "line"]
+rows = [
+  ["positional",     "with its value by position",  "{button, text, test_app, use_state, Do}", "const count = use_state(0)"],
+  ["named",          "with first: by name",         "{button, text, test_app, use_state, Do}", "const count = use_state(first: 0)"],
+  ["type-argument",  "with its type argument",      "{button, text, test_app, use_state, Do}", "const count = use_state<Int>(0)"],
+  ["typed-const",    "into a const with its type",  "{button, text, test_app, use_state, Do}", "const count: roop.State<Int> = use_state(0)"],
+  ["through-module", "through the module, roop.use_state", "{button, text, test_app, Do}",       "const count = roop.use_state(0)"],
+]

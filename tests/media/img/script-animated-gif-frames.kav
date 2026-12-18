@@ -1,0 +1,34 @@
+// Item: roop.img
+// Category: script
+// About: An animated GIF plays its frames on the window's clock: with three frames of 100 ms, 150 ms in it shows frame 1.
+// Api: 7.1, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 10.16, 14.29
+// Tier: platform
+// Uses: roop.Image.bytes, embed, roop.Do.Wait, roop.App.frame_of
+// expect output: 0
+// expect output: 1
+
+use roop.{img, test_app, Do}
+use roop
+
+const spinner = embed("assets/spinner-3-frames-100ms.gif")
+
+fn loading() -> roop.Node {
+    img(id: "spinner", src: roop.Image.bytes(spinner), alt: "Loading")
+}
+
+fn main() {
+    const app = test_app(events: [Do.Wait(150)])
+    let first = true
+    while app.wait() {
+        app.show(loading())
+        if first {
+            print(app.frame_of("#spinner"))
+            first = false
+        }
+    }
+    print(app.frame_of("#spinner"))
+}

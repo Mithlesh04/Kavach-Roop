@@ -1,0 +1,21 @@
+// Item: roop.pre
+// Category: basic
+// About: pre keeps the spaces and line breaks of its text, as white-space: pre says.
+// Api: 1.1, 1.2, 9.3
+// Spec: 1.7
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.text, roop.test_app, roop.App.text
+// expect output: Tea    60
+// expect output: Milk   20
+
+use roop.{pre, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(pre(id: "bill", children: [text(`Tea    60\nMilk   20`)]))
+    }
+    print(app.text())
+}

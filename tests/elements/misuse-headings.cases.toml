@@ -1,0 +1,33 @@
+schema = 1
+item = "ui.{elem}"
+category = "misuse"
+about = "There is no heading with a level argument; level {level} is the element {elem}."
+api = "1.1"
+since = "0.1.0"
+source = "ai"
+uses = "ui.text, roop.test_app"
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.heading(level: {level}, children: [roop.text("Opening hours")]))    // error: unknown-name
+    }
+}
+'''
+fix = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.{elem}(children: [roop.text("Opening hours")]))
+    }
+}
+'''
+expect_compile_error = true
+# A habit from UI kits with one Heading component. The package has no `heading` function, so
+# the name is unknown (Kavach spec 13.6); the element names are HTML's (API 1.1).
+columns = ["elem", "level"]
+rows = [["h1", "1"], ["h2", "2"], ["h3", "3"], ["h4", "4"], ["h5", "5"], ["h6", "6"]]

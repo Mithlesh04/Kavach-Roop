@@ -1,0 +1,41 @@
+// Item: roop.recipes.async-loading
+// Category: recipes
+// About: When the work fails, use_task gives Load.Failed with the error, and the page shows it.
+// Api: 4.5, 9.1, 9.3
+// Spec: 1.11, 2.6, 5.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_task, roop.Load, roop.App.text, match, fail
+// expect output: Loading orders
+// expect output: Could not load: Offline
+
+use roop
+use roop.{div, p, text, use_task, Load, test_app}
+
+type LoadError = Offline | NoUser(id: Int)
+
+fn load_orders(online: Bool) -> [String] ! LoadError {
+    if not online {
+        fail LoadError.Offline
+    }
+    ["Tea", "Rice"]
+}
+
+fn orders_page() -> roop.Node {
+    const orders = use_task(false, load_orders)
+    match orders {
+        Load.Loading => p(children: [text("Loading orders")]),
+        Load.Done(names) => div(children: names.map(n => p(children: [text(n)]))),
+        Load.Panicked(message) => p(children: [text(`Stopped: {message}`)]),
+        Load.Failed(problem) => p(children: [text(`Could not load: {problem}`)]),
+    }
+}
+
+fn main() {
+    const app = test_app(title: "Orders")
+    while app.wait() {
+        app.show(orders_page(key: "root"))
+        print(app.text())
+    }
+}

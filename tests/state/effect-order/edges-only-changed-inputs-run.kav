@@ -1,0 +1,43 @@
+// Item: roop.behaviour.effect-order
+// Category: edges
+// About: After a later render, only the effects whose inputs changed run, still children before parents.
+// Api: 4.5
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_effect, roop.use_state, roop.Do.Click
+// expect output: row 0
+// expect output: badge 0
+// expect output: page 0
+// expect output: row 1
+// expect output: page 1
+
+use roop
+use roop.{button, div, p, text, test_app, use_effect, use_state, Do}
+
+fn cart_row(count: Int) -> roop.Node {
+    use_effect(count, n => print(`row {n}`))
+    p(children: [text(`Tea x {count}`)])
+}
+
+fn badge() -> roop.Node {
+    use_effect(0, n => print(`badge {n}`))
+    p(children: [text("Sale")])
+}
+
+fn page() -> roop.Node {
+    const count = use_state(0)
+    use_effect(count.get(), n => print(`page {n}`))
+    div(children: [
+        cart_row(count.get()),
+        badge(),
+        button(id: "add", on_click: () => count.update(n => n + 1), children: [text("Add")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#add")])
+    while app.wait() {
+        app.show(page(key: "root"))
+    }
+}

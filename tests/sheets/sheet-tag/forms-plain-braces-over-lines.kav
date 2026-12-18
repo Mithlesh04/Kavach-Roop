@@ -1,0 +1,31 @@
+// Item: roop.sheet
+// Category: forms
+// About: A sheet over lines is written in backticks with plain braces, nested @media rule too: the sheet tag takes no parameters, so its template reads braces as text.
+// Api: 2.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 1.7, 10.15
+// Uses: roop.div, roop.text, roop.test_app, roop.App.style
+// expect output: 8px
+// expect output: 12px
+
+use roop.{div, text, sheet, test_app}
+
+const card_styles = sheet`
+    .card {
+        padding-top: 8px;
+    }
+    @media (min-width: 300px) {
+        .card { padding-bottom: 12px }
+    }
+`
+
+fn main() {
+    const app = test_app(styles: [card_styles])
+    while app.wait() {
+        app.show(div(id: "order", class: "card", children: [text("Order 1042")]))
+    }
+    print(app.style("#order", "padding-top"))
+    print(app.style("#order", "padding-bottom"))
+}

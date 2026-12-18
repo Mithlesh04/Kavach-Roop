@@ -1,0 +1,30 @@
+// Item: roop.use_effect
+// Category: recipes
+// About: A note editor saves its draft after each render where the draft changed, and not after a click that changed only the font size.
+// Api: 4.3, 4.5
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.Do.Click
+// expect output: saved ""
+// expect output: saved "Buy milk"
+
+use roop
+use roop.{button, div, text, test_app, use_effect, use_state, Do}
+
+fn note_editor() -> roop.Node {
+    const draft = use_state("")
+    const font_size = use_state(16)
+    use_effect(draft.get(), note => print(`saved "{note}"`))
+    div(children: [
+        button(id: "fill", on_click: () => draft.set("Buy milk"), children: [text("Fill")]),
+        button(id: "bigger", on_click: () => font_size.update(n => n + 2), children: [text(`{font_size.get()} px`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#bigger"), Do.Click("#fill"), Do.Click("#bigger")])
+    while app.wait() {
+        app.show(note_editor(key: "root"))
+    }
+}

@@ -1,0 +1,30 @@
+// Item: roop.handler.on_click
+// Category: basic
+// About: Each click on the button calls its on_click, which adds one to a state, so two clicks show 2.
+// Api: 5.1, 4.3, 9.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.button, roop.use_state, roop.State.update, roop.Do.Click, roop.App.text
+// expect output: Cups: 2
+// expect output:
+// expect output: Add a cup
+
+use roop
+use roop.{div, p, button, text, test_app, use_state, Do}
+
+fn cups() -> roop.Node {
+    const count = use_state(0)
+    div(children: [
+        p(id: "shown", children: [text(`Cups: {count.get()}`)]),
+        button(id: "add", on_click: () => count.update(n => n + 1), children: [text("Add a cup")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#add"), Do.Click("#add")])
+    while app.wait() {
+        app.show(cups(key: "root"))
+    }
+    print(app.text())
+}

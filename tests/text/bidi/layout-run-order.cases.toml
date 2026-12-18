@@ -1,0 +1,35 @@
+schema = 1
+item = "ui.behaviour.bidi"
+category = "layout"
+about = "In a left-to-right line, a span holding \"{first}\", then \"{gap}\", then a span holding \"{second}\" are placed at x {fx} and {sx}: {why}."
+api = "3.3, 3.4, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.span, roop.text, roop.App.box"
+template = '''
+use roop.{div, span, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "line", children: [
+            span(id: "first", children: [text("{first}")]),
+            text("{gap}"),
+            span(id: "second", children: [text("{second}")]),
+        ]))
+    }
+    print(app.box("#first").x)
+    print(app.box("#second").x)
+}
+'''
+expect_output = ["{fx}", "{sx}"]
+columns = ["id", "first", "gap", "second", "fx", "sx", "why"]
+rows = [
+  ["latin",               "tea",  "",  "milk", "0.0",  "48.0", "left-to-right text keeps its order"],
+  ["hebrew-joined",       "שלום", "",  "עולם", "64.0", "0.0",  "two right-to-left words with nothing between show right to left, the first on the right"],
+  ["hebrew-with-space",   "שלום", " ", "עולם", "80.0", "0.0",  "a space between two right-to-left words is right-to-left too"],
+  ["latin-then-hebrew",   "tea",  " ", "שלום", "0.0",  "64.0", "a space between left-to-right and right-to-left text takes the line's direction"],
+  ["hebrew-then-latin",   "שלום", " ", "tea",  "0.0",  "80.0", "a right-to-left word then a left-to-right one keep the line's order"],
+  ["hebrew-then-digits",  "שלום", " ", "123",  "64.0", "0.0",  "digits after a right-to-left word join its run and go to its left"],
+  ["arabic-then-digits",  "سلام", " ", "123",  "64.0", "0.0",  "after Arabic, digits are Arabic numbers and join the run too"],
+]

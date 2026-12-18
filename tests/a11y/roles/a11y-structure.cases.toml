@@ -1,0 +1,50 @@
+schema = 1
+item = "ui.behaviour.roles"
+category = "a11y"
+about = "{about}"
+api = "8.1, 8.2, 8.3, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.App.a11y"
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show({code})
+    }
+    print(app.a11y())
+}
+'''
+expect_output = ['window "Test"', "{dump}"]
+columns = ["name", "code", "dump", "about"]
+rows = [
+  ["button",            'roop.button(children: [roop.text("Save")])',                                                         "  button \"Save\"",                                                  "A button is a button named by its text; its children are presentational, so the text is no child."],
+  ["link",              'roop.a(href: "/cart", children: [roop.text("Cart")])',                                               "  link \"Cart\"\n    text \"Cart\"",                                  "An a with href is a link named by its text, which stays its child, as a link's children are not presentational."],
+  ["link-without-href", 'roop.a(children: [roop.text("Later")])',                                                             "  text \"Later\"",                                                   "An a with no href is generic, so it is left out and its text stands alone."],
+  ["paragraph",         'roop.p(children: [roop.text("Fresh bread daily")])',                                                 "  paragraph\n    text \"Fresh bread daily\"",                        "A p is a paragraph holding its text."],
+  ["list",              'roop.ul(children: [roop.li(children: [roop.text("Milk")]), roop.li(children: [roop.text("Eggs")])])',     "  list\n    listitem\n      text \"Milk\"\n    listitem\n      text \"Eggs\"", "A ul is a list; each li is a listitem holding its text, which is not its name: list items take a name from the author only."],
+  ["ordered-list",      'roop.ol(children: [roop.li(children: [roop.text("Wash")]), roop.li(children: [roop.text("Dry")])])',      "  list\n    listitem\n      text \"Wash\"\n    listitem\n      text \"Dry\"",  "An ol is a list too."],
+  ["li-outside-list",   'roop.li(children: [roop.text("Milk")])',                                                             "  text \"Milk\"",                                                    "An li whose parent is not a list is generic, as HTML-AAM says, so it is left out."],
+  ["nav",               'roop.nav(children: [roop.a(href: "/", children: [roop.text("Home")])])',                               "  navigation\n    link \"Home\"\n      text \"Home\"",               "A nav is a navigation landmark."],
+  ["div-left-out",      'roop.div(children: [roop.button(children: [roop.text("Save")])])',                                     "  button \"Save\"",                                                  "A div is generic and left out; its children take its place."],
+  ["span-left-out",     'roop.p(children: [roop.span(children: [roop.text("Fresh")])])',                                        "  paragraph\n    text \"Fresh\"",                                    "A span is generic and left out."],
+  ["section-unnamed",   'roop.section(children: [roop.p(children: [roop.text("Tea")])])',                                       "  paragraph\n    text \"Tea\"",                                      "A section with no name is generic, as HTML-AAM says, and left out."],
+  ["section-named",     'roop.section(label: "Offers", children: [roop.p(children: [roop.text("Tea")])])',                      "  region \"Offers\"\n    paragraph\n      text \"Tea\"",             "A section with a name is a region."],
+  ["form-named",        'roop.form(label: "Sign in", children: [])',                                                        "  form \"Sign in\"",                                                 "A form with a name is a form landmark."],
+  ["blockquote",        'roop.blockquote(children: [roop.p(children: [roop.text("Be kind")])])',                                "  blockquote\n    paragraph\n      text \"Be kind\"",               "A blockquote holds its paragraphs."],
+  ["article",           'roop.article(children: [roop.p(children: [roop.text("News")])])',                                      "  article\n    paragraph\n      text \"News\"",                    "An article is an article."],
+  ["hr",                'roop.div(children: [roop.p(children: [roop.text("Above")]), roop.hr()])',                                "  paragraph\n    text \"Above\"\n  separator",                      "An hr is a separator."],
+  ["checkbox",          'roop.input(kind: roop.InputKind.Checkbox, label: "Agree")',                                          "  checkbox \"Agree\"",                                               "A checkbox input is a checkbox."],
+  ["radio",             'roop.input(kind: roop.InputKind.Radio, name: "size", label: "Small")',                               "  radio \"Small\"",                                                  "A radio input is a radio."],
+  ["text-input",        'roop.input(label: "Name", value: "Anna")',                                                         "  textbox \"Name\" value=\"Anna\"",                                  "A text input is a textbox with its value."],
+  ["empty-text-input",  'roop.input(label: "Name")',                                                                        "  textbox \"Name\"",                                                 "An empty value is not written."],
+  ["search-input",      'roop.input(kind: roop.InputKind.Search, label: "Find", value: "tea")',                               "  searchbox \"Find\" value=\"tea\"",                                 "A search input is a searchbox."],
+  ["email-input",       'roop.input(kind: roop.InputKind.Email, label: "Email", value: "a@b.in")',                            "  textbox \"Email\" value=\"a@b.in\"",                               "An email input is a textbox."],
+  ["password-input",    'roop.input(kind: roop.InputKind.Password, label: "PIN", value: "4821")',                             "  textbox \"PIN\" protected",                                        "A password input is a textbox with the state protected; its value is never shown."],
+  ["number-input",      'roop.input(kind: roop.InputKind.Number, label: "Guests", value: "2")',                               "  spinbutton \"Guests\" value=\"2\"",                                "A number input is a spinbutton."],
+  ["range-input",       'roop.input(kind: roop.InputKind.Range, label: "Volume", value: "30")',                               "  slider \"Volume\" value=\"30\"",                                   "A range input is a slider with its value."],
+  ["textarea",          'roop.textarea(label: "Bio", value: "Hi")',                                                         "  textbox \"Bio\" value=\"Hi\"",                                     "A textarea is a textbox."],
+  ["hidden-input",      'roop.div(children: [roop.input(kind: roop.InputKind.Hidden, value: "42"), roop.button(children: [roop.text("Save")])])', "  button \"Save\"",                                  "A hidden input is not shown, so it is left out."],
+]

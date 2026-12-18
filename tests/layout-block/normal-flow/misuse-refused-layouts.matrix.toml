@@ -1,0 +1,42 @@
+schema = 1
+item = "ui.behaviour.normal-flow"
+category = "misuse"
+about = "{refused.text} is refused when compiling, as {refused.kind}: {refused.why}"
+api = "2.1, 3.2"
+since = "0.1.0"
+source = "ai"
+strength = "each"
+uses = "ui.css"
+expect_compile_error = true
+template = '''
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "prices", style: css"{refused.text}; width: 200px"))   // error: literal/{refused.kind}
+    }
+}
+'''
+fix = '''
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "prices", style: css"width: 200px"))
+    }
+}
+'''
+
+[axes]
+refused = { from = "refused", where = { text = [
+  "display: table",
+  "display: inline-table",
+  "display: table-cell",
+  "display: run-in",
+  "display: ruby",
+  "grid-template-columns: subgrid",
+  "grid-template-rows: subgrid",
+  "grid-template-rows: masonry",
+] } }

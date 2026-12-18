@@ -1,0 +1,25 @@
+// Item: roop.behaviour.root-call
+// Category: misuse
+// About: A root that calls no hook is a plain function, and key: on a plain function's call is refused.
+// Api: 4.1
+// Spec: 3.11
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     app.show(greeting())
+// expect compile error
+
+use roop
+use roop.{p, text, test_app}
+
+fn greeting() -> roop.Node {
+    p(children: [text("Hello")])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(greeting(key: "root"))     // error: arguments
+    }
+}

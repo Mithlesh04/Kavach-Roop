@@ -1,0 +1,26 @@
+// Item: roop.use_state
+// Category: misuse
+// About: A State<Int> takes only Int values; setting a String is refused.
+// Api: 4.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.State.set
+// Fix:
+//     button(id: "one", on_click: () => count.set(1), children: [text("One")])
+// expect compile error
+
+use roop
+use roop.{button, text, test_app, use_state}
+
+fn counter() -> roop.Node {
+    const count = use_state(0)
+    button(id: "one", on_click: () => count.set("one"), children: [text("One")])     // error: type-mismatch
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(counter(key: "root"))
+    }
+}

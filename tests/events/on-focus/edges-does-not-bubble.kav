@@ -1,0 +1,22 @@
+// Item: roop.handler.on_focus
+// Category: edges
+// About: on_focus does not bubble, as the DOM's focus event: a field gaining focus calls its own on_focus, never its parent's.
+// Api: 5.1, 5.2, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.form, roop.input, roop.Do.Focus
+// expect output: field true
+// expect output: done
+
+use roop.{form, input, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Focus("#city")])
+    while app.wait() {
+        app.show(form(on_focus: gained => print(`form {gained}`), children: [
+            input(id: "city", label: "City", on_focus: gained => print(`field {gained}`)),
+        ]))
+    }
+    print("done")
+}

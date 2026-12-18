@@ -1,0 +1,65 @@
+// Item: roop.recipes.login-form
+// Category: recipes
+// About: Continue signs in; Sign out clears both fields and brings the empty form back.
+// Api: 4.3, 5.3, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.form, roop.label, roop.input, roop.use_state, roop.Do.Type, roop.Do.Click, roop.App.text
+// expect output: Sign in
+// expect output: Email
+// expect output: Password
+// expect output: Continue
+
+use roop
+use roop.{InputKind, form, div, h1, p, label, input, button, text, sheet, use_state, test_app, Do}
+
+const login_styles = sheet".field { display: flex; flex-direction: column }"
+
+fn field(id: String, caption: String, kind: InputKind, value: roop.State<String>) -> roop.Node {
+    div(class: "field", children: [
+        label(for_id: id, children: [text(caption)]),
+        input(id: id, kind: kind, value: value.get(), on_input: v => value.set(v)),
+    ])
+}
+
+fn login() -> roop.Node {
+    const email = use_state("")
+    const password = use_state("")
+    const user = use_state("")
+    if not user.get().is_empty() {
+        const sign_out = () => {
+            user.set("")
+            email.set("")
+            password.set("")
+        }
+        return div(children: [
+            p(children: [text(`Signed in: {user.get()}`)]),
+            button(id: "sign-out", on_click: sign_out, children: [text("Sign out")]),
+        ])
+    }
+    const submit = () => {
+        if email.get().contains("@") and password.get().len() >= 8 {
+            user.set(email.get())
+        }
+    }
+    form(id: "login", children: [
+        h1(children: [text("Sign in")]),
+        field("email", "Email", InputKind.Email, email),
+        field("password", "Password", InputKind.Password, password),
+        button(id: "continue", on_click: submit, children: [text("Continue")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Sign in", styles: [login_styles], events: [
+        Do.Type("#email", "liam@mail.in"),
+        Do.Type("#password", "kavach123"),
+        Do.Click("#continue"),
+        Do.Click("#sign-out"),
+    ])
+    while app.wait() {
+        app.show(login(key: "root"))
+    }
+    print(app.text())
+}

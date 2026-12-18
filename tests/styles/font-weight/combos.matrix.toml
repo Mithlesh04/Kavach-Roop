@@ -1,0 +1,29 @@
+schema = 1
+item = "css.font-weight"
+category = "combos"
+about = "A {elem.name} with font-weight: {own}, in a parent with font-weight: {parent}: the computed weight, with the element's default style counted."
+api = "2.1, 2.4, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+strength = "pairwise"
+expect_from = "web"
+html = '''
+<style>{elem.name} { font-weight: {own} }</style><div style="font-weight: {parent}">{elem.html}</div>
+'''
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app(styles: [roop.sheet"{elem.name} { font-weight: {own} }"])
+    while app.wait() {
+        app.show(roop.div(style: roop.css"font-weight: {parent}", children: [{elem.sample}]))
+    }
+    print(app.style("{elem.name}", "font-weight"))
+}
+'''
+
+[axes]
+own = ["inherit", "normal", "bold", "bolder", "lighter", "650"]
+parent = ["100", "400", "700", "950"]
+elem = { from = "elements", where = { name = ["b", "strong", "h1", "h6", "span", "button", "legend"] } }

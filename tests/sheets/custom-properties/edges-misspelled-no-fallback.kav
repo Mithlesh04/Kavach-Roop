@@ -1,0 +1,23 @@
+// Item: css.custom-properties
+// Category: edges
+// About: var(--acent) with no fallback names a variable no rule sets; it compiles, as another sheet may set it, and the declaration is invalid at computed-value time, so color acts as unset and is inherited.
+// Api: 2.1, 2.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.button, roop.text, roop.sheet, roop.test_app, roop.App.style
+// expect output: rgb(22, 163, 74)
+
+use roop.{div, button, text, sheet, test_app}
+
+const app_styles = sheet":root { --accent: #2563eb } .toolbar { color: rgb(22, 163, 74) } .btn { color: var(--acent) }"
+
+fn main() {
+    const app = test_app(styles: [app_styles])
+    while app.wait() {
+        app.show(div(class: "toolbar", children: [
+            button(id: "save", class: "btn", children: [text("Save")]),
+        ]))
+    }
+    print(app.style("#save", "color"))
+}

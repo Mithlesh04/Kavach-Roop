@@ -1,0 +1,18 @@
+// Item: css.color
+// Category: basic
+// About: A colour name in a css tag computes to its rgb() value.
+// Api: 2.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// expect output: rgb(255, 0, 0)
+
+use roop.{p, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(p(id: "error", style: css"color: red", children: [text("Card declined")]))
+    }
+    print(app.style("#error", "color"))
+}

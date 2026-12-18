@@ -1,0 +1,35 @@
+schema = 1
+item = "css.border"
+category = "edges"
+about = "An empty div with {own} is {height} tall: only borders give it height."
+api = "2.1, 3.1, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "css.border-width, css.border-style, css.border-top"
+template = '''
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "rule", style: css"{own}"))
+    }
+    print(app.layout())
+}
+'''
+expect_output = ["body 0,0 400x300", "  div#rule 0,0 400x{height}"]
+columns = ["name", "own", "height"]
+rows = [
+  ["thin",                "border: thin solid",                       "2"],
+  ["medium",              "border: medium solid",                     "6"],
+  ["thick",               "border: thick solid",                      "10"],
+  ["style-only",          "border: solid",                            "6"],
+  ["zero",                "border: 0 solid",                          "0"],
+  ["none-style",          "border: 4px none",                         "0"],
+  ["hidden-style",        "border: 4px hidden",                       "0"],
+  ["top-only",            "border-top: 3px solid",                    "3"],
+  ["bottom-removed",      "border: 2px solid; border-bottom: none",   "2"],
+  ["double",              "border: 2px double",                       "4"],
+  ["em",                  "border: 0.25em solid",                     "8"],
+  ["huge",                "border: 1000px solid",                     "2000"],
+]

@@ -1,0 +1,240 @@
+# Elements of kind `container`: boxes that hold other elements.
+#
+# The element catalog is split by kind into elements-*.toml; a matrix over
+# all elements reads `from = "elements-*"`. One [[element]] per element:
+#   name      the function's name in package `roop` (API 1.1)
+#   kind      container, text, inline, control, void, media, desktop, no-box
+#   display   its default `display` (the HTML standard's rendering section)
+#   ua_style  the HTML standard's default declarations (section 15.3), as CSS
+#             text; where the standard leaves it to the browser, a comment
+#             names the browser's UA sheet. Logical properties are written as
+#             the standard writes them (margin-block = top and bottom here).
+#   role      its role by HTML-AAM ("" when HTML-AAM gives none)
+#   attrs     its own attributes, "name:type=default" ("name:type" when it is
+#             required). Every element with a box also takes the attributes
+#             of API 1.3 (id, class, style, title, hidden, tab_index, label,
+#             role, expanded, selected, dir) and hidden_from_readers (API
+#             8.3); they are not repeated here. Desktop elements, fragment
+#             and nothing don't take them. Handlers are in events.toml.
+#   children  "any", "inline" (phrasing content), "none", or a list of names
+#   sample    a short call, as Kavach code: every call written roop.name(...)
+#             (`main` is never imported), text in backtick templates, and
+#             no double quote anywhere
+#   html      the same element as HTML, for the web oracle
+#
+# Sources: https://html.spec.whatwg.org/multipage/rendering.html (15.3),
+# https://www.w3.org/TR/html-aam-1.0/, API pages 01, 05, 06, 07, 08.
+
+schema = 1
+
+[[element]]
+name = "div"
+kind = "container"
+display = "block"
+ua_style = "display: block"
+role = "generic"
+attrs = []
+children = "any"
+sample = "ui.div(children: [roop.text(`Cart`)])"
+html = '<div>Cart</div>'
+
+# HTML-AAM: region when the section has an accessible name, else generic.
+[[element]]
+name = "section"
+kind = "container"
+display = "block"
+ua_style = "display: block"
+role = "generic"
+attrs = []
+children = "any"
+sample = "ui.section(children: [roop.p(children: [roop.text(`Recent orders`)])])"
+html = '<section><p>Recent orders</p></section>'
+
+[[element]]
+name = "article"
+kind = "container"
+display = "block"
+ua_style = "display: block"
+role = "article"
+attrs = []
+children = "any"
+sample = "ui.article(children: [roop.p(children: [roop.text(`Monsoon menu`)])])"
+html = '<article><p>Monsoon menu</p></article>'
+
+# HTML-AAM: complementary when scoped to body or main, or when it has a
+# name; generic otherwise.
+[[element]]
+name = "aside"
+kind = "container"
+display = "block"
+ua_style = "display: block"
+role = "complementary"
+attrs = []
+children = "any"
+sample = "ui.aside(children: [roop.p(children: [roop.text(`Tip of the day`)])])"
+html = '<aside><p>Tip of the day</p></aside>'
+
+# HTML-AAM: banner when not inside article, aside, main, nav or section;
+# generic inside them.
+[[element]]
+name = "header"
+kind = "container"
+display = "block"
+ua_style = "display: block"
+role = "banner"
+attrs = []
+children = "any"
+sample = "ui.header(children: [roop.h1(children: [roop.text(`Soda Corner`)])])"
+html = '<header><h1>Soda Corner</h1></header>'
+
+# HTML-AAM: contentinfo when not inside article, aside, main, nav or
+# section; generic inside them.
+[[element]]
+name = "footer"
+kind = "container"
+display = "block"
+ua_style = "display: block"
+role = "contentinfo"
+attrs = []
+children = "any"
+sample = "ui.footer(children: [roop.small(children: [roop.text(`Open 7 to 11`)])])"
+html = '<footer><small>Open 7 to 11</small></footer>'
+
+[[element]]
+name = "nav"
+kind = "container"
+display = "block"
+ua_style = "display: block"
+role = "navigation"
+attrs = []
+children = "any"
+sample = "ui.nav(children: [roop.a(href: `/`, children: [roop.text(`Home`)])])"
+html = '<nav><a href="/">Home</a></nav>'
+
+[[element]]
+name = "main"
+kind = "container"
+display = "block"
+ua_style = "display: block"
+role = "main"
+attrs = []
+children = "any"
+sample = "ui.main(children: [roop.p(children: [roop.text(`Welcome back`)])])"
+html = '<main><p>Welcome back</p></main>'
+
+# Its handler on_submit (events.toml): Enter in a single-line text field
+# or a click on a Submit button inside it; nothing reloads (API 5.3).
+# WAI-ARIA exposes a form as a landmark only when it has a name; an
+# unnamed form is generic and left out of app.a11y() (API 9.3).
+[[element]]
+name = "form"
+kind = "container"
+display = "block"
+ua_style = "display: block"
+role = "form"
+attrs = []
+children = "any"
+sample = "ui.form(children: [roop.input(kind: roop.InputKind.Text, id: `email`, label: `Email`)])"
+html = '<form><input type="text" id="email" aria-label="Email"></form>'
+
+# ThreeDFace is a system colour; Chromium and Firefox give rgb(192, 192, 192)
+# for it in a light scheme. A legend child is drawn in the top border.
+# disabled: true disables every control inside it, as HTML.
+[[element]]
+name = "fieldset"
+kind = "container"
+display = "block"
+ua_style = "display: block; margin-inline: 2px; border: groove 2px ThreeDFace; padding-block: 0.35em 0.625em; padding-inline: 0.75em; min-inline-size: min-content"
+role = "group"
+attrs = ["disabled:Bool=false"]
+children = "any"
+sample = "ui.fieldset(children: [roop.legend(children: [roop.text(`Delivery`)]), roop.input(kind: roop.InputKind.Text, id: `street`, label: `Street`)])"
+html = '<fieldset><legend>Delivery</legend><input type="text" id="street" aria-label="Street"></fieldset>'
+
+# A list inside another list gets margin-block: 0, and list-style-type
+# circle (second level) and square (third level) for ul (HTML 15.3.7).
+# The standard also sets counter-reset: list-item, which no author
+# property of the catalog reads.
+[[element]]
+name = "ul"
+kind = "container"
+display = "block"
+ua_style = "display: block; margin-block: 1em; padding-inline-start: 40px; list-style-type: disc"
+role = "list"
+attrs = []
+children = ["li"]
+sample = "ui.ul(children: [roop.li(children: [roop.text(`Tea`)]), roop.li(children: [roop.text(`Coffee`)])])"
+html = '<ul><li>Tea</li><li>Coffee</li></ul>'
+
+# A list inside another list gets margin-block: 0 (HTML 15.3.7).
+[[element]]
+name = "ol"
+kind = "container"
+display = "block"
+ua_style = "display: block; margin-block: 1em; padding-inline-start: 40px; list-style-type: decimal"
+role = "list"
+attrs = ["start:Int=1", "reversed:Bool=false"]
+children = ["li"]
+sample = "ui.ol(children: [roop.li(children: [roop.text(`Boil`)]), roop.li(children: [roop.text(`Steep`)])])"
+html = '<ol><li>Boil</li><li>Steep</li></ol>'
+
+# HTML-AAM: listitem when its parent is a list; generic otherwise.
+# value: its number in an ol, as HTML's value.
+[[element]]
+name = "li"
+kind = "container"
+display = "list-item"
+ua_style = "display: list-item; text-align: match-parent"
+role = "listitem"
+attrs = ["value:Int?=none"]
+children = "any"
+sample = "ui.li(children: [roop.text(`Cherry soda`)])"
+html = '<li>Cherry soda</li>'
+
+# Controlled (API 5.3): closed, only its first summary is shown. A click,
+# Enter or Space on the summary calls on_toggle(!open); it opens only when
+# the program gives open: true back.
+[[element]]
+name = "details"
+kind = "container"
+display = "block"
+ua_style = "display: block"
+role = "group"
+attrs = ["open:Bool=false"]
+children = "any"
+sample = "ui.details(children: [roop.summary(children: [roop.text(`Shipping`)]), roop.p(children: [roop.text(`Free over 500`)])])"
+html = '<details><summary>Shipping</summary><p>Free over 500</p></details>'
+
+# As the first summary child of a details element. A summary anywhere else
+# is display: block. When its details is open, list-style-type becomes
+# disclosure-open. HTML-AAM gives no ARIA role; browsers expose it as a
+# button-like disclosure. It has the state expanded from its details'
+# open (API 5.3).
+[[element]]
+name = "summary"
+kind = "container"
+display = "list-item"
+ua_style = "display: list-item; counter-increment: list-item 0; list-style: disclosure-closed inside"
+role = ""
+attrs = []
+children = "inline"
+sample = "ui.summary(children: [roop.text(`Shipping`)])"
+html = '<summary>Shipping</summary>'
+
+# Controlled (API 5.3): shown only when open. Closed, it is display: none.
+# An open one has, by HTML 15.3.3: display: block; position: absolute;
+# inset-inline-start: 0; inset-inline-end: 0; width: fit-content;
+# height: fit-content; margin: auto; border: solid; padding: 1em;
+# background-color: Canvas; color: CanvasText. With modal: true it is
+# shown as showModal() shows it: top layer, ::backdrop, position: fixed,
+# the rest inert; Escape calls on_close. Its name comes from label.
+[[element]]
+name = "dialog"
+kind = "container"
+display = "none"
+ua_style = "display: none"
+role = "dialog"
+attrs = ["open:Bool=false", "modal:Bool=false"]
+children = "any"
+sample = "ui.dialog(children: [roop.p(children: [roop.text(`Order saved`)])])"
+html = '<dialog><p>Order saved</p></dialog>'

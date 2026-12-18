@@ -1,0 +1,36 @@
+// Item: roop.drag_source
+// Category: basic
+// About: Do.DragOut drags a drag_source's data out of the window, and app.dragged_out() lists it.
+// Api: 6.5, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Dropped, roop.Do.DragOut, roop.App.dragged_out
+// expect output: 1
+// expect output: text Buy tea
+
+use roop.{div, p, drag_source, text, test_app, Do, Dropped}
+use roop
+
+fn note_card() -> roop.Node {
+    div(children: [
+        drag_source(data: Dropped.Text(value: "Buy tea"), children: [
+            p(id: "note", children: [text("Buy tea")]),
+        ]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.DragOut("#note")])
+    while app.wait() {
+        app.show(note_card())
+    }
+    const out = app.dragged_out()
+    print(out.len())
+    for item in out {
+        match item {
+            Dropped.File(path) => print(`file {path}`),
+            Dropped.Text(value) => print(`text {value}`),
+        }
+    }
+}

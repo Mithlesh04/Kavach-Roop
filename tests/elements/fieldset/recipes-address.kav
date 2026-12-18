@@ -1,0 +1,39 @@
+// Item: roop.fieldset
+// Category: recipes
+// About: An address form in two named fieldsets; typing a city updates the summary line below.
+// Api: 1.1, 4.1, 4.3, 5.3, 8.2, 8.4, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.input, roop.p, roop.div, roop.text, roop.use_state, roop.test_app, roop.Do.Type, roop.App.a11y
+// expect output: window "Test"
+// expect output:   group "Where"
+// expect output:     textbox "City" focused value="Rome"
+// expect output:   group "Who"
+// expect output:     textbox "Name" value="Anna"
+// expect output:   paragraph
+// expect output:     text "Anna, Rome"
+
+use roop.{div, fieldset, input, p, text, use_state, test_app, Do, Node}
+
+fn address_form() -> Node {
+    const city = use_state("")
+    const name = use_state("Anna")
+    div(children: [
+        fieldset(id: "where", label: "Where", children: [
+            input(id: "city", label: "City", value: city.get(), on_input: v => city.set(v)),
+        ]),
+        fieldset(id: "who", label: "Who", children: [
+            input(id: "name", label: "Name", value: name.get(), on_input: v => name.set(v)),
+        ]),
+        p(id: "summary", children: [text(`{name.get()}, {city.get()}`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Type("#city", "Rome")])
+    while app.wait() {
+        app.show(address_form(key: "root"))
+    }
+    print(app.a11y())
+}

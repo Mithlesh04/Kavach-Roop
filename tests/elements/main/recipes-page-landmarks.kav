@@ -1,0 +1,43 @@
+// Item: roop.main
+// Category: recipes
+// About: A whole page: header, nav, main, aside and footer, each a landmark a screen reader can jump to.
+// Api: 1.1, 8.1, 8.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.header, roop.nav, roop.aside, roop.footer, roop.h1, roop.a, roop.p, roop.small, roop.div, roop.text, roop.test_app, roop.App.a11y
+// expect output: window "Test"
+// expect output:   banner
+// expect output:     heading "Soda Stall" level=1
+// expect output:       text "Soda Stall"
+// expect output:   navigation "Main"
+// expect output:     link "Menu"
+// expect output:       text "Menu"
+// expect output:   main
+// expect output:     paragraph
+// expect output:       text "Open 7 to 11"
+// expect output:   complementary
+// expect output:     paragraph
+// expect output:       text "Try the muffin"
+// expect output:   contentinfo
+// expect output:     text "Rome"
+
+use roop
+
+fn page() -> roop.Node {
+    roop.div(id: "page", children: [
+        roop.header(children: [roop.h1(children: [roop.text("Soda Stall")])]),
+        roop.nav(label: "Main", children: [roop.a(href: "/menu", children: [roop.text("Menu")])]),
+        roop.main(children: [roop.p(children: [roop.text("Open 7 to 11")])]),
+        roop.aside(children: [roop.p(children: [roop.text("Try the muffin")])]),
+        roop.footer(children: [roop.small(children: [roop.text("Rome")])]),
+    ])
+}
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(page())
+    }
+    print(app.a11y())
+}

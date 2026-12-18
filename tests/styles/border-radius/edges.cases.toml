@@ -1,0 +1,31 @@
+schema = 1
+item = "css.border-radius"
+category = "edges"
+about = "border-radius: {value} on a 120 x 40 box gives border-top-left-radius {top_left} and border-bottom-right-radius {bottom_right}."
+api = "2.1, 9.3"
+since = "0.1.0"
+source = "ai"
+template = '''
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "card", style: css"width: 120px; height: 40px; border-radius: {value}"))
+    }
+    print(app.style("#card", "border-top-left-radius"))
+    print(app.style("#card", "border-bottom-right-radius"))
+}
+'''
+expect_output = ["{top_left}", "{bottom_right}"]
+columns = ["name", "value", "top_left", "bottom_right"]
+rows = [
+  ["zero",             "0",                    "0px",        "0px"],
+  ["percent",          "50%",                  "50%",        "50%"],
+  ["huge",             "9999px",               "9999px",     "9999px"],
+  ["em",               "1em",                  "16px",       "16px"],
+  ["two-values",       "4px 8px",              "4px",        "4px"],
+  ["four-values",      "1px 2px 3px 4px",      "1px",        "3px"],
+  ["elliptical",       "10px / 20px",          "10px 20px",  "10px 20px"],
+  ["fraction",         "2.5px",                "2.5px",      "2.5px"],
+]

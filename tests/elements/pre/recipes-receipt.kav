@@ -1,0 +1,34 @@
+// Item: roop.pre
+// Category: recipes
+// About: A receipt whose lines are made from data and joined with line breaks, shown as written in a pre.
+// Api: 1.1, 1.2, 1.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.text, roop.test_app, roop.App.text
+// expect output: Cherry soda x2 = 120
+// expect output: Muffin x1 = 70
+// expect output: Total 190
+
+use roop.{pre, text, test_app, Node}
+
+type Line {
+    item: String
+    count: Int
+    price: Int
+}
+
+fn receipt(lines: [Line]) -> Node {
+    const rows = lines.map(l => `{l.item} x{l.count} = {l.count * l.price}`)
+    const total = lines.sum(l => l.count * l.price)
+    pre(id: "receipt", children: [text((rows + [`Total {total}`]).join(`\n`))])
+}
+
+fn main() {
+    const order = [Line(item: "Cherry soda", count: 2, price: 60), Line(item: "Muffin", count: 1, price: 70)]
+    const app = test_app()
+    while app.wait() {
+        app.show(receipt(order))
+    }
+    print(app.text())
+}

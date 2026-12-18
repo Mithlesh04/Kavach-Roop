@@ -1,0 +1,29 @@
+// Item: roop.select
+// Category: misuse
+// About: A select takes no options list of Strings, as some UI kits do; each choice is an option child.
+// Api: 1.1, 5.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.option, roop.text, roop.test_app
+// Fix:
+//     use roop.{select, option, text, test_app}
+//
+//     fn main() {
+//         const sizes = ["Small", "Medium"]
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(select(value: "Small", children: sizes.map(s => option(value: s, children: [text(s)]))))
+//         }
+//     }
+// expect compile error
+
+use roop.{select, test_app}
+
+fn main() {
+    const sizes = ["Small", "Medium"]
+    const app = test_app()
+    while app.wait() {
+        app.show(select(value: "Small", options: sizes))    // error: arguments
+    }
+}

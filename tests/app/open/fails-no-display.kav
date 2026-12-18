@@ -1,0 +1,24 @@
+// Item: roop.open
+// Category: fails
+// About: With no window system to reach, roop.open fails with UiError.NoDisplay, an error the program handles.
+// Api: 6.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Tier: platform
+// Only: linux
+// Env: DISPLAY= WAYLAND_DISPLAY=
+// expect output: NoDisplay
+
+use roop.{p, text}
+use roop
+
+fn main() {
+    const app = roop.open(title: "Notes") catch failure => {
+        print(failure.name())
+        return
+    }
+    while app.wait() {
+        app.show(p(children: [text("No notes yet")]))
+    }
+}

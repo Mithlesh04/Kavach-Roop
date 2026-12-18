@@ -1,0 +1,184 @@
+schema = 1
+item = "{hook.item}"
+category = "places"
+about = "{hook.name}, used as a value, can't be called {place.where}, so it is refused with wrong-place."
+api = "4.2"
+spec = "3.11, 3.2, 7.1, 7.6"
+since = "0.1.0"
+source = "ai"
+strength = "full"
+uses = "ui.use_state, and, or, operator.default, while, require, ensure, example"
+template = '''
+use roop
+{hook.use}
+
+type PriceError = Missing(id: Int)
+
+fn load_total(order_id: Int) -> Int ! PriceError {
+    if order_id == 0 {
+        fail PriceError.Missing(id: order_id)
+    }
+    order_id * 10
+}
+{place.top}
+fn cart_view(prices: [Int], order_id: Int) -> roop.Node {
+    const title = use_state("Cart")
+    {place.code}
+    const total = load_total(order_id) catch 0
+    p(children: [text(`{{title.get()}}: {{prices.len()}} items, {{total}}`)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(cart_view([5, 7], 3, key: "root"))
+    }
+}
+'''
+expect_compile_error = true
+
+# The hooks that give a value, each as a Bool test, without a key and with one.
+# use_effect gives nothing, so it has no place here.
+[[axes.hook]]
+name = "use_state"
+item = "ui.use_state"
+use = "use roop.{{p, text, test_app, use_state}}"
+test = "use_state(0).get() > 0"
+test_keyed = 'use_state(0, key: "saved").get() > 0'
+
+[[axes.hook]]
+name = "use_ref"
+item = "ui.use_ref"
+use = "use roop.{{p, text, test_app, use_ref, use_state}}"
+test = "use_ref(0).get() > 0"
+test_keyed = 'use_ref(0, key: "saved").get() > 0'
+
+[[axes.hook]]
+name = "use_memo"
+item = "ui.use_memo"
+use = "use roop.{{p, text, test_app, use_memo, use_state}}"
+test = "use_memo([5, 7], list => list.len()) > 2"
+test_keyed = 'use_memo([5, 7], list => list.len(), key: "saved") > 2'
+
+[[axes.hook]]
+name = "use_task"
+item = "ui.use_task"
+use = "use roop.{{p, text, test_app, use_state, use_task, Load}}"
+test = "use_task(3, load_total) == Load.Loading"
+test_keyed = 'use_task(3, load_total, key: "saved") == Load.Loading'
+
+[[axes.place]]
+name = "and-right"
+where = "on the right of and"
+top = ""
+code = "const busy = prices.len() > 1 and {hook.test}    // error: wrong-place"
+
+[[axes.place]]
+name = "or-right"
+where = "on the right of or"
+top = ""
+code = "const busy = prices.is_empty() or {hook.test}    // error: wrong-place"
+
+[[axes.place]]
+name = "default-right"
+where = "on the right of ??"
+top = ""
+code = '''
+const picked: Bool? = none
+    const busy = picked ?? {hook.test}    // error: wrong-place'''
+
+[[axes.place]]
+name = "while-condition"
+where = "in a while loop's condition"
+top = ""
+code = '''
+while {hook.test} {    // error: wrong-place
+        print("waiting")
+    }'''
+
+[[axes.place]]
+name = "require"
+where = "in a require contract"
+top = '''
+
+fn cart_title(big: Bool) -> String
+    require {hook.test}    // error: wrong-place
+{
+    if big { "Big cart" } else { "Cart" }
+}
+'''
+code = "const heading = cart_title(prices.len() > 1)"
+
+[[axes.place]]
+name = "ensure"
+where = "in an ensure contract"
+top = '''
+
+fn cart_title(big: Bool) -> String
+    ensure {hook.test}    // error: wrong-place
+{
+    if big { "Big cart" } else { "Cart" }
+}
+'''
+code = "const heading = cart_title(prices.len() > 1)"
+
+[[axes.place]]
+name = "example"
+where = "in an example clause"
+top = '''
+
+fn cart_title(big: Bool) -> String
+    example cart_title({hook.test}) == "Cart"    // error: wrong-place
+{
+    if big { "Big cart" } else { "Cart" }
+}
+'''
+code = "const heading = cart_title(prices.len() > 1)"
+
+[[axes.place]]
+name = "parameter-default"
+where = "in a parameter's default"
+top = '''
+
+fn cart_title(big: Bool = {hook.test}) -> String {    // error: wrong-place
+    if big { "Big cart" } else { "Cart" }
+}
+'''
+code = "const heading = cart_title()"
+
+[[axes.place]]
+name = "require-with-a-key"
+where = "in a require contract, even with a key"
+top = '''
+
+fn cart_title(big: Bool) -> String
+    require {hook.test_keyed}    // error: wrong-place
+{
+    if big { "Big cart" } else { "Cart" }
+}
+'''
+code = "const heading = cart_title(prices.len() > 1)"
+
+[[axes.place]]
+name = "example-with-a-key"
+where = "in an example clause, even with a key"
+top = '''
+
+fn cart_title(big: Bool) -> String
+    example cart_title({hook.test_keyed}) == "Cart"    // error: wrong-place
+{
+    if big { "Big cart" } else { "Cart" }
+}
+'''
+code = "const heading = cart_title(prices.len() > 1)"
+
+[[axes.place]]
+name = "parameter-default-with-a-key"
+where = "in a parameter's default, even with a key"
+top = '''
+
+fn cart_title(big: Bool = {hook.test_keyed}) -> String {    // error: wrong-place
+    if big { "Big cart" } else { "Cart" }
+}
+'''
+code = "const heading = cart_title()"

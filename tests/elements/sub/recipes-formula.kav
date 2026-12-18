@@ -1,0 +1,34 @@
+// Item: roop.sub
+// Category: recipes
+// About: A chemical formula from (element, count) pairs, with each count above 1 in a sub.
+// Api: 1.1, 1.4, 1.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.p, roop.text, roop.test_app, roop.App.tree
+// expect output: p#water
+// expect output:   "H"
+// expect output:   sub
+// expect output:     "2"
+// expect output:   "O"
+
+use roop.{p, sub, text, test_app, Node}
+
+fn formula(id: String, parts: [(String, Int)]) -> Node {
+    let nodes: [Node] = []
+    for (symbol, count) in parts {
+        nodes.push(text(symbol))
+        if count > 1 {
+            nodes.push(sub(children: [text(`{count}`)]))
+        }
+    }
+    p(id: id, children: nodes)
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(formula("water", [("H", 2), ("O", 1)]))
+    }
+    print(app.tree())
+}

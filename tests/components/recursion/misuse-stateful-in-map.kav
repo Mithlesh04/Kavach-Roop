@@ -1,0 +1,42 @@
+// Item: roop.behaviour.recursive-components
+// Category: misuse
+// About: A tree view that keeps state is a hook, so it can't pass itself to map for its children; a for loop with a key per child can.
+// Api: 1.4, 4.2, 4.6
+// Spec: 3.11, 13.6
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.text, roop.use_state, roop.test_app, list.map
+// Fix:
+//     Entry.Folder(name, items) => {
+//         let rows = [div(on_click: () => open.update(o => not o), children: [text(`{name}/`)])]
+//         for (i, item) in items.enumerate() {
+//             rows.push(folder_view(item, key: i))
+//         }
+//         div(children: rows)
+//     },
+// expect compile error
+
+use roop.{div, text, use_state, test_app, Node}
+
+type Entry = File(name: String) | Folder(name: String, items: [Entry])
+
+fn folder_view(entry: Entry) -> Node {
+    const open = use_state(true)
+    match entry {
+        Entry.File(name) => div(children: [text(name)]),
+        Entry.Folder(name, items) => div(on_click: () => open.update(o => not o), children: [
+            div(children: [text(`{name}/`)]),
+            div(children: items.map(folder_view)),     // error: wrong-place
+        ]),
+    }
+}
+
+fn main() {
+    const tree = Entry.Folder(name: "src", items: [Entry.File(name: "main.kav")])
+    const app = test_app()
+    while app.wait() {
+        app.show(folder_view(tree, key: "root"))
+    }
+    print(app.text())
+}

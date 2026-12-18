@@ -1,0 +1,35 @@
+// Item: roop.blockquote
+// Category: recipes
+// About: Customer quotes from data, each a blockquote with the words and who said them.
+// Api: 1.1, 1.4, 1.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.p, roop.small, roop.text, roop.test_app, roop.App.text
+// expect output: Best soda in Rome.
+// expect output:
+// expect output: Anna
+// expect output:
+// expect output: Fresh samosas daily.
+// expect output:
+// expect output: Liam
+
+use roop.{div, blockquote, p, small, text, test_app, Node}
+
+type Quote {
+    words: String
+    by: String
+}
+
+fn quote_card(q: Quote) -> Node {
+    blockquote(children: [p(children: [text(q.words)]), small(children: [text(q.by)])])
+}
+
+fn main() {
+    const quotes = [Quote(words: "Best soda in Rome.", by: "Anna"), Quote(words: "Fresh samosas daily.", by: "Liam")]
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "quotes", children: quotes.map(quote_card)))
+    }
+    print(app.text())
+}

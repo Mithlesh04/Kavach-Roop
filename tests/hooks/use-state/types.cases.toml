@@ -1,0 +1,41 @@
+schema = 1
+item = "ui.use_state"
+category = "types"
+about = "use_state holds {what}: the first render shows the first value, and after a click the new one."
+api = "4.2, 4.3"
+spec = "1.11"
+since = "0.1.0"
+source = "ai"
+uses = "ui.State.set, roop.Do.Click"
+template = '''
+use roop
+use roop.{button, text, test_app, use_state, Do}
+{top}
+fn picker() -> roop.Node {
+    const value = use_state{call}
+    print(value.get())
+    button(id: "change", on_click: () => value.set({next}), children: [text("Change")])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#change")])
+    while app.wait() {
+        app.show(picker(key: "root"))
+    }
+}
+'''
+expect_output = ["{first_shown}", "{next_shown}"]
+columns = ["id", "what", "top", "call", "next", "first_shown", "next_shown"]
+rows = [
+  ["int",         "an Int",                    "",                                                    "(0)",                     "5",                         "0",                 "5"],
+  ["string",      "a String",                  "",                                                    "(\"tea\")",               "\"soda\"",                  "tea",               "soda"],
+  ["bool",        "a Bool",                    "",                                                    "(false)",                 "true",                      "false",             "true"],
+  ["float",       "a Float",                   "",                                                    "(1.5)",                   "2.0",                       "1.5",               "2.0"],
+  ["list",        "a list",                    "",                                                    "([1, 2])",                "[1, 2, 3]",                 "[1, 2]",            "[1, 2, 3]"],
+  ["dict",        "a dict",                    "",                                                    "({\"tea\": 1})",          "{\"tea\": 2}",              "{\"tea\": 1}",      "{\"tea\": 2}"],
+  ["tuple",       "a tuple",                   "",                                                    "((1, \"tea\"))",          "(2, \"soda\")",             "(1, \"tea\")",      "(2, \"soda\")"],
+  ["record",      "a record",                  "\ntype Cart {\n    items: Int\n}\n",                  "(Cart(items: 0))",        "Cart(items: 2)",            "Cart(items: 0)",    "Cart(items: 2)"],
+  ["enum",        "a union with no fields",    "\ntype Plan = Free | Paid\n",                         "(Plan.Free)",             "Plan.Paid",                 "Free",              "Paid"],
+  ["union",       "a union with fields",       "\ntype Delivery = Pickup | Courier(days: Int)\n",     "(Delivery.Pickup)",       "Delivery.Courier(days: 2)", "Pickup",            "Courier(days: 2)"],
+  ["optional",    "an optional, none at first", "",                                                   "<String?>(none)",         "\"tea\"",                   "none",              "tea"],
+]

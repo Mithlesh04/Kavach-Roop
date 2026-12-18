@@ -1,0 +1,37 @@
+// Item: roop.Do.Scroll
+// Category: script
+// About: Do.Scroll scrolls the target and needs a render; layout() then gives positions after scrolling, a box scrolled out of view outside its scroller.
+// Api: 9.2, 9.3, 9.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.App.layout, roop.App.renders, css.overflow
+// expect output: renders 2
+// expect output: body 0,0 400x300
+// expect output:   div#list 0,0 400x32
+// expect output:     p 0,-16 100x16
+// expect output:       "Rice" 0,-16 64x16
+// expect output:     p 0,0 100x16
+// expect output:       "Salt" 0,0 64x16
+// expect output:     p 0,16 100x16
+// expect output:       "Tea" 0,16 48x16
+// expect output:     p 0,32 100x16
+// expect output:       "Milk" 0,32 64x16
+
+use roop.{div, p, text, sheet, test_app, Do}
+
+const list_styles = sheet"#list { height: 32px; overflow: auto } p { margin: 0; width: 100px }"
+
+fn main() {
+    const app = test_app(styles: [list_styles], events: [Do.Scroll("#list", 0.0, 16.0)])
+    while app.wait() {
+        app.show(div(id: "list", children: [
+            p(children: [text("Rice")]),
+            p(children: [text("Salt")]),
+            p(children: [text("Tea")]),
+            p(children: [text("Milk")]),
+        ]))
+    }
+    print(`renders {app.renders()}`)
+    print(app.layout())
+}

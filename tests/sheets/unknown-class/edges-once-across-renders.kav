@@ -1,0 +1,31 @@
+// Item: roop.behaviour.unknown-class
+// Category: edges
+// About: The warning for an unknown class is printed once per name, however many renders show it.
+// Api: 2.3, 4.1, 9.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.sheet, roop.use_state, roop.test_app, roop.Do.Click, roop.App.warnings, roop.App.renders
+// expect stderr: roop: no style sheet has the class "cardd"
+// expect output: 3
+// expect output: 1
+
+use roop.{div, button, text, sheet, test_app, use_state, Do, Node}
+
+const page_styles = sheet".card { padding: 8px }"
+
+fn likes() -> Node {
+    const count = use_state(0)
+    div(class: "cardd", children: [
+        button(id: "like", on_click: () => count.update(n => n + 1), children: [text(`Likes: {count.get()}`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app(styles: [page_styles], events: [Do.Click("#like"), Do.Click("#like")])
+    while app.wait() {
+        app.show(likes(key: "root"))
+    }
+    print(app.renders())
+    print(app.warnings().len())
+}

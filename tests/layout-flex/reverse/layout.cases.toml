@@ -1,0 +1,40 @@
+schema = 1
+item = "ui.behaviour.flex-reverse"
+category = "layout"
+about = "Three 100x20 items in a 400x100 container with flex-direction {direction} and justify-content {justify} start at {a}, {b} and {c}."
+api = "3.1, 3.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.css, css.flex-direction, css.justify-content, roop.App.layout"
+template = '''
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "queue", style: css"display: flex; flex-direction: {direction}; justify-content: {justify}; height: 100px", children: [
+            div(id: "first", style: css"width: 100px; height: 20px"),
+            div(id: "second", style: css"width: 100px; height: 20px"),
+            div(id: "third", style: css"width: 100px; height: 20px"),
+        ]))
+    }
+    print(app.layout())
+}
+'''
+expect_output = [
+  "body 0,0 400x300",
+  "  div#queue 0,0 400x100",
+  "    div#first {a} 100x20",
+  "    div#second {b} 100x20",
+  "    div#third {c} 100x20",
+]
+columns = ["id", "direction", "justify", "a", "b", "c"]
+rows = [
+  ["row-start",             "row",            "flex-start", "0,0",   "100,0", "200,0"],
+  ["row-reverse-start",     "row-reverse",    "flex-start", "300,0", "200,0", "100,0"],
+  ["row-reverse-end",       "row-reverse",    "flex-end",   "200,0", "100,0", "0,0"],
+  ["row-reverse-start-kw",  "row-reverse",    "start",      "200,0", "100,0", "0,0"],
+  ["column-start",          "column",         "flex-start", "0,0",   "0,20",  "0,40"],
+  ["column-reverse-start",  "column-reverse", "flex-start", "0,80",  "0,60",  "0,40"],
+  ["column-reverse-end",    "column-reverse", "flex-end",   "0,40",  "0,20",  "0,0"],
+]

@@ -1,0 +1,21 @@
+// Item: tw.font-bold
+// Category: basic
+// About: font-bold text-center gives a heading weight 700 and centred text.
+// Api: 2.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.tw, tw.text-center, roop.test_app, roop.App.style
+// expect output: 700
+// expect output: center
+
+use roop.{div, p, text, tw, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [p(id: "total", style: tw"font-bold text-center", children: [text("Total: 420")])]))
+    }
+    print(app.style("#total", "font-weight"))
+    print(app.style("#total", "text-align"))
+}

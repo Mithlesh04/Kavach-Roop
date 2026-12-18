@@ -1,0 +1,23 @@
+// Item: css.visibility
+// Category: basic
+// About: visibility inherits, but a child can set visible again: only that child reaches the accessibility tree.
+// Api: 2.1, 2.4, 8.1, 8.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// expect output: window "Test"
+// expect output:   paragraph
+// expect output:     text "Saved"
+
+use roop.{div, p, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: css"visibility: hidden", children: [
+            p(children: [text("Draft")]),
+            p(style: css"visibility: visible", children: [text("Saved")]),
+        ]))
+    }
+    print(app.a11y())
+}

@@ -1,0 +1,23 @@
+// Item: roop.behaviour.component
+// Category: basic
+// About: A component is a plain function that gives a Node; its parameters are its props, and a default fills a prop left out.
+// Api: 1.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.span, roop.text, roop.test_app, roop.App.text
+// expect output: 120 EUR
+
+use roop.{span, text, test_app, Node}
+
+fn price_tag(amount: Int, currency: String = "EUR") -> Node {
+    span(id: "price", children: [text(`{amount} {currency}`)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(price_tag(120))
+    }
+    print(app.text())
+}

@@ -1,0 +1,29 @@
+// Item: roop.video
+// Category: basic
+// About: A two-second clip with playing true calls on_end once after the clock moves three seconds. Platform tier: decoding needs the system's media framework.
+// Api: 7.2, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 10.16
+// Tier: platform
+// Uses: roop.Video.bytes, embed, roop.Do.Wait
+// expect output: ended
+// expect output: done
+
+use roop.{video, test_app, Do}
+use roop
+
+const clip = embed("media/two-seconds.mp4")
+
+fn player() -> roop.Node {
+    video(source: roop.Video.bytes(clip), playing: true, muted: true, on_end: () => print("ended"))
+}
+
+fn main() {
+    const app = test_app(events: [Do.Wait(3000)])
+    while app.wait() {
+        app.show(player())
+    }
+    print("done")
+}

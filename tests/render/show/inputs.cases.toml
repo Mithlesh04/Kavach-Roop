@@ -1,0 +1,27 @@
+schema = 1
+item = "ui.App.show"
+category = "inputs"
+about = "show takes {what}, and the text dump shows its text."
+api = "4.1, 1.4, 1.5, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.App.text"
+template = '''
+use roop.{names}
+{top}
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show({node})
+    }
+    print(app.text())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "names", "top", "node", "shown"]
+rows = [
+  ["an-element-call",   "an element call",             "{p, text, test_app}",           "",                                                                          "p(children: [text(\"Paid\")])",                                                          "Paid"],
+  ["a-component",       "a component's result",        "{p, text, test_app, Node}",     "\nfn receipt(status: String) -> Node {\n    p(children: [text(status)])\n}\n", "receipt(\"Paid\")",                                                                      "Paid"],
+  ["a-fragment",        "a fragment of two paragraphs", "{fragment, p, text, test_app}", "",                                                                          "fragment(children: [p(children: [text(\"Paid\")]), p(children: [text(\"Thanks\")])])",  "Paid\n\nThanks"],
+  ["nothing",           "nothing(), which shows no text", "{nothing, test_app}",         "",                                                                          "nothing()",                                                                              ""],
+]

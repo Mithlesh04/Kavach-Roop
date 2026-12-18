@@ -1,0 +1,20 @@
+// Item: roop.handler.on_click
+// Category: misuse
+// About: React's onClick is not an attribute: handlers are written in snake case, so onClick is refused.
+// Api: 5.1, 1.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.button
+// Fix:
+//     app.show(button(on_click: () => print("saved"), children: [text("Save")]))
+// expect compile error
+
+use roop.{button, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(button(onClick: () => print("saved"), children: [text("Save")]))     // error: arguments
+    }
+}

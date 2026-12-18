@@ -1,0 +1,35 @@
+// Item: roop.use_state
+// Category: nest
+// About: A function that calls use_state is a hook of its own, and each place it is called keeps its own state.
+// Api: 4.2, 4.3
+// Spec: 3.11
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.State.update, roop.Do.Click
+// expect output: wifi false, sound true
+// expect output: wifi true, sound true
+
+use roop
+use roop.{button, div, text, test_app, use_state, Do}
+
+fn use_toggle(first: Bool) -> roop.State<Bool> {
+    use_state(first)
+}
+
+fn settings() -> roop.Node {
+    const wifi = use_toggle(false)
+    const sound = use_toggle(true)
+    print(`wifi {wifi.get()}, sound {sound.get()}`)
+    div(children: [
+        button(id: "wifi", on_click: () => wifi.update(on => not on), children: [text("Wi-Fi")]),
+        button(id: "sound", on_click: () => sound.update(on => not on), children: [text("Sound")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#wifi")])
+    while app.wait() {
+        app.show(settings(key: "root"))
+    }
+}

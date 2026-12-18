@@ -1,0 +1,48 @@
+schema = 1
+item = "ui.behaviour.props"
+category = "misuse"
+about = "{about}"
+api = "1.5"
+spec = "3.2, 2.7, 13.6"
+since = "0.1.0"
+source = "ai"
+uses = "ui.span, roop.text, roop.test_app"
+template = '''
+use roop.{span, text, test_app, Node}
+
+fn badge(caption: String, tone: String = "info", count: Int = 0) -> Node {
+    span(id: "badge", children: [text(`{{caption}} ({{tone}}, {{count}})`)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show({call})     // error: {code}
+    }
+    print(app.text())
+}
+'''
+fix = '''
+use roop.{span, text, test_app, Node}
+
+fn badge(caption: String, tone: String = "info", count: Int = 0) -> Node {
+    span(id: "badge", children: [text(`{{caption}} ({{tone}}, {{count}})`)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show({fixed})
+    }
+    print(app.text())
+}
+'''
+expect_compile_error = true
+columns = ["id", "call", "code", "fixed", "about"]
+rows = [
+  ["unknown-prop",     'badge("New", colour: "red")',  "arguments",     'badge("New", tone: "red")', "A prop the component has no parameter for is refused; there is no catch-all for extra props."],
+  ["missing-required", 'badge(count: 2)',              "arguments",     'badge("Cart", count: 2)',   "The prop with no default must be given."],
+  ["int-for-string",   'badge(5)',                     "type-mismatch", 'badge("5")',                "An Int given for a String prop is refused, not turned into text."],
+  ["string-for-int",   'badge("Cart", count: "2")',    "type-mismatch", 'badge("Cart", count: 2)',   "A String given for an Int prop is refused."],
+  ["none-for-string",  'badge("Cart", tone: none)',    "type-mismatch", 'badge("Cart")',             "none is not a String; leave the prop out to get its default."],
+]

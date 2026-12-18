@@ -1,0 +1,33 @@
+schema = 1
+item = "css.{val.name}"
+category = "animate"
+about = "transition: {val.name} 200ms linear, hovered to {val.name}: {val}, read {at} ms later."
+api = "2.3, 2.6, 9.1, 9.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "css.transition, css.selector.hover, roop.Do.Hover, roop.Do.Wait"
+tier = "web"
+strength = "pairwise"
+expect_from = "web"
+html = '''
+<style>#area { height: 300px } #box { transition: {val.name} 200ms linear } #area:hover #box { {val.name}: {val} }</style><div id="area"><div id="box">ab</div></div>
+'''
+template = '''
+use roop.{div, text, sheet, test_app, Do}
+
+const base = sheet"#area { height: 300px }"
+const moving = sheet"#box { transition: {val.name} 200ms linear }"
+const hovered = sheet"#area:hover #box { {val.name}: {val} }"
+
+fn main() {
+    const app = test_app(styles: [base, moving, hovered], events: [Do.Hover("#area"), Do.Wait({at})])
+    while app.wait() {
+        app.show(div(id: "area", children: [div(id: "box", children: [text("ab")])]))
+    }
+    print(app.style("#box", "{val.name}"))
+}
+'''
+
+[axes]
+val = { from = "styles-*", each = "samples", where = { animatable = true } }
+at = ["0", "100", "200"]

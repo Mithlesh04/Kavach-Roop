@@ -1,0 +1,30 @@
+// Item: roop.focus
+// Category: recipes
+// About: A search page puts focus in its search field once, from an effect after the first render, as autofocus would.
+// Api: 5.4, 4.5, 9.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_effect, roop.App.focused
+// expect output: body > div > input#search
+
+use roop
+use roop.{div, h1, input, InputKind, text, test_app, use_effect}
+
+fn search_page() -> roop.Node {
+    use_effect(0, _ => {
+        const _ = roop.focus("search")
+    })
+    div(children: [
+        h1(children: [text("Find a recipe")]),
+        input(id: "search", kind: InputKind.Search, label: "Search recipes"),
+    ])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(search_page(key: "root"))
+    }
+    print(app.focused())
+}

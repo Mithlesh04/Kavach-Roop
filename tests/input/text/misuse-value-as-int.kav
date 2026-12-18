@@ -1,0 +1,20 @@
+// Item: roop.input
+// Category: misuse
+// About: A text field's value is a String; giving it an Int is refused, so the number is put in a template first.
+// Api: 5.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     app.show(input(id: "qty", label: "Quantity", value: `{quantity}`))
+// expect compile error
+
+use roop.{input, test_app}
+
+fn main() {
+    const quantity = 3
+    const app = test_app()
+    while app.wait() {
+        app.show(input(id: "qty", label: "Quantity", value: quantity))     // error: type-mismatch
+    }
+}

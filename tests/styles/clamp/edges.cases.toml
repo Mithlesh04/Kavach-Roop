@@ -1,0 +1,32 @@
+schema = 1
+item = "css.clamp"
+category = "edges"
+about = "width: {value} on a div in the 400 x 300 window, with 16px text, is {shown}."
+api = "2.1, 3.1, 3.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "css.width"
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "box", style: css"width: {value}", children: [text("ab")]))
+    }
+    print(app.style("#box", "width"))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "value", "shown"]
+rows = [
+  ["between",             "clamp(100px, 50%, 300px)",       "200px"],
+  ["below-smallest",      "clamp(100px, 10%, 300px)",       "100px"],
+  ["above-largest",       "clamp(100px, 90%, 300px)",       "300px"],
+  ["smallest-wins",       "clamp(300px, 50%, 100px)",       "300px"],
+  ["vw",                  "clamp(10px, 5vw, 30px)",         "20px"],
+  ["em-limits",           "clamp(1em, 1px, 2em)",           "16px"],
+  ["calc-inside",         "clamp(0px, calc(100% - 50px), 320px)", "320px"],
+  ["all-equal",           "clamp(50px, 50px, 50px)",        "50px"],
+  ["zero",                "clamp(0px, 0px, 0px)",           "0px"],
+]

@@ -1,0 +1,27 @@
+// Item: roop.input.kind
+// Category: misuse
+// About: HTML's type="checkbox" is kind here, and its value is a roop.InputKind variant, not text.
+// Api: 5.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.InputKind, roop.test_app
+// Fix:
+//     use roop.{input, InputKind, test_app}
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(input(kind: InputKind.Checkbox, label: "Extra sugar"))
+//         }
+//     }
+// expect compile error
+
+use roop.{input, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(input(kind: "checkbox", label: "Extra sugar"))    // error: type-mismatch
+    }
+}

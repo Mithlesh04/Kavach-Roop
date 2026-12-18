@@ -1,0 +1,41 @@
+schema = 1
+item = "ui.Do.Reader"
+category = "a11y"
+about = "{about}"
+api = "8.4, 9.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.ReaderAction, roop.use_state, roop.State.set, roop.App.text"
+template = '''
+use roop
+use roop.{div, p, button, input, InputKind, text, test_app, use_state, Do}
+
+fn order_form() -> roop.Node {
+    const name = use_state("")
+    const cups = use_state("2")
+    div(children: [
+        div(id: "notes", tab_index: 0, on_focus: gained => print(`notes focus {{gained}}`), children: [text("Notes")]),
+        input(id: "name", label: "Name", value: name.get(), on_input: v => name.set(v)),
+        input(id: "cups", kind: InputKind.Range, label: "Cups", min: 0.0, max: 10.0, value: cups.get(), on_input: v => cups.set(v)),
+        button(id: "order", on_click: () => print("order"), children: [text("Order")]),
+        p(children: [text(`Name [{{name.get()}}], cups {{cups.get()}}`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Reader("{target}", roop.ReaderAction.{action})])
+    while app.wait() {
+        app.show(order_form(key: "root"))
+    }
+    print(app.text())
+}
+'''
+expect_output = ["{out}Notes", "Order", "", "{shown}"]
+columns = ["name", "target", "action", "out", "shown", "about"]
+rows = [
+  ["click",      "#order", "Click",                        "order\n",            "Name [], cups 2",     "The screen reader's click calls what a click calls."],
+  ["focus",      "#notes", "Focus",                        "notes focus true\n", "Name [], cups 2",     "The screen reader's focus moves focus, so on_focus is called."],
+  ["set-value",  "#name",  'SetValue(value: "Anna")',      "",                   "Name [Anna], cups 2", "Setting an empty field's value acts as typing it: on_input gives the text, and the program gives it back."],
+  ["increment",  "#cups",  "Increment",                    "",                   "Name [], cups 3",     "Increment on a range adds one step."],
+  ["decrement",  "#cups",  "Decrement",                    "",                   "Name [], cups 1",     "Decrement on a range takes one step away."],
+]

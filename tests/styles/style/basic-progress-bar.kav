@@ -1,0 +1,25 @@
+// Item: roop.style
+// Category: basic
+// About: style(...) takes values known only while running: a bar 25% done is a quarter of the 400px window wide.
+// Api: 2.2, 3.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.pct, roop.px, roop.rgb
+// expect output: 100px
+// expect output: rgb(30, 140, 60)
+
+use roop.{div, style, px, pct, rgb, test_app, Node}
+
+fn bar(done: Float) -> Node {
+    div(id: "bar", style: style(width: pct(done * 100.0), height: px(4), background_color: rgb(30, 140, 60)))
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(bar(0.25))
+    }
+    print(app.style("#bar", "width"))
+    print(app.style("#bar", "background-color"))
+}

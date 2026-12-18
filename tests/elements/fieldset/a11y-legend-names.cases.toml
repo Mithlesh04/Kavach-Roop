@@ -1,0 +1,31 @@
+schema = 1
+item = "ui.fieldset"
+category = "a11y"
+about = "A fieldset's first legend names its group: {about}."
+api = "8.1, 8.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.legend, roop.input, roop.text, roop.test_app, roop.App.a11y"
+tier = "web"
+expect_from = "web"
+html = '''
+<fieldset id="shipping">{html}<input id="city" aria-label="City" value="Rome"></fieldset>
+'''
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.fieldset(id: "shipping", children: [{call}roop.input(id: "city", label: "City", value: "Rome")]))
+    }
+    print(app.a11y())
+}
+'''
+# The group's name comes from its legend (HTML-AAM). How a browser shows the legend node
+# itself is left to the oracle.
+columns = ["name", "about", "call", "html"]
+rows = [
+  ["legend",    "the legend's text",           'roop.legend(children: [roop.text("Shipping")]), ', '<legend>Shipping</legend>'],
+  ["no-legend", "with no legend, no name",     '',                                            ''],
+]

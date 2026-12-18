@@ -1,0 +1,24 @@
+// Item: css.box-sizing
+// Category: basic
+// About: With border-box, width includes padding and border, so two cards with the same width differ only when one is content-box.
+// Api: 2.1, 3.1, 3.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// expect output: body 0,0 400x300
+// expect output:   div 0,0 400x60
+// expect output:     div#fits-width 0,0 100x30
+// expect output:     div#grows-past-width 0,30 130x30
+
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [
+            div(id: "fits-width", style: css"box-sizing: border-box; width: 100px; padding: 10px; border: 5px solid"),
+            div(id: "grows-past-width", style: css"box-sizing: content-box; width: 100px; padding: 10px; border: 5px solid"),
+        ]))
+    }
+    print(app.layout())
+}

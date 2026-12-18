@@ -1,0 +1,36 @@
+schema = 1
+item = "css.font-weight"
+category = "edges"
+about = "font-weight: {own} inside a parent with font-weight: {parent} computes to {shown}; bolder and lighter step from the parent's weight, as CSS Fonts' table says."
+api = "2.1, 2.4, 9.3"
+since = "0.1.0"
+source = "ai"
+template = '''
+use roop.{div, span, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: css"font-weight: {parent}", children: [
+            span(id: "target", style: css"font-weight: {own}", children: [text("ab")]),
+        ]))
+    }
+    print(app.style("#target", "font-weight"))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "parent", "own", "shown"]
+rows = [
+  ["smallest",              "400",    "1",        "1"],
+  ["largest",               "400",    "1000",     "1000"],
+  ["not-a-hundred",         "400",    "450",      "450"],
+  ["inherit",               "700",    "inherit",  "700"],
+  ["bolder-from-normal",    "400",    "bolder",   "700"],
+  ["bolder-from-light",     "300",    "bolder",   "400"],
+  ["bolder-from-bold",      "700",    "bolder",   "900"],
+  ["bolder-from-black",     "900",    "bolder",   "900"],
+  ["lighter-from-bold",     "700",    "lighter",  "400"],
+  ["lighter-from-normal",   "400",    "lighter",  "100"],
+  ["lighter-from-black",    "900",    "lighter",  "700"],
+  ["lighter-from-thin",     "50",     "lighter",  "50"],
+]

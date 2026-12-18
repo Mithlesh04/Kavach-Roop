@@ -1,0 +1,39 @@
+// Item: roop.recipes.search-filter
+// Category: recipes
+// About: Two Backspaces turn "man" into "m", and the list grows back to every fruit with an m.
+// Api: 4.3, 5.3, 5.5, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.input, roop.use_state, roop.Do.Type, roop.Do.Key, roop.App.a11y
+// expect output: window "Fruit"
+// expect output:   searchbox "Search fruit" focused value="m"
+// expect output:   paragraph
+// expect output:     text "Lemon"
+// expect output:   paragraph
+// expect output:     text "Mango"
+// expect output:   paragraph
+// expect output:     text "Melon"
+
+use roop
+use roop.{InputKind, div, p, input, text, use_state, test_app, Do}
+
+const fruits = ["Apple", "Banana", "Cherry", "Lemon", "Mango", "Melon"]
+
+fn fruit_search() -> roop.Node {
+    const query = use_state("")
+    const needle = query.get().lower()
+    const shown = fruits.filter(f => f.lower().contains(needle))
+    div(children: [
+        input(id: "search", kind: InputKind.Search, label: "Search fruit", value: query.get(), on_input: v => query.set(v)),
+        div(id: "results", children: shown.map(f => p(children: [text(f)]))),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Fruit", events: [Do.Type("#search", "man"), Do.Key("Backspace"), Do.Key("Backspace")])
+    while app.wait() {
+        app.show(fruit_search(key: "root"))
+    }
+    print(app.a11y())
+}

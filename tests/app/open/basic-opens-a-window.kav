@@ -1,0 +1,24 @@
+// Item: roop.open
+// Category: basic
+// About: roop.open opens the main window with its title, and the loop renders until the window is closed with its close button.
+// Api: 6.1, 4.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Tier: platform
+// Needs: window
+// Uses: roop.App.wait, roop.App.show, roop.App.windows
+// expect output: Notes
+// expect output: closed
+
+use roop.{p, text}
+use roop
+
+fn main() ! Error uses Window {
+    const app = try roop.open(title: "Notes", width: 400, height: 300)
+    print(app.windows().join(", "))
+    while app.wait() {
+        app.show(p(children: [text("No notes yet")]))
+    }
+    print("closed")
+}

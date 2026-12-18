@@ -1,0 +1,25 @@
+// Item: roop.use_effect
+// Category: basic
+// About: An effect runs after the render that showed its component, so the body's print comes first.
+// Api: 4.2, 4.5, 9.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// expect output: render
+// expect output: effect
+
+use roop
+use roop.{p, text, test_app, use_effect}
+
+fn welcome() -> roop.Node {
+    use_effect(0, _ => print("effect"))
+    print("render")
+    p(children: [text("Welcome")])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(welcome(key: "root"))
+    }
+}

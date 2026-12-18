@@ -1,0 +1,21 @@
+// Item: roop.behaviour.big-list
+// Category: edges
+// About: A list of 10,000 rows with no events is shown in one render, however long it is.
+// Api: 4.1, 9.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Tier: stress
+// Uses: range.map, roop.App.renders
+// expect output: 1
+
+use roop.{div, p, text, test_app}
+
+fn main() {
+    const rows = (0..10000).map(n => p(id: `row-{n}`, children: [text(`Row {n}`)]))
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: rows))
+    }
+    print(app.renders())
+}

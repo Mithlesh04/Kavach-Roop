@@ -1,0 +1,30 @@
+schema = 1
+item = "ui.tw"
+category = "states"
+about = "{bp}:p-4 {applies} once the window is resized to {width} px wide: {bp} starts at {starts} px."
+api = "2.5, 2.3, 4.1, 9.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "tw.p-4, css.at.media, roop.test_app, roop.Do.Resize, roop.App.style"
+template = '''
+use roop.{div, text, tw, test_app, Do}
+
+fn main() {
+    const app = test_app(width: 400, height: 300, events: [Do.Resize({width}, 300)])
+    while app.wait() {
+        app.show(div(children: [div(id: "panel", style: tw"{bp}:p-4", children: [text("Orders")])]))
+    }
+    print(app.style("#panel", "padding-top"))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "bp", "width", "starts", "applies", "shown"]
+rows = [
+  ["sm-below", "sm", "639",  "640",  "doesn't apply", "0px"],
+  ["sm-at",    "sm", "640",  "640",  "applies",       "16px"],
+  ["md-below", "md", "767",  "768",  "doesn't apply", "0px"],
+  ["md-at",    "md", "768",  "768",  "applies",       "16px"],
+  ["lg-below", "lg", "1023", "1024", "doesn't apply", "0px"],
+  ["lg-at",    "lg", "1024", "1024", "applies",       "16px"],
+  ["lg-wider", "lg", "1400", "1024", "applies",       "16px"],
+]

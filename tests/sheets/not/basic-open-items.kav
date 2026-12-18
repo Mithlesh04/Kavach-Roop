@@ -1,0 +1,26 @@
+// Item: css.selector.not
+// Category: basic
+// About: .item:not(.done) styles the items that aren't done.
+// Api: 2.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.sheet, roop.test_app, roop.App.style
+// expect output: 700
+// expect output: 400
+
+use roop.{ul, li, text, sheet, test_app}
+
+const todo_styles = sheet".item:not(.done) { font-weight: 700 }"
+
+fn main() {
+    const app = test_app(styles: [todo_styles])
+    while app.wait() {
+        app.show(ul(children: [
+            li(id: "milk", class: "item", children: [text("Buy milk")]),
+            li(id: "bills", class: "item done", children: [text("Pay bills")]),
+        ]))
+    }
+    print(app.style("#milk", "font-weight"))
+    print(app.style("#bills", "font-weight"))
+}

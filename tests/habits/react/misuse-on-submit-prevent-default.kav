@@ -1,0 +1,32 @@
+// Item: roop.habits.react
+// Category: misuse
+// About: A React habit: onSubmit={e => { e.preventDefault(); … }}; on_submit takes no event, as nothing reloads, so a handler with a parameter is refused.
+// Api: 5.1, 5.3
+// Spec: 13.6
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.form.on_submit
+// Fix:
+//     form(id: "search", on_submit: () => print("searching"), children: [
+// expect compile error
+
+use roop
+use roop.{form, input, button, text, test_app}
+
+fn search_box() -> roop.Node {
+    form(id: "search", on_submit: event => {          // error: type-mismatch
+        event.prevent_default()
+        print("searching")
+    }, children: [
+        input(id: "query", label: "Search"),
+        button(id: "go", children: [text("Search")]),
+    ])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(search_box())
+    }
+}

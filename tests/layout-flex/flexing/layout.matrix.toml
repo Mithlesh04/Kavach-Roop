@@ -1,0 +1,44 @@
+schema = 1
+item = "ui.behaviour.flexing"
+category = "layout"
+about = "In a {direction} container {size} long, an item with flex {flex}, width {width} and min size {min} holding {content}, beside a plain 100px item."
+api = "3.1, 3.2, 3.4, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+strength = "pairwise"
+uses = "ui.div, roop.text, roop.css, css.flex, css.flex-grow, css.flex-shrink, css.flex-basis, css.min-width, roop.App.layout"
+expect_from = "web"
+html = '''
+<div id="row" style="display: flex; flex-direction: {direction}; width: {size}; height: {size}">
+  <div id="menu" style="flex: {flex}; width: {width}; min-width: {min}; min-height: {min}">{content.html}</div>
+  <div id="cart" style="flex: 0 1 100px"></div>
+</div>
+'''
+template = '''
+use roop.{div, css{content.uses}, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "row", style: css"display: flex; flex-direction: {direction}; width: {size}; height: {size}", children: [
+            div(id: "menu", style: css"flex: {flex}; width: {width}; min-width: {min}; min-height: {min}", children: {content.kav}),
+            div(id: "cart", style: css"flex: 0 1 100px"),
+        ]))
+    }
+    print(app.layout())
+}
+'''
+
+[axes]
+direction = ["row", "column"]
+size = ["150px", "250px", "400px"]
+flex = ["0 1 auto", "1 1 0px", "2 0 50px", "1 1 120%", "none", "auto", "1", "0 3 200px", "1 1 content"]
+width = ["auto", "80px", "50%", "min-content", "max-content"]
+min = ["auto", "0", "60px", "min-content"]
+content = [
+  { name = "nothing",       uses = "",       kav = "[]",                                 html = "" },
+  { name = "one word",      uses = ", text", kav = '[text("espresso")]',                 html = "espresso" },
+  { name = "three words",   uses = ", text", kav = '[text("tea with milk")]',            html = "tea with milk" },
+  { name = "a fixed block", uses = "",       kav = '[div(style: css"width: 90px; height: 90px")]', html = '<div style="width: 90px; height: 90px"></div>' },
+]

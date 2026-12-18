@@ -1,0 +1,29 @@
+schema = 1
+item = "ui.App.a11y"
+category = "inputs"
+about = "a11y() writes a button {what}."
+api = "9.3, 8.2, 8.3, 8.4"
+since = "0.1.0"
+source = "ai"
+uses = "ui.button"
+template = '''
+use roop.{div, button, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [{node}]))
+    }
+    print(app.a11y())
+}
+'''
+expect_output = ["{dump}"]
+columns = ["id", "what", "node", "dump"]
+rows = [
+  ["name-from-text",  "with the name its text gives",                       'button(children: [text("Save")])',                                      "window \"Test\"\n  button \"Save\""],
+  ["disabled",        "that is disabled with the state after its name",     'button(disabled: true, children: [text("Save")])',                      "window \"Test\"\n  button \"Save\" disabled"],
+  ["label-wins",      "whose label is its name, over its text",             'button(label: "Close dialog", children: [text("X")])',                  "window \"Test\"\n  button \"Close dialog\""],
+  ["title-last",      "with no text, named by its title",                   'button(title: "Close dialog", children: [])',                           "window \"Test\"\n  button \"Close dialog\""],
+  ["hidden",          "that is hidden as nothing at all",                   'button(hidden: true, children: [text("Save")])',                        "window \"Test\""],
+  ["two-buttons",     "beside another, in tree order",                      'button(children: [text("Save")]), button(children: [text("Cancel")])', "window \"Test\"\n  button \"Save\"\n  button \"Cancel\""],
+]

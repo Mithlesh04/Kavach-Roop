@@ -1,0 +1,27 @@
+// Item: roop.App.wait
+// Category: edges
+// About: Events that change nothing (a Wait with nothing running, a resize to the size the window has, the scale it has) need no render, so wait plays them all and gives false after the first render.
+// Api: 4.1, 9.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Do.Wait, roop.Do.Resize, roop.Do.Scale, roop.App.renders, roop.h1
+// expect output: 1
+
+use roop
+use roop.{div, h1, p, text, test_app, Do}
+
+fn orders_page() -> roop.Node {
+    div(children: [
+        h1(id: "title", children: [text("Orders")]),
+        p(children: [text("3 open")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Wait(500), Do.Resize(400, 300), Do.Scale(1.0)])
+    while app.wait() {
+        app.show(orders_page())
+    }
+    print(app.renders())
+}

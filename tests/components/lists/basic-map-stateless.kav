@@ -1,0 +1,27 @@
+// Item: roop.behaviour.component-lists
+// Category: basic
+// About: A stateless component may be given to map by name, one call per item, with no key.
+// Api: 1.4, 1.5, 9.3
+// Spec: 3.4
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.text, roop.test_app, roop.App.text, list.map
+// expect output: tea
+// expect output: rice
+// expect output: salt
+
+use roop.{div, text, test_app, Node}
+
+fn grocery_row(name: String) -> Node {
+    div(id: name, children: [text(name)])
+}
+
+fn main() {
+    const groceries = ["tea", "rice", "salt"]
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: groceries.map(grocery_row)))
+    }
+    print(app.text())
+}

@@ -1,0 +1,34 @@
+// Item: roop.section
+// Category: recipes
+// About: A settings page split into sections, each made by one component from its title and rows.
+// Api: 1.1, 1.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.h2, roop.p, roop.div, roop.text, roop.test_app, roop.App.text
+// expect output: Profile
+// expect output:
+// expect output: Name: Anna
+// expect output:
+// expect output: City: Rome
+// expect output:
+// expect output: Alerts
+// expect output:
+// expect output: Email: on
+
+use roop.{div, section, h2, p, text, test_app, Node}
+
+fn settings_section(id: String, title: String, rows: [String]) -> Node {
+    section(id: id, label: title, children: [h2(children: [text(title)])] + rows.map(r => p(children: [text(r)])))
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [
+            settings_section("profile", "Profile", ["Name: Anna", "City: Rome"]),
+            settings_section("alerts", "Alerts", ["Email: on"]),
+        ]))
+    }
+    print(app.text())
+}

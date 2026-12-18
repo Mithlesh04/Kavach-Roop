@@ -1,0 +1,42 @@
+// Item: roop.behaviour.handler-panics
+// Category: fails
+// About: A panic in an on_change handler is caught too: the write it queued before the panic is dropped, and the earlier write stays.
+// Api: 5.1, 5.3, 4.3, 9.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.handler.on_change, roop.Change, roop.input, roop.use_state, roop.State.set, roop.Do.Type, roop.Do.Blur, roop.App.a11y
+// expect stderr: roop: panic in on_change of body > div > input#work: no deliveries to Agra yet
+// expect output: window "Test"
+// expect output:   paragraph
+// expect output:     text "Saved: Rome"
+// expect output:   textbox "Home" value="Rome"
+// expect output:   textbox "Work" value="Agra"
+
+use roop
+use roop.{div, p, input, text, test_app, use_state, Do}
+
+fn cities() -> roop.Node {
+    const home = use_state("")
+    const work = use_state("")
+    const saved = use_state("none")
+    const save = (c: roop.Change) => {
+        saved.set(c.value)
+        if c.value == "Agra" {
+            panic("no deliveries to Agra yet")
+        }
+    }
+    div(children: [
+        p(children: [text(`Saved: {saved.get()}`)]),
+        input(id: "home", label: "Home", value: home.get(), on_input: v => home.set(v), on_change: save),
+        input(id: "work", label: "Work", value: work.get(), on_input: v => work.set(v), on_change: save),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Type("#home", "Rome"), Do.Blur, Do.Type("#work", "Agra"), Do.Blur])
+    while app.wait() {
+        app.show(cities(key: "root"))
+    }
+    print(app.a11y())
+}

@@ -1,0 +1,39 @@
+schema = 1
+item = "ui.{elem}"
+category = "misuse"
+about = "A String in {elem}'s children is refused: text goes in a tree only through text()."
+api = "1.2"
+since = "0.1.0"
+source = "ai"
+uses = "ui.text, roop.test_app"
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.{elem}(children: ["Welcome"]))    // error: type-mismatch
+    }
+}
+'''
+fix = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.{elem}(children: [roop.text("Welcome")]))
+    }
+}
+'''
+expect_compile_error = true
+# Every element whose children may hold text. ul and ol take li children: their rows are in
+# their own folders, where the fix wraps the text in li too.
+columns = ["elem"]
+rows = [
+  ["div"], ["section"], ["article"], ["aside"], ["header"], ["footer"], ["nav"], ["main"],
+  ["form"], ["fieldset"], ["li"], ["details"], ["summary"], ["dialog"],
+  ["p"], ["h1"], ["h2"], ["h3"], ["h4"], ["h5"], ["h6"], ["pre"], ["blockquote"], ["label"], ["legend"],
+  ["span"], ["a"], ["b"], ["strong"], ["i"], ["em"], ["code"], ["small"], ["mark"], ["sub"], ["sup"], ["kbd"],
+  ["button"], ["option"],
+]

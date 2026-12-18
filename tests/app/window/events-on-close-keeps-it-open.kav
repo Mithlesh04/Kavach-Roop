@@ -1,0 +1,30 @@
+// Item: roop.window
+// Category: events
+// About: The close button only calls on_close; a window whose on_close changes nothing stays open.
+// Api: 6.2, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Do.CloseWindow, roop.App.windows
+// expect output: close pressed
+// expect output: Test, Unsaved changes
+
+use roop.{div, window, text, test_app, Do}
+use roop
+
+fn root() -> roop.Node {
+    div(children: [
+        text("Draft"),
+        window(title: "Unsaved changes", width: 300, height: 120, on_close: () => print("close pressed"), children: [
+            div(children: [text("Save first?")]),
+        ]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.CloseWindow("Unsaved changes")])
+    while app.wait() {
+        app.show(root())
+    }
+    print(app.windows().join(", "))
+}

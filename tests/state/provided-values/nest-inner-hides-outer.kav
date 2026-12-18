@@ -1,0 +1,42 @@
+// Item: roop.behaviour.provided-values
+// Category: nest
+// About: A component may provide its own value to part of its children, which hides the outer value there and only there.
+// Api: 4.8
+// Spec: 3.12
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: provide, roop.App.text
+// expect output: 120 EUR (dark)
+// expect output:
+// expect output: 40 EUR (light)
+
+use roop
+use roop.{div, p, text, test_app}
+
+type Theme {
+    dark: Bool
+}
+
+fn price_label(amount: Int) -> roop.Node {
+    const theme = Theme.current() ?? Theme(dark: false)
+    const mode = if theme.dark { "dark" } else { "light" }
+    p(children: [text(`{amount} EUR ({mode})`)])
+}
+
+fn cart_page() -> roop.Node {
+    const footer = provide Theme = Theme(dark: false) {
+        price_label(40)
+    }
+    div(children: [price_label(120), footer])
+}
+
+fn main() {
+    const app = test_app()
+    provide Theme = Theme(dark: true) {
+        while app.wait() {
+            app.show(cart_page())
+        }
+    }
+    print(app.text())
+}

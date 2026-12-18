@@ -1,0 +1,36 @@
+schema = 1
+item = "ui.behaviour.effect-runs"
+category = "edges"
+about = "Over three clicks that change a count, an effect whose inputs are {what} runs {times}."
+api = "4.5, 4.3, 9.1"
+since = "0.1.0"
+source = "ai"
+uses = "ui.use_effect, roop.use_state, roop.Do.Click, roop.App.renders"
+template = '''
+use roop
+use roop.{button, text, test_app, use_effect, use_state, Do}
+
+fn menu() -> roop.Node {
+    const count = use_state(0)
+    use_effect({inputs}, _ => print("saving"))
+    button(id: "more", on_click: () => count.update(n => n + 1), children: [text("More")])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#more"), Do.Click("#more"), Do.Click("#more")])
+    while app.wait() {
+        app.show(menu(key: "root"))
+    }
+    print(app.renders())
+}
+'''
+expect_output = ["{lines}"]
+columns = ["id", "what", "inputs", "times", "lines"]
+rows = [
+  ["constant",      "a constant",                            "\"lunch\"",        "once",       "saving\n4"],
+  ["the-count",     "the count itself",                      "count.get()",      "four times", "saving\nsaving\nsaving\nsaving\n4"],
+  ["a-tenth",       "a tenth of the count, 0 each time",     "count.get() / 10", "once",       "saving\n4"],
+  ["over-one",      "whether the count is over 1",           "count.get() > 1",  "twice",      "saving\nsaving\n4"],
+  ["a-fresh-list",  "a new but equal list made each render", "[1, 2]",           "once",       "saving\n4"],
+  ["a-fresh-tuple", "a new but equal tuple made each render", "(\"lunch\", 2)",  "once",       "saving\n4"],
+]

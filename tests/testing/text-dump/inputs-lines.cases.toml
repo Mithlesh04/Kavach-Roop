@@ -1,0 +1,35 @@
+schema = 1
+item = "ui.App.text"
+category = "inputs"
+about = "text() gives the text a person sees, as the DOM's innerText does: {what}."
+api = "9.3, 1.2, 3.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.css"
+template = '''
+use roop.{div, {elements}, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: css"width: {width}", children: [{children}]))
+    }
+    print(app.text())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "elements", "width", "children", "shown"]
+rows = [
+  ["one-line",     "a short text is one line",                         "p", "400px", 'p(children: [text("Tea and toast")])',                                              "Tea and toast"],
+  ["collapsed",    "runs of spaces collapse, and spaces at the ends go", "p", "400px", 'p(children: [text("  Tea   and  toast  ")])',                                    "Tea and toast"],
+  ["wrapped",      "text that wraps stays one line, as innerText ignores soft wraps", "p", "80px", 'p(children: [text("red green blue")])',                               "red green blue"],
+  ["paragraphs",   "a p adds a blank line before and after itself, and the ones at the ends go", "p", "400px", 'p(children: [text("Tea")]), p(children: [text("Toast")])', "Tea\n\nToast"],
+  ["divs",         "each block starts a new line, with no blank line", "span", "400px", 'div(children: [span(children: [text("Tea")])]), div(children: [text("Toast")])', "Tea\nToast"],
+  ["two-texts",    "two texts in one block share a line",              "p", "400px", 'p(children: [text("Tea "), text("and toast")])',                                    "Tea and toast"],
+  ["hidden",       "a hidden element shows nothing",                   "p", "400px", 'p(children: [text("Shown")]), p(hidden: true, children: [text("Secret")])',         "Shown"],
+  ["display-none", "an element with display none shows nothing",       "p", "400px", 'p(style: css"display: none", children: [text("Secret")]), p(children: [text("Shown")])', "Shown"],
+  ["visibility",   "an element with visibility hidden shows nothing, though it keeps its space", "p", "400px", 'p(style: css"visibility: hidden", children: [text("Secret")]), p(children: [text("Shown")])', "Shown"],
+  ["field-value",  "a text field's value is not part of it",           "input", "400px", 'div(children: [text("Name")]), input(label: "Name", value: "Liam")',            "Name"],
+  ["empty-field",  "an empty text field adds nothing",                 "input", "400px", 'div(children: [text("Name")]), input(label: "Name")',                           "Name"],
+  ["transformed",  "text after text-transform, as it is shown",        "p", "400px", 'p(style: css"text-transform: uppercase", children: [text("tea")])',                 "TEA"],
+]

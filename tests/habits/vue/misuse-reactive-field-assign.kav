@@ -1,0 +1,34 @@
+// Item: roop.habits.vue
+// Category: misuse
+// About: A Vue habit: a reactive object's field is assigned in place; get() gives a copy that isn't a variable, so the record is changed with update and `with`.
+// Api: 4.3
+// Spec: 2.4, 13.6
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.State.update, record, with
+// Fix:
+//     input(id: "city", label: "City", value: form.get().city, on_input: v => form.update(f => f with { city: v }))
+// expect compile error
+
+use roop
+use roop.{input, use_state, test_app}
+
+type Address {
+    city: String = ""
+    pin: String = ""
+}
+
+fn address_form() -> roop.Node {
+    const form = use_state(Address())
+    input(id: "city", label: "City", value: form.get().city, on_input: v => {
+        form.get().city = v     // error: cannot-change
+    })
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(address_form(key: "root"))
+    }
+}

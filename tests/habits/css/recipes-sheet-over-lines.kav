@@ -1,0 +1,27 @@
+// Item: roop.habits.css
+// Category: recipes
+// About: A CSS habit that works: a sheet written over several lines in backticks, braces as they are, as in a .css file; sheet takes no param, so Kavach reads its template raw.
+// Api: 2.3, 9.3
+// Spec: 1.7, 10.15
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.sheet, template, roop.App.style
+// expect output: 8px
+// expect output: rgb(238, 238, 238)
+
+use roop.{div, text, sheet, test_app}
+
+const card_styles = sheet`
+    .card { padding: 8px }
+    .card { background-color: #eeeeee }
+    `
+
+fn main() {
+    const app = test_app(styles: [card_styles])
+    while app.wait() {
+        app.show(div(class: "card", children: [text("Notes")]))
+    }
+    print(app.style(".card", "padding-top"))
+    print(app.style(".card", "background-color"))
+}

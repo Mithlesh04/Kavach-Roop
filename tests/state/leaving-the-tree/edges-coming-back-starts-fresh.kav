@@ -1,0 +1,38 @@
+// Item: roop.behaviour.leaving-the-tree
+// Category: edges
+// About: A component that leaves the tree loses its state, so when it comes back it starts from its first value again.
+// Api: 4.7, 4.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.Do.Click, roop.App.renders
+// expect output: Unread: 0
+// expect output: Unread: 1
+// expect output: Unread: 0
+// expect output: 4
+
+use roop
+use roop.{button, div, text, test_app, use_state, Do}
+
+fn chat_panel() -> roop.Node {
+    const unread = use_state(0)
+    print(`Unread: {unread.get()}`)
+    button(id: "ping", on_click: () => unread.update(n => n + 1), children: [text("Ping")])
+}
+
+fn page() -> roop.Node {
+    const open = use_state(true)
+    let kids = [button(id: "toggle", on_click: () => open.update(o => not o), children: [text("Toggle")])]
+    if open.get() {
+        kids.push(chat_panel(key: "chat"))
+    }
+    div(children: kids)
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#ping"), Do.Click("#toggle"), Do.Click("#toggle")])
+    while app.wait() {
+        app.show(page(key: "root"))
+    }
+    print(app.renders())
+}

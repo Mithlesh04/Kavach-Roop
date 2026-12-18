@@ -1,0 +1,37 @@
+schema = 1
+item = "css.box-shadow"
+category = "edges"
+about = "box-shadow: {value} computes as a browser writes it."
+api = "2.1, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+expect_from = "web"
+html = '''
+<div id="card" style="width: 200px; height: 50px; box-shadow: {value}"></div>
+'''
+template = '''
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "card", style: css"width: 200px; height: 50px; box-shadow: {value}"))
+    }
+    print(app.style("#card", "box-shadow"))
+}
+'''
+columns = ["name", "value"]
+rows = [
+  ["none",               "none"],
+  ["zero",               "0 0"],
+  ["no-color",           "2px 2px"],
+  ["inset",              "inset 0 1px 2px black"],
+  ["spread",             "0 0 0 3px #2563eb"],
+  ["negative-spread",    "0 8px 6px -6px black"],
+  ["negative-offsets",   "-4px -4px 0 red"],
+  ["huge-blur",          "0 0 10000px black"],
+  ["em",                 "0 0.5em 1em gray"],
+  ["two-shadows",        "0 1px 2px black, inset 0 0 0 1px white"],
+  ["color-first",        "red 2px 2px"],
+]

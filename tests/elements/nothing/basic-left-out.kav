@@ -1,0 +1,32 @@
+// Item: roop.nothing
+// Category: basic
+// About: nothing() in an if branch shows nothing and takes no space: the div is as tall as its one paragraph.
+// Api: 1.4, 3.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.p, roop.text, roop.sheet, roop.test_app, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   div 0,0 400x16
+// expect output:     p 0,0 400x16
+// expect output:       "Tea" 0,0 48x16
+
+use roop.{div, p, nothing, text, sheet, test_app, Node}
+
+const reset = sheet"* { margin: 0; padding: 0; border: 0 }"
+
+fn sale_note(on_sale: Bool) -> Node {
+    if on_sale {
+        p(children: [text("Sale today")])
+    } else {
+        nothing()
+    }
+}
+
+fn main() {
+    const app = test_app(styles: [reset])
+    while app.wait() {
+        app.show(div(children: [p(children: [text("Tea")]), sale_note(false)]))
+    }
+    print(app.layout())
+}

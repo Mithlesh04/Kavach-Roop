@@ -1,0 +1,30 @@
+// Item: roop.behaviour.dialogs
+// Category: basic
+// About: A handler opens a file dialog through std.app; with Window faked under kavach test, the person cancels and the label says so.
+// Api: 6.4, 9.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 14.30, 11.5, 11.8
+// Uses: std.app.open_file, test, roop.use_state, roop.Do.Click
+// expect test pass
+
+use std.app
+use roop.{div, button, p, text, use_state, test_app, Do}
+use roop
+
+fn opener() -> roop.Node {
+    const chosen = use_state("nothing yet")
+    div(children: [
+        button(id: "open", on_click: () => chosen.set(app.open_file("Open notes") ?? "cancelled"), children: [text("Open")]),
+        p(children: [text(chosen.get())]),
+    ])
+}
+
+test "a cancelled file dialog shows in the label" uses Window with Window = fake {
+    const notes_app = test_app(events: [Do.Click("#open")])
+    while notes_app.wait() {
+        notes_app.show(opener(key: "root"))
+    }
+    assert notes_app.text().ends_with("cancelled")
+}

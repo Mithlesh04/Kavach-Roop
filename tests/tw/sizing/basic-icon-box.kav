@@ -1,0 +1,21 @@
+// Item: tw.w-4
+// Category: basic
+// About: w-4 h-4 makes a 1rem square, 16 x 16 px with the default font size.
+// Api: 2.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.tw, tw.h-4, roop.test_app, roop.App.style
+// expect output: 16px
+// expect output: 16px
+
+use roop.{div, tw, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [div(id: "icon", style: tw"w-4 h-4")]))
+    }
+    print(app.style("#icon", "width"))
+    print(app.style("#icon", "height"))
+}

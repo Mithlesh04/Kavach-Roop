@@ -1,0 +1,33 @@
+schema = 1
+item = "ui.behaviour.component"
+category = "places"
+about = "A stateless component may be called {where}."
+api = "1.4, 1.5, 9.3"
+spec = "3.3, 3.11"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.text, roop.test_app, roop.App.text, roop.App.renders"
+template = '''
+use roop.{div, text, test_app, Node}
+
+fn price_row(amount: Int) -> Node {
+    div(children: [text(`{{amount}} EUR`)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        {body}
+    }
+    print(app.text())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "where", "body", "shown"]
+rows = [
+  ["const",         "and kept in a const before show",       "const row = price_row(5)\n        app.show(row)",                                                  "5 EUR"],
+  ["if-expression", "in both branches of an if expression",  "const first = app.renders() == 0\n        app.show(if first { price_row(1) } else { price_row(2) })", "1 EUR"],
+  ["list-literal",  "as items of a children list",           "app.show(div(children: [price_row(7), price_row(8)]))",                         "7 EUR\n8 EUR"],
+  ["lambda",        "inside a lambda given to map",          "app.show(div(children: [4, 6].map(n => price_row(n))))",                       "4 EUR\n6 EUR"],
+  ["function-value", "as a function value given to map",     "app.show(div(children: [4, 6].map(price_row)))",                               "4 EUR\n6 EUR"],
+]

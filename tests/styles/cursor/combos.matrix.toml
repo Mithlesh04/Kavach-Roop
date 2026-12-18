@@ -1,0 +1,31 @@
+schema = 1
+item = "css.cursor"
+category = "combos"
+about = "A {elem.name} with cursor: {own}, in a parent with cursor: {parent} and pointer-events: {events}: the element's computed cursor."
+api = "2.1, 2.4, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "css.pointer-events"
+tier = "web"
+strength = "pairwise"
+expect_from = "web"
+html = '''
+<style>{elem.name} { cursor: {own} }</style><div style="cursor: {parent}; pointer-events: {events}">{elem.html}</div>
+'''
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app(styles: [roop.sheet"{elem.name} { cursor: {own} }"])
+    while app.wait() {
+        app.show(roop.div(style: roop.css"cursor: {parent}; pointer-events: {events}", children: [{elem.sample}]))
+    }
+    print(app.style("{elem.name}", "cursor"))
+}
+'''
+
+[axes]
+own = ["auto", "inherit", "pointer", "text"]
+parent = ["auto", "pointer", "wait"]
+events = ["auto", "none"]
+elem = { from = "elements", where = { name = ["button", "a", "input", "textarea", "p", "span"] } }

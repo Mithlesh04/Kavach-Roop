@@ -1,0 +1,31 @@
+// Item: roop.window
+// Category: layout
+// About: A window's content is laid out in its own body of the window's size, dumped with layout(window: title).
+// Api: 6.2, 3.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.App.layout
+// expect output: body 0,0 300x200
+// expect output:   div 0,0 300x16
+// expect output:     "Dark mode" 0,0 144x16
+
+use roop.{div, window, text, test_app}
+use roop
+
+fn root() -> roop.Node {
+    div(children: [
+        text("Main"),
+        window(title: "Settings", width: 300, height: 200, on_close: () => print("closing"), children: [
+            div(children: [text("Dark mode")]),
+        ]),
+    ])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(root())
+    }
+    print(app.layout(window: "Settings"))
+}

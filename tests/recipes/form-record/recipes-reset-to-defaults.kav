@@ -1,0 +1,65 @@
+// Item: roop.recipes.form-record
+// Category: recipes
+// About: Reset sets the whole record back to the type's defaults in one write, so no field has a value any more.
+// Api: 1.5, 4.3, 5.3, 8.2, 9.2, 9.3
+// Spec: 2.4
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.State.set, roop.label, roop.input, roop.ButtonKind, roop.Do.Type, roop.Do.Click, roop.App.a11y, record
+// expect output: window "Profile"
+// expect output:   text "Name"
+// expect output:   textbox "Name"
+// expect output:   text "City"
+// expect output:   textbox "City"
+// expect output:   checkbox "Newsletter"
+// expect output:   text "Newsletter"
+// expect output:   button "Save"
+// expect output:   button "Reset" focused
+
+use roop
+use roop.{InputKind, ButtonKind, form, div, label, input, button, text, sheet, use_state, test_app, Do}
+
+type Profile {
+    name: String = ""
+    city: String = ""
+    newsletter: Bool = false
+}
+
+const form_styles = sheet".field { display: flex; flex-direction: column } .actions { display: flex; gap: 8px }"
+
+fn text_field(id: String, caption: String, value: String, on_input: fn(String)) -> roop.Node {
+    div(class: "field", children: [
+        label(for_id: id, children: [text(caption)]),
+        input(id: id, value: value, on_input: on_input),
+    ])
+}
+
+fn profile_form() -> roop.Node {
+    const draft = use_state(Profile())
+    const now = draft.get()
+    form(id: "profile", on_submit: () => print(`saving {now.name}`), children: [
+        text_field("name", "Name", now.name, v => draft.update(d => d with { name: v })),
+        text_field("city", "City", now.city, v => draft.update(d => d with { city: v })),
+        div(children: [
+            input(id: "newsletter", kind: InputKind.Checkbox, checked: now.newsletter, on_change: change => draft.update(d => d with { newsletter: change.checked })),
+            label(for_id: "newsletter", children: [text("Newsletter")]),
+        ]),
+        div(class: "actions", children: [
+            button(id: "save", children: [text("Save")]),
+            button(id: "reset", kind: ButtonKind.Button, on_click: () => draft.set(Profile()), children: [text("Reset")]),
+        ]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Profile", styles: [form_styles], events: [
+        Do.Type("#name", "Liam"),
+        Do.Type("#city", "Rome"),
+        Do.Click("#reset"),
+    ])
+    while app.wait() {
+        app.show(profile_form(key: "root"))
+    }
+    print(app.a11y())
+}

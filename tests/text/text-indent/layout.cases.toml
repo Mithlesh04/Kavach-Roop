@@ -1,0 +1,32 @@
+schema = 1
+item = "ui.behaviour.text-indent"
+category = "layout"
+about = "\"aa bb cc\" in a 112px box with text-indent {indent}: {why}."
+api = "3.3, 3.4, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.text, roop.css, css.text-indent, roop.App.layout"
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "note", style: css"width: 112px; text-indent: {indent}", children: [text("aa bb cc")]))
+    }
+    print(app.layout())
+}
+'''
+expect_output = [
+  "body 0,0 400x300",
+  "  div#note 0,0 112x{h}",
+  "{lines}",
+]
+columns = ["id", "indent", "h", "lines", "why"]
+rows = [
+  ["none",      "0",     "32", "    \"aa bb\" 0,0 80x16\n    \"cc\" 0,16 32x16",   "aa bb cc is 128px, so cc wraps"],
+  ["px",        "32px",  "32", "    \"aa bb\" 32,0 80x16\n    \"cc\" 0,16 32x16",  "only the first line moves in"],
+  ["percent",   "25%",   "32", "    \"aa bb\" 28,0 80x16\n    \"cc\" 0,16 32x16",  "25% of the 112px box is 28px, and aa bb still fits"],
+  ["too-much",  "48px",  "32", "    \"aa\" 48,0 32x16\n    \"bb cc\" 0,16 80x16",  "48px leaves 64px, too little for aa bb"],
+  ["negative",  "-16px", "16", "    \"aa bb cc\" -16,0 128x16",                     "the first line starts 16px early and fits all 128px"],
+]

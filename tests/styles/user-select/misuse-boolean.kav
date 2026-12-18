@@ -1,0 +1,30 @@
+// Item: css.user-select
+// Category: misuse
+// About: user-select takes keywords, not true or false; false is refused when compiling.
+// Api: 2.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use roop.{span, text, css, test_app}
+//
+//     const fixed_label = css"user-select: none"
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(span(style: fixed_label, children: [text("Bold")]))
+//         }
+//     }
+// expect compile error
+
+use roop.{span, text, css, test_app}
+
+const fixed_label = css"user-select: false"    // error: literal/css-bad-value
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(span(style: fixed_label, children: [text("Bold")]))
+    }
+}

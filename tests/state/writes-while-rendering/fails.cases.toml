@@ -1,0 +1,33 @@
+schema = 1
+item = "ui.behaviour.writes-while-rendering"
+category = "fails"
+about = "{what} in the component's own body is a write during a render, which panics."
+api = "4.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.use_state, roop.State.{method}"
+template = '''
+use roop
+use roop.{p, text, test_app, use_state}
+
+fn counter() -> roop.Node {
+    const count = use_state(0)
+    {write}
+    p(children: [text(`Count: {{count.get()}}`)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(counter(key: "root"))
+    }
+}
+'''
+expect_panic = "a state was written while rendering"
+columns = ["id", "what", "method", "write"]
+rows = [
+  ["set",             "A set",                        "set",    "count.set(1)"],
+  ["update",          "An update",                    "update", "count.update(n => n + 1)"],
+  ["set-equal-value", "A set of the value it already has", "set", "count.set(0)"],
+  ["in-an-if",        "A set inside an if in the body", "set",  "if count.get() == 0 {\n        count.set(1)\n    }"],
+]

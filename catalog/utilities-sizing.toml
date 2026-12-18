@@ -1,0 +1,286 @@
+# Utility classes of the `tw` tag (API 2.5), family `sizing`: width, height and their
+# minimums and maximums.
+#
+# Same schema as utilities-layout.toml (fields name, css, variants), whose
+# header gives the source (Tailwind CSS v3.4's docs) and the variants.
+# Numbers are on the spacing scale (utilities-padding.toml), plus
+# 32 = 8rem, 48 = 12rem, 64 = 16rem.
+
+schema = 1
+
+# --- Width -------------------------------------------------------------------
+
+[[utility]]
+name = "w-0"
+css = "width: 0px"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "w-px"
+css = "width: 1px"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "w-0.5"
+css = "width: 0.125rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "w-1"
+css = "width: 0.25rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "w-2"
+css = "width: 0.5rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "w-4"
+css = "width: 1rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "w-8"
+css = "width: 2rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "w-12"
+css = "width: 3rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "w-16"
+css = "width: 4rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "w-32"
+css = "width: 8rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "w-48"
+css = "width: 12rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "w-64"
+css = "width: 16rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "w-auto"
+css = "width: auto"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "w-1/2"
+css = "width: 50%"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "w-1/3"
+css = "width: 33.333333%"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "w-2/3"
+css = "width: 66.666667%"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "w-1/4"
+css = "width: 25%"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "w-3/4"
+css = "width: 75%"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "w-full"
+css = "width: 100%"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "w-screen"
+css = "width: 100vw"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "w-min"
+css = "width: min-content"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "w-max"
+css = "width: max-content"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "w-fit"
+css = "width: fit-content"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+
+# --- Height ------------------------------------------------------------------
+
+[[utility]]
+name = "h-0"
+css = "height: 0px"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "h-px"
+css = "height: 1px"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "h-0.5"
+css = "height: 0.125rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "h-1"
+css = "height: 0.25rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "h-2"
+css = "height: 0.5rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "h-4"
+css = "height: 1rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "h-8"
+css = "height: 2rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "h-12"
+css = "height: 3rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "h-16"
+css = "height: 4rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "h-32"
+css = "height: 8rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "h-48"
+css = "height: 12rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "h-64"
+css = "height: 16rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "h-auto"
+css = "height: auto"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "h-1/2"
+css = "height: 50%"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "h-1/3"
+css = "height: 33.333333%"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "h-2/3"
+css = "height: 66.666667%"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "h-1/4"
+css = "height: 25%"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "h-3/4"
+css = "height: 75%"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "h-full"
+css = "height: 100%"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "h-screen"
+css = "height: 100vh"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "h-min"
+css = "height: min-content"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "h-max"
+css = "height: max-content"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "h-fit"
+css = "height: fit-content"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+
+# --- Minimums and maximums -----------------------------------------------------
+
+[[utility]]
+name = "min-w-0"
+css = "min-width: 0px"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "min-w-full"
+css = "min-width: 100%"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "min-w-min"
+css = "min-width: min-content"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "min-w-max"
+css = "min-width: max-content"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "min-w-fit"
+css = "min-width: fit-content"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "min-h-0"
+css = "min-height: 0px"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "min-h-full"
+css = "min-height: 100%"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "min-h-screen"
+css = "min-height: 100vh"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "max-w-none"
+css = "max-width: none"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "max-w-xs"
+css = "max-width: 20rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "max-w-sm"
+css = "max-width: 24rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "max-w-md"
+css = "max-width: 28rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "max-w-lg"
+css = "max-width: 32rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "max-w-xl"
+css = "max-width: 36rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "max-w-2xl"
+css = "max-width: 42rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "max-w-3xl"
+css = "max-width: 48rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "max-w-4xl"
+css = "max-width: 56rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "max-w-full"
+css = "max-width: 100%"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "max-w-prose"
+css = "max-width: 65ch"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "max-h-full"
+css = "max-height: 100%"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "max-h-screen"
+css = "max-height: 100vh"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]

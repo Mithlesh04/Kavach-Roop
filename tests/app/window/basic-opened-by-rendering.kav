@@ -1,0 +1,32 @@
+// Item: roop.window
+// Category: basic
+// About: A window element in the tree opens a second window, listed after the main one.
+// Api: 6.2, 9.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.Do.Click, roop.App.windows
+// expect output: Test
+// expect output: Test, Settings
+
+use roop.{div, button, window, text, use_state, test_app, Do}
+use roop
+
+fn root() -> roop.Node {
+    const settings_open = use_state(false)
+    let kids = [button(id: "open", on_click: () => settings_open.set(true), children: [text("Settings")])]
+    if settings_open.get() {
+        kids.push(window(title: "Settings", width: 300, height: 200, on_close: () => settings_open.set(false), children: [
+            div(children: [text("Dark mode")]),
+        ]))
+    }
+    div(children: kids)
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#open")])
+    while app.wait() {
+        app.show(root(key: "root"))
+        print(app.windows().join(", "))
+    }
+}

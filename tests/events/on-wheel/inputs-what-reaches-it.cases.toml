@@ -1,0 +1,42 @@
+schema = 1
+item = "ui.handler.on_wheel"
+category = "inputs"
+about = "{about} A State flag records whether on_wheel was called at all."
+api = "5.1, 5.2, 4.3, 9.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.use_state, roop.State.set, roop.Do.Scroll, roop.App.text"
+template = '''
+use roop
+use roop.{div, p, text, test_app, use_state, Do}
+
+fn feed() -> roop.Node {
+    const seen = use_state(false)
+    div(children: [
+        div(id: "feed", on_wheel: _ => seen.set(true), children: [
+            div(id: "post", children: [text("First post")]),
+        ]),
+        div(id: "other", tab_index: 0, children: [text("Other")]),
+        p(children: [text(`seen: {{seen.get()}}`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [{script}])
+    while app.wait() {
+        app.show(feed(key: "root"))
+    }
+    print(app.text())
+}
+'''
+expect_output = ["First post", "Other", "", "seen: {seen}"]
+columns = ["name", "script", "seen", "about"]
+rows = [
+  ["scroll-down",       'Do.Scroll("#feed", 0.0, 120.0)',     "true",  "A wheel scroll down over the feed calls on_wheel."],
+  ["scroll-up",         'Do.Scroll("#feed", 0.0, -120.0)',    "true",  "A wheel scroll up calls on_wheel too."],
+  ["scroll-sideways",   'Do.Scroll("#feed", 40.0, 0.0)',      "true",  "A sideways scroll calls on_wheel."],
+  ["scroll-on-child",   'Do.Scroll("#post", 0.0, 120.0)',     "true",  "A scroll over a child reaches the parent's on_wheel, as events bubble."],
+  ["scroll-elsewhere",  'Do.Scroll("#other", 0.0, 120.0)',    "false", "A scroll over another element does not reach the feed."],
+  ["click",             'Do.Click("#feed")',                  "false", "A click is not a wheel event."],
+  ["key",               'Do.Focus("#other"), Do.Key("PageDown")', "false", "A key that scrolls is not a wheel event."],
+]

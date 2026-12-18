@@ -1,0 +1,39 @@
+schema = 1
+item = "ui.behaviour.render-causes"
+category = "script"
+about = "{what} {result}, so a stateless page shows {renders} render(s)."
+api = "4.1, 6.6, 9.1, 9.2"
+since = "0.1.0"
+source = "ai"
+uses = "ui.App.renders, roop.Do.{event_name}"
+template = '''
+use roop
+use roop.{div, h1, p, text, test_app, Do}
+
+fn orders_page() -> roop.Node {
+    div(children: [
+        h1(id: "title", children: [text("Orders")]),
+        p(children: [text("3 open")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [{event}])
+    while app.wait() {
+        app.show(orders_page())
+    }
+    print(app.renders())
+}
+'''
+expect_output = ["{renders}"]
+columns = ["id", "what", "event_name", "event", "result", "renders"]
+rows = [
+  ["resize",                 "A new window size",               "Resize", "Do.Resize(500, 300)",                 "needs a render",   "2"],
+  ["resize-to-the-same-size", "A resize to the size it has",     "Resize", "Do.Resize(400, 300)",                 "changes nothing",  "1"],
+  ["scale",                  "A new screen scale",              "Scale",  "Do.Scale(2.0)",                       "needs a render",   "2"],
+  ["scale-unchanged",        "The scale it has",                "Scale",  "Do.Scale(1.0)",                       "changes nothing",  "1"],
+  ["prefs-dark",             "The system turning dark",         "Prefs",  "Do.Prefs(roop.Prefs(dark: true))",      "needs a render",   "2"],
+  ["prefs-unchanged",        "The default settings again",      "Prefs",  "Do.Prefs(roop.Prefs())",                "changes nothing",  "1"],
+  ["wait-nothing-running",   "Moving the clock with nothing running", "Wait", "Do.Wait(500)",                    "changes nothing",  "1"],
+  ["resize-twice",           "Two resizes",                     "Resize", "Do.Resize(500, 300), Do.Resize(600, 300)", "each need a render", "3"],
+]

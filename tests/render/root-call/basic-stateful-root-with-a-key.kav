@@ -1,0 +1,27 @@
+// Item: roop.behaviour.root-call
+// Category: basic
+// About: A root that calls a hook is shown with a key, so it has the same id on every pass and its state lasts.
+// Api: 4.1
+// Spec: 3.11
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.Do.Click
+// expect output: Count: 0
+// expect output: Count: 1
+
+use roop
+use roop.{button, text, test_app, use_state, Do}
+
+fn counter() -> roop.Node {
+    const count = use_state(0)
+    print(`Count: {count.get()}`)
+    button(id: "plus", on_click: () => count.update(n => n + 1), children: [text("+1")])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#plus")])
+    while app.wait() {
+        app.show(counter(key: "root"))
+    }
+}

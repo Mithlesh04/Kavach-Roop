@@ -1,0 +1,24 @@
+// Item: roop.video
+// Category: fails
+// About: A video the system can't play shows a black box and calls neither on_time nor on_end, even while playing is true.
+// Api: 7.2, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Video.bytes, roop.Do.Wait
+// expect output: done
+
+use roop.{video, test_app, Do}
+use roop
+
+fn player() -> roop.Node {
+    video(source: roop.Video.bytes("not a video".bytes()), playing: true, on_time: seconds => print(seconds), on_end: () => print("ended"))
+}
+
+fn main() {
+    const app = test_app(events: [Do.Wait(3000)])
+    while app.wait() {
+        app.show(player())
+    }
+    print("done")
+}

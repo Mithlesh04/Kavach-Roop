@@ -1,0 +1,81 @@
+// Item: roop.recipes.form-record
+// Category: recipes
+// About: A profile form keeps all its fields in one record in one use_state; each field changes its own part with `with`, and Save shows what was saved.
+// Api: 1.5, 4.3, 5.3, 9.2, 9.3
+// Spec: 2.4, 2.7
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.State.update, roop.label, roop.input, roop.Do.Type, roop.Do.Click, roop.App.text, record, with, if-let
+// expect output: Saved: Liam
+// expect output:
+// expect output: City: Rome
+// expect output:
+// expect output: Phone: -
+// expect output:
+// expect output: Newsletter: yes
+
+use roop
+use roop.{InputKind, form, div, p, label, input, button, text, sheet, use_state, test_app, Do}
+
+type Profile {
+    name: String = ""
+    city: String = ""
+    phone: String = ""
+    newsletter: Bool = false
+}
+
+const form_styles = sheet".field { display: flex; flex-direction: column } .actions { display: flex; gap: 8px }"
+
+fn text_field(id: String, caption: String, value: String, on_input: fn(String)) -> roop.Node {
+    div(class: "field", children: [
+        label(for_id: id, children: [text(caption)]),
+        input(id: id, value: value, on_input: on_input),
+    ])
+}
+
+fn summary(saved: Profile) -> roop.Node {
+    const phone = if saved.phone.is_empty() { "-" } else { saved.phone }
+    const newsletter = if saved.newsletter { "yes" } else { "no" }
+    div(children: [
+        p(children: [text(`Saved: {saved.name}`)]),
+        p(children: [text(`City: {saved.city}`)]),
+        p(children: [text(`Phone: {phone}`)]),
+        p(children: [text(`Newsletter: {newsletter}`)]),
+    ])
+}
+
+fn profile_form() -> roop.Node {
+    const draft = use_state(Profile())
+    const saved = use_state<Profile?>(none)
+    if let done = saved.get() {
+        return summary(done)
+    }
+    const now = draft.get()
+    form(id: "profile", children: [
+        text_field("name", "Name", now.name, v => draft.update(d => d with { name: v })),
+        text_field("city", "City", now.city, v => draft.update(d => d with { city: v })),
+        text_field("phone", "Phone", now.phone, v => draft.update(d => d with { phone: v })),
+        div(children: [
+            input(id: "newsletter", kind: InputKind.Checkbox, checked: now.newsletter, on_change: change => draft.update(d => d with { newsletter: change.checked })),
+            label(for_id: "newsletter", children: [text("Newsletter")]),
+        ]),
+        div(class: "actions", children: [
+            button(id: "save", on_click: () => saved.set(draft.get()), children: [text("Save")]),
+            button(id: "reset", on_click: () => draft.set(Profile()), children: [text("Reset")]),
+        ]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Profile", styles: [form_styles], events: [
+        Do.Type("#name", "Liam"),
+        Do.Type("#city", "Rome"),
+        Do.Click("#newsletter"),
+        Do.Click("#save"),
+    ])
+    while app.wait() {
+        app.show(profile_form(key: "root"))
+    }
+    print(app.text())
+}

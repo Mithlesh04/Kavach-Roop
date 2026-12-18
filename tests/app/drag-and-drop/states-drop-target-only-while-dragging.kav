@@ -1,0 +1,26 @@
+// Item: roop.behaviour.drop
+// Category: states
+// About: A sheet may style :drop-target, and the rule doesn't match when nothing is being dragged over the element.
+// Api: 6.5, 2.3, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: css.selector.drop-target, roop.App.style
+// expect output: rgb(255, 255, 255)
+
+use roop.{div, text, sheet, test_app}
+use roop
+
+const zone_styles = sheet"#zone { background-color: rgb(255, 255, 255) } #zone:drop-target { background-color: rgb(255, 230, 0) }"
+
+fn drop_zone() -> roop.Node {
+    div(id: "zone", on_drop: items => print(items.len()), children: [text("Drop photos here")])
+}
+
+fn main() {
+    const app = test_app(styles: [zone_styles])
+    while app.wait() {
+        app.show(drop_zone())
+    }
+    print(app.style("#zone", "background-color"))
+}

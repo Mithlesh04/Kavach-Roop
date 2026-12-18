@@ -1,0 +1,30 @@
+// Item: css.pointer-events
+// Category: edges
+// About: A button with pointer-events: auto inside a panel with none gets the click, and the click still bubbles to the panel's handler.
+// Api: 2.1, 4.3, 5.1, 5.2, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.Do.Click
+// expect output: Save
+// expect output:
+// expect output: panel 1 save 1
+
+use roop.{div, button, p, text, css, use_state, test_app, Do, Node}
+
+fn panel() -> Node {
+    const panel_clicks = use_state(0)
+    const save_clicks = use_state(0)
+    div(id: "panel", style: css"pointer-events: none", on_click: () => panel_clicks.update(n => n + 1), children: [
+        button(id: "save", style: css"pointer-events: auto", on_click: () => save_clicks.update(n => n + 1), children: [text("Save")]),
+        p(children: [text(`panel {panel_clicks.get()} save {save_clicks.get()}`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#save")])
+    while app.wait() {
+        app.show(panel(key: "root"))
+    }
+    print(app.text())
+}

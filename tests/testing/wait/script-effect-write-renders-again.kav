@@ -1,0 +1,29 @@
+// Item: roop.App.wait
+// Category: script
+// About: wait runs the last render's effects first; a write an effect makes gives one more render, even with no events.
+// Api: 9.1, 4.5, 4.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.use_effect, roop.App.text, roop.App.renders
+// expect output: Connecting
+// expect output: Ready: server
+// expect output: renders 2
+
+use roop.{div, text, use_state, use_effect, test_app}
+use roop
+
+fn status_bar() -> roop.Node {
+    const status = use_state("Connecting")
+    use_effect("server", name => status.set(`Ready: {name}`))
+    div(children: [text(status.get())])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(status_bar(key: "root"))
+        print(app.text())
+    }
+    print(`renders {app.renders()}`)
+}

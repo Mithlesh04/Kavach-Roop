@@ -1,0 +1,31 @@
+// Item: roop.recipes.counter
+// Category: recipes
+// About: A counter shows its count in a paragraph; two clicks on +1 make it 2, and the clicked button keeps focus.
+// Api: 4.1, 4.3, 5.1, 5.4, 9.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.State.update, roop.p, roop.button, roop.Do.Click, roop.App.a11y
+// expect output: window "Counter"
+// expect output:   paragraph
+// expect output:     text "Count: 2"
+// expect output:   button "+1" focused
+
+use roop
+use roop.{div, p, button, text, use_state, test_app, Do}
+
+fn counter() -> roop.Node {
+    const count = use_state(0)
+    div(children: [
+        p(id: "shown", children: [text(`Count: {count.get()}`)]),
+        button(id: "plus", on_click: () => count.update(n => n + 1), children: [text("+1")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Counter", events: [Do.Click("#plus"), Do.Click("#plus")])
+    while app.wait() {
+        app.show(counter(key: "root"))
+    }
+    print(app.a11y())
+}

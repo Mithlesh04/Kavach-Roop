@@ -1,0 +1,31 @@
+// Item: roop.behaviour.root-call
+// Category: misuse
+// About: A root that keeps no state itself but calls a stateful child is a hook too, so it needs a key in the loop.
+// Api: 4.1, 4.2
+// Spec: 3.11
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state
+// Fix:
+//     app.show(shop_page(key: "root"))
+// expect compile error
+
+use roop
+use roop.{button, div, h1, text, test_app, use_state}
+
+fn like_button() -> roop.Node {
+    const likes = use_state(0)
+    button(id: "like", on_click: () => likes.update(n => n + 1), children: [text(`Likes {likes.get()}`)])
+}
+
+fn shop_page() -> roop.Node {
+    div(children: [h1(children: [text("Shop")]), like_button()])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(shop_page())   // error: wrong-place
+    }
+}

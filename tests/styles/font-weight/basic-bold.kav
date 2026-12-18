@@ -1,0 +1,23 @@
+// Item: css.font-weight
+// Category: basic
+// About: font-weight: bold computes to the number 700, and normal to 400.
+// Api: 2.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// expect output: 700
+// expect output: 400
+
+use roop.{div, span, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [
+            span(id: "total", style: css"font-weight: bold", children: [text("Total")]),
+            span(id: "note", style: css"font-weight: normal", children: [text("incl. tax")]),
+        ]))
+    }
+    print(app.style("#total", "font-weight"))
+    print(app.style("#note", "font-weight"))
+}

@@ -1,0 +1,20 @@
+// Item: roop.handler.on_double_click
+// Category: basic
+// About: A double click on a file row calls on_click for each of its two clicks, then on_double_click once, as the web does.
+// Api: 5.1, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.handler.on_click, roop.Do.DoubleClick
+// expect output: select
+// expect output: select
+// expect output: open
+
+use roop.{div, text, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.DoubleClick("#report")])
+    while app.wait() {
+        app.show(div(id: "report", on_click: () => print("select"), on_double_click: () => print("open"), children: [text("report.pdf")]))
+    }
+}

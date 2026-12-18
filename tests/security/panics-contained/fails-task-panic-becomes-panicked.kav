@@ -1,0 +1,42 @@
+// Item: roop.use_task
+// Category: fails
+// About: A panic inside a use_task's work is contained by its task and shows as Load.Panicked with its message; the app goes on.
+// Api: 4.5, 9.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 5.6, 9.1
+// Uses: roop.Load, roop.App.text
+// expect output: Loading
+// expect output: Price unavailable: no price for tea
+
+use roop.{p, text, use_task, test_app, Load}
+use roop
+
+type PriceError = Missing(item: String)
+
+fn load_price(item: String) -> Int ! PriceError {
+    if item.is_empty() {
+        fail PriceError.Missing(item: item)
+    }
+    panic(`no price for {item}`)
+}
+
+fn price_label() -> roop.Node {
+    const price = use_task("tea", load_price)
+    const shown = match price {
+        Load.Loading => "Loading",
+        Load.Done(value) => `Price: {value}`,
+        Load.Failed(_) => "No such item",
+        Load.Panicked(message) => `Price unavailable: {message}`,
+    }
+    p(children: [text(shown)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(price_label(key: "root"))
+        print(app.text())
+    }
+}

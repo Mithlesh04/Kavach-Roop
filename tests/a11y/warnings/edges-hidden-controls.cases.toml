@@ -1,0 +1,28 @@
+schema = 1
+item = "ui.behaviour.a11y-warnings"
+category = "edges"
+about = "A control with no name that is hidden with {way} is not shown, so it prints no unnamed-control warning."
+api = "8.5, 8.3, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.form, roop.css, roop.App.warnings"
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.form(children: [{control}]))
+    }
+    print(app.warnings().len())
+}
+'''
+expect_output = ["0"]
+columns = ["name", "control", "way"]
+rows = [
+  ["hidden-field",          'roop.input(hidden: true)',                                                   "hidden: true"],
+  ["display-none-field",    'roop.input(style: roop.css"display: none")',                                   "display: none"],
+  ["hidden-checkbox",       'roop.input(kind: roop.InputKind.Checkbox, hidden: true)',                      "hidden: true"],
+  ["display-none-button",   'roop.button(style: roop.css"display: none", children: [])',                    "display: none"],
+  ["inside-hidden-parent",  'roop.div(hidden: true, children: [roop.input()])',                             "hidden: true on its parent"],
+]

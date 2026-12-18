@@ -1,0 +1,40 @@
+schema = 1
+item = "ui.input.max_length"
+category = "inputs"
+about = "With max_length: {max}, {about}"
+api = "5.3, 9.2"
+since = "0.1.0"
+source = "ai"
+uses = "ui.input, roop.handler.on_input, roop.use_state, roop.State.set, roop.Do.Type, roop.Do.Paste, roop.Do.Key"
+template = '''
+use roop
+use roop.{input, test_app, use_state, Do}
+
+fn pin_field() -> roop.Node {
+    const pin = use_state("")
+    input(id: "pin", label: "PIN", max_length: {max}, value: pin.get(), on_input: v => {
+        print(`input {{v}}`)
+        pin.set(v)
+    })
+}
+
+fn main() {
+    const app = test_app(events: [{script}])
+    while app.wait() {
+        app.show(pin_field(key: "root"))
+    }
+    print("done")
+}
+'''
+expect_output = ["{out}done"]
+columns = ["name", "max", "script", "out", "about"]
+rows = [
+  ["type-to-limit",       "4", 'Do.Type("#pin", "2468")',                                   "input 2\ninput 24\ninput 246\ninput 2468\n", "typing exactly four digits calls on_input four times."],
+  ["type-past-limit",     "4", 'Do.Type("#pin", "246813")',                                 "input 2\ninput 24\ninput 246\ninput 2468\n", "the keys past the limit change nothing, so on_input isn't called for them."],
+  ["paste-past-limit",    "4", 'Do.Paste("#pin", "246813")',                                "input 2468\n",                              "a paste is cut at the limit, as on the web."],
+  ["room-after-backspace", "4", 'Do.Type("#pin", "2468"), Do.Key("Backspace"), Do.Key("9")', "input 2\ninput 24\ninput 246\ninput 2468\ninput 246\ninput 2469\n", "Backspace makes room for one more key."],
+  ["emoji-counts-two",    "2", 'Do.Type("#pin", "\u{1F44D}a")',                             "input \U0001F44D\n",                        "an emoji outside the BMP takes two UTF-16 units, as on the web, so the letter after it doesn't fit."],
+  ["emoji-does-not-fit",  "3", 'Do.Type("#pin", "ab\u{1F44D}")',                            "input a\ninput ab\n",                        "two letters leave one UTF-16 unit, too few for the emoji, so it is not typed."],
+  ["accent-counts-one",   "2", 'Do.Type("#pin", "\u{e9}\u{e9}")',                           "input é\ninput éé\n",         "a precomposed é is one UTF-16 unit."],
+  ["limit-zero",         "0", 'Do.Type("#pin", "12")',                                     "",                                          "no key can add text."],
+]

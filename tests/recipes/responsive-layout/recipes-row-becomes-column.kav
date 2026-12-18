@@ -1,0 +1,31 @@
+// Item: roop.recipes.responsive-layout
+// Category: recipes
+// About: Under 300 px the layout's flex-direction turns to column, and back to row when the window is wide again.
+// Api: 2.3, 4.1, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: css.at.media, css.flex-direction, roop.sheet, roop.Do.Resize, roop.App.style
+// expect output: row
+// expect output: column
+// expect output: row
+
+use roop
+use roop.{div, nav, text, sheet, test_app, Do}
+
+const layout_styles = sheet"#layout { display: flex } @media (max-width: 300px) { #layout { flex-direction: column } }"
+
+fn page() -> roop.Node {
+    div(id: "layout", children: [
+        nav(id: "sidebar", children: [text("Menu")]),
+        roop.main(id: "content", children: [text("Inbox")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Mail", styles: [layout_styles], events: [Do.Resize(280, 300), Do.Resize(400, 300)])
+    while app.wait() {
+        app.show(page())
+        print(app.style("#layout", "flex-direction"))
+    }
+}

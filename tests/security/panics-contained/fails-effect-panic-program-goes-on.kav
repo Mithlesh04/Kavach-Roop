@@ -1,0 +1,29 @@
+// Item: roop.use_effect
+// Category: fails
+// About: A panic in an effect's run is caught, printed with use_effect and the path, and the app goes on handling events.
+// Api: 4.5, 5.1, 9.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.Do.Click, roop.App.text
+// expect stderr: roop: panic in use_effect at body > div#cart: the cart could not be saved
+// expect output: Items: 1
+
+use roop.{div, button, text, use_state, use_effect, test_app, Do}
+use roop
+
+fn cart() -> roop.Node {
+    const items = use_state(0)
+    use_effect("cart", _ => panic("the cart could not be saved"))
+    div(id: "cart", children: [
+        button(id: "add", on_click: () => items.update(n => n + 1), children: [text(`Items: {items.get()}`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#add")])
+    while app.wait() {
+        app.show(cart(key: "root"))
+    }
+    print(app.text())
+}

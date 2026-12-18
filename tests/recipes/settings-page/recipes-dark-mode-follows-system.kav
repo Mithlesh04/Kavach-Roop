@@ -1,0 +1,69 @@
+// Item: roop.recipes.settings-page
+// Category: recipes
+// About: With the theme set to Use system, the page reads roop.prefs(); when the system turns dark, the page renders again dark.
+// Api: 2.3, 4.1, 6.6, 9.2, 9.3, 9.4
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.prefs, roop.Prefs, roop.Do.Prefs, roop.use_state, roop.sheet, roop.App.text, roop.App.style, union
+// expect output: Use system
+// expect output: Light
+// expect output: Dark
+// expect output:
+// expect output: Theme: light
+// expect output: rgb(17, 17, 17)
+// expect output: Use system
+// expect output: Light
+// expect output: Dark
+// expect output:
+// expect output: Theme: dark
+// expect output: rgb(238, 238, 238)
+
+use roop
+use roop.{InputKind, div, p, span, input, text, sheet, use_state, test_app, Do}
+
+type ThemeChoice = System | Light | Dark
+
+const page_styles = sheet".page { color: #111111 } .dark { color: #eeeeee }"
+
+fn theme_radio(choice: ThemeChoice, caption: String, current: roop.State<ThemeChoice>) -> roop.Node {
+    div(children: [
+        input(
+            id: `theme-{choice.name().lower()}`,
+            kind: InputKind.Radio,
+            name: "theme",
+            label: caption,
+            checked: current.get() == choice,
+            on_change: change => {
+                if change.checked {
+                    current.set(choice)
+                }
+            },
+        ),
+        span(children: [text(caption)]),
+    ])
+}
+
+fn theme_setting() -> roop.Node {
+    const choice = use_state(ThemeChoice.System)
+    const dark = match choice.get() {
+        ThemeChoice.System => roop.prefs().dark,
+        ThemeChoice.Light => false,
+        ThemeChoice.Dark => true,
+    }
+    div(id: "page", class: if dark { "page dark" } else { "page" }, children: [
+        theme_radio(ThemeChoice.System, "Use system", choice),
+        theme_radio(ThemeChoice.Light, "Light", choice),
+        theme_radio(ThemeChoice.Dark, "Dark", choice),
+        p(children: [text(if dark { "Theme: dark" } else { "Theme: light" })]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Settings", styles: [page_styles], events: [Do.Prefs(roop.Prefs(dark: true))])
+    while app.wait() {
+        app.show(theme_setting(key: "root"))
+        print(app.text())
+        print(app.style("#page", "color"))
+    }
+}

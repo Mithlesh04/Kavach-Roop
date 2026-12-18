@@ -1,0 +1,43 @@
+schema = 1
+item = "ui.behaviour.names"
+category = "a11y"
+about = "{about}"
+api = "8.2, 1.3, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.App.a11y, roop.label"
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show({code})
+    }
+    print(app.a11y())
+}
+'''
+expect_output = ['window "Test"', "{dump}"]
+columns = ["name", "code", "dump", "about"]
+rows = [
+  ["button-text",                'roop.button(children: [roop.text("Save")])',                                                                  "  button \"Save\"",                    "A button with only text is named by its text."],
+  ["button-label-over-text",     'roop.button(label: "Close dialog", children: [roop.text("X")])',                                              "  button \"Close dialog\"",            "label comes first: it wins over the text."],
+  ["button-text-over-title",     'roop.button(title: "Saves the draft", children: [roop.text("Save")])',                                        "  button \"Save\"",                    "A button's text wins over its title."],
+  ["button-title-alone",         'roop.button(title: "Close", children: [])',                                                                 "  button \"Close\"",                   "With no label and no text, the title names it."],
+  ["button-label-over-title",    'roop.button(label: "Close dialog", title: "Close", children: [])',                                          "  button \"Close dialog\"",            "label wins over title."],
+  ["button-nested-text",         'roop.button(children: [roop.text("Add "), roop.strong(children: [roop.text("two")])])',                           "  button \"Add two\"",                 "A name from content joins the text of the children, in order."],
+  ["link-text-over-title",       'roop.a(href: "/cart", title: "Your cart", children: [roop.text("Cart")])',                                    "  link \"Cart\"\n    text \"Cart\"",    "A link's text wins over its title, and stays its child."],
+  ["link-label",                 'roop.a(href: "/cart", label: "Open cart", children: [roop.text("Cart")])',                                    "  link \"Open cart\"\n    text \"Cart\"", "A link's label wins over its text, which stays its child."],
+  ["link-title-alone",           'roop.a(href: "/cart", title: "Cart", children: [])',                                                        "  link \"Cart\"",                      "A link with no text is named by its title."],
+  ["heading-label",              'roop.h2(label: "Your orders", children: [roop.text("Orders")])',                                              "  heading \"Your orders\" level=2\n    text \"Orders\"", "A heading's label wins over its text, which stays its child."],
+  ["heading-text-over-title",    'roop.h2(title: "All orders", children: [roop.text("Orders")])',                                               "  heading \"Orders\" level=2\n    text \"Orders\"", "A heading's text wins over its title."],
+  ["listitem-text-is-child",     'roop.ul(children: [roop.li(children: [roop.text("Milk")])])',                                                   "  list\n    listitem\n      text \"Milk\"", "A list item takes a name from the author only, so its text is a child, not its name."],
+  ["listitem-label",             'roop.ul(children: [roop.li(label: "First item", children: [roop.text("Milk")])])',                              "  list\n    listitem \"First item\"\n      text \"Milk\"", "A list item's label names it."],
+  ["input-label",                'roop.input(label: "Email", value: "a@b.in")',                                                               "  textbox \"Email\" value=\"a@b.in\"", "A control's label names it."],
+  ["input-title-alone",          'roop.input(title: "Email", value: "a@b.in")',                                                               "  textbox \"Email\" value=\"a@b.in\"", "A control with only a title is named by it."],
+  ["input-label-over-title",     'roop.input(label: "Email", title: "Where we write to you", value: "a@b.in")',                               "  textbox \"Email\" value=\"a@b.in\"", "label wins over title."],
+  ["input-label-element",        'roop.fragment(children: [roop.label(for_id: "email", children: [roop.text("Email")]), roop.input(id: "email", value: "a@b.in")])', "  text \"Email\"\n  textbox \"Email\" value=\"a@b.in\"", "The text of a label(for_id:) naming the control is its name; the label element itself is generic."],
+  ["input-label-over-element",   'roop.fragment(children: [roop.label(for_id: "email", children: [roop.text("Email")]), roop.input(id: "email", label: "Work email", value: "a@b.in")])', "  text \"Email\"\n  textbox \"Work email\" value=\"a@b.in\"", "The label attribute wins over a label element."],
+  ["input-element-over-title",   'roop.fragment(children: [roop.label(for_id: "email", children: [roop.text("Email")]), roop.input(id: "email", title: "Where we write to you", value: "a@b.in")])', "  text \"Email\"\n  textbox \"Email\" value=\"a@b.in\"", "A label element wins over title."],
+  ["checkbox-title",             'roop.input(kind: roop.InputKind.Checkbox, title: "Agree")',                                                   "  checkbox \"Agree\"",                 "A checkbox can be named by its title alone."],
+]

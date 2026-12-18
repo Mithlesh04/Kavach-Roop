@@ -1,0 +1,24 @@
+// Item: roop.behaviour.normal-flow
+// Category: misuse
+// About: float is refused when compiling; boxes side by side are written with flex.
+// Api: 2.1, 3.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.css
+// Fix:
+//     app.show(div(id: "row", style: css"display: flex", children: [
+//         div(id: "photo", style: css"width: 100px; height: 80px"),
+//     ]))
+// expect compile error
+
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "row", children: [
+            div(id: "photo", style: css"float: left; width: 100px; height: 80px"),   // error: literal/css-unsupported
+        ]))
+    }
+}

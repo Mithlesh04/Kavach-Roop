@@ -1,0 +1,34 @@
+schema = 1
+item = "ui.behaviour.component"
+category = "inputs"
+about = "A component called with {what} shows {shown}."
+api = "1.5, 9.3"
+spec = "3.2"
+since = "0.1.0"
+source = "ai"
+uses = "ui.span, roop.text, roop.test_app, roop.App.text"
+template = '''
+use roop.{span, text, test_app, Node}
+
+fn price_tag(amount: Int, currency: String = "EUR") -> Node {
+    span(id: "price", children: [text(`{{amount}} {{currency}}`)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show({call})
+    }
+    print(app.text())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "call", "shown"]
+rows = [
+  ["literal",            "a number literal",                         'price_tag(250)',                      "250 EUR"],
+  ["expression",         "an expression and a named currency",       'price_tag(40 * 3, currency: "USD")',  "120 USD"],
+  ["call-result",        "a method call's result",                   'price_tag([20, 30, 40].len())',       "3 EUR"],
+  ["named-out-of-order", "both props by name, in another order",     'price_tag(currency: "EUR", amount: 15)', "15 EUR"],
+  ["both-by-position",   "both props by position",                   'price_tag(5, "GBP")',                 "5 GBP"],
+  ["negative",           "a negative amount",                        'price_tag(-30)',                      "-30 EUR"],
+]

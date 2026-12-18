@@ -1,0 +1,41 @@
+schema = 1
+item = "ui.habits.css"
+category = "misuse"
+about = "{about}"
+api = "2.3, 7.4"
+spec = "10.15, 13.6"
+since = "0.1.0"
+source = "ai"
+template = '''
+use roop.{div, h2, p, text, sheet, test_app}
+
+const page_styles = sheet"{rule}"     // error: literal/{kind}
+
+fn main() {
+    const app = test_app(styles: [page_styles])
+    while app.wait() {
+        app.show(div(class: "panel", children: [h2(children: [text("Notes")]), p(children: [text("Two items")])]))
+    }
+}
+'''
+fix = '''
+use roop.{div, h2, p, text, sheet, test_app}
+
+const page_styles = sheet"{fixed}"
+
+fn main() {
+    const app = test_app(styles: [page_styles])
+    while app.wait() {
+        app.show(div(class: "panel", children: [h2(children: [text("Notes")]), p(children: [text("Two items")])]))
+    }
+}
+'''
+expect_compile_error = true
+columns = ["id", "rule", "fixed", "kind", "about"]
+rows = [
+  ["import", '@import url(base.css); .panel { padding: 8px }', '.panel { padding: 8px }', "css-unsupported", "A CSS habit: `@import` is refused, as a sheet reads no files; give each sheet in the window's `styles` list, in order."],
+  ["font-face", '@font-face { font-family: Brand; src: url(brand.ttf) } .panel { font-family: Brand }', '.panel { font-family: Brand, sans-serif }', "css-unsupported", "A CSS habit: `@font-face` is refused; a program's own fonts are given to `roop.open(fonts: ...)`, and the sheet names the family."],
+  ["sibling-selector", '.panel { padding: 8px } h2 + p { margin-top: 0 }', '.panel { padding: 8px } .panel p { margin-top: 0 }', "css-unsupported-selector", "A CSS habit: the sibling selector `+` is refused; descendant and child selectors are taken."],
+  ["has-selector", '.panel:has(p) { padding: 8px }', '.panel { padding: 8px }', "css-unsupported-selector", "A CSS habit: `:has()` is refused; style the element itself, or give it a class from the program."],
+  ["container-query", '@container (min-width: 300px) { .panel { padding: 16px } }', '@media (min-width: 300px) { .panel { padding: 16px } }', "css-unsupported", "A CSS habit: container queries are refused; `@media` on the window's width is taken."],
+  ["layer", '@layer base { .panel { padding: 8px } }', '.panel { padding: 8px }', "css-unsupported", "A CSS habit: `@layer` is refused; the order of sheets and of rules is the whole cascade."],]

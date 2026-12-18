@@ -1,0 +1,21 @@
+// Item: roop.App.a11y
+// Category: attrs
+// About: A heading's line ends with level=N; its text is a child, and the div around it is generic and left out.
+// Api: 9.3, 8.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.h2
+// expect output: window "Test"
+// expect output:   heading "Orders" level=2
+// expect output:     text "Orders"
+
+use roop.{div, h2, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(children: [h2(children: [text("Orders")])]))
+    }
+    print(app.a11y())
+}

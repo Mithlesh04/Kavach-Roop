@@ -1,0 +1,39 @@
+schema = 1
+item = "css.outline"
+category = "edges"
+about = "outline: {value} on a 120 x 30 box: its computed width, style, colour and offset, as a browser gives them."
+api = "2.1, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+expect_from = "web"
+uses = "css.outline-offset"
+html = '''
+<div id="field" style="width: 120px; height: 30px; color: #1e8c3c; outline: {value}"></div>
+'''
+template = '''
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "field", style: css"width: 120px; height: 30px; color: #1e8c3c; outline: {value}"))
+    }
+    print(app.style("#field", "outline-width"))
+    print(app.style("#field", "outline-style"))
+    print(app.style("#field", "outline-color"))
+    print(app.style("#field", "outline-offset"))
+}
+'''
+columns = ["name", "value"]
+rows = [
+  ["none",              "none"],
+  ["zero-width",        "0 solid red"],
+  ["style-only",        "dashed"],
+  ["width-without-style", "4px"],
+  ["keyword-widths",    "thick double"],
+  ["huge",              "1000px solid red"],
+  ["em",                "0.25em dotted blue"],
+  ["auto-style",        "auto"],
+  ["current-color",     "2px solid currentcolor"],
+]

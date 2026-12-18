@@ -1,0 +1,22 @@
+// Item: css.cursor
+// Category: basic
+// About: cursor: pointer on a card reaches the text inside it, as cursor inherits.
+// Api: 2.1, 2.4, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// expect output: pointer
+// expect output: pointer
+
+use roop.{div, span, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "product", style: css"cursor: pointer", children: [
+            span(id: "name", children: [text("Green tea")]),
+        ]))
+    }
+    print(app.style("#product", "cursor"))
+    print(app.style("#name", "cursor"))
+}

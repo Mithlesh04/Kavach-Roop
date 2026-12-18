@@ -1,0 +1,46 @@
+// Item: roop.recipes.a11y-form
+// Category: recipes
+// About: A sign-up that needs the terms ticked: the message is a paragraph with role Alert, so a screen reader finds it as an alert.
+// Api: 1.3, 8.1, 8.2, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.role, roop.Role, roop.input.label, roop.use_state, roop.Do.Click, roop.App.a11y
+// expect output: window "Sign up"
+// expect output:   checkbox "I accept the terms"
+// expect output:   text "I accept the terms"
+// expect output:   alert
+// expect output:     text "Accept the terms first"
+// expect output:   button "Create account" focused
+
+use roop
+use roop.{InputKind, div, p, span, input, button, text, use_state, test_app, Do}
+
+fn signup() -> roop.Node {
+    const accepted = use_state(false)
+    const error = use_state("")
+    const create = () => {
+        if not accepted.get() {
+            error.set("Accept the terms first")
+        }
+    }
+    let parts = [
+        div(children: [
+            input(id: "terms", kind: InputKind.Checkbox, label: "I accept the terms", checked: accepted.get(), on_change: change => accepted.set(change.checked)),
+            span(children: [text("I accept the terms")]),
+        ]),
+    ]
+    if not error.get().is_empty() {
+        parts.push(p(id: "terms-error", role: roop.Role.Alert, children: [text(error.get())]))
+    }
+    parts.push(button(id: "create", on_click: create, children: [text("Create account")]))
+    div(children: parts)
+}
+
+fn main() {
+    const app = test_app(title: "Sign up", events: [Do.Click("#create")])
+    while app.wait() {
+        app.show(signup(key: "root"))
+    }
+    print(app.a11y())
+}

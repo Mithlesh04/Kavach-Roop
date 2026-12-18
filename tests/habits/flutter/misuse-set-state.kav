@@ -1,0 +1,29 @@
+// Item: roop.habits.flutter
+// Category: misuse
+// About: A Flutter habit: there is no setState(() => …) that changes a field and then rebuilds; state lives in a use_state handle, and a write through it brings the next render.
+// Api: 4.1, 4.3
+// Spec: 13.6
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.State.update
+// Fix:
+//     fn counter() -> roop.Node {
+//         const count = use_state(0)
+//         button(id: "plus", on_click: () => count.update(n => n + 1), children: [text(`Count: {count.get()}`)])
+//     }
+// expect compile error
+
+use roop
+use roop.{button, text, test_app}
+
+fn counter() -> roop.Node {
+    button(id: "plus", on_click: () => set_state(() => print("tapped")), children: [text("Count: 0")])     // error: unknown-name
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(counter())
+    }
+}

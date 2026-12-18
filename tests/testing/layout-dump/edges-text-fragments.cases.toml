@@ -1,0 +1,26 @@
+schema = 1
+item = "ui.App.layout"
+category = "edges"
+about = "Each text fragment is a line with the box getClientRects gives it: {what}."
+api = "9.3, 3.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.css, roop.br, css.text-align, css.text-transform"
+template = '''
+use roop.{div, {elements}text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: css"{style}", children: [{children}]))
+    }
+    print(app.layout())
+}
+'''
+expect_output = ["body 0,0 400x300", "{dump}"]
+columns = ["id", "what", "elements", "style", "children", "dump"]
+rows = [
+  ["br-alone",    "a line box holding only a br is a line with empty text and no width", "br, ", "width: 400px", 'text("Tea"), br(), br(), text("Milk")', "  div 0,0 400x48\n    \"Tea\" 0,0 48x16\n    \"\" 0,16 0x16\n    \"Milk\" 0,32 64x16"],
+  ["justified",   "a justified line's box is its laid-out width, and the last line is not justified", "", "width: 96px; text-align: justify", 'text("ab cd ef gh")', "  div 0,0 96x32\n    \"ab cd\" 0,0 96x16\n    \"ef gh\" 0,16 80x16"],
+  ["transformed", "text after text-transform is shown transformed",                      "", "width: 400px; text-transform: uppercase", 'text("tea")', "  div 0,0 400x16\n    \"TEA\" 0,0 48x16"],
+]

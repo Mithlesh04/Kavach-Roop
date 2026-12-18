@@ -1,0 +1,41 @@
+// Item: roop.recipes.accordion
+// Category: recipes
+// About: An accordion of buttons and hidden answers that keeps one answer open: opening Returns closes Shipping.
+// Api: 1.3, 4.3, 8.3, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.div.hidden, roop.Do.Click, roop.App.a11y, for, list.enumerate
+// expect output: window "Help"
+// expect output:   button "Shipping"
+// expect output:   button "Returns" focused
+// expect output:   paragraph
+// expect output:     text "Free for 30 days"
+
+use roop
+use roop.{div, p, button, text, use_state, test_app, Do}
+
+type Section {
+    title: String
+    body: String
+}
+
+const sections = [Section(title: "Shipping", body: "Ships in 2 days"), Section(title: "Returns", body: "Free for 30 days")]
+
+fn faq() -> roop.Node {
+    const open = use_state(-1)
+    let parts: [roop.Node] = []
+    for (i, s) in sections.enumerate() {
+        parts.push(button(id: `question-{i}`, on_click: () => open.update(o => if o == i { -1 } else { i }), children: [text(s.title)]))
+        parts.push(div(id: `answer-{i}`, hidden: open.get() != i, children: [p(children: [text(s.body)])]))
+    }
+    div(children: parts)
+}
+
+fn main() {
+    const app = test_app(title: "Help", events: [Do.Click("#question-0"), Do.Click("#question-1")])
+    while app.wait() {
+        app.show(faq(key: "root"))
+    }
+    print(app.a11y())
+}

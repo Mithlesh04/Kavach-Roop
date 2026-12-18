@@ -1,0 +1,30 @@
+// Item: roop.kbd
+// Category: recipes
+// About: A shortcut hint made from a list of keys, one kbd per key, joined by plus signs.
+// Api: 1.1, 1.4, 1.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.p, roop.text, roop.test_app, roop.App.text
+// expect output: Save: Ctrl+Shift+S
+
+use roop.{p, kbd, text, test_app, Node}
+
+fn shortcut_hint(action: String, keys: [String]) -> Node {
+    let parts = [text(`{action}: `)]
+    for (i, key) in keys.enumerate() {
+        if i > 0 {
+            parts.push(text("+"))
+        }
+        parts.push(kbd(children: [text(key)]))
+    }
+    p(id: "hint", children: parts)
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(shortcut_hint("Save", ["Ctrl", "Shift", "S"]))
+    }
+    print(app.text())
+}

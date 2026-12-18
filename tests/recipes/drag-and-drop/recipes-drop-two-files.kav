@@ -1,0 +1,46 @@
+// Item: roop.recipes.drag-and-drop
+// Category: recipes
+// About: A drop zone lists the files dropped on it, in the order they came, taken from on_drop's Dropped.File items.
+// Api: 4.3, 6.5, 9.2, 9.3
+// Spec: 2.6, 4.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.on_drop, roop.Dropped, roop.Do.Drop, roop.use_state, roop.App.text, match
+// expect output: Drop files here
+// expect output:
+// expect output: notes.txt
+// expect output:
+// expect output: plan.md
+
+use roop
+use roop.{div, p, text, use_state, test_app, Do}
+
+fn paths_in(items: [roop.Dropped]) -> [String] {
+    let paths: [String] = []
+    for item in items {
+        match item {
+            roop.Dropped.File(path) => paths.push(path),
+            roop.Dropped.Text(_) => {},
+        }
+    }
+    paths
+}
+
+fn uploads() -> roop.Node {
+    const files = use_state<[String]>([])
+    div(id: "drop-zone", on_drop: items => files.update(all => all + paths_in(items)), children: [
+        p(children: [text("Drop files here")]),
+        div(id: "files", children: files.get().map(f => p(children: [text(f)]))),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Upload", events: [
+        Do.Drop("#drop-zone", [roop.Dropped.File(path: "notes.txt"), roop.Dropped.File(path: "plan.md")]),
+    ])
+    while app.wait() {
+        app.show(uploads(key: "root"))
+    }
+    print(app.text())
+}

@@ -1,0 +1,45 @@
+schema = 1
+item = "ui.behaviour.graphemes"
+category = "edges"
+about = "After typing {about}, {keys_said} never splits the last grapheme cluster, so x lands before or over the whole cluster."
+api = "5.5, 5.3, 3.3, 9.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.input, roop.handler.on_input, roop.use_state, roop.State.set, roop.Do.Type, roop.Do.Key, roop.App.a11y"
+template = '''
+use roop
+use roop.{input, test_app, use_state, Do}
+
+fn note_field() -> roop.Node {
+    const draft = use_state("")
+    input(id: "note", label: "Note", value: draft.get(), on_input: v => draft.set(v))
+}
+
+fn main() {
+    const app = test_app(events: [Do.Type("#note", "{typed}"), {keys}, Do.Key("x")])
+    while app.wait() {
+        app.show(note_field(key: "root"))
+    }
+    print(app.a11y())
+}
+'''
+expect_output = ['window "Test"', "  textbox \"Note\" focused value=\"{result}\""]
+columns = ["name", "typed", "keys", "keys_said", "result", "about"]
+rows = [
+  ["combining-left",      'cafe\u{301}',                                 'Do.Key("ArrowLeft")',                         "ArrowLeft",               "cafxé",                                          "café with a combining accent"],
+  ["zwj-left",            'ok\u{1F469}\u{200D}\u{1F469}\u{200D}\u{1F467}', 'Do.Key("ArrowLeft")',                       "ArrowLeft",               "okx\U0001F469‍\U0001F469‍\U0001F467",        "ok and a family emoji"],
+  ["flag-left",           'a\u{1F1EE}\u{1F1F3}',                         'Do.Key("ArrowLeft")',                         "ArrowLeft",               "ax\U0001F1EE\U0001F1F3",                               "a and a flag"],
+  ["two-flags-left",      '\u{1F1EE}\u{1F1F3}\u{1F1EF}\u{1F1F5}',        'Do.Key("ArrowLeft")',                         "ArrowLeft",               "\U0001F1EE\U0001F1F3x\U0001F1EF\U0001F1F5",            "two flags"],
+  ["skin-tone-left",      'ok\u{1F44D}\u{1F3FD}',                        'Do.Key("ArrowLeft")',                         "ArrowLeft",               "okx\U0001F44D\U0001F3FD",                              "ok and a thumbs-up with a skin tone"],
+  ["conjunct-left",       '\u{915}\u{94D}\u{937}\u{93F}',                'Do.Key("ArrowLeft")',                         "ArrowLeft",               "xक्षि",                            "the Devanagari conjunct क्षि"],
+  ["zwj-left-right",      'ok\u{1F469}\u{200D}\u{1F469}\u{200D}\u{1F467}', 'Do.Key("ArrowLeft"), Do.Key("ArrowRight")', "ArrowLeft then ArrowRight", "ok\U0001F469‍\U0001F469‍\U0001F467x",     "ok and a family emoji"],
+  ["zwj-shift-left",      'ok\u{1F469}\u{200D}\u{1F469}\u{200D}\u{1F467}', 'Do.Key("ArrowLeft", shift: true)',          "Shift+ArrowLeft",         "okx",                                                  "ok and a family emoji"],
+  ["combining-shift-left", 'cafe\u{301}',                                'Do.Key("ArrowLeft", shift: true)',            "Shift+ArrowLeft",         "cafx",                                                 "café with a combining accent"],
+  ["conjunct-shift-left", 'a\u{915}\u{94D}\u{937}\u{93F}',               'Do.Key("ArrowLeft", shift: true)',            "Shift+ArrowLeft",         "ax",                                                   "a and the Devanagari conjunct क्षि"],
+  ["combining-backspace", 'cafe\u{301}',                                 'Do.Key("Backspace")',                         "Backspace",               "cafx",                                                 "café with a combining accent"],
+  ["zwj-backspace",       'ok\u{1F469}\u{200D}\u{1F469}\u{200D}\u{1F467}', 'Do.Key("Backspace")',                       "Backspace",               "okx",                                                  "ok and a family emoji"],
+  ["flag-backspace",      'a\u{1F1EE}\u{1F1F3}',                         'Do.Key("Backspace")',                         "Backspace",               "ax",                                                   "a and a flag"],
+  ["skin-tone-backspace", 'ok\u{1F44D}\u{1F3FD}',                        'Do.Key("Backspace")',                         "Backspace",               "okx",                                                  "ok and a thumbs-up with a skin tone"],
+  ["conjunct-backspace",  'a\u{915}\u{94D}\u{937}\u{93F}',               'Do.Key("Backspace")',                         "Backspace",               "ax",                                                   "a and the Devanagari conjunct क्षि"],
+  ["zwj-left-delete",     'ok\u{1F469}\u{200D}\u{1F469}\u{200D}\u{1F467}', 'Do.Key("ArrowLeft"), Do.Key("Delete")',    "ArrowLeft then Delete",   "okx",                                                  "ok and a family emoji"],
+]

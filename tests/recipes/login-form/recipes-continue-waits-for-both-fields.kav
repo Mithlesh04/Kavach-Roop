@@ -1,0 +1,45 @@
+// Item: roop.recipes.login-form
+// Category: recipes
+// About: Continue is disabled until both fields hold text; clicking it early reaches no handler, so the form stays.
+// Api: 4.3, 5.2, 5.3, 9.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.button.disabled, roop.use_state, roop.Do.Click, roop.App.text
+// expect output: Sign in
+// expect output: Email
+// expect output: Password
+// expect output: Continue
+
+use roop
+use roop.{InputKind, form, div, h1, label, input, button, text, sheet, use_state, test_app, Do}
+
+const login_styles = sheet".field { display: flex; flex-direction: column }"
+
+fn field(id: String, caption: String, kind: InputKind, value: roop.State<String>) -> roop.Node {
+    div(class: "field", children: [
+        label(for_id: id, children: [text(caption)]),
+        input(id: id, kind: kind, value: value.get(), on_input: v => value.set(v)),
+    ])
+}
+
+fn login() -> roop.Node {
+    const email = use_state("")
+    const password = use_state("")
+    const user = use_state("")
+    const ready = not email.get().is_empty() and not password.get().is_empty()
+    form(id: "login", children: [
+        h1(children: [text("Sign in")]),
+        field("email", "Email", InputKind.Email, email),
+        field("password", "Password", InputKind.Password, password),
+        button(id: "continue", disabled: not ready, on_click: () => user.set(email.get()), children: [text("Continue")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Sign in", styles: [login_styles], events: [Do.Click("#continue")])
+    while app.wait() {
+        app.show(login(key: "root"))
+    }
+    print(app.text())
+}

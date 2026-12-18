@@ -1,0 +1,35 @@
+schema = 1
+item = "ui.use_effect"
+category = "types"
+about = "An effect's inputs can be {what}, and run gets them as they are."
+api = "4.2, 4.5"
+spec = "1.11"
+since = "0.1.0"
+source = "ai"
+template = '''
+use roop
+use roop.{p, text, test_app, use_effect}
+{top}
+fn order_view() -> roop.Node {
+    use_effect({inputs}, value => print(value))
+    p(children: [text("Order")])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(order_view(key: "root"))
+    }
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "top", "inputs", "shown"]
+rows = [
+  ["int",      "an Int",                  "",                                                  "1042",                           "1042"],
+  ["string",   "a String",                "",                                                  "\"paid\"",                       "paid"],
+  ["bool",     "a Bool",                  "",                                                  "true",                           "true"],
+  ["list",     "a list",                  "",                                                  "[\"tea\", \"rusk\"]",            "[\"tea\", \"rusk\"]"],
+  ["record",   "a record",                "\ntype OrderId {\n    shop: String\n    number: Int\n}\n", "OrderId(shop: \"north\", number: 7)", "OrderId(shop: \"north\", number: 7)"],
+  ["union",    "a union with fields",     "\ntype Status = Placed | Shipped(days: Int)\n",    "Status.Shipped(days: 2)",        "Shipped(days: 2)"],
+  ["optional", "an optional that is none", "",                                                 "[1042].get(3)",                  "none"],
+]

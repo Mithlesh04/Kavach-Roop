@@ -1,0 +1,54 @@
+schema = 1
+item = "ui.Do"
+category = "events"
+about = "Do.{event.name} with a {elem.name} as the only focusable element calls its focus and key handlers as a person's {event.name} would: {event.says}."
+api = "9.2, 5.1, 5.4"
+since = "0.1.0"
+source = "ai"
+strength = "full"
+uses = "ui.handler.on_focus, roop.handler.on_key, roop.Handled, roop.test_app"
+template = '''
+use roop
+use roop.{div, {elem.imports}, test_app, Do}
+
+fn seen(gained: Bool) {
+    print(`focus {{gained}}`)
+}
+
+fn pressed(k: roop.KeyPress) -> roop.Handled {
+    print(`key {{k.key}}`)
+    roop.Handled.No
+}
+
+fn main() {
+    const app = test_app(events: [{event.script}])
+    while app.wait() {
+        app.show(div(children: [
+            {elem.code}
+        ]))
+    }
+    print("done")
+}
+'''
+expect_output = ["{event.out}done"]
+
+[axes]
+event = [
+  { name = "Focus",      script = 'Do.Focus("#target")',               out = "focus true\n",                     says = "it gains focus" },
+  { name = "Blur",       script = 'Do.Focus("#target"), Do.Blur',      out = "focus true\nfocus false\n",        says = "it gains focus, then loses it" },
+  { name = "Tab",        script = 'Do.Tab',                            out = "focus true\n",                     says = "Tab from nothing focuses it" },
+  { name = "ShiftTab",   script = 'Do.ShiftTab',                       out = "focus true\n",                     says = "Shift+Tab from nothing focuses it" },
+  { name = "Click",      script = 'Do.Click("#target")',               out = "focus true\n",                     says = "a click focuses it" },
+  { name = "Key",        script = 'Do.Focus("#target"), Do.Key("F2")', out = "focus true\nkey F2\n",             says = "a key reaches it once it has focus" },
+  { name = "Type",       script = 'Do.Type("#target", "ok")',          out = "focus true\nkey o\nkey k\n",       says = "it gains focus, then gets one key press per grapheme" },
+  { name = "Hover",      script = 'Do.Hover("#target"), Do.Unhover',   out = "",                                 says = "nothing, as hovering doesn't focus" },
+]
+elem = [
+  { name = "button",     imports = "button, text", code = 'button(id: "target", on_focus: seen, on_key: pressed, children: [text("Save")]),' },
+  { name = "link",       imports = "a, text",      code = 'a(id: "target", href: "/help", on_focus: seen, on_key: pressed, children: [text("Help")]),' },
+  { name = "card",       imports = "text",         code = 'div(id: "target", tab_index: 0, on_focus: seen, on_key: pressed, children: [text("Card")]),' },
+  { name = "text field", imports = "input",        code = 'input(id: "target", label: "Name", on_focus: seen, on_key: pressed),' },
+  { name = "checkbox",   imports = "input, InputKind", code = 'input(id: "target", kind: InputKind.Checkbox, label: "Agree", on_focus: seen, on_key: pressed),' },
+  { name = "textarea",   imports = "textarea",     code = 'textarea(id: "target", label: "Notes", on_focus: seen, on_key: pressed),' },
+  { name = "select",     imports = "select, option, text", code = 'select(id: "target", label: "Size", on_focus: seen, on_key: pressed, children: [option(value: "small", children: [text("Small")])]),' },
+]

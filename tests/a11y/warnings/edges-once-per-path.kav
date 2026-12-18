@@ -1,0 +1,32 @@
+// Item: roop.behaviour.a11y-warnings
+// Category: edges
+// About: The no-name warning is printed once per element path, however many renders show the unnamed field.
+// Api: 8.5, 9.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.Do.Click, roop.App.warnings, roop.App.renders
+// expect stderr: roop: the input at body > div > input#coupon has no name
+// expect output: warnings: 1
+// expect output: renders: 4
+
+use roop
+use roop.{div, p, input, button, text, test_app, use_state, Do}
+
+fn checkout() -> roop.Node {
+    const total = use_state(100)
+    div(children: [
+        p(children: [text(`Total: {total.get()}`)]),
+        input(id: "coupon"),
+        button(id: "add", on_click: () => total.update(n => n + 50), children: [text("Add tea")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#add"), Do.Click("#add"), Do.Click("#add")])
+    while app.wait() {
+        app.show(checkout(key: "root"))
+    }
+    print(`warnings: {app.warnings().len()}`)
+    print(`renders: {app.renders()}`)
+}

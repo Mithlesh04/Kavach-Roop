@@ -1,0 +1,20 @@
+// Item: css.overflow
+// Category: basic
+// About: overflow with two values sets overflow-x to the first and overflow-y to the second.
+// Api: 2.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// expect output: hidden
+// expect output: auto
+
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "log", style: css"overflow: hidden auto; height: 100px", children: [text("ab")]))
+    }
+    print(app.style("#log", "overflow-x"))
+    print(app.style("#log", "overflow-y"))
+}

@@ -1,0 +1,20 @@
+// Item: roop.br
+// Category: basic
+// About: br breaks the line inside a paragraph, so the text dump shows two lines.
+// Api: 1.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.p, roop.text, roop.test_app, roop.App.text
+// expect output: 12 MG Road
+// expect output: Rome 411001
+
+use roop.{p, br, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(p(id: "address", children: [text("12 MG Road"), br(), text("Rome 411001")]))
+    }
+    print(app.text())
+}

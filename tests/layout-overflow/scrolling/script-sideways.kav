@@ -1,0 +1,23 @@
+// Item: roop.behaviour.scrolling
+// Category: script
+// About: A strip with overflow-x auto scrolls sideways: after 120px the tiles start at x -120.
+// Api: 3.1, 3.2, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.css, css.overflow-x, roop.Do.Scroll, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   div#strip 0,0 200x50
+// expect output:     div#tiles -120,0 600x50
+
+use roop.{div, css, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Scroll("#strip", 120.0, 0.0)])
+    while app.wait() {
+        app.show(div(id: "strip", style: css"width: 200px; overflow-x: auto", children: [
+            div(id: "tiles", style: css"width: 600px; height: 50px"),
+        ]))
+    }
+    print(app.layout())
+}

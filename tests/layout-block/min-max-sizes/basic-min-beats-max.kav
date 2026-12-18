@@ -1,0 +1,20 @@
+// Item: roop.behaviour.min-max-sizes
+// Category: basic
+// About: When min-width is larger than max-width, min-width wins.
+// Api: 3.1, 3.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.css, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   div#badge 0,0 80x20
+
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "badge", style: css"width: 100px; max-width: 50px; min-width: 80px; height: 20px"))
+    }
+    print(app.layout())
+}

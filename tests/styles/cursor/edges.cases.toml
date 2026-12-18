@@ -1,0 +1,30 @@
+schema = 1
+item = "css.cursor"
+category = "edges"
+about = "cursor: {value} on a div computes to {shown}."
+api = "2.1, 9.3"
+since = "0.1.0"
+source = "ai"
+template = '''
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "area", style: css"cursor: {value}", children: [text("ab")]))
+    }
+    print(app.style("#area", "cursor"))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "value", "shown"]
+rows = [
+  ["auto",          "auto",          "auto"],
+  ["default",       "default",       "default"],
+  ["none",          "none",          "none"],
+  ["text",          "text",          "text"],
+  ["not-allowed",   "not-allowed",   "not-allowed"],
+  ["grab",          "grab",          "grab"],
+  ["resize",        "col-resize",    "col-resize"],
+  ["upper-case",    "POINTER",       "pointer"],
+]

@@ -1,0 +1,34 @@
+// Item: roop.use_interval
+// Category: recipes
+// About: A countdown goes down once a second and stops at zero; once it is zero the runs write an equal value and cause no render.
+// Api: 4.3, 4.5, 9.1, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.State.update, roop.Do.Wait, roop.App.renders, roop.App.text
+// expect output: 3 s left
+// expect output: 2 s left
+// expect output: Time's up
+// expect output: 4
+
+use roop
+use roop.{p, text, test_app, use_state, use_interval, Do}
+
+fn countdown() -> roop.Node {
+    const left = use_state(3)
+    use_interval(1000, () => left.update(n => if n > 0 { n - 1 } else { 0 }))
+    const shown = if left.get() == 0 { "Time's up" } else { `{left.get()} s left` }
+    p(id: "left", children: [text(shown)])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Wait(500), Do.Wait(1000), Do.Wait(1000), Do.Wait(1000), Do.Wait(3000)])
+    while app.wait() {
+        app.show(countdown(key: "root"))
+        if app.renders() < 3 {
+            print(app.text())
+        }
+    }
+    print(app.text())
+    print(app.renders())
+}

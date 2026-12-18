@@ -1,0 +1,31 @@
+schema = 1
+item = "ui.{elem}"
+category = "basic"
+about = "{elem} titles the paragraph after it; the tree dump shows both as given."
+api = "1.1, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.p, roop.text, roop.test_app, roop.App.tree"
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.div(children: [
+            roop.{elem}(id: "title", children: [roop.text("Opening hours")]),
+            roop.p(children: [roop.text("7 to 11")]),
+        ]))
+    }
+    print(app.tree())
+}
+'''
+expect_output = [
+  "div",
+  "  {elem}#title",
+  "    \"Opening hours\"",
+  "  p",
+  "    \"7 to 11\"",
+]
+columns = ["elem"]
+rows = [["h1"], ["h2"], ["h3"], ["h4"], ["h5"], ["h6"]]

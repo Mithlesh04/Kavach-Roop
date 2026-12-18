@@ -1,0 +1,32 @@
+// Item: roop.behaviour.drop
+// Category: basic
+// About: on_drop gets every dropped item in order: a file as its path, text as its value.
+// Api: 6.5, 5.1, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Dropped, roop.Do.Drop
+// expect output: file /fake/notes.txt
+// expect output: text buy tea
+
+use roop.{div, text, test_app, Do, Dropped}
+use roop
+
+fn drop_zone() -> roop.Node {
+    div(id: "zone", on_drop: items => {
+        for item in items {
+            match item {
+                Dropped.File(path) => print(`file {path}`),
+                Dropped.Text(value) => print(`text {value}`),
+            }
+        }
+    }, children: [text("Drop notes here")])
+}
+
+fn main() {
+    const dropped = [Dropped.File(path: "/fake/notes.txt"), Dropped.Text(value: "buy tea")]
+    const app = test_app(events: [Do.Drop("#zone", dropped)])
+    while app.wait() {
+        app.show(drop_zone())
+    }
+}

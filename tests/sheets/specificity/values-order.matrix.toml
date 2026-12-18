@@ -1,0 +1,50 @@
+schema = 1
+item = "ui.behaviour.specificity"
+category = "values"
+about = "{pair.first} is written before {pair.second}, {place.what}; {pair.why}, so the Save button's colour is {pair.wins}."
+api = "2.3, 2.4, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.sheet, roop.test_app, roop.App.style"
+strength = "full"
+template = '''
+use roop.{div, button, text, sheet, test_app}
+
+fn main() {
+    const app = test_app(styles: {place.styles})
+    while app.wait() {
+        app.show(div(class: "toolbar", children: [
+            button(id: "save", class: "btn primary", children: [text("Save")]),
+        ]))
+    }
+    print(app.style("#save", "color"))
+}
+'''
+expect_output = ["{pair.wins}"]
+
+[axes]
+place = [
+  { name = "one-sheet",  what = "in one sheet", styles = '''[sheet"{pair.first} { color: rgb(220, 38, 38) } {pair.second} { color: rgb(37, 99, 235) }"]''' },
+  { name = "two-sheets", what = "in two sheets given in that order", styles = '''[sheet"{pair.first} { color: rgb(220, 38, 38) }", sheet"{pair.second} { color: rgb(37, 99, 235) }"]''' },
+]
+pair = [
+  { name = "class-over-element",      first = ".btn",               second = "button",               wins = "rgb(220, 38, 38)", why = "a class (0,1,0) beats an element (0,0,1)" },
+  { name = "element-under-class",     first = "button",             second = ".btn",                 wins = "rgb(37, 99, 235)", why = "a class (0,1,0) beats an element (0,0,1)" },
+  { name = "id-over-classes",         first = "#save",              second = ".btn.primary",         wins = "rgb(220, 38, 38)", why = "an id (1,0,0) beats two classes (0,2,0)" },
+  { name = "classes-under-id",        first = ".btn.primary",       second = "#save",                wins = "rgb(37, 99, 235)", why = "an id (1,0,0) beats two classes (0,2,0)" },
+  { name = "id-over-three-classes",   first = "#save",              second = ".toolbar .btn.primary", wins = "rgb(220, 38, 38)", why = "an id (1,0,0) beats three classes (0,3,0)" },
+  { name = "tie-two-classes",         first = ".btn",               second = ".primary",             wins = "rgb(37, 99, 235)", why = "both weigh (0,1,0), so the later wins" },
+  { name = "tie-reversed",            first = ".primary",           second = ".btn",                 wins = "rgb(37, 99, 235)", why = "both weigh (0,1,0), so the later wins" },
+  { name = "same-selector",           first = ".btn",               second = ".btn",                 wins = "rgb(37, 99, 235)", why = "the same selector ties, so the later wins" },
+  { name = "tie-compound-descendant", first = ".btn.primary",       second = ".toolbar .btn",        wins = "rgb(37, 99, 235)", why = "both weigh (0,2,0), so the later wins" },
+  { name = "descendant-over-class",   first = ".toolbar .btn",      second = ".btn",                 wins = "rgb(220, 38, 38)", why = "(0,2,0) beats (0,1,0)" },
+  { name = "two-elements-over-one",   first = "div button",         second = "button",               wins = "rgb(220, 38, 38)", why = "(0,0,2) beats (0,0,1)" },
+  { name = "universal-under-element", first = "*",                  second = "button",               wins = "rgb(37, 99, 235)", why = "* weighs (0,0,0)" },
+  { name = "element-over-universal",  first = "button",             second = "*",                    wins = "rgb(220, 38, 38)", why = "* weighs (0,0,0)" },
+  { name = "not-weighs-its-argument", first = "button:not(.ghost)", second = ".btn",                 wins = "rgb(220, 38, 38)", why = ":not(.ghost) weighs as a class, so (0,1,1) beats (0,1,0)" },
+  { name = "child-over-two-elements", first = ".toolbar > button",  second = "div button",           wins = "rgb(220, 38, 38)", why = "(0,1,1) beats (0,0,2)" },
+  { name = "pseudo-class-tie",        first = ".btn:first-child",   second = ".btn.primary",         wins = "rgb(37, 99, 235)", why = "a pseudo-class weighs as a class, so both weigh (0,2,0) and the later wins" },
+  { name = "element-and-class",       first = "button.btn",         second = ".primary",             wins = "rgb(220, 38, 38)", why = "(0,1,1) beats (0,1,0)" },
+  { name = "unmatched-hover",         first = ".btn",               second = ".btn:hover",           wins = "rgb(220, 38, 38)", why = "the later rule is stronger but matches only under the pointer" },
+  { name = "root-descendant",         first = ":root .btn",         second = ".btn.primary",         wins = "rgb(37, 99, 235)", why = ":root weighs as a class, so both weigh (0,2,0) and the later wins" },
+]

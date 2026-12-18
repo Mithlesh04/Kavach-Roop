@@ -1,0 +1,198 @@
+# CSS properties of area `motion`: transitions and animations (API 2.6),
+# timed by the window's clock; in tests the clock moves only by Do.Wait,
+# and a transition still running when the events run out doesn't keep
+# wait() going.
+#
+# Same schema as styles-layout.toml (fields name, area, values, initial,
+# inherited, applies_to, animatable, animation_type, spec, samples, bad);
+# see that file's header and catalog/README.md. <easing-function> is one
+# of linear, ease, ease-in, ease-out, ease-in-out, step-start, step-end,
+# cubic-bezier() and steps() (CSS Easing 1). animation-name names a
+# @keyframes rule; a name no rule declares is not a compile error and runs
+# nothing (API 2.1). One time is roop.ms(n) or roop.s(n) in roop.style (API 2.2);
+# lists, easings and names have no spelling there ("").
+
+schema = 1
+
+[[property]]
+name = "transition"
+area = "motion"
+values = ["<'transition-property'>", "<time>", "<easing-function>"]
+initial = "all 0s ease 0s"
+inherited = false
+applies_to = "all elements"
+animatable = false
+animation_type = "not animatable"
+spec = "https://drafts.csswg.org/css-transitions-1/#transition-shorthand-property"
+samples = [{ name = "none", style_value = "" }, { name = "opacity 200ms", style_value = "" }, { name = "all 0.3s ease-in-out", style_value = "" }, { name = "background-color 150ms linear 50ms", style_value = "" }, { name = "opacity 200ms, transform 300ms ease-out", style_value = "" }, { name = "width 1s steps(4)", style_value = "" }]
+bad = [{ value = "opacity 200ms 100ms 50ms", kind = "css-bad-value" }, { value = "opacity -1s", kind = "css-bad-value" }]
+
+[[property]]
+name = "transition-property"
+area = "motion"
+values = ["none", "all", "<custom-ident>"]
+initial = "all"
+inherited = false
+applies_to = "all elements"
+animatable = false
+animation_type = "not animatable"
+spec = "https://drafts.csswg.org/css-transitions-1/#transition-property-property"
+samples = [{ name = "all", style_value = "" }, { name = "none", style_value = "" }, { name = "opacity", style_value = "" }, { name = "background-color, color", style_value = "" }, { name = "transform", style_value = "" }]
+bad = [{ value = "opacity, none", kind = "css-bad-value" }, { value = "10px", kind = "css-bad-value" }]
+
+[[property]]
+name = "transition-duration"
+area = "motion"
+values = ["<time>"]
+initial = "0s"
+inherited = false
+applies_to = "all elements"
+animatable = false
+animation_type = "not animatable"
+spec = "https://drafts.csswg.org/css-transitions-1/#transition-duration-property"
+samples = [{ name = "0s", style_value = "ui.s(0)" }, { name = "200ms", style_value = "ui.ms(200)" }, { name = "0.5s", style_value = "ui.s(0.5)" }, { name = "1s, 300ms", style_value = "" }]
+bad = [{ value = "-1s", kind = "css-bad-value" }, { value = "200", kind = "css-bad-value" }, { value = "200px", kind = "css-bad-value" }]
+
+[[property]]
+name = "transition-timing-function"
+area = "motion"
+values = ["<easing-function>"]
+initial = "ease"
+inherited = false
+applies_to = "all elements"
+animatable = false
+animation_type = "not animatable"
+spec = "https://drafts.csswg.org/css-transitions-1/#transition-timing-function-property"
+samples = [{ name = "ease", style_value = "" }, { name = "linear", style_value = "" }, { name = "ease-in-out", style_value = "" }, { name = "cubic-bezier(0.4, 0, 0.2, 1)", style_value = "" }, { name = "steps(4, end)", style_value = "" }, { name = "step-start", style_value = "" }]
+bad = [{ value = "bouncy", kind = "css-bad-value" }, { value = "cubic-bezier(2, 0, 0, 1)", kind = "css-bad-value" }]
+
+# A negative delay is valid: the transition starts part way through.
+[[property]]
+name = "transition-delay"
+area = "motion"
+values = ["<time>"]
+initial = "0s"
+inherited = false
+applies_to = "all elements"
+animatable = false
+animation_type = "not animatable"
+spec = "https://drafts.csswg.org/css-transitions-1/#transition-delay-property"
+samples = [{ name = "0s", style_value = "ui.s(0)" }, { name = "100ms", style_value = "ui.ms(100)" }, { name = "-50ms", style_value = "ui.ms(-50)" }, { name = "1s, 0s", style_value = "" }]
+bad = [{ value = "100", kind = "css-bad-value" }, { value = "soon", kind = "css-bad-value" }]
+
+[[property]]
+name = "animation"
+area = "motion"
+values = ["<'animation-name'>", "<time>", "<easing-function>", "<'animation-iteration-count'>", "<'animation-direction'>", "<'animation-fill-mode'>", "<'animation-play-state'>"]
+initial = "none 0s ease 0s 1 normal none running"
+inherited = false
+applies_to = "all elements"
+animatable = false
+animation_type = "not animatable"
+spec = "https://drafts.csswg.org/css-animations-1/#animation"
+samples = [{ name = "none", style_value = "" }, { name = "fade-in 300ms", style_value = "" }, { name = "spin 1s linear infinite", style_value = "" }, { name = "pulse 2s ease-in-out 500ms 3 alternate both", style_value = "" }, { name = "slide 200ms forwards paused", style_value = "" }]
+bad = [{ value = "fade-in 1s 2s 3s", kind = "css-bad-value" }, { value = "fade-in -1s", kind = "css-bad-value" }]
+
+[[property]]
+name = "animation-name"
+area = "motion"
+values = ["none", "<custom-ident>", "<string>"]
+initial = "none"
+inherited = false
+applies_to = "all elements"
+animatable = false
+animation_type = "not animatable"
+spec = "https://drafts.csswg.org/css-animations-1/#animation-name"
+samples = [{ name = "none", style_value = "" }, { name = "fade-in", style_value = "" }, { name = "spin", style_value = "" }, { name = "fade-in, slide", style_value = "" }]
+bad = [{ value = "10px", kind = "css-bad-value" }, { value = "fade in", kind = "css-bad-value" }]
+
+[[property]]
+name = "animation-duration"
+area = "motion"
+values = ["<time>"]
+initial = "0s"
+inherited = false
+applies_to = "all elements"
+animatable = false
+animation_type = "not animatable"
+spec = "https://drafts.csswg.org/css-animations-1/#animation-duration"
+samples = [{ name = "0s", style_value = "ui.s(0)" }, { name = "300ms", style_value = "ui.ms(300)" }, { name = "1s", style_value = "ui.s(1)" }, { name = "2.5s", style_value = "ui.s(2.5)" }]
+bad = [{ value = "-1s", kind = "css-bad-value" }, { value = "300", kind = "css-bad-value" }]
+
+[[property]]
+name = "animation-timing-function"
+area = "motion"
+values = ["<easing-function>"]
+initial = "ease"
+inherited = false
+applies_to = "all elements"
+animatable = false
+animation_type = "not animatable"
+spec = "https://drafts.csswg.org/css-animations-1/#animation-timing-function"
+samples = [{ name = "ease", style_value = "" }, { name = "linear", style_value = "" }, { name = "ease-out", style_value = "" }, { name = "steps(8)", style_value = "" }, { name = "cubic-bezier(0, 0, 0.2, 1)", style_value = "" }]
+bad = [{ value = "smooth", kind = "css-bad-value" }, { value = "steps(0)", kind = "css-bad-value" }]
+
+[[property]]
+name = "animation-delay"
+area = "motion"
+values = ["<time>"]
+initial = "0s"
+inherited = false
+applies_to = "all elements"
+animatable = false
+animation_type = "not animatable"
+spec = "https://drafts.csswg.org/css-animations-1/#animation-delay"
+samples = [{ name = "0s", style_value = "ui.s(0)" }, { name = "250ms", style_value = "ui.ms(250)" }, { name = "-100ms", style_value = "ui.ms(-100)" }, { name = "1s", style_value = "ui.s(1)" }]
+bad = [{ value = "250", kind = "css-bad-value" }, { value = "later", kind = "css-bad-value" }]
+
+[[property]]
+name = "animation-iteration-count"
+area = "motion"
+values = ["infinite", "<number>"]
+initial = "1"
+inherited = false
+applies_to = "all elements"
+animatable = false
+animation_type = "not animatable"
+spec = "https://drafts.csswg.org/css-animations-1/#animation-iteration-count"
+samples = [{ name = "1", style_value = "" }, { name = "3", style_value = "" }, { name = "infinite", style_value = "" }, { name = "0.5", style_value = "" }, { name = "0", style_value = "" }]
+bad = [{ value = "-1", kind = "css-bad-value" }, { value = "forever", kind = "css-bad-value" }]
+
+[[property]]
+name = "animation-direction"
+area = "motion"
+values = ["normal", "reverse", "alternate", "alternate-reverse"]
+initial = "normal"
+inherited = false
+applies_to = "all elements"
+animatable = false
+animation_type = "not animatable"
+spec = "https://drafts.csswg.org/css-animations-1/#animation-direction"
+samples = [{ name = "normal", style_value = "ui.AnimationDirection.Normal" }, { name = "reverse", style_value = "ui.AnimationDirection.Reverse" }, { name = "alternate", style_value = "ui.AnimationDirection.Alternate" }, { name = "alternate-reverse", style_value = "ui.AnimationDirection.AlternateReverse" }]
+bad = [{ value = "backwards", kind = "css-bad-value" }, { value = "sideways", kind = "css-bad-value" }]
+
+[[property]]
+name = "animation-fill-mode"
+area = "motion"
+values = ["none", "forwards", "backwards", "both"]
+initial = "none"
+inherited = false
+applies_to = "all elements"
+animatable = false
+animation_type = "not animatable"
+spec = "https://drafts.csswg.org/css-animations-1/#animation-fill-mode"
+samples = [{ name = "none", style_value = "ui.AnimationFillMode.None" }, { name = "forwards", style_value = "ui.AnimationFillMode.Forwards" }, { name = "backwards", style_value = "ui.AnimationFillMode.Backwards" }, { name = "both", style_value = "ui.AnimationFillMode.Both" }]
+bad = [{ value = "forward", kind = "css-bad-value" }, { value = "reverse", kind = "css-bad-value" }]
+
+[[property]]
+name = "animation-play-state"
+area = "motion"
+values = ["running", "paused"]
+initial = "running"
+inherited = false
+applies_to = "all elements"
+animatable = false
+animation_type = "not animatable"
+spec = "https://drafts.csswg.org/css-animations-1/#animation-play-state"
+samples = [{ name = "running", style_value = "ui.AnimationPlayState.Running" }, { name = "paused", style_value = "ui.AnimationPlayState.Paused" }, { name = "paused, running", style_value = "" }]
+bad = [{ value = "stopped", kind = "css-bad-value" }, { value = "pause", kind = "css-bad-value" }]

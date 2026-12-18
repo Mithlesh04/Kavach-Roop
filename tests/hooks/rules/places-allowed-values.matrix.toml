@@ -1,0 +1,118 @@
+schema = 1
+item = "{hook.item}"
+category = "places"
+about = "{hook.name}, used as a value, may be called {place.where}, as that runs once each time the code around it runs."
+api = "4.2, 4.5, 9.1"
+spec = "3.11"
+since = "0.1.0"
+source = "ai"
+strength = "full"
+uses = "ui.use_state, roop.App.renders, if, match, for, and, or, operator.default"
+template = '''
+use roop
+{hook.use}
+
+type PriceError = Missing(id: Int)
+
+fn load_total(order_id: Int) -> Int ! PriceError {
+    if order_id == 0 {
+        fail PriceError.Missing(id: order_id)
+    }
+    order_id * 10
+}
+
+fn cart_view(prices: [Int], order_id: Int) -> roop.Node {
+    const title = use_state("Cart")
+    {place.code}
+    const total = load_total(order_id) catch 0
+    p(children: [text(`{{title.get()}}: {{prices.len()}} items, {{total}}`)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(cart_view([5, 7], 3, key: "root"))
+    }
+    print(app.renders())
+}
+'''
+expect_output = ["{hook.renders}"]
+
+# The hooks that give a value, each as a Bool test. A task's end makes a second render.
+[[axes.hook]]
+name = "use_state"
+item = "ui.use_state"
+use = "use roop.{{p, text, test_app, use_state}}"
+test = "use_state(0).get() > 0"
+test_keyed = 'use_state(0, key: "saved").get() > 0'
+renders = "1"
+
+[[axes.hook]]
+name = "use_ref"
+item = "ui.use_ref"
+use = "use roop.{{p, text, test_app, use_ref, use_state}}"
+test = "use_ref(0).get() > 0"
+test_keyed = 'use_ref(0, key: "saved").get() > 0'
+renders = "1"
+
+[[axes.hook]]
+name = "use_memo"
+item = "ui.use_memo"
+use = "use roop.{{p, text, test_app, use_memo, use_state}}"
+test = "use_memo([5, 7], list => list.len()) > 2"
+test_keyed = 'use_memo([5, 7], list => list.len(), key: "saved") > 2'
+renders = "1"
+
+[[axes.hook]]
+name = "use_task"
+item = "ui.use_task"
+use = "use roop.{{p, text, test_app, use_state, use_task, Load}}"
+test = "use_task(3, load_total) == Load.Loading"
+test_keyed = 'use_task(3, load_total, key: "saved") == Load.Loading'
+renders = "2"
+
+# Without a key: an if's condition, a match's value and a for's list run once each.
+[[axes.place]]
+name = "if-condition"
+where = "in an if's condition"
+code = '''
+if {hook.test} {
+        return p(children: [text("Busy")])
+    }'''
+
+[[axes.place]]
+name = "match-value"
+where = "as a match's value"
+code = '''
+const _ = match {hook.test} {
+        true => "busy",
+        false => "idle",
+    }'''
+
+[[axes.place]]
+name = "for-list"
+where = "in a for loop's list"
+code = '''
+for busy in [{hook.test}] {
+        if busy {
+            return p(children: [text("Busy")])
+        }
+    }'''
+
+# With a key: the right of and, or and ??, which run only sometimes. Here they run.
+[[axes.place]]
+name = "and-right-with-a-key"
+where = "on the right of and, with a key"
+code = "const _ = prices.len() > 1 and {hook.test_keyed}"
+
+[[axes.place]]
+name = "or-right-with-a-key"
+where = "on the right of or, with a key"
+code = "const _ = prices.is_empty() or {hook.test_keyed}"
+
+[[axes.place]]
+name = "default-right-with-a-key"
+where = "on the right of ??, with a key"
+code = '''
+const picked: Bool? = none
+    const _ = picked ?? {hook.test_keyed}'''

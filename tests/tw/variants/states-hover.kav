@@ -1,0 +1,24 @@
+// Item: roop.tw
+// Category: states
+// About: hover:opacity-50 dims only the button under the pointer.
+// Api: 2.5, 2.3, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: tw.opacity-50, css.selector.hover, roop.test_app, roop.Do.Hover, roop.App.style
+// expect output: 0.5
+// expect output: 1
+
+use roop.{div, button, text, tw, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Hover("#save")])
+    while app.wait() {
+        app.show(div(children: [
+            button(id: "save", style: tw"hover:opacity-50", children: [text("Save")]),
+            button(id: "cancel", style: tw"hover:opacity-50", children: [text("Cancel")]),
+        ]))
+    }
+    print(app.style("#save", "opacity"))
+    print(app.style("#cancel", "opacity"))
+}

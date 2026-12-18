@@ -1,0 +1,32 @@
+// Item: roop.input
+// Category: edges
+// About: A click on the label(for_id:) that names a checkbox toggles the checkbox, as a click on an HTML label does.
+// Api: 5.3, 8.2, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.label, roop.handler.on_change, roop.use_state, roop.Do.Click
+// expect output: change true
+// expect output: done
+
+use roop
+use roop.{div, input, InputKind, label, text, test_app, use_state, Do}
+
+fn terms() -> roop.Node {
+    const agreed = use_state(false)
+    div(children: [
+        input(id: "agree", kind: InputKind.Checkbox, checked: agreed.get(), on_change: c => {
+            print(`change {c.checked}`)
+            agreed.set(c.checked)
+        }),
+        label(id: "agree-label", for_id: "agree", children: [text("I agree to the terms")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#agree-label")])
+    while app.wait() {
+        app.show(terms(key: "root"))
+    }
+    print("done")
+}

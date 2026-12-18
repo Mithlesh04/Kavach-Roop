@@ -1,0 +1,51 @@
+schema = 1
+item = "ui.behaviour.margin-collapsing"
+category = "layout"
+about = "A last child's margin-bottom {child_margin} in a parent with {height} and {guard}, before a sibling with margin-top {next_margin}."
+api = "3.1, 3.2, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+strength = "pairwise"
+uses = "ui.div, roop.css, roop.App.layout"
+expect_from = "web"
+html = '''
+<div id="page" style="padding: 10px">
+  <div id="card" style="{height.css}; {guard.css}">
+    <div id="row" style="height: 20px; margin-bottom: {child_margin}"></div>
+  </div>
+  <div id="after" style="height: 20px; margin-top: {next_margin}"></div>
+</div>
+'''
+template = '''
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "page", style: css"padding: 10px", children: [
+            div(id: "card", style: css"{height.css}; {guard.css}", children: [
+                div(id: "row", style: css"height: 20px; margin-bottom: {child_margin}"),
+            ]),
+            div(id: "after", style: css"height: 20px; margin-top: {next_margin}"),
+        ]))
+    }
+    print(app.layout())
+}
+'''
+
+[axes]
+height = [
+  { name = "auto height",         css = "height: auto" },
+  { name = "a fixed height",      css = "height: 50px" },
+  { name = "a min-height",        css = "min-height: 50px" },
+  { name = "a small max-height",  css = "max-height: 10px" },
+]
+guard = [
+  { name = "nothing below",    css = "margin-bottom: 0" },
+  { name = "bottom padding",   css = "padding-bottom: 1px" },
+  { name = "bottom border",    css = "border-bottom: 1px solid black" },
+  { name = "overflow auto",    css = "overflow: auto" },
+]
+child_margin = ["20px", "-10px", "0"]
+next_margin = ["0", "30px", "-5px"]

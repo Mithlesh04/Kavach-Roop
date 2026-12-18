@@ -1,0 +1,30 @@
+// Item: css.transform
+// Category: misuse
+// About: An angle needs its unit: rotate(45) is refused when compiling, rotate(45deg) is taken.
+// Api: 2.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use roop.{div, css, test_app}
+//
+//     const tilted = css"transform: rotate(45deg); width: 20px; height: 20px"
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(div(style: tilted))
+//         }
+//     }
+// expect compile error
+
+use roop.{div, css, test_app}
+
+const tilted = css"transform: rotate(45); width: 20px; height: 20px"    // error: literal/css-bad-value
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: tilted))
+    }
+}

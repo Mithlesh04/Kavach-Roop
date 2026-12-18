@@ -1,0 +1,21 @@
+// Item: roop.open
+// Category: misuse
+// About: title has no default, so roop.open without it is refused.
+// Api: 6.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 3.2, 13.6
+// Fix:
+//     const app = try roop.open(title: "Notes", width: 400, height: 300)
+// expect compile error
+
+use roop.{p, text}
+use roop
+
+fn main() ! Error {
+    const app = try roop.open(width: 400, height: 300)          // error: arguments
+    while app.wait() {
+        app.show(p(children: [text("No notes yet")]))
+    }
+}

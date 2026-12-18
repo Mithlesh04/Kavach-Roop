@@ -1,0 +1,36 @@
+// Item: roop.behaviour.slots
+// Category: basic
+// About: Named slots are more Node parameters; each keeps its own role in the accessibility tree, and a slot with a default of nothing() may be left out.
+// Api: 1.4, 1.5, 8.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.h2, roop.p, roop.button, roop.text, roop.nothing, roop.test_app, roop.App.a11y
+// expect output: window "Test"
+// expect output:   heading "Delete order?" level=2
+// expect output:     text "Delete order?"
+// expect output:   paragraph
+// expect output:     text "This can't be undone."
+// expect output:   button "Delete"
+
+use roop.{div, h2, p, button, text, nothing, test_app, Node}
+
+fn panel(title: Node, body: Node, actions: Node = nothing()) -> Node {
+    div(children: [
+        div(id: "title", children: [title]),
+        div(id: "body", children: [body]),
+        div(id: "actions", children: [actions]),
+    ])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(panel(
+            title: h2(children: [text("Delete order?")]),
+            body: p(children: [text("This can't be undone.")]),
+            actions: button(id: "confirm", children: [text("Delete")]),
+        ))
+    }
+    print(app.a11y())
+}

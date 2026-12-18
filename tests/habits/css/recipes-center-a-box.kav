@@ -1,0 +1,23 @@
+// Item: roop.habits.css
+// Category: recipes
+// About: Centering a block the CSS way, with a width and auto side margins, gives the box the place a browser gives it.
+// Api: 2.3, 3.1, 3.4, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: css.margin, css.width, roop.sheet, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   div.box 150,0 100x16
+// expect output:     "Hi" 150,0 32x16
+
+use roop.{div, text, sheet, test_app}
+
+const page_styles = sheet".box { width: 100px; margin: 0 auto }"
+
+fn main() {
+    const app = test_app(styles: [page_styles])
+    while app.wait() {
+        app.show(div(class: "box", children: [text("Hi")]))
+    }
+    print(app.layout())
+}

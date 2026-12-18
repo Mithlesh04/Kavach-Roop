@@ -1,0 +1,40 @@
+schema = 1
+item = "ui.Do.{event}"
+category = "events"
+about = "Do.{event} does what a person or a screen reader does: {what}."
+api = "9.2, 8.4, 5.1, 5.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.select, roop.option, roop.button, roop.input, roop.Change, roop.ReaderAction"
+template = '''
+use roop.{div, button, select, option, input, text, test_app, Do, InputKind}
+use roop
+
+fn panel() -> roop.Node {
+    div(children: [
+        select(id: "size", label: "Size", value: "small", on_change: change => print(`size {{change.value}}`), children: [
+            option(value: "small", children: [text("Small")]),
+            option(value: "large", children: [text("Large")]),
+        ]),
+        button(id: "save", on_click: () => print("click save"), on_focus: got => print(`focus save {{got}}`), children: [text("Save")]),
+        input(id: "volume", kind: InputKind.Range, label: "Volume", value: "50", on_input: value => print(`volume {{value}}`)),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [{events}])
+    while app.wait() {
+        app.show(panel())
+    }
+    print("done")
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "event", "what", "events", "shown"]
+rows = [
+  ["select",           "Select", "picking an option calls the select's on_change with its value", 'Do.Select("#size", "large")',                          "size large\ndone"],
+  ["reader-click",     "Reader", "a screen reader's click calls on_click",                         'Do.Reader("#save", roop.ReaderAction.Click)',              "click save\ndone"],
+  ["reader-focus",     "Reader", "a screen reader's focus moves focus there",                      'Do.Reader("#save", roop.ReaderAction.Focus)',              "focus save true\ndone"],
+  ["reader-increment", "Reader", "increment steps a range up by its step, 1 by default",           'Do.Reader("#volume", roop.ReaderAction.Increment)',        "volume 51\ndone"],
+  ["reader-decrement", "Reader", "decrement steps a range down by its step",                       'Do.Reader("#volume", roop.ReaderAction.Decrement)',        "volume 49\ndone"],
+]

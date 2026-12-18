@@ -1,0 +1,24 @@
+// Item: roop.ul
+// Category: basic
+// About: A ul holds one li per name, made with map, as the tree dump shows.
+// Api: 1.1, 1.4, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.li, roop.text, roop.test_app, roop.App.tree
+// expect output: ul#teas
+// expect output:   li
+// expect output:     "Cherry soda"
+// expect output:   li
+// expect output:     "Green tea"
+
+use roop.{ul, li, text, test_app}
+
+fn main() {
+    const teas = ["Cherry soda", "Green tea"]
+    const app = test_app()
+    while app.wait() {
+        app.show(ul(id: "teas", children: teas.map(t => li(children: [text(t)]))))
+    }
+    print(app.tree())
+}

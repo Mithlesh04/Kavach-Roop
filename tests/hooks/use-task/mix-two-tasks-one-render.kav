@@ -1,0 +1,48 @@
+// Item: roop.use_task
+// Category: mix
+// About: Two tasks started by one render both end in the next wait, so their results show together in one more render.
+// Api: 4.5, 9.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Load, match, roop.App.renders, roop.App.text
+// expect output: 2
+// expect output: 3 orders, 120 euros
+
+use roop
+use roop.{p, text, test_app, use_task, Load}
+
+type ShopError = Offline(shop: String)
+
+fn count_orders(shop: String) -> Int ! ShopError {
+    if shop == "" {
+        fail ShopError.Offline(shop: shop)
+    }
+    3
+}
+
+fn sum_sales(shop: String) -> Int ! ShopError {
+    if shop == "" {
+        fail ShopError.Offline(shop: shop)
+    }
+    120
+}
+
+fn dashboard(shop: String) -> roop.Node {
+    const orders = use_task(shop, count_orders)
+    const sales = use_task(shop, sum_sales)
+    const shown = match (orders, sales) {
+        (Load.Done(value: n), Load.Done(value: total)) => `{n} orders, {total} euros`,
+        _ => "Loading",
+    }
+    p(children: [text(shown)])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(dashboard("north", key: "root"))
+    }
+    print(app.renders())
+    print(app.text())
+}

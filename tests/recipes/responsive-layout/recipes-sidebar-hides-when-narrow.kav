@@ -1,0 +1,31 @@
+// Item: roop.recipes.responsive-layout
+// Category: recipes
+// About: A @media (max-width: 300px) rule hides the sidebar; resizing the window to 280 px renders again without it.
+// Api: 2.3, 4.1, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: css.at.media, roop.sheet, roop.Do.Resize, roop.App.text
+// expect output: Menu
+// expect output: Inbox
+// expect output: Inbox
+
+use roop
+use roop.{div, nav, text, sheet, test_app, Do}
+
+const layout_styles = sheet"#layout { display: flex } #sidebar { width: 100px } #content { flex: 1 } @media (max-width: 300px) { #sidebar { display: none } }"
+
+fn page() -> roop.Node {
+    div(id: "layout", children: [
+        nav(id: "sidebar", children: [text("Menu")]),
+        roop.main(id: "content", children: [text("Inbox")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Mail", styles: [layout_styles], events: [Do.Resize(280, 300)])
+    while app.wait() {
+        app.show(page())
+        print(app.text())
+    }
+}

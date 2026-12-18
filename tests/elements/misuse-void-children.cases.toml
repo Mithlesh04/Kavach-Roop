@@ -1,0 +1,36 @@
+schema = 1
+item = "ui.{elem}"
+category = "misuse"
+about = "{elem} is a void element with no children parameter, so giving it children is refused; the text goes beside it."
+api = "1.1, 1.4"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.text, roop.test_app"
+template = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.div(children: [{wrong}]))    // error: arguments
+    }
+}
+'''
+fix = '''
+use roop
+
+fn main() {
+    const app = roop.test_app()
+    while app.wait() {
+        app.show(roop.div(children: [{right}]))
+    }
+}
+'''
+expect_compile_error = true
+# img is the media group's. input is void in HTML; its text is its value (API 5.3).
+columns = ["elem", "wrong", "right"]
+rows = [
+  ["br",    'roop.br(children: [roop.text("Next line")])',  'roop.br(), roop.text("Next line")'],
+  ["hr",    'roop.hr(children: [roop.text("Part two")])',   'roop.hr(), roop.text("Part two")'],
+  ["input", 'roop.input(children: [roop.text("Anna")])',    'roop.input(value: "Anna", label: "Name")'],
+]

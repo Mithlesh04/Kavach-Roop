@@ -1,0 +1,29 @@
+// Item: roop.use_ref
+// Category: mix
+// About: In one handler, a ref's set is seen at once while a state's get still gives the value of this render.
+// Api: 4.3, 4.4
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.State.set, roop.Ref.set, roop.Do.Click
+// expect output: ref 1, state 0
+
+use roop
+use roop.{button, text, test_app, use_ref, use_state, Do}
+
+fn tally() -> roop.Node {
+    const seen = use_ref(0)
+    const shown = use_state(0)
+    button(id: "add", on_click: () => {
+        seen.set(1)
+        shown.set(1)
+        print(`ref {seen.get()}, state {shown.get()}`)
+    }, children: [text("Add")])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#add")])
+    while app.wait() {
+        app.show(tally(key: "root"))
+    }
+}

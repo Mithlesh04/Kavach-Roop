@@ -1,0 +1,22 @@
+// Item: css.transition
+// Category: basic
+// About: A 200ms linear transition of width from 100px to 200px is exactly halfway, 150px, 100ms after the hover starts it.
+// Api: 2.3, 2.6, 9.1, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: css.selector.hover, roop.Do.Hover, roop.Do.Wait
+// expect output: 150px
+
+use roop.{div, sheet, test_app, Do}
+
+const base = sheet"#area { height: 300px } #bar { width: 100px; height: 10px; transition: width 200ms linear }"
+const hovered = sheet"#area:hover #bar { width: 200px }"
+
+fn main() {
+    const app = test_app(styles: [base, hovered], events: [Do.Hover("#area"), Do.Wait(100)])
+    while app.wait() {
+        app.show(div(id: "area", children: [div(id: "bar")]))
+    }
+    print(app.style("#bar", "width"))
+}

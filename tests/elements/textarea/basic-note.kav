@@ -1,0 +1,20 @@
+// Item: roop.textarea
+// Category: basic
+// About: A textarea named by its label shows its value as a textbox in the accessibility tree.
+// Api: 5.3, 8.1, 8.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.test_app, roop.App.a11y
+// expect output: window "Test"
+// expect output:   textbox "Delivery note" value="Ring twice"
+
+use roop.{textarea, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(textarea(id: "note", label: "Delivery note", value: "Ring twice"))
+    }
+    print(app.a11y())
+}

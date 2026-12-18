@@ -1,0 +1,35 @@
+schema = 1
+item = "ui.css"
+category = "bad"
+about = "css\"{css}\" is refused when compiling: {why}"
+api = "2.1, 3.2"
+since = "0.1.0"
+source = "ai"
+template = '''
+use roop.{div, css, test_app}
+
+const card = css"{css}"    // error: literal/{kind}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: card))
+    }
+}
+'''
+expect_compile_error = true
+columns = ["name", "css", "kind", "why"]
+rows = [
+  ["unknown-property",    "colr: red",                          "css-unknown-property", "colr is not a property."],
+  ["british-spelling",    "background-colour: white",           "css-unknown-property", "CSS spells it background-color."],
+  ["unknown-after-good",  "padding: 4px; colr: red",            "css-unknown-property", "one wrong name fails the whole literal."],
+  ["float",               "float: left",                        "css-unsupported",      "floats are refused; use flex."],
+  ["clear",               "clear: both",                        "css-unsupported",      "clear goes with floats, which are refused."],
+  ["important",           "color: red !important",              "css-unsupported",      "!important is refused; the cascade has only three origins."],
+  ["bad-keyword",         "display: flexx",                     "css-bad-value",        "display has no value flexx."],
+  ["pica",                "width: 10pc",                        "css-bad-unit",         "pc is not a unit the framework takes."],
+  ["points",              "font-size: 12pt",                    "css-bad-unit",         "pt is not a unit the framework takes."],
+  ["centimetres",         "width: 2cm",                         "css-bad-unit",         "cm is not a unit the framework takes."],
+  ["inches",              "height: 1in",                        "css-bad-unit",         "in is not a unit the framework takes."],
+  ["no-colon",            "padding 8px",                        "css-syntax",           "a declaration needs a colon."],
+]

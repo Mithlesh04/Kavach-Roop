@@ -1,0 +1,32 @@
+// Item: roop.input
+// Category: edges
+// About: A field whose value is always "" shows the old text again at the next render, as in React: typing "ok" gives o and ok, and the next letter starts from an empty field.
+// Api: 5.3, 4.3, 9.1, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.handler.on_input, roop.use_state, roop.State.update, roop.Do.Type, roop.Do.Key
+// expect output: input o
+// expect output: input ok
+// expect output: input x
+
+use roop
+use roop.{div, p, input, text, test_app, use_state, Do}
+
+fn locked_field() -> roop.Node {
+    const tries = use_state(0)
+    div(children: [
+        input(id: "code", label: "Code", value: "", on_input: v => {
+            print(`input {v}`)
+            tries.update(n => n + 1)
+        }),
+        p(id: "tries", children: [text(`Tries: {tries.get()}`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Type("#code", "ok"), Do.Key("x")])
+    while app.wait() {
+        app.show(locked_field(key: "root"))
+    }
+}

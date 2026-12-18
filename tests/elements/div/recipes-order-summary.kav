@@ -1,0 +1,37 @@
+// Item: roop.div
+// Category: recipes
+// About: An order summary: one div per line item, built from data, and a total line.
+// Api: 1.1, 1.4, 1.5, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.span, roop.text, roop.test_app, roop.App.text
+// expect output: Cherry soda x2
+// expect output: Muffin x3
+// expect output: Total: 330 EUR
+
+use roop.{div, span, text, test_app, Node}
+
+type Line {
+    item: String
+    count: Int
+    price: Int
+}
+
+fn line_row(line: Line) -> Node {
+    div(children: [span(children: [text(line.item)]), span(children: [text(` x{line.count}`)])])
+}
+
+fn summary(lines: [Line]) -> Node {
+    const total = lines.sum(l => l.count * l.price)
+    div(id: "summary", children: lines.map(line_row) + [div(id: "total", children: [text(`Total: {total} EUR`)])])
+}
+
+fn main() {
+    const order = [Line(item: "Cherry soda", count: 2, price: 60), Line(item: "Muffin", count: 3, price: 70)]
+    const app = test_app()
+    while app.wait() {
+        app.show(summary(order))
+    }
+    print(app.text())
+}

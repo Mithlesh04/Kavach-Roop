@@ -1,0 +1,436 @@
+# Keys, named as the DOM's KeyboardEvent names them (API 5.4): `key` is
+# what the key means, `code` is the physical key on a US layout.
+# One [[key]] per key:
+#   key             the DOM's key value; lowercase for letters (with Shift
+#                   held it is the uppercase letter, and the code is the
+#                   same); the unshifted character for digits and marks
+#   code            the DOM's code value
+#   printable       true when pressing it types its key into a text field
+#   default_action  what happens when no on_key handler gives Handled.Yes
+#                   (API 5.2, 5.4, 5.5); "none" when the API gives none
+# Shortcuts with Ctrl (Cmd on macOS): cut, copy, paste and undo in text
+# fields, as the platform does (API 5.5). A Do.Key sample writes its key
+# in a backtick template, where the backquote key's own value can't be
+# written plainly (an open question).
+# Sources: https://www.w3.org/TR/uievents-key/,
+# https://www.w3.org/TR/uievents-code/
+
+schema = 1
+
+# --- Letters -----------------------------------------------------------------
+
+[[key]]
+key = "a"
+code = "KeyA"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "b"
+code = "KeyB"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "c"
+code = "KeyC"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "d"
+code = "KeyD"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "e"
+code = "KeyE"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "f"
+code = "KeyF"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "g"
+code = "KeyG"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "h"
+code = "KeyH"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "i"
+code = "KeyI"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "j"
+code = "KeyJ"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "k"
+code = "KeyK"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "l"
+code = "KeyL"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "m"
+code = "KeyM"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "n"
+code = "KeyN"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "o"
+code = "KeyO"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "p"
+code = "KeyP"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "q"
+code = "KeyQ"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "r"
+code = "KeyR"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "s"
+code = "KeyS"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "t"
+code = "KeyT"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "u"
+code = "KeyU"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "v"
+code = "KeyV"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "w"
+code = "KeyW"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "x"
+code = "KeyX"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "y"
+code = "KeyY"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "z"
+code = "KeyZ"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+
+# --- Digits ------------------------------------------------------------------
+
+[[key]]
+key = "0"
+code = "Digit0"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "1"
+code = "Digit1"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "2"
+code = "Digit2"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "3"
+code = "Digit3"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "4"
+code = "Digit4"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "5"
+code = "Digit5"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "6"
+code = "Digit6"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "7"
+code = "Digit7"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "8"
+code = "Digit8"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "9"
+code = "Digit9"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+
+# --- Space and marks (unshifted, US layout) ---------------------------------------
+
+[[key]]
+key = " "
+code = "Space"
+printable = true
+default_action = "on a focused button or checkbox: on_click (Space doesn't activate a link, API 5.1); in a text field: types a space"
+[[key]]
+key = "`"
+code = "Backquote"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "-"
+code = "Minus"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "="
+code = "Equal"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "["
+code = "BracketLeft"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "]"
+code = "BracketRight"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = '\'
+code = "Backslash"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = ";"
+code = "Semicolon"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "'"
+code = "Quote"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = ","
+code = "Comma"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "."
+code = "Period"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+[[key]]
+key = "/"
+code = "Slash"
+printable = true
+default_action = "types it into the focused text field (API 5.5)"
+
+# --- Named keys ----------------------------------------------------------------
+
+[[key]]
+key = "Enter"
+code = "Enter"
+printable = false
+default_action = "on a focused button, checkbox or link with href: on_click (API 5.1); in a text input: on_change if the text changed (API 5.3); in a textarea: a new line"
+[[key]]
+key = "Tab"
+code = "Tab"
+printable = false
+default_action = "moves focus to the next element in the Tab order; with Shift, to the previous one (API 5.4)"
+[[key]]
+key = "Escape"
+code = "Escape"
+printable = false
+default_action = "none"
+[[key]]
+key = "Backspace"
+code = "Backspace"
+printable = false
+default_action = "in a text field: deletes the selection, or the character before the caret (API 5.5)"
+[[key]]
+key = "Delete"
+code = "Delete"
+printable = false
+default_action = "in a text field: deletes the selection, or the character after the caret (API 5.5)"
+[[key]]
+key = "Insert"
+code = "Insert"
+printable = false
+default_action = "none"
+[[key]]
+key = "ArrowLeft"
+code = "ArrowLeft"
+printable = false
+default_action = "in a text field: moves the caret one character back; with Shift it extends the selection, with Ctrl (Alt on macOS) it moves by word (API 5.5)"
+[[key]]
+key = "ArrowRight"
+code = "ArrowRight"
+printable = false
+default_action = "in a text field: moves the caret one character on; with Shift it extends the selection, with Ctrl (Alt on macOS) it moves by word (API 5.5)"
+[[key]]
+key = "ArrowUp"
+code = "ArrowUp"
+printable = false
+default_action = "in a textarea: moves the caret one line up (API 5.5)"
+[[key]]
+key = "ArrowDown"
+code = "ArrowDown"
+printable = false
+default_action = "in a textarea: moves the caret one line down (API 5.5)"
+[[key]]
+key = "Home"
+code = "Home"
+printable = false
+default_action = "in a text field: moves the caret to the start of the line (API 5.5)"
+[[key]]
+key = "End"
+code = "End"
+printable = false
+default_action = "in a text field: moves the caret to the end of the line (API 5.5)"
+[[key]]
+key = "PageUp"
+code = "PageUp"
+printable = false
+default_action = "none"
+[[key]]
+key = "PageDown"
+code = "PageDown"
+printable = false
+default_action = "none"
+[[key]]
+key = "ContextMenu"
+code = "ContextMenu"
+printable = false
+default_action = "calls on_context_menu of the focused element (API 5.1)"
+
+# --- Function keys -------------------------------------------------------------
+
+[[key]]
+key = "F1"
+code = "F1"
+printable = false
+default_action = "none"
+[[key]]
+key = "F2"
+code = "F2"
+printable = false
+default_action = "none"
+[[key]]
+key = "F3"
+code = "F3"
+printable = false
+default_action = "none"
+[[key]]
+key = "F4"
+code = "F4"
+printable = false
+default_action = "none"
+[[key]]
+key = "F5"
+code = "F5"
+printable = false
+default_action = "none"
+[[key]]
+key = "F6"
+code = "F6"
+printable = false
+default_action = "none"
+[[key]]
+key = "F7"
+code = "F7"
+printable = false
+default_action = "none"
+[[key]]
+key = "F8"
+code = "F8"
+printable = false
+default_action = "none"
+[[key]]
+key = "F9"
+code = "F9"
+printable = false
+default_action = "none"
+[[key]]
+key = "F10"
+code = "F10"
+printable = false
+default_action = "none"
+[[key]]
+key = "F11"
+code = "F11"
+printable = false
+default_action = "none"
+[[key]]
+key = "F12"
+code = "F12"
+printable = false
+default_action = "none"
+
+# --- Modifiers (the left key's code) -----------------------------------------------
+
+[[key]]
+key = "Shift"
+code = "ShiftLeft"
+printable = false
+default_action = "none: held, it changes the key pressed with it"
+[[key]]
+key = "Control"
+code = "ControlLeft"
+printable = false
+default_action = "none: held, it changes the key pressed with it"
+[[key]]
+key = "Alt"
+code = "AltLeft"
+printable = false
+default_action = "none: held, it changes the key pressed with it"
+[[key]]
+key = "Meta"
+code = "MetaLeft"
+printable = false
+default_action = "none: held, it changes the key pressed with it"
+[[key]]
+key = "CapsLock"
+code = "CapsLock"
+printable = false
+default_action = "none"

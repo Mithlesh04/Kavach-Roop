@@ -1,0 +1,30 @@
+// Item: roop.recipes.accordion
+// Category: recipes
+// About: details is controlled, as React's inputs are: with open always false, a click calls on_toggle(true) but the answer stays closed.
+// Api: 2.3, 5.3, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.details, roop.details.on_toggle, roop.summary, roop.Do.Click, roop.App.text
+// expect output: asked to open: true
+// expect output: Shipping
+
+use roop
+use roop.{details, summary, p, text, sheet, test_app, Do}
+
+const faq_styles = sheet"summary { list-style: none }"
+
+fn shipping() -> roop.Node {
+    details(id: "shipping", open: false, on_toggle: now_open => print(`asked to open: {now_open}`), children: [
+        summary(children: [text("Shipping")]),
+        p(children: [text("Ships in 2 days")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Help", styles: [faq_styles], events: [Do.Click("#shipping summary")])
+    while app.wait() {
+        app.show(shipping())
+    }
+    print(app.text())
+}

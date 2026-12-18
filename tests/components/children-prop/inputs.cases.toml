@@ -1,0 +1,36 @@
+schema = 1
+item = "ui.behaviour.children-prop"
+category = "inputs"
+about = "A card given {what} as children shows {about_shown}."
+api = "1.4, 1.5, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.h2, roop.p, roop.text, roop.fragment, roop.nothing, roop.test_app, roop.App.text"
+template = '''
+use roop.{div, h2, text, {imports}test_app, Node}
+
+fn card(title: String, children: [Node] = []) -> Node {
+    div(children: [h2(children: [text(title)])] + children)
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show({call})
+    }
+    print(app.text())
+}
+'''
+expect_output = ["{shown}"]
+# app.text() is innerText: a p adds two line breaks around it, a heading one, so a p after a heading leaves an empty line.
+columns = ["id", "what", "imports", "call", "shown", "about_shown"]
+rows = [
+  ["left-out",   "nothing",              "",              'card("Cart")',                                                                  "Cart",                 "only its title"],
+  ["empty-list", "an empty list",        "",              'card("Cart", children: [])',                                                    "Cart",                 "only its title"],
+  ["one",        "one paragraph",        "p, ",           'card("Cart", children: [p(children: [text("Empty")])])',                        "Cart\n\nEmpty",        "the title, then the paragraph"],
+  ["by-position", "a list by position",  "p, ",           'card("Cart", [p(children: [text("Empty")])])',                                  "Cart\n\nEmpty",        "the title, then the paragraph"],
+  ["mapped",     "a list made with map", "p, ",           'card("Cart", children: ["tea", "rice"].map(n => p(children: [text(n)])))',      "Cart\n\ntea\n\nrice",  "one paragraph per item, in order"],
+  ["fragment",   "a fragment of two",    "p, fragment, ", 'card("Cart", children: [fragment(children: [p(children: [text("tea")]), p(children: [text("rice")])])])', "Cart\n\ntea\n\nrice", "the fragment's children in its place"],
+  ["nothing",    "nothing()",            "nothing, ",     'card("Cart", children: [nothing()])',                                           "Cart",                 "only its title"],
+  ["another-card", "another card",       "",              'card("Order", children: [card("Cart")])',                                       "Order\nCart",          "both titles, outer first"],
+]

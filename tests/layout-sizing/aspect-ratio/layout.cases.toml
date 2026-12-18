@@ -1,0 +1,32 @@
+schema = 1
+item = "ui.behaviour.aspect-ratio"
+category = "layout"
+about = "A poster with width {width}, height {height} and aspect-ratio {ratio} is {w}x{h}: {why}."
+api = "3.2, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.div, roop.css, css.aspect-ratio, roop.App.layout"
+template = '''
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "poster", style: css"width: {width}; height: {height}; aspect-ratio: {ratio}"))
+    }
+    print(app.layout())
+}
+'''
+expect_output = [
+  "body 0,0 400x300",
+  "  div#poster 0,0 {w}x{h}",
+]
+columns = ["id", "width", "height", "ratio", "w", "h", "why"]
+rows = [
+  ["two-to-one",     "200px", "auto", "2 / 1",  "200", "100", "the height follows the width"],
+  ["sixteen-nine",   "320px", "auto", "16 / 9", "320", "180", "320 / 16 * 9 is 180"],
+  ["auto-width",     "auto",  "auto", "4",      "400", "100", "an auto width fills the window, then the ratio gives the height"],
+  ["percent-width",  "50%",   "auto", "1",      "200", "200", "a square half the window wide"],
+  ["both-set",       "200px", "50px", "1",      "200", "50",  "with both sizes set, the ratio does nothing"],
+  ["ratio-auto",     "200px", "auto", "auto",   "200", "0",   "auto with no natural ratio does nothing: the empty box is 0px tall"],
+]

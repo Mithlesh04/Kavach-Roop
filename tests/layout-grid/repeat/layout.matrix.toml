@@ -1,0 +1,43 @@
+schema = 1
+item = "ui.behaviour.grid-repeat"
+category = "layout"
+about = "A grid {width} wide with columns {cols} and gap {gap}, holding {count.name}."
+api = "3.1, 3.2, 9.3"
+since = "0.1.0"
+source = "ai"
+tier = "web"
+strength = "full"
+uses = "ui.div, roop.css, css.grid-template-columns, css.gap, roop.App.layout"
+expect_from = "web"
+html = '''
+<div id="gallery" style="display: grid; grid-template-columns: {cols}; gap: {gap}; width: {width}">{count.html}</div>
+'''
+template = '''
+use roop.{div, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "gallery", style: css"display: grid; grid-template-columns: {cols}; gap: {gap}; width: {width}", children: {count.kav}))
+    }
+    print(app.layout())
+}
+'''
+
+[axes]
+cols = [
+  "repeat(auto-fill, 90px)",
+  "repeat(auto-fit, 90px)",
+  "repeat(auto-fill, minmax(90px, 1fr))",
+  "repeat(auto-fit, minmax(90px, 1fr))",
+  "repeat(auto-fill, minmax(25%, 1fr))",
+  "50px repeat(auto-fit, minmax(80px, 1fr)) 50px",
+  "repeat(2, 60px) repeat(auto-fill, 100px)",
+]
+gap = ["0", "15px"]
+width = ["400px", "300px", "80px"]
+count = [
+  { name = "one item",    kav = '[div(style: css"height: 20px")]',   html = '<div style="height: 20px"></div>' },
+  { name = "three items", kav = '[div(style: css"height: 20px"), div(style: css"height: 20px"), div(style: css"height: 20px")]', html = '<div style="height: 20px"></div><div style="height: 20px"></div><div style="height: 20px"></div>' },
+  { name = "seven items", kav = '[div(style: css"height: 20px"), div(style: css"height: 20px"), div(style: css"height: 20px"), div(style: css"height: 20px"), div(style: css"height: 20px"), div(style: css"height: 20px"), div(style: css"height: 20px")]', html = '<div style="height: 20px"></div><div style="height: 20px"></div><div style="height: 20px"></div><div style="height: 20px"></div><div style="height: 20px"></div><div style="height: 20px"></div><div style="height: 20px"></div>' },
+]

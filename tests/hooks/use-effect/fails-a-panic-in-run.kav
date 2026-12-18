@@ -1,0 +1,32 @@
+// Item: roop.use_effect
+// Category: fails
+// About: A panic in an effect's run is caught as a handler's is and the program goes on: later clicks still render.
+// Api: 4.5, 5.1, 9.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.Do.Click, roop.App.text
+// expect output: printed 0
+// expect output: Paid 100
+
+use roop
+use roop.{button, text, test_app, use_effect, use_state, Do}
+
+fn receipt() -> roop.Node {
+    const paid = use_state(0)
+    use_effect(paid.get(), amount => {
+        if amount > 0 {
+            panic(`printer offline for {amount}`)
+        }
+        print(`printed {amount}`)
+    })
+    button(id: "pay", on_click: () => paid.update(n => n + 50), children: [text(`Paid {paid.get()}`)])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#pay"), Do.Click("#pay")])
+    while app.wait() {
+        app.show(receipt(key: "root"))
+    }
+    print(app.text())
+}

@@ -1,0 +1,256 @@
+# Utility classes of the `tw` tag (API 2.5), family `layout`: display,
+# position, insets, z-index, overflow, visibility, box-sizing, aspect
+# ratio; and the variants every utility takes.
+#
+# The utility catalog is one file per family, utilities-<family>.toml:
+# layout, flex, grid, padding, margin, sizing, bg, text-color,
+# typography, borders, effects, interaction. A table reads one family
+# with rows_from = "utilities-<family>"; a matrix reads them all with
+# from = "utilities-*". One [[utility]] per class:
+#   name      the class name, as written in tw"..."
+#   css       its declarations, as Tailwind's documentation gives them
+#   variants  the variant prefixes it takes ([[variant]] below)
+# One [[variant]] per prefix (this file only):
+#   name      the prefix, written before a colon: hover:bg-blue-600
+#   css       the selector it adds (& is the element) or the @media rule
+#             the declarations go in
+#
+# Declarations are Tailwind CSS v3.4's, as its docs list them, with its
+# opacity variables (--tw-bg-opacity and the like) resolved to 1 and
+# its shadow and ring variables written out. Tailwind v4 writes the same
+# lengths as calc(var(--spacing) * n) and its colours in oklch(); v3's
+# values are taken because they are plain CSS the catalog's styles take.
+# Tailwind's preflight (its reset sheet) is not part of a tw style: so
+# `border` alone sets border-width but keeps border-style: none, as on a
+# page without preflight. Whether tw adds preflight is an open question.
+# Sources: https://v3.tailwindcss.com/docs and its pages per utility.
+
+schema = 1
+
+# v3 docs: dark is the media strategy (its default); breakpoints are
+# min-width media queries. v4 wraps hover in @media (hover: hover).
+[[variant]]
+name = "hover"
+css = "&:hover"
+[[variant]]
+name = "focus"
+css = "&:focus"
+[[variant]]
+name = "disabled"
+css = "&:disabled"
+[[variant]]
+name = "dark"
+css = "@media (prefers-color-scheme: dark)"
+[[variant]]
+name = "sm"
+css = "@media (min-width: 640px)"
+[[variant]]
+name = "md"
+css = "@media (min-width: 768px)"
+[[variant]]
+name = "lg"
+css = "@media (min-width: 1024px)"
+
+# --- Display -----------------------------------------------------------------
+
+[[utility]]
+name = "block"
+css = "display: block"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "inline-block"
+css = "display: inline-block"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "inline"
+css = "display: inline"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "flex"
+css = "display: flex"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "inline-flex"
+css = "display: inline-flex"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "grid"
+css = "display: grid"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "inline-grid"
+css = "display: inline-grid"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "contents"
+css = "display: contents"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "list-item"
+css = "display: list-item"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "hidden"
+css = "display: none"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+
+# --- Position and insets -----------------------------------------------------
+
+[[utility]]
+name = "static"
+css = "position: static"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "fixed"
+css = "position: fixed"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "absolute"
+css = "position: absolute"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "relative"
+css = "position: relative"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "sticky"
+css = "position: sticky"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "inset-0"
+css = "inset: 0px"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "inset-x-0"
+css = "left: 0px; right: 0px"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "inset-y-0"
+css = "top: 0px; bottom: 0px"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "top-0"
+css = "top: 0px"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "right-0"
+css = "right: 0px"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "bottom-0"
+css = "bottom: 0px"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "left-0"
+css = "left: 0px"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "top-4"
+css = "top: 1rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "left-4"
+css = "left: 1rem"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+
+# --- z-index -----------------------------------------------------------------
+
+[[utility]]
+name = "z-0"
+css = "z-index: 0"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "z-10"
+css = "z-index: 10"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "z-20"
+css = "z-index: 20"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "z-30"
+css = "z-index: 30"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "z-40"
+css = "z-index: 40"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "z-50"
+css = "z-index: 50"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "z-auto"
+css = "z-index: auto"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+
+# --- Overflow, visibility, box-sizing, aspect ratio ----------------------------
+
+[[utility]]
+name = "overflow-auto"
+css = "overflow: auto"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "overflow-hidden"
+css = "overflow: hidden"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "overflow-clip"
+css = "overflow: clip"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "overflow-visible"
+css = "overflow: visible"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "overflow-scroll"
+css = "overflow: scroll"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "overflow-x-auto"
+css = "overflow-x: auto"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "overflow-y-auto"
+css = "overflow-y: auto"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "overflow-x-hidden"
+css = "overflow-x: hidden"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "overflow-y-hidden"
+css = "overflow-y: hidden"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "visible"
+css = "visibility: visible"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "invisible"
+css = "visibility: hidden"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "collapse"
+css = "visibility: collapse"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "box-border"
+css = "box-sizing: border-box"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "box-content"
+css = "box-sizing: content-box"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "aspect-auto"
+css = "aspect-ratio: auto"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "aspect-square"
+css = "aspect-ratio: 1 / 1"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]
+[[utility]]
+name = "aspect-video"
+css = "aspect-ratio: 16 / 9"
+variants = ["hover", "focus", "disabled", "dark", "sm", "md", "lg"]

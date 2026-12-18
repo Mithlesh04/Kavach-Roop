@@ -1,0 +1,30 @@
+// Item: css.visibility
+// Category: misuse
+// About: visibility has no value invisible; it is refused when compiling, and hidden is the word.
+// Api: 2.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use roop.{div, css, test_app}
+//
+//     const concealed = css"visibility: hidden"
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(div(style: concealed))
+//         }
+//     }
+// expect compile error
+
+use roop.{div, css, test_app}
+
+const concealed = css"visibility: invisible"    // error: literal/css-bad-value
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: concealed))
+    }
+}

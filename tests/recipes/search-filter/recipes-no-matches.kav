@@ -1,0 +1,39 @@
+// Item: roop.recipes.search-filter
+// Category: recipes
+// About: When nothing matches, the list is replaced with a No matches line, built before the list is given to the element.
+// Api: 1.4, 4.3, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.input, roop.use_state, roop.Do.Type, roop.App.a11y, list.is_empty
+// expect output: window "Fruit"
+// expect output:   searchbox "Search fruit" focused value="kiwi"
+// expect output:   paragraph
+// expect output:     text "No matches"
+
+use roop
+use roop.{InputKind, div, p, input, text, use_state, test_app, Do}
+
+const fruits = ["Apple", "Banana", "Cherry", "Lemon", "Mango", "Melon"]
+
+fn fruit_search() -> roop.Node {
+    const query = use_state("")
+    const needle = query.get().lower()
+    const shown = fruits.filter(f => f.lower().contains(needle))
+    let results = shown.map(f => p(children: [text(f)]))
+    if shown.is_empty() {
+        results = [p(id: "none", children: [text("No matches")])]
+    }
+    div(children: [
+        input(id: "search", kind: InputKind.Search, label: "Search fruit", value: query.get(), on_input: v => query.set(v)),
+        div(id: "results", children: results),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Fruit", events: [Do.Type("#search", "kiwi")])
+    while app.wait() {
+        app.show(fruit_search(key: "root"))
+    }
+    print(app.a11y())
+}

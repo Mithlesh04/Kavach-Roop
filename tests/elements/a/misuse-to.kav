@@ -1,0 +1,27 @@
+// Item: roop.a
+// Category: misuse
+// About: A router's to is not an attribute of a; the target of a link is href.
+// Api: 1.1, 6.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.text, roop.test_app
+// Fix:
+//     use roop.{a, text, test_app}
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(a(href: "/menu", children: [text("Menu")]))
+//         }
+//     }
+// expect compile error
+
+use roop.{a, text, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(a(to: "/menu", children: [text("Menu")]))    // error: arguments
+    }
+}

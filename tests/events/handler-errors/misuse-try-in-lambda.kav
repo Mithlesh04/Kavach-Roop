@@ -1,0 +1,30 @@
+// Item: roop.behaviour.handler-errors
+// Category: misuse
+// About: A try inside a handler's lambda makes the lambda a function that can fail, and a handler that can fail is refused.
+// Api: 5.1
+// Spec: 3.3, 3.4
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.handler.on_click, roop.button
+// Fix:
+//     app.show(button(id: "save", on_click: () => print(save_cart(3) catch _ => 0), children: [text("Save")]))
+// expect compile error
+
+use roop.{button, text, test_app}
+
+type SaveError = Offline | Full(limit: Int)
+
+fn save_cart(items: Int) -> Int ! SaveError {
+    if items > 20 {
+        fail SaveError.Full(limit: 20)
+    }
+    items
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(button(id: "save", on_click: () => print(try save_cart(3)), children: [text("Save")]))     // error: type-mismatch
+    }
+}

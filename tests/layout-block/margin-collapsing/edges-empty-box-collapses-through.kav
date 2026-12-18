@@ -1,0 +1,28 @@
+// Item: roop.behaviour.margin-collapsing
+// Category: edges
+// About: An empty box's own top and bottom margins collapse with its neighbours' into one 30px gap.
+// Api: 3.1, 3.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.div, roop.css, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   div#page 0,0 400x90
+// expect output:     div#coffee 10,10 380x20
+// expect output:     div#gap 10,60 380x0
+// expect output:     div#tea 10,60 380x20
+
+use roop.{div, css, test_app}
+
+// Margins 10, 30, 5 and 15 all touch: the gap is the largest, 30px.
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "page", style: css"padding: 10px", children: [
+            div(id: "coffee", style: css"height: 20px; margin-bottom: 10px"),
+            div(id: "gap", style: css"margin-top: 30px; margin-bottom: 5px"),
+            div(id: "tea", style: css"height: 20px; margin-top: 15px"),
+        ]))
+    }
+    print(app.layout())
+}

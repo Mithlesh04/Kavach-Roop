@@ -1,0 +1,33 @@
+// Item: roop.App.wait
+// Category: script
+// About: Three clicks that each change a state give three more renders, then wait gives false when the script runs out.
+// Api: 4.1, 4.3, 9.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.State.update, roop.Do.Click, roop.App.renders, roop.button
+// expect output: Count: 0
+// expect output: Count: 1
+// expect output: Count: 2
+// expect output: Count: 3
+// expect output: 4
+
+use roop
+use roop.{div, p, button, text, test_app, use_state, Do}
+
+fn counter() -> roop.Node {
+    const count = use_state(0)
+    print(`Count: {count.get()}`)
+    div(children: [
+        p(children: [text(`Count: {count.get()}`)]),
+        button(id: "plus", on_click: () => count.update(n => n + 1), children: [text("+1")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#plus"), Do.Click("#plus"), Do.Click("#plus")])
+    while app.wait() {
+        app.show(counter(key: "root"))
+    }
+    print(app.renders())
+}

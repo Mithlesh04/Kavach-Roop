@@ -1,0 +1,18 @@
+// Item: css.transform
+// Category: basic
+// About: transform: translate(10px, 20px) computes to the matrix a browser gives.
+// Api: 2.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// expect output: matrix(1, 0, 0, 1, 10, 20)
+
+use roop.{div, text, css, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(id: "toast", style: css"transform: translate(10px, 20px)", children: [text("Saved")]))
+    }
+    print(app.style("#toast", "transform"))
+}

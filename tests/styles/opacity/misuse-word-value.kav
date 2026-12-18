@@ -1,0 +1,30 @@
+// Item: css.opacity
+// Category: misuse
+// About: opacity takes a number or a percentage; a word is refused when compiling.
+// Api: 2.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use roop.{div, css, test_app}
+//
+//     const faded = css"opacity: 0.5"
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(div(style: faded))
+//         }
+//     }
+// expect compile error
+
+use roop.{div, css, test_app}
+
+const faded = css"opacity: half"    // error: literal/css-bad-value
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: faded))
+    }
+}

@@ -1,0 +1,36 @@
+// Item: roop.use_memo
+// Category: nest
+// About: A custom hook that wraps use_memo is called for two carts, and each call keeps its own result.
+// Api: 4.2
+// Spec: 3.11
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum, roop.App.text
+// expect output: Groceries 175
+// expect output:
+// expect output: Books 600
+
+use roop
+use roop.{div, p, text, test_app, use_memo}
+
+fn use_total(prices: [Int]) -> Int {
+    use_memo(prices, list => list.sum(price => price))
+}
+
+fn carts() -> roop.Node {
+    const groceries = use_total([120, 40, 15])
+    const books = use_total([450, 150])
+    div(children: [
+        p(children: [text(`Groceries {groceries}`)]),
+        p(children: [text(`Books {books}`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(carts(key: "root"))
+    }
+    print(app.text())
+}

@@ -1,0 +1,43 @@
+// Item: roop.behaviour.effect-order
+// Category: basic
+// About: Effects run in tree order with children before parents, even when a parent declares its effect before calling its children.
+// Api: 4.5
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_effect
+// expect output: header
+// expect output: row tea
+// expect output: row rice
+// expect output: list
+// expect output: page
+
+use roop
+use roop.{div, p, text, test_app, use_effect}
+
+fn header_bar() -> roop.Node {
+    use_effect(0, _ => print("header"))
+    p(children: [text("Shop")])
+}
+
+fn cart_row(name: String) -> roop.Node {
+    use_effect(name, item => print(`row {item}`))
+    p(children: [text(name)])
+}
+
+fn cart_list() -> roop.Node {
+    use_effect(0, _ => print("list"))
+    div(children: [cart_row("tea"), cart_row("rice")])
+}
+
+fn page() -> roop.Node {
+    use_effect(0, _ => print("page"))
+    div(children: [header_bar(), cart_list()])
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(page(key: "root"))
+    }
+}

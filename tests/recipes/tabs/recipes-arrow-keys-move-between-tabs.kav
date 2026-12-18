@@ -1,0 +1,48 @@
+// Item: roop.recipes.tabs
+// Category: recipes
+// About: ArrowRight on the tab row picks the next tab and moves focus to it with roop.focus, wrapping after the last.
+// Api: 4.3, 5.1, 5.2, 5.4, 9.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.focus, roop.Handled, roop.Do.Click, roop.Do.Key, roop.App.a11y
+// expect output: window "Account"
+// expect output:   button "Profile" focused
+// expect output:   button "Billing"
+// expect output:   paragraph
+// expect output:     text "Name: Anna"
+
+use roop
+use roop.{div, p, button, text, use_state, test_app, Do}
+
+const names = ["Profile", "Billing"]
+const bodies = ["Name: Anna", "Plan: Pro"]
+
+fn account_tabs() -> roop.Node {
+    const active = use_state(0)
+    let tabs: [roop.Node] = []
+    for (i, name) in names.enumerate() {
+        tabs.push(button(id: `tab-{i}`, on_click: () => active.set(i), children: [text(name)]))
+    }
+    const on_key = (press: roop.KeyPress) => {
+        if press.key == "ArrowRight" {
+            const next = (active.get() + 1) % names.len()
+            active.set(next)
+            const _ = roop.focus(`tab-{next}`)
+            return roop.Handled.Yes
+        }
+        roop.Handled.No
+    }
+    div(children: [
+        div(id: "tabs", on_key: on_key, children: tabs),
+        p(id: "panel", children: [text(bodies[active.get()])]),
+    ])
+}
+
+fn main() {
+    const app = test_app(title: "Account", events: [Do.Click("#tab-0"), Do.Key("ArrowRight"), Do.Key("ArrowRight")])
+    while app.wait() {
+        app.show(account_tabs(key: "root"))
+    }
+    print(app.a11y())
+}

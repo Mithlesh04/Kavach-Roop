@@ -1,0 +1,30 @@
+// Item: css.font-family
+// Category: misuse
+// About: A size is not a font family; font-family: 16px is refused when compiling.
+// Api: 2.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use roop.{p, text, css, test_app}
+//
+//     const body_text = css"font-family: sans-serif; font-size: 16px"
+//
+//     fn main() {
+//         const app = test_app()
+//         while app.wait() {
+//             app.show(p(style: body_text, children: [text("Welcome back")]))
+//         }
+//     }
+// expect compile error
+
+use roop.{p, text, css, test_app}
+
+const body_text = css"font-family: 16px"    // error: literal/css-bad-value
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(p(style: body_text, children: [text("Welcome back")]))
+    }
+}

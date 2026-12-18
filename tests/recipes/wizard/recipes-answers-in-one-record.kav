@@ -1,0 +1,65 @@
+// Item: roop.recipes.wizard
+// Category: recipes
+// About: The wizard keeps all its answers in one record in one use_state, and each step changes its own field with `with`.
+// Api: 1.5, 4.3, 9.2, 9.3
+// Spec: 2.4
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.State.update, roop.Do.Type, roop.Do.Click, roop.App.text, record, with
+// expect output: Step 3 of 3
+// expect output:
+// expect output: Name: Anna
+// expect output:
+// expect output: City: Rome
+// expect output:
+// expect output: Back
+
+use roop
+use roop.{div, p, label, input, button, text, sheet, use_state, test_app, Do}
+
+type Answers {
+    name: String = ""
+    city: String = ""
+}
+
+const wizard_styles = sheet".nav { display: flex; gap: 8px }"
+
+fn signup() -> roop.Node {
+    const step = use_state(1)
+    const answers = use_state(Answers())
+    const now = answers.get()
+    let body = [p(id: "step", children: [text(`Step {step.get()} of 3`)])]
+    if step.get() == 1 {
+        body.push(label(for_id: "name", children: [text("Your name")]))
+        body.push(input(id: "name", value: now.name, on_input: v => answers.update(a => a with { name: v })))
+    } else if step.get() == 2 {
+        body.push(label(for_id: "city", children: [text("Your city")]))
+        body.push(input(id: "city", value: now.city, on_input: v => answers.update(a => a with { city: v })))
+    } else {
+        body.push(p(children: [text(`Name: {now.name}`)]))
+        body.push(p(children: [text(`City: {now.city}`)]))
+    }
+    let nav: [roop.Node] = []
+    if step.get() > 1 {
+        nav.push(button(id: "back", on_click: () => step.update(s => s - 1), children: [text("Back")]))
+    }
+    if step.get() < 3 {
+        nav.push(button(id: "next", on_click: () => step.update(s => s + 1), children: [text("Next")]))
+    }
+    body.push(div(class: "nav", children: nav))
+    div(children: body)
+}
+
+fn main() {
+    const app = test_app(title: "Sign up", styles: [wizard_styles], events: [
+        Do.Type("#name", "Anna"),
+        Do.Click("#next"),
+        Do.Type("#city", "Rome"),
+        Do.Click("#next"),
+    ])
+    while app.wait() {
+        app.show(signup(key: "root"))
+    }
+    print(app.text())
+}

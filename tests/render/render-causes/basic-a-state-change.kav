@@ -1,0 +1,25 @@
+// Item: roop.behaviour.render-causes
+// Category: basic
+// About: A click whose handler changes a state's value makes one new render.
+// Api: 4.1, 4.3, 9.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.State.set, roop.Do.Click, roop.App.renders
+// expect output: 2
+
+use roop
+use roop.{button, text, test_app, use_state, Do}
+
+fn like_button() -> roop.Node {
+    const liked = use_state(false)
+    button(id: "like", on_click: () => liked.set(true), children: [text(if liked.get() { "Liked" } else { "Like" })])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click("#like")])
+    while app.wait() {
+        app.show(like_button(key: "root"))
+    }
+    print(app.renders())
+}

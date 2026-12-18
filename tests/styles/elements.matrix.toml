@@ -1,0 +1,32 @@
+schema = 1
+item = "css.{val.name}"
+category = "elements"
+about = "{val.name}: {val} on a {elem.name} ({elem.kind}): its layout and computed value, as a browser gives them, show whether it applies."
+api = "1.1, 2.3, 2.4, 3.1, 9.3"
+since = "0.1.0"
+source = "ai"
+uses = "ui.{elem.name}"
+tier = "web"
+strength = "pairwise"
+expect_from = "web"
+html = '''
+<style>{elem.name} { {val.name}: {val} }</style>{elem.html}
+'''
+template = '''
+use roop
+
+const page = roop.sheet"{elem.name} { {val.name}: {val} }"
+
+fn main() {
+    const app = roop.test_app(styles: [page])
+    while app.wait() {
+        app.show({elem.sample})
+    }
+    print(app.layout())
+    print(app.style("{elem.name}", "{val.name}"))
+}
+'''
+
+[axes]
+val = { from = "styles-*", each = "samples" }
+elem = { from = "elements-*", where = { kind = ["container", "text", "inline", "control", "void", "media"] } }

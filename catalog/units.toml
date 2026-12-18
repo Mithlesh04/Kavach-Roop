@@ -1,0 +1,232 @@
+# CSS units: the ones the framework takes (API 3.2) and the ones it
+# refuses. One [[unit]] per unit:
+#   name      the unit as written after a number ("%" for percentages)
+#   taken     true, or false (a css-bad-unit error, API 2.1)
+#   sample    a declaration using it, as CSS text
+#   px_at_16  its size in px with a 16 px font and a 400 x 300 window,
+#             where fixed; "" where it depends on the box or isn't a length
+#
+# Under roop.test the font is Ahem (API 3.4), whose "0" is 1em wide, so
+# 1ch is 16 px. Absolute units are fixed by CSS Values 4: 1in = 96px =
+# 2.54cm = 72pt = 6pc. Values are written as dumps write them (API 9.3).
+# Source: https://drafts.csswg.org/css-values-4/
+
+schema = 1
+
+# --- Lengths taken (API 3.2) -------------------------------------------------
+
+[[unit]]
+name = "px"
+taken = true
+sample = "width: 120px"
+px_at_16 = "1"
+
+[[unit]]
+name = "%"
+taken = true
+sample = "width: 50%"
+px_at_16 = ""
+
+[[unit]]
+name = "em"
+taken = true
+sample = "padding: 0.5em"
+px_at_16 = "16"
+
+[[unit]]
+name = "rem"
+taken = true
+sample = "margin: 1rem"
+px_at_16 = "16"
+
+[[unit]]
+name = "vw"
+taken = true
+sample = "width: 50vw"
+px_at_16 = "4"
+
+[[unit]]
+name = "vh"
+taken = true
+sample = "height: 100vh"
+px_at_16 = "3"
+
+[[unit]]
+name = "vmin"
+taken = true
+sample = "width: 10vmin"
+px_at_16 = "3"
+
+[[unit]]
+name = "vmax"
+taken = true
+sample = "width: 10vmax"
+px_at_16 = "4"
+
+[[unit]]
+name = "ch"
+taken = true
+sample = "max-width: 60ch"
+px_at_16 = "16"
+
+# --- Other units taken -------------------------------------------------------
+# fr sizes grid tracks (API 3.2). s and ms time transitions and animations
+# (API 2.6). The angle units deg, turn, rad and grad are taken (API 3.2),
+# for transform and linear-gradient().
+
+[[unit]]
+name = "fr"
+taken = true
+sample = "grid-template-columns: 1fr 2fr"
+px_at_16 = ""
+
+[[unit]]
+name = "s"
+taken = true
+sample = "transition-duration: 0.3s"
+px_at_16 = ""
+
+[[unit]]
+name = "ms"
+taken = true
+sample = "transition-duration: 200ms"
+px_at_16 = ""
+
+[[unit]]
+name = "deg"
+taken = true
+sample = "transform: rotate(45deg)"
+px_at_16 = ""
+
+[[unit]]
+name = "turn"
+taken = true
+sample = "transform: rotate(0.25turn)"
+px_at_16 = ""
+
+[[unit]]
+name = "rad"
+taken = true
+sample = "transform: rotate(1.5rad)"
+px_at_16 = ""
+
+[[unit]]
+name = "grad"
+taken = true
+sample = "transform: rotate(100grad)"
+px_at_16 = ""
+
+# --- Refused: physical units (API 3.2) ---------------------------------------
+
+[[unit]]
+name = "cm"
+taken = false
+sample = "margin: 1cm"
+px_at_16 = "37.8"
+
+[[unit]]
+name = "mm"
+taken = false
+sample = "padding: 5mm"
+px_at_16 = "3.78"
+
+[[unit]]
+name = "Q"
+taken = false
+sample = "padding: 4Q"
+px_at_16 = "0.94"
+
+[[unit]]
+name = "in"
+taken = false
+sample = "width: 1in"
+px_at_16 = "96"
+
+[[unit]]
+name = "pt"
+taken = false
+sample = "font-size: 12pt"
+px_at_16 = "1.33"
+
+[[unit]]
+name = "pc"
+taken = false
+sample = "width: 10pc"
+px_at_16 = "16"
+
+# --- Refused: container query units (API 3.2) ---------------------------------
+
+[[unit]]
+name = "cqw"
+taken = false
+sample = "width: 50cqw"
+px_at_16 = ""
+
+[[unit]]
+name = "cqh"
+taken = false
+sample = "height: 50cqh"
+px_at_16 = ""
+
+[[unit]]
+name = "cqi"
+taken = false
+sample = "width: 50cqi"
+px_at_16 = ""
+
+[[unit]]
+name = "cqb"
+taken = false
+sample = "height: 50cqb"
+px_at_16 = ""
+
+[[unit]]
+name = "cqmin"
+taken = false
+sample = "width: 10cqmin"
+px_at_16 = ""
+
+[[unit]]
+name = "cqmax"
+taken = false
+sample = "width: 10cqmax"
+px_at_16 = ""
+
+# --- Not in API 3.2's list, so not taken -------------------------------------
+# These are CSS Values 4 units the API's list leaves out.
+
+[[unit]]
+name = "ex"
+taken = false
+sample = "margin-top: 1ex"
+px_at_16 = ""
+
+[[unit]]
+name = "lh"
+taken = false
+sample = "height: 3lh"
+px_at_16 = ""
+
+[[unit]]
+name = "rlh"
+taken = false
+sample = "margin: 1rlh"
+px_at_16 = ""
+
+[[unit]]
+name = "svh"
+taken = false
+sample = "height: 100svh"
+px_at_16 = "3"
+
+[[unit]]
+name = "dvh"
+taken = false
+sample = "height: 100dvh"
+px_at_16 = "3"
+
+[[unit]]
+name = "vi"
+taken = false
+sample = "width: 50vi"
+px_at_16 = "4"

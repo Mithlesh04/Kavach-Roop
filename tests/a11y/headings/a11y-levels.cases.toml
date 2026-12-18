@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.heading-levels"
+item = "roop.behaviour.heading-levels"
 category = "a11y"
 about = "An {tag} is a heading of level {level}, named by its text, which stays its child."
 api = "8.1, 8.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.App.a11y"
+uses = "roop.App.a11y"
 template = '''
 use roop
 

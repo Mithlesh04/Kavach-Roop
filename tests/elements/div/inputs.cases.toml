@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.div"
+item = "roop.div"
 category = "inputs"
 about = "div's children given as {about}."
 api = "1.1, 1.4, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.p, roop.text, roop.test_app, roop.App.text"
+uses = "roop.p, roop.text, roop.test_app, roop.App.text"
 template = '''{code}'''
 expect_output = ["{output}"]
 columns = ["name", "about", "code", "output"]

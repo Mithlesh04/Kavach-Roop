@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.input.max_length"
+item = "roop.input.max_length"
 category = "inputs"
 about = "With max_length: {max}, {about}"
 api = "5.3, 9.2"
 since = "0.1.0"
 source = "ai"
-uses = "ui.input, roop.handler.on_input, roop.use_state, roop.State.set, roop.Do.Type, roop.Do.Paste, roop.Do.Key"
+uses = "roop.input, roop.handler.on_input, roop.use_state, roop.State.set, roop.Do.Type, roop.Do.Paste, roop.Do.Key"
 template = '''
 use roop
 use roop.{input, test_app, use_state, Do}

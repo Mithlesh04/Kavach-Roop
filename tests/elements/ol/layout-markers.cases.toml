@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.{elem}"
+item = "roop.{elem}"
 category = "layout"
 about = "A {elem} of two items: its padding, margins and markers are the web's."
 api = "2.4, 3.1, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.li, roop.text, roop.test_app, roop.App.layout, roop.App.text"
+uses = "roop.li, roop.text, roop.test_app, roop.App.layout, roop.App.text"
 tier = "web"
 expect_from = "web"
 html = '''

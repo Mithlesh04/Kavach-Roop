@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.render-causes"
+item = "roop.behaviour.render-causes"
 category = "script"
 about = "{what} {result}, so a stateless page shows {renders} render(s)."
 api = "4.1, 6.6, 9.1, 9.2"
 since = "0.1.0"
 source = "ai"
-uses = "ui.App.renders, roop.Do.{event_name}"
+uses = "roop.App.renders, roop.Do.{event_name}"
 template = '''
 use roop
 use roop.{div, h1, p, text, test_app, Do}

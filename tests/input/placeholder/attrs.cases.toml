@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.input.placeholder"
+item = "roop.input.placeholder"
 category = "attrs"
 about = "A {element} with placeholder \"{text}\" shows it in the tree dump; with no label or title, the placeholder is its accessible name, as HTML-AAM says, so no unnamed-control warning is printed."
 api = "5.3, 9.3, 8.2, 8.5"
 since = "0.1.0"
 source = "ai"
-uses = "ui.App.tree, roop.App.a11y, roop.App.warnings"
+uses = "roop.App.tree, roop.App.a11y, roop.App.warnings"
 template = '''
 use roop
 

@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.composition"
+item = "roop.behaviour.composition"
 category = "script"
 about = "After typing tea, {about}"
 api = "5.6, 5.3, 9.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.input, roop.handler.on_input, roop.use_state, roop.State.set, roop.Do.Type, roop.Do.Compose, roop.Do.Commit, roop.Do.CancelCompose, roop.Do.Shortcut, roop.App.a11y"
+uses = "roop.input, roop.handler.on_input, roop.use_state, roop.State.set, roop.Do.Type, roop.Do.Compose, roop.Do.Commit, roop.Do.CancelCompose, roop.Do.Shortcut, roop.App.a11y"
 template = '''
 use roop
 use roop.{input, test_app, use_state, Do}

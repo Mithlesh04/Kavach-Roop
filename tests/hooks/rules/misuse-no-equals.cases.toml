@@ -71,9 +71,9 @@ fn main() {
 expect_compile_error = true
 columns = ["id", "item", "what", "names", "line", "fixed"]
 rows = [
-  ["use-state-first",   "ui.use_state",  "use_state's value",   "{p, text, test_app, use_state}",  "const chosen = use_state(cheap)    // error: operators",                         "const _ = use_state(cheap.label)"],
-  ["use-memo-inputs",   "ui.use_memo",   "use_memo's inputs",   "{p, text, test_app, use_memo}",   "const shown = use_memo(cheap, f => prices.filter(f.keep))    // error: operators", "const _ = use_memo(prices, list => list.filter(cheap.keep))"],
-  ["use-memo-result",   "ui.use_memo",   "use_memo's result",   "{p, text, test_app, use_memo}",   "const picked = use_memo(prices, list => cheap)    // error: operators",          "const _ = use_memo(prices, list => `{cheap.label}: {list.len()}`)"],
-  ["use-effect-inputs", "ui.use_effect", "use_effect's inputs", "{p, text, test_app, use_effect}", "use_effect(cheap, f => print(f.label))    // error: operators",                  "use_effect(cheap.label, label => print(label))"],
-  ["use-task-inputs",   "ui.use_task",   "use_task's inputs",   "{p, text, test_app, use_task}",   "const load = use_task(cheap, count_kept)    // error: operators",                "const _ = use_task(cheap.label, label => try count_kept(cheap with { label: label }))"],
+  ["use-state-first",   "roop.use_state",  "use_state's value",   "{p, text, test_app, use_state}",  "const chosen = use_state(cheap)    // error: operators",                         "const _ = use_state(cheap.label)"],
+  ["use-memo-inputs",   "roop.use_memo",   "use_memo's inputs",   "{p, text, test_app, use_memo}",   "const shown = use_memo(cheap, f => prices.filter(f.keep))    // error: operators", "const _ = use_memo(prices, list => list.filter(cheap.keep))"],
+  ["use-memo-result",   "roop.use_memo",   "use_memo's result",   "{p, text, test_app, use_memo}",   "const picked = use_memo(prices, list => cheap)    // error: operators",          "const _ = use_memo(prices, list => `{cheap.label}: {list.len()}`)"],
+  ["use-effect-inputs", "roop.use_effect", "use_effect's inputs", "{p, text, test_app, use_effect}", "use_effect(cheap, f => print(f.label))    // error: operators",                  "use_effect(cheap.label, label => print(label))"],
+  ["use-task-inputs",   "roop.use_task",   "use_task's inputs",   "{p, text, test_app, use_task}",   "const load = use_task(cheap, count_kept)    // error: operators",                "const _ = use_task(cheap.label, label => try count_kept(cheap with { label: label }))"],
 ]

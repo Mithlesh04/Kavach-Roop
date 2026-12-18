@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.Do"
+item = "roop.Do"
 category = "events"
 about = "Do.{event.name} with a {elem.name} as the only focusable element calls its focus and key handlers as a person's {event.name} would: {event.says}."
 api = "9.2, 5.1, 5.4"
 since = "0.1.0"
 source = "ai"
 strength = "full"
-uses = "ui.handler.on_focus, roop.handler.on_key, roop.Handled, roop.test_app"
+uses = "roop.handler.on_focus, roop.handler.on_key, roop.Handled, roop.test_app"
 template = '''
 use roop
 use roop.{div, {elem.imports}, test_app, Do}

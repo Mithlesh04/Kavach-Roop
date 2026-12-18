@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.units"
+item = "roop.behaviour.units"
 category = "values"
 about = "In a parent with a 20px font, a label with {decl} is {w}px wide: {why}."
 api = "3.2, 3.4, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.div, roop.css, css.font-size, css.width, roop.App.layout"
+uses = "roop.div, roop.css, css.font-size, css.width, roop.App.layout"
 template = '''
 use roop.{div, css, test_app}
 

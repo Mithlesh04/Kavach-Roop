@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.behaviour.disabled"
+item = "roop.behaviour.disabled"
 category = "events"
 about = "A click on a {control.name} with disabled: {state.disabled} {state.says}."
 api = "5.2, 5.1, 5.3, 9.2"
 since = "0.1.0"
 source = "ai"
 strength = "full"
-uses = "ui.handler.on_click, roop.Do.Click"
+uses = "roop.handler.on_click, roop.Do.Click"
 template = '''
 use roop.{div, {control.imports}, test_app, Do}
 

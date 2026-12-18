@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.style"
+item = "roop.style"
 category = "forms"
-about = "{code} gives {prop} the computed value {shown}: a.and(b) keeps both, and b wins where both set a property."
+about = "{code} gives {prop} the computed value {shown}: a.merge(b) keeps both, and b wins where both set a property."
 api = "2.1, 2.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.Style.and, roop.css"
+uses = "roop.Style.merge, roop.css"
 template = '''
 use roop
 
@@ -20,10 +20,10 @@ fn main() {
 expect_output = ["{shown}"]
 columns = ["name", "code", "prop", "shown"]
 rows = [
-  ["css-then-style",      'roop.css"width: 40px".and(roop.style(width: roop.px(80)))',          "width",  "80px"],
-  ["style-then-css",      'roop.style(width: roop.px(80)).and(roop.css"width: 40px")',          "width",  "40px"],
-  ["css-then-css",        'roop.css"width: 40px".and(roop.css"width: 60px")',                 "width",  "60px"],
-  ["first-kept",          'roop.css"height: 20px".and(roop.style(width: roop.px(80)))',         "height", "20px"],
-  ["second-added",        'roop.css"height: 20px".and(roop.style(width: roop.px(80)))',         "width",  "80px"],
-  ["three-in-a-chain",    'roop.css"width: 10px".and(roop.css"width: 20px").and(roop.css"width: 30px")', "width", "30px"],
+  ["css-then-style",      'roop.css"width: 40px".merge(roop.style(width: roop.px(80)))',          "width",  "80px"],
+  ["style-then-css",      'roop.style(width: roop.px(80)).merge(roop.css"width: 40px")',          "width",  "40px"],
+  ["css-then-css",        'roop.css"width: 40px".merge(roop.css"width: 60px")',                 "width",  "60px"],
+  ["first-kept",          'roop.css"height: 20px".merge(roop.style(width: roop.px(80)))',         "height", "20px"],
+  ["second-added",        'roop.css"height: 20px".merge(roop.style(width: roop.px(80)))',         "width",  "80px"],
+  ["three-in-a-chain",    'roop.css"width: 10px".merge(roop.css"width: 20px").merge(roop.css"width: 30px")', "width", "30px"],
 ]

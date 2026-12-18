@@ -49,7 +49,7 @@ applies_to = "all elements"
 animatable = false
 animation_type = "discrete, with special rules for none (CSS Display 4, 2.9)"
 spec = "https://drafts.csswg.org/css-display-3/#the-display-properties"
-samples = [{ name = "block", style_value = "ui.Display.Block" }, { name = "inline-block", style_value = "ui.Display.InlineBlock" }, { name = "flex", style_value = "ui.Display.Flex" }, { name = "inline-grid", style_value = "ui.Display.InlineGrid" }, { name = "none", style_value = "ui.Display.None" }, { name = "contents", style_value = "ui.Display.Contents" }, { name = "list-item", style_value = "ui.Display.ListItem" }]
+samples = [{ name = "block", style_value = "roop.Display.Block" }, { name = "inline-block", style_value = "roop.Display.InlineBlock" }, { name = "flex", style_value = "roop.Display.Flex" }, { name = "inline-grid", style_value = "roop.Display.InlineGrid" }, { name = "none", style_value = "roop.Display.None" }, { name = "contents", style_value = "roop.Display.Contents" }, { name = "list-item", style_value = "roop.Display.ListItem" }]
 bad = [{ value = "flexx", kind = "css-bad-value" }, { value = "table", kind = "css-unsupported" }, { value = "10px", kind = "css-bad-value" }]
 
 [[property]]
@@ -62,7 +62,7 @@ applies_to = "all elements except table-column-group and table-column"
 animatable = false
 animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-position-3/#position-property"
-samples = [{ name = "static", style_value = "ui.Position.Static" }, { name = "relative", style_value = "ui.Position.Relative" }, { name = "absolute", style_value = "ui.Position.Absolute" }, { name = "fixed", style_value = "ui.Position.Fixed" }, { name = "sticky", style_value = "ui.Position.Sticky" }]
+samples = [{ name = "static", style_value = "roop.Position.Static" }, { name = "relative", style_value = "roop.Position.Relative" }, { name = "absolute", style_value = "roop.Position.Absolute" }, { name = "fixed", style_value = "roop.Position.Fixed" }, { name = "sticky", style_value = "roop.Position.Sticky" }]
 bad = [{ value = "center", kind = "css-bad-value" }, { value = "5px", kind = "css-bad-value" }]
 
 [[property]]
@@ -75,7 +75,7 @@ applies_to = "positioned elements"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-position-3/#inset-shorthand"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "auto", style_value = "ui.auto()" }, { name = "10px", style_value = "ui.px(10)" }, { name = "10px 20px", style_value = "" }, { name = "5% 10px 0 auto", style_value = "" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "auto", style_value = "roop.auto()" }, { name = "10px", style_value = "roop.px(10)" }, { name = "10px 20px", style_value = "" }, { name = "5% 10px 0 auto", style_value = "" }]
 bad = [{ value = "1px 2px 3px 4px 5px", kind = "css-bad-value" }, { value = "2pc", kind = "css-bad-unit" }]
 
 [[property]]
@@ -88,7 +88,7 @@ applies_to = "positioned elements"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-position-3/#insets"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "auto", style_value = "ui.auto()" }, { name = "12px", style_value = "ui.px(12)" }, { name = "-4px", style_value = "ui.px(-4)" }, { name = "50%", style_value = "ui.pct(50)" }, { name = "2em", style_value = "ui.em(2)" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "auto", style_value = "roop.auto()" }, { name = "12px", style_value = "roop.px(12)" }, { name = "-4px", style_value = "roop.px(-4)" }, { name = "50%", style_value = "roop.pct(50)" }, { name = "2em", style_value = "roop.em(2)" }]
 bad = [{ value = "12", kind = "css-bad-value" }, { value = "1in", kind = "css-bad-unit" }]
 
 [[property]]
@@ -101,7 +101,7 @@ applies_to = "positioned elements"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-position-3/#insets"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "auto", style_value = "ui.auto()" }, { name = "12px", style_value = "ui.px(12)" }, { name = "-4px", style_value = "ui.px(-4)" }, { name = "50%", style_value = "ui.pct(50)" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "auto", style_value = "roop.auto()" }, { name = "12px", style_value = "roop.px(12)" }, { name = "-4px", style_value = "roop.px(-4)" }, { name = "50%", style_value = "roop.pct(50)" }]
 bad = [{ value = "left", kind = "css-bad-value" }, { value = "3pt", kind = "css-bad-unit" }]
 
 [[property]]
@@ -114,7 +114,7 @@ applies_to = "positioned elements"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-position-3/#insets"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "auto", style_value = "ui.auto()" }, { name = "12px", style_value = "ui.px(12)" }, { name = "-4px", style_value = "ui.px(-4)" }, { name = "25%", style_value = "ui.pct(25)" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "auto", style_value = "roop.auto()" }, { name = "12px", style_value = "roop.px(12)" }, { name = "-4px", style_value = "roop.px(-4)" }, { name = "25%", style_value = "roop.pct(25)" }]
 bad = [{ value = "8", kind = "css-bad-value" }, { value = "1cm", kind = "css-bad-unit" }]
 
 [[property]]
@@ -127,7 +127,7 @@ applies_to = "positioned elements"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-position-3/#insets"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "auto", style_value = "ui.auto()" }, { name = "12px", style_value = "ui.px(12)" }, { name = "-4px", style_value = "ui.px(-4)" }, { name = "50%", style_value = "ui.pct(50)" }, { name = "1rem", style_value = "ui.rem(1)" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "auto", style_value = "roop.auto()" }, { name = "12px", style_value = "roop.px(12)" }, { name = "-4px", style_value = "roop.px(-4)" }, { name = "50%", style_value = "roop.pct(50)" }, { name = "1rem", style_value = "roop.rem(1)" }]
 bad = [{ value = "start", kind = "css-bad-value" }, { value = "2pc", kind = "css-bad-unit" }]
 
 # z-index also works on flex items and grid items that are not positioned
@@ -155,7 +155,7 @@ applies_to = "all elements"
 animatable = false
 animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-align-3/#align-items-property"
-samples = [{ name = "normal", style_value = "ui.AlignItems.Normal" }, { name = "stretch", style_value = "ui.AlignItems.Stretch" }, { name = "center", style_value = "ui.AlignItems.Center" }, { name = "flex-start", style_value = "ui.AlignItems.FlexStart" }, { name = "flex-end", style_value = "ui.AlignItems.FlexEnd" }, { name = "baseline", style_value = "ui.AlignItems.Baseline" }, { name = "last baseline", style_value = "" }, { name = "safe center", style_value = "" }]
+samples = [{ name = "normal", style_value = "roop.AlignItems.Normal" }, { name = "stretch", style_value = "roop.AlignItems.Stretch" }, { name = "center", style_value = "roop.AlignItems.Center" }, { name = "flex-start", style_value = "roop.AlignItems.FlexStart" }, { name = "flex-end", style_value = "roop.AlignItems.FlexEnd" }, { name = "baseline", style_value = "roop.AlignItems.Baseline" }, { name = "last baseline", style_value = "" }, { name = "safe center", style_value = "" }]
 bad = [{ value = "middle", kind = "css-bad-value" }, { value = "left", kind = "css-bad-value" }]
 
 [[property]]
@@ -168,7 +168,7 @@ applies_to = "flex items, grid items, and absolutely-positioned boxes"
 animatable = false
 animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-align-3/#align-self-property"
-samples = [{ name = "auto", style_value = "ui.AlignSelf.Auto" }, { name = "stretch", style_value = "ui.AlignSelf.Stretch" }, { name = "center", style_value = "ui.AlignSelf.Center" }, { name = "flex-start", style_value = "ui.AlignSelf.FlexStart" }, { name = "flex-end", style_value = "ui.AlignSelf.FlexEnd" }, { name = "baseline", style_value = "ui.AlignSelf.Baseline" }]
+samples = [{ name = "auto", style_value = "roop.AlignSelf.Auto" }, { name = "stretch", style_value = "roop.AlignSelf.Stretch" }, { name = "center", style_value = "roop.AlignSelf.Center" }, { name = "flex-start", style_value = "roop.AlignSelf.FlexStart" }, { name = "flex-end", style_value = "roop.AlignSelf.FlexEnd" }, { name = "baseline", style_value = "roop.AlignSelf.Baseline" }]
 bad = [{ value = "middle", kind = "css-bad-value" }, { value = "space-between", kind = "css-bad-value" }]
 
 [[property]]
@@ -181,7 +181,7 @@ applies_to = "block containers, multicol containers, flex containers, and grid c
 animatable = false
 animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-align-3/#align-justify-content"
-samples = [{ name = "normal", style_value = "ui.AlignContent.Normal" }, { name = "center", style_value = "ui.AlignContent.Center" }, { name = "flex-start", style_value = "ui.AlignContent.FlexStart" }, { name = "space-between", style_value = "ui.AlignContent.SpaceBetween" }, { name = "space-around", style_value = "ui.AlignContent.SpaceAround" }, { name = "space-evenly", style_value = "ui.AlignContent.SpaceEvenly" }, { name = "stretch", style_value = "ui.AlignContent.Stretch" }]
+samples = [{ name = "normal", style_value = "roop.AlignContent.Normal" }, { name = "center", style_value = "roop.AlignContent.Center" }, { name = "flex-start", style_value = "roop.AlignContent.FlexStart" }, { name = "space-between", style_value = "roop.AlignContent.SpaceBetween" }, { name = "space-around", style_value = "roop.AlignContent.SpaceAround" }, { name = "space-evenly", style_value = "roop.AlignContent.SpaceEvenly" }, { name = "stretch", style_value = "roop.AlignContent.Stretch" }]
 bad = [{ value = "middle", kind = "css-bad-value" }, { value = "left", kind = "css-bad-value" }]
 
 [[property]]
@@ -194,7 +194,7 @@ applies_to = "multicol containers, flex containers, and grid containers"
 animatable = false
 animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-align-3/#align-justify-content"
-samples = [{ name = "normal", style_value = "ui.JustifyContent.Normal" }, { name = "flex-start", style_value = "ui.JustifyContent.FlexStart" }, { name = "center", style_value = "ui.JustifyContent.Center" }, { name = "flex-end", style_value = "ui.JustifyContent.FlexEnd" }, { name = "space-between", style_value = "ui.JustifyContent.SpaceBetween" }, { name = "space-around", style_value = "ui.JustifyContent.SpaceAround" }, { name = "space-evenly", style_value = "ui.JustifyContent.SpaceEvenly" }, { name = "safe center", style_value = "" }]
+samples = [{ name = "normal", style_value = "roop.JustifyContent.Normal" }, { name = "flex-start", style_value = "roop.JustifyContent.FlexStart" }, { name = "center", style_value = "roop.JustifyContent.Center" }, { name = "flex-end", style_value = "roop.JustifyContent.FlexEnd" }, { name = "space-between", style_value = "roop.JustifyContent.SpaceBetween" }, { name = "space-around", style_value = "roop.JustifyContent.SpaceAround" }, { name = "space-evenly", style_value = "roop.JustifyContent.SpaceEvenly" }, { name = "safe center", style_value = "" }]
 bad = [{ value = "middle", kind = "css-bad-value" }, { value = "baseline", kind = "css-bad-value" }]
 
 [[property]]
@@ -207,7 +207,7 @@ applies_to = "all elements"
 animatable = false
 animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-align-3/#justify-items-property"
-samples = [{ name = "legacy", style_value = "ui.JustifyItems.Legacy" }, { name = "normal", style_value = "ui.JustifyItems.Normal" }, { name = "stretch", style_value = "ui.JustifyItems.Stretch" }, { name = "center", style_value = "ui.JustifyItems.Center" }, { name = "start", style_value = "ui.JustifyItems.Start" }, { name = "end", style_value = "ui.JustifyItems.End" }]
+samples = [{ name = "legacy", style_value = "roop.JustifyItems.Legacy" }, { name = "normal", style_value = "roop.JustifyItems.Normal" }, { name = "stretch", style_value = "roop.JustifyItems.Stretch" }, { name = "center", style_value = "roop.JustifyItems.Center" }, { name = "start", style_value = "roop.JustifyItems.Start" }, { name = "end", style_value = "roop.JustifyItems.End" }]
 bad = [{ value = "middle", kind = "css-bad-value" }, { value = "space-between", kind = "css-bad-value" }]
 
 [[property]]
@@ -220,7 +220,7 @@ applies_to = "block-level boxes, absolutely-positioned boxes, and grid items"
 animatable = false
 animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-align-3/#justify-self-property"
-samples = [{ name = "auto", style_value = "ui.JustifySelf.Auto" }, { name = "stretch", style_value = "ui.JustifySelf.Stretch" }, { name = "center", style_value = "ui.JustifySelf.Center" }, { name = "start", style_value = "ui.JustifySelf.Start" }, { name = "end", style_value = "ui.JustifySelf.End" }]
+samples = [{ name = "auto", style_value = "roop.JustifySelf.Auto" }, { name = "stretch", style_value = "roop.JustifySelf.Stretch" }, { name = "center", style_value = "roop.JustifySelf.Center" }, { name = "start", style_value = "roop.JustifySelf.Start" }, { name = "end", style_value = "roop.JustifySelf.End" }]
 bad = [{ value = "middle", kind = "css-bad-value" }, { value = "space-around", kind = "css-bad-value" }]
 
 [[property]]
@@ -233,7 +233,7 @@ applies_to = "block containers, flex containers, and grid containers"
 animatable = false
 animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-align-3/#place-content"
-samples = [{ name = "center", style_value = "ui.PlaceContent.Center" }, { name = "start end", style_value = "" }, { name = "space-between center", style_value = "" }, { name = "normal", style_value = "ui.PlaceContent.Normal" }]
+samples = [{ name = "center", style_value = "roop.PlaceContent.Center" }, { name = "start end", style_value = "" }, { name = "space-between center", style_value = "" }, { name = "normal", style_value = "roop.PlaceContent.Normal" }]
 bad = [{ value = "middle", kind = "css-bad-value" }, { value = "center center center", kind = "css-bad-value" }]
 
 [[property]]
@@ -246,7 +246,7 @@ applies_to = "all elements"
 animatable = false
 animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-align-3/#place-items-property"
-samples = [{ name = "center", style_value = "ui.PlaceItems.Center" }, { name = "start end", style_value = "" }, { name = "stretch center", style_value = "" }, { name = "normal", style_value = "ui.PlaceItems.Normal" }]
+samples = [{ name = "center", style_value = "roop.PlaceItems.Center" }, { name = "start end", style_value = "" }, { name = "stretch center", style_value = "" }, { name = "normal", style_value = "roop.PlaceItems.Normal" }]
 bad = [{ value = "middle", kind = "css-bad-value" }, { value = "space-between", kind = "css-bad-value" }]
 
 [[property]]
@@ -259,7 +259,7 @@ applies_to = "block-level boxes, absolutely-positioned boxes, and grid items"
 animatable = false
 animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-align-3/#place-self-property"
-samples = [{ name = "auto", style_value = "ui.PlaceSelf.Auto" }, { name = "center", style_value = "ui.PlaceSelf.Center" }, { name = "start end", style_value = "" }, { name = "stretch center", style_value = "" }]
+samples = [{ name = "auto", style_value = "roop.PlaceSelf.Auto" }, { name = "center", style_value = "roop.PlaceSelf.Center" }, { name = "start end", style_value = "" }, { name = "stretch center", style_value = "" }]
 bad = [{ value = "middle", kind = "css-bad-value" }, { value = "space-around", kind = "css-bad-value" }]
 
 [[property]]
@@ -272,7 +272,7 @@ applies_to = "multi-column containers, flex containers, grid containers"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-align-3/#gap-shorthand"
-samples = [{ name = "normal", style_value = "" }, { name = "0", style_value = "ui.px(0)" }, { name = "8px", style_value = "ui.px(8)" }, { name = "1em 2%", style_value = "" }, { name = "4px 12px", style_value = "" }, { name = "0.5rem", style_value = "ui.rem(0.5)" }]
+samples = [{ name = "normal", style_value = "" }, { name = "0", style_value = "roop.px(0)" }, { name = "8px", style_value = "roop.px(8)" }, { name = "1em 2%", style_value = "" }, { name = "4px 12px", style_value = "" }, { name = "0.5rem", style_value = "roop.rem(0.5)" }]
 bad = [{ value = "-4px", kind = "css-bad-value" }, { value = "8", kind = "css-bad-value" }, { value = "1pc", kind = "css-bad-unit" }]
 
 [[property]]
@@ -285,7 +285,7 @@ applies_to = "multi-column containers, flex containers, grid containers"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-align-3/#column-row-gap"
-samples = [{ name = "normal", style_value = "" }, { name = "0", style_value = "ui.px(0)" }, { name = "8px", style_value = "ui.px(8)" }, { name = "10%", style_value = "ui.pct(10)" }, { name = "1em", style_value = "ui.em(1)" }]
+samples = [{ name = "normal", style_value = "" }, { name = "0", style_value = "roop.px(0)" }, { name = "8px", style_value = "roop.px(8)" }, { name = "10%", style_value = "roop.pct(10)" }, { name = "1em", style_value = "roop.em(1)" }]
 bad = [{ value = "-1px", kind = "css-bad-value" }, { value = "auto", kind = "css-bad-value" }]
 
 [[property]]
@@ -298,5 +298,5 @@ applies_to = "multi-column containers, flex containers, grid containers"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-align-3/#column-row-gap"
-samples = [{ name = "normal", style_value = "" }, { name = "0", style_value = "ui.px(0)" }, { name = "12px", style_value = "ui.px(12)" }, { name = "5%", style_value = "ui.pct(5)" }, { name = "2rem", style_value = "ui.rem(2)" }]
+samples = [{ name = "normal", style_value = "" }, { name = "0", style_value = "roop.px(0)" }, { name = "12px", style_value = "roop.px(12)" }, { name = "5%", style_value = "roop.pct(5)" }, { name = "2rem", style_value = "roop.rem(2)" }]
 bad = [{ value = "-2px", kind = "css-bad-value" }, { value = "wide", kind = "css-bad-value" }]

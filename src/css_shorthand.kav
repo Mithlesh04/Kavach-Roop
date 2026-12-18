@@ -1,0 +1,317 @@
+// What each part of a shorthand gets: `margin: 1px 2px` as four margins.
+
+use css_check.{Bad, type_of}
+use css_color.{looks_like_color, read_color}
+use css_grammar.{is_easing}
+use css_value.{Value, comma_parts, parts_of, word_of}
+
+fn bad(message: String) -> Bad { Bad(kind: "css-bad-value", message: message) }
+
+fn word(name: String) -> Value { Value.Word(name: name) }
+
+fn is_text(v: Value) -> Bool {
+    match v {
+        Value.Text(s: _) => true,
+        _ => false,
+    }
+}
+
+/// `value` shared out over `parts`, the longhands of `name`.
+pub fn split(name: String, parts: [String], value: Value) -> [(String, Value)] ! Bad {
+    const items = parts_of(value)
+    if items.is_empty() { fail bad(`{name} has no value`) }
+    match name {
+        _ if ["margin", "padding", "inset", "border-width", "border-style", "border-color"].contains(name) => {
+            if items.len() > 4 { fail bad(`{name} takes 1 to 4 values`) }
+            pair(parts, around(items))
+        },
+        "border-radius" => {
+            const at = items.index_of(Value.Mark(c: "/")) ?? items.len()
+            const across = items[:at]
+            const down = items[at + 1:]
+            if across.is_empty() or across.len() > 4 or down.len() > 4 or (at < items.len() and down.is_empty()) { fail bad("border-radius takes 1 to 4 radii, and 1 to 4 more after a /") }
+            const a = around(across)
+            if down.is_empty() { return pair(parts, a) }
+            const b = around(down)
+            pair(parts, [for i in 0..4 { Value.Row(items: [a[i], b[i]]) }])
+        },
+        "border" => {
+            const (width, style, color) = try line(name, items)
+            pair(parts, [for i in 0..12 { if i < 4 { width } else if i < 8 { style } else { color } }])
+        },
+        _ if ["border-top", "border-right", "border-bottom", "border-left"].contains(name) => {
+            const (width, style, color) = try line(name, items)
+            pair(parts, [width, style, color])
+        },
+        "outline" => try outline(parts, items),
+        _ if ["margin-block", "margin-inline", "padding-block", "padding-inline", "inset-block", "inset-inline", "overflow", "gap"].contains(name) => {
+            if items.len() > 2 { fail bad(`{name} takes 1 or 2 values`) }
+            pair(parts, [items[0], items[#1]])
+        },
+        _ if ["place-content", "place-items", "place-self"].contains(name) => try place(name, parts, items),
+        "flex-flow" => {
+            let direction = word("row")
+            let wrap = word("nowrap")
+            const wraps = items.count(x => word_of(x).contains("wrap"))
+            if wraps > 1 or items.len() - wraps > 1 { fail bad("flex-flow takes one direction and one wrap") }
+            for item in items {
+                if word_of(item).contains("wrap") { wrap = item } else { direction = item }
+            }
+            pair(parts, [direction, wrap])
+        },
+        "flex" => try flex(parts, items),
+        _ if ["grid-row", "grid-column"].contains(name) => {
+            const lines = slashes(items)
+            if lines.len() > 2 { fail bad(`{name} takes one or two lines, as 1 / 3`) }
+            pair(parts, [lines[0], if lines.len() == 2 { lines[1] } else { opposite(lines[0]) }])
+        },
+        "grid-area" => {
+            const l = slashes(items)
+            if l.len() > 4 { fail bad("grid-area takes a name, or 1 to 4 lines, as 1 / 2 / 3 / 4") }
+            const column = if l.len() > 1 { l[1] } else { opposite(l[0]) }
+            pair(parts, [l[0], column, if l.len() > 2 { l[2] } else { opposite(l[0]) }, if l.len() > 3 { l[3] } else { opposite(column) }])
+        },
+        "grid-template" => try grid_template(parts, items),
+        "background" => {
+            if items.len() > 2 or items.count(x => read_color(x) != none) > 1 { fail bad("background takes one colour and one gradient") }
+            let color: Value = Value.Rgba(r: 0.0, g: 0.0, b: 0.0, a: 0.0)
+            let image = word("none")
+            for item in items {
+                if let c = read_color(item) { color = c } else { image = item }
+            }
+            if not ["", "none"].contains(word_of(image)) { fail bad(`{word_of(image)} is not a colour or a gradient`) }
+            pair(parts, [color, image])
+        },
+        "text-decoration" => try decoration(parts, items),
+        "transition" => try lists(parts, value, transition_item),
+        "animation" => try lists(parts, value, animation_item),
+        _ => fail bad(`{name} isn't a shorthand`),
+    }
+}
+
+fn pair(parts: [String], values: [Value]) -> [(String, Value)] {
+    [for (i, p) in parts.enumerate() { (p, values[i]) }]
+}
+
+/// 1 to 4 values as top, right, bottom and left.
+fn around(v: [Value]) -> [Value] {
+    match v.len() {
+        1 => [v[0], v[0], v[0], v[0]],
+        2 => [v[0], v[1], v[0], v[1]],
+        3 => [v[0], v[1], v[2], v[1]],
+        _ => v,
+    }
+}
+
+const line_styles = ["none", "hidden", "dotted", "dashed", "solid", "double", "groove", "ridge", "inset", "outset"]
+
+fn line(name: String, items: [Value]) -> (Value, Value, Value) ! Bad {
+    let width: Value? = none
+    let style: Value? = none
+    let color: Value? = none
+    const say = `{name} takes a width, a style and a colour, as 1px solid gray`
+    for item in items {
+        if line_styles.contains(word_of(item)) and style == none {
+            style = item
+        } else if looks_like_color(item) or read_color(item) != none {
+            if color != none { fail bad(say) }
+            color = item
+        } else if width == none {
+            width = item
+        } else {
+            fail bad(say)
+        }
+    }
+    (width ?? word("medium"), style ?? word("none"), color ?? word("currentcolor"))
+}
+
+fn outline(parts: [String], items: [Value]) -> [(String, Value)] ! Bad {
+    const (width, style, color) = try line("outline", items.filter(x => word_of(x) != "auto"))
+    const auto = items.any(x => word_of(x) == "auto")
+    const chosen = if items.any(x => read_color(x) != none) { color } else { word("auto") }
+    pair(parts, [chosen, if auto and style == word("none") { word("auto") } else { style }, width])
+}
+
+fn place(name: String, parts: [String], items: [Value]) -> [(String, Value)] ! Bad {
+    let groups: [Value] = []
+    let i = 0
+    while i < items.len() {
+        if ["safe", "unsafe", "first", "last"].contains(word_of(items[i])) and i + 1 < items.len() {
+            groups.push(Value.Row(items: items[i:i + 2]))
+            i += 2
+        } else {
+            groups.push(items[i])
+            i += 1
+        }
+    }
+    if groups.len() > 2 { fail bad(`{name} takes 1 or 2 values`) }
+    const second = groups[#1]
+    const baseline = word_of(parts_of(second)[#1]) == "baseline"
+    pair(parts, [groups[0], if groups.len() == 1 and name == "place-content" and baseline { word("start") } else { second }])
+}
+
+fn flex(parts: [String], items: [Value]) -> [(String, Value)] ! Bad {
+    const one = Value.Num(n: 1.0)
+    if items.len() == 1 and word_of(items[0]) == "none" { return pair(parts, [Value.Num(n: 0.0), Value.Num(n: 0.0), word("auto")]) }
+    let numbers: [Value] = []
+    let basis: Value? = none
+    for item in items {
+        match item {
+            Value.Num(n: _) if numbers.len() < 2 => numbers.push(item),
+            _ => {
+                if basis != none { fail bad("flex takes none, auto, or a grow, a shrink and a basis, as 1 1 0") }
+                basis = item
+            },
+        }
+    }
+    const grow = if numbers.is_empty() { one } else { numbers[0] }
+    const shrink = if numbers.len() > 1 { numbers[1] } else { one }
+    pair(parts, [grow, shrink, basis ?? Value.Dim(n: 0.0, unit: "%")])
+}
+
+/// The values between the `/`s.
+fn slashes(items: [Value]) -> [Value] {
+    let out: [Value] = []
+    let row: [Value] = []
+    for item in items {
+        if item == Value.Mark(c: "/") {
+            out.push(joined(row))
+            row = []
+        } else {
+            row.push(item)
+        }
+    }
+    out.push(joined(row))
+    out
+}
+
+fn joined(row: [Value]) -> Value { if row.len() == 1 { row[0] } else { Value.Row(items: row) } }
+
+/// What a line left out becomes: the same name, or `auto`.
+fn opposite(v: Value) -> Value {
+    match v {
+        Value.Word(name: _) => v,
+        _ => word("auto"),
+    }
+}
+
+fn grid_template(parts: [String], items: [Value]) -> [(String, Value)] ! Bad {
+    if items.len() == 1 and word_of(items[0]) == "none" { return pair(parts, [word("none"), word("none"), word("none")]) }
+    const sides = slashes(items)
+    const rows = parts_of(sides[0])
+    const columns = if sides.len() > 1 { sides[1] } else { word("none") }
+    if not rows.any(is_text) {
+        if sides.len() != 2 { fail bad("grid-template takes rows / columns, or quoted rows") }
+        return pair(parts, [sides[0], columns, word("none")])
+    }
+    let sizes: [Value] = []
+    let waiting = false
+    for r in rows {
+        if is_text(r) {
+            if waiting { sizes.push(word("auto")) }
+            waiting = true
+            continue
+        }
+        const named = match r {
+            Value.Names(list: _) => true,
+            _ => false,
+        }
+        if named and waiting { sizes.push(word("auto")) }
+        sizes.push(r)
+        waiting = false
+    }
+    if waiting { sizes.push(word("auto")) }
+    pair(parts, [joined(sizes), columns, joined(rows.filter(is_text))])
+}
+
+fn decoration(parts: [String], items: [Value]) -> [(String, Value)] ! Bad {
+    let lines: [Value] = []
+    let thickness = word("auto")
+    let style = word("solid")
+    let color = word("currentcolor")
+    if items.count(x => read_color(x) != none) > 1 { fail bad("text-decoration takes one colour") }
+    for item in items {
+        const w = word_of(item)
+        if ["none", "underline", "overline", "line-through", "blink"].contains(w) {
+            lines.push(item)
+        } else if ["solid", "double", "dotted", "dashed", "wavy"].contains(w) {
+            style = item
+        } else if let c = read_color(item) {
+            color = c
+        } else if ["auto", "from-font"].contains(w) or (try type_of(item)) != "" {
+            thickness = item
+        } else {
+            fail bad("text-decoration takes a line, a thickness, a style and a colour, as underline 2px")
+        }
+    }
+    pair(parts, [if lines.is_empty() { word("none") } else { joined(lines) }, thickness, style, color])
+}
+
+/// A comma list whose every item gives one value for each part.
+fn lists(parts: [String], value: Value, read: fn([Value]) -> [Value] ! Bad) -> [(String, Value)] ! Bad {
+    let rows: [[Value]] = []
+    for item in comma_parts(value) { rows.push(try read(parts_of(item))) }
+    if rows.len() == 1 { return pair(parts, rows[0]) }
+    [for (i, p) in parts.enumerate() { (p, Value.Comma(items: rows.map(r => r[i]))) }]
+}
+
+/// The duration and the delay among `times`, 0s for one left out.
+fn two_times(name: String, times: [Value]) -> (Value, Value) ! Bad {
+    if times.len() > 2 { fail bad(`{name} takes a duration and a delay`) }
+    const still = Value.Dim(n: 0.0, unit: "s")
+    (if times.is_empty() { still } else { times[0] }, if times.len() == 2 { times[1] } else { still })
+}
+
+fn transition_item(items: [Value]) -> [Value] ! Bad {
+    let prop = word("all")
+    let times: [Value] = []
+    let easing = word("ease")
+    let named = false
+    for item in items {
+        if is_easing(item) {
+            easing = item
+        } else if (try type_of(item)) == "time" {
+            times.push(item)
+        } else {
+            if named or word_of(item) == "" { fail bad("transition takes a property, two times and an easing, as opacity 200ms ease") }
+            named = true
+            prop = item
+        }
+    }
+    const (duration, delay) = try two_times("transition", times)
+    [prop, duration, easing, delay]
+}
+
+fn animation_item(items: [Value]) -> [Value] ! Bad {
+    let name = word("none")
+    let times: [Value] = []
+    let easing = word("ease")
+    let count: Value = Value.Num(n: 1.0)
+    let direction = word("normal")
+    let fill = word("none")
+    let state = word("running")
+    let names = 0
+    for item in items {
+        const w = word_of(item)
+        const t = try type_of(item)
+        if is_easing(item) {
+            easing = item
+        } else if t == "time" {
+            times.push(item)
+        } else if t == "number" or w == "infinite" {
+            count = item
+        } else if ["normal", "reverse", "alternate", "alternate-reverse"].contains(w) {
+            direction = item
+        } else if ["forwards", "backwards", "both"].contains(w) {
+            fill = item
+        } else if ["running", "paused"].contains(w) {
+            state = item
+        } else {
+            name = item
+            names += 1
+        }
+    }
+    if names > 1 { fail bad("animation takes one name in each item") }
+    const (duration, delay) = try two_times("animation", times)
+    [name, duration, easing, delay, count, direction, fill, state]
+}

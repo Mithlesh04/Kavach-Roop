@@ -1,0 +1,116 @@
+// Declaration lists: `name: value; …` read, checked, and their shorthands
+// taken apart.
+
+use css_check.{Bad, check_longhand, everywhere}
+use css_props.{find_prop, parts_set}
+use css_shorthand
+use css_value.{Decl, Token, TokenKind, Value, has_var, problem, read_value, tokens, word_of}
+use gen_refused
+
+/// The longhands `name: value` sets. A value with `var()` stays as written,
+/// to be read once the variable is known.
+pub fn expand(name: String, value: Value) -> [Decl] ! Bad {
+    if name.starts_with("--") { return [Decl(name: name, value: value)] }
+    if let instead = gen_refused.refused_props[name] {
+        fail Bad(kind: "css-unsupported", message: `{name} isn't supported: use {instead}`)
+    }
+    if let parts = parts_set(name) {
+        if has_var(value) { return [Decl(name: name, value: value)] }
+        const word = word_of(value)
+        if everywhere.contains(word) { return parts.map(p => Decl(name: p, value: Value.Word(name: word))) }
+        let out: [Decl] = []
+        for (part, v) in try css_shorthand.split(name, parts, value) {
+            if let prop = find_prop(part) { out.push(Decl(name: part, value: try check_longhand(prop, v))) }
+        }
+        return out
+    }
+    if let prop = find_prop(name) {
+        if has_var(value) { return [Decl(name: name, value: value)] }
+        return [Decl(name: name, value: try check_longhand(prop, value))]
+    }
+    fail Bad(kind: "css-unknown-property", message: `{name} is not a property`)
+}
+
+pub type DeclList {
+    pub decls: [Decl]
+    pub problems: [LiteralProblem]
+    pub next: Int                // the token after the list
+}
+
+/// Reads declarations from token `from` to a `}` or the end.
+pub fn read_decls(ts: [Token], from: Int) -> DeclList {
+    let decls: [Decl] = []
+    let problems: [LiteralProblem] = []
+    let i = from
+    while ts[i].kind != TokenKind.End and ts[i].text != "}" {
+        const t = ts[i]
+        if t.kind == TokenKind.Space or t.text == ";" {
+            i += 1
+            continue
+        }
+        const start = i
+        let after = i
+        const found = read_one(ts, i) catch e => {
+            problems += e
+            (Decl(name: "", value: Value.Num(n: 0.0)), start)
+        }
+        const (decl, read_to) = found
+        after = read_to
+        if decl.name != "" {
+            const name = if decl.name.starts_with("--") { decl.name } else { decl.name.lower() }
+            const known = find_prop(name) != none
+            const from_at = if known { value_at(ts, start) } else { t.at }
+            const to_at = if known { ts[after - 1].end } else { t.end }
+            decls += expand(name, decl.value) catch e => {
+                problems.push(problem(from_at, to_at, e.kind, e.message))
+                []
+            }
+        }
+        i = skip(ts, after)
+    }
+    DeclList(decls: decls, problems: problems, next: i)
+}
+
+/// Where the value of the declaration at token `from` starts in the text.
+fn value_at(ts: [Token], from: Int) -> Int {
+    let i = from
+    while ts[i].text != ":" { i += 1 }
+    i += 1
+    while ts[i].kind == TokenKind.Space { i += 1 }
+    ts[i].at
+}
+
+/// The place of the next `;`, `}` or end from `from`.
+fn skip(ts: [Token], from: Int) -> Int {
+    let i = from
+    while ts[i].kind != TokenKind.End and ts[i].text != ";" and ts[i].text != "}" { i += 1 }
+    i
+}
+
+fn read_one(ts: [Token], from: Int) -> (Decl, Int) ! [LiteralProblem] {
+    const name = ts[from]
+    if name.kind != TokenKind.Ident {
+        fail [problem(name.at, name.end, "css-syntax", `a property's name goes here, not {name.text}`)]
+    }
+    let i = from + 1
+    while ts[i].kind == TokenKind.Space { i += 1 }
+    if ts[i].text != ":" {
+        fail [problem(name.at, name.end, "css-syntax", `write a colon after {name.text}`)]
+    }
+    const (value, after) = try read_value(ts, i + 1, true)
+    const end = ts[after]
+    if end.text == "!" {
+        fail [problem(end.at, ts[after + 1].end, "css-unsupported", "!important isn't supported: a later rule, a stronger selector or the style attribute wins")]
+    }
+    if end.kind != TokenKind.End and end.text != ";" and end.text != "}" {
+        if end.text == ":" and ts[after - 1].kind != TokenKind.Ident {
+            fail [problem(end.at, end.end, "css-bad-value", `{name.text} doesn't take a colon`)]
+        }
+        const say = if end.text == ":" { "write a semicolon between declarations" } else { `{end.text} can't be here` }
+        fail [problem(end.at, end.end, "css-syntax", say)]
+    }
+    if value == Value.Row(items: []) and not name.text.starts_with("--") {
+        fail [problem(name.at, name.end, "css-syntax", `{name.text} has no value`)]
+    }
+    (Decl(name: name.text, value: value), after)
+}

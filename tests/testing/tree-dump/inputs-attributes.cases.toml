@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.App.tree"
+item = "roop.App.tree"
 category = "inputs"
 about = "tree() writes the tree as given to show, one line per node: {what}."
 api = "9.3, 1.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.div, roop.button, roop.sheet"
+uses = "roop.div, roop.button, roop.sheet"
 template = '''
 use roop.{div, button, text, sheet, test_app}
 

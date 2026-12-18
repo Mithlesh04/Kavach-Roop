@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.behaviour.bidi"
+item = "roop.behaviour.bidi"
 category = "layout"
 about = "In a paragraph set {how}, a span holding \"{first}\", then \"{gap}\", then a span holding \"{second}\" are placed as UAX 9 and the paragraph's direction order them, and app.text() keeps the written order."
 api = "1.3, 3.3, 3.4, 9.3"
 since = "0.1.0"
 source = "ai"
 tier = "web"
-uses = "ui.div, roop.span, roop.text, roop.Dir, css.direction, roop.App.box, roop.App.text"
+uses = "roop.div, roop.span, roop.text, roop.Dir, css.direction, roop.App.box, roop.App.text"
 expect_from = "web"
 html = '''<div id="line"{html_attrs}><span id="first">{first}</span>{gap}<span id="second">{second}</span></div>'''
 template = '''

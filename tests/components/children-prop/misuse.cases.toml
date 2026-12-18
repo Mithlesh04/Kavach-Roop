@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.behaviour.children-prop"
+item = "roop.behaviour.children-prop"
 category = "misuse"
 about = "{about}"
 api = "1.2, 1.4, 1.5"
 spec = "13.6"
 since = "0.1.0"
 source = "ai"
-uses = "ui.div, roop.h2, roop.p, roop.text, roop.test_app"
+uses = "roop.div, roop.h2, roop.p, roop.text, roop.test_app"
 template = '''
 use roop.{div, h2, {imports}text, test_app, Node}
 

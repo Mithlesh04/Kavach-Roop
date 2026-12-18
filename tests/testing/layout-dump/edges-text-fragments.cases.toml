@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.App.layout"
+item = "roop.App.layout"
 category = "edges"
 about = "Each text fragment is a line with the box getClientRects gives it: {what}."
 api = "9.3, 3.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.css, roop.br, css.text-align, css.text-transform"
+uses = "roop.css, roop.br, css.text-align, css.text-transform"
 template = '''
 use roop.{div, {elements}text, css, test_app}
 

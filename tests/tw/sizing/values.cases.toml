@@ -5,7 +5,7 @@ about = "tw\"{name}\" gives the declarations the catalog lists for it, {css}."
 api = "2.1, 2.5"
 since = "0.1.0"
 source = "ai"
-uses = "ui.tw, roop.css"
+uses = "roop.tw, roop.css"
 rows_from = "utilities-sizing"
 template = '''
 use roop.{tw, css}

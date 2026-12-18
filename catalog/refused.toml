@@ -207,7 +207,7 @@ instead = "a more specific selector, a later rule, or the style attribute"
 text = "@import 'base.css';"
 kind = "css-unsupported"
 why = "A sheet can't read files; sheets are given to roop.open (API 2.3)."
-instead = "ui.open(styles: [base, app_styles])"
+instead = "roop.open(styles: [base, app_styles])"
 
 [[refused]]
 text = "@layer base, components;"
@@ -219,7 +219,7 @@ instead = "put the sheets in order in roop.open(styles: [...])"
 text = "@font-face { font-family: Brand; src: url('brand.ttf'); }"
 kind = "css-unsupported"
 why = "A sheet can't read files (API 7.4)."
-instead = "ui.open(fonts: [roop.Font(family: `Brand`, data: embed(`fonts/brand.ttf`))])"
+instead = "roop.open(fonts: [roop.Font(family: `Brand`, data: embed(`fonts/brand.ttf`))])"
 
 [[refused]]
 text = "@container (min-width: 400px) { .card { display: grid; } }"

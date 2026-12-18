@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.aspect-ratio"
+item = "roop.behaviour.aspect-ratio"
 category = "layout"
 about = "A poster with width {width}, height {height} and aspect-ratio {ratio} is {w}x{h}: {why}."
 api = "3.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.div, roop.css, css.aspect-ratio, roop.App.layout"
+uses = "roop.div, roop.css, css.aspect-ratio, roop.App.layout"
 template = '''
 use roop.{div, css, test_app}
 

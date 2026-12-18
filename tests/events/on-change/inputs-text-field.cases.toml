@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.handler.on_change"
+item = "roop.handler.on_change"
 category = "inputs"
 about = "{about}"
 api = "5.3, 9.2"
 since = "0.1.0"
 source = "ai"
-uses = "ui.input, roop.use_state, roop.State.set, roop.Do.Type, roop.Do.Blur, roop.Do.Key, roop.Do.Paste"
+uses = "roop.input, roop.use_state, roop.State.set, roop.Do.Type, roop.Do.Blur, roop.Do.Key, roop.Do.Paste"
 template = '''
 use roop
 use roop.{div, input, button, text, test_app, use_state, Do}

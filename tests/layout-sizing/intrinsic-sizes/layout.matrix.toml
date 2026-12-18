@@ -1,5 +1,5 @@
 schema = 1
-item = "ui.behaviour.intrinsic-sizes"
+item = "roop.behaviour.intrinsic-sizes"
 category = "layout"
 about = "{prop}: {keyword} on a {display} label holding {words}, in a frame {frame} wide."
 api = "3.1, 3.2, 3.3, 3.4, 9.3"
@@ -7,7 +7,7 @@ since = "0.1.0"
 source = "ai"
 tier = "web"
 strength = "pairwise"
-uses = "ui.div, roop.text, roop.css, roop.App.layout"
+uses = "roop.div, roop.text, roop.css, roop.App.layout"
 expect_from = "web"
 html = '''
 <div id="frame" style="width: {frame}; {display.parent}">

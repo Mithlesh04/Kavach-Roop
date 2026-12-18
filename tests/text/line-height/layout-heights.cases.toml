@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.line-height"
+item = "roop.behaviour.line-height"
 category = "layout"
 about = "Two lines of 16px text with line-height {lh} make a box {h}px tall: {why}."
 api = "3.3, 3.4, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.div, roop.text, roop.css, css.line-height, roop.App.box"
+uses = "roop.div, roop.text, roop.css, css.line-height, roop.App.box"
 template = '''
 use roop.{div, text, css, test_app}
 

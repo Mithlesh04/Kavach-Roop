@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.behaviour.margin-collapsing"
+item = "roop.behaviour.margin-collapsing"
 category = "edges"
 about = "{what}: a top margin on the first box with nothing above it stays inside the window, as the window is a block formatting context and no margin collapses through it."
 api = "3.1, 9.3"
 since = "0.1.0"
 source = "ai"
 tier = "web"
-uses = "ui.div, roop.p, roop.text, roop.css, roop.App.layout"
+uses = "roop.div, roop.p, roop.text, roop.css, roop.App.layout"
 expect_from = "web"
 html = '''{markup}'''
 template = '''

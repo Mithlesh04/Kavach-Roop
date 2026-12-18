@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.img"
+item = "roop.img"
 category = "attrs"
 about = "A 40 x 20 picture with {what} is laid out {size}, as HTML sizes an image."
 api = "7.1, 9.3"
 since = "0.1.0"
 source = "ai"
 spec = "14.29"
-uses = "ui.Image.pixels, std.image.new, roop.App.layout"
+uses = "roop.Image.pixels, std.image.new, roop.App.layout"
 template = '''
 use std.image
 use roop.{img, sheet, test_app}

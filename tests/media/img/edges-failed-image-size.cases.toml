@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.img"
+item = "roop.img"
 category = "edges"
 about = "An image that failed to decode, with {what}, takes {size}."
 api = "7.1, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.Image.bytes, roop.App.layout"
+uses = "roop.Image.bytes, roop.App.layout"
 template = '''
 use roop.{img, sheet, test_app}
 use roop

@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.App.show"
+item = "roop.App.show"
 category = "inputs"
 about = "show takes {what}, and the text dump shows its text."
 api = "4.1, 1.4, 1.5, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.App.text"
+uses = "roop.App.text"
 template = '''
 use roop.{names}
 {top}

@@ -1,5 +1,5 @@
 schema = 1
-item = "ui.use_effect"
+item = "roop.use_effect"
 category = "types"
 about = "An effect's inputs can be {what}, and run gets them as they are."
 api = "4.2, 4.5"

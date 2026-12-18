@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.use_task"
+item = "roop.use_task"
 category = "types"
 about = "use_task's work may give {what}; Done holds it at the second render."
 api = "4.5, 9.1"
 spec = "1.11, 5.1"
 since = "0.1.0"
 source = "ai"
-uses = "ui.Load, match"
+uses = "roop.Load, match"
 template = '''
 use roop
 use roop.{p, text, test_app, use_task, Load}

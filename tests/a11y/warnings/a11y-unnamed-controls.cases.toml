@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.a11y-warnings"
+item = "roop.behaviour.a11y-warnings"
 category = "a11y"
 about = "A {name_said} with no label, no title, no placeholder and no label(for_id:) naming it has an empty name, so the framework warns once on standard error, naming its path."
 api = "8.5, 8.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.form, roop.App.warnings"
+uses = "roop.form, roop.App.warnings"
 template = '''
 use roop
 
@@ -18,7 +18,7 @@ fn main() {
 }
 '''
 expect_output = ["1"]
-expect_stderr = ["ui: the {tag} at body > form > {path} has no name"]
+expect_stderr = ["roop: the {tag} at body > form > {path} has no name"]
 columns = ["name", "control", "tag", "path", "name_said"]
 rows = [
   ["text-input",     'roop.input()',                                                                        "input",    "input",          "text field"],

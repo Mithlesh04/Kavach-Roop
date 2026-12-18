@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.tw"
+item = "roop.tw"
 category = "misuse"
 about = "tw\"{typed}\" names no utility, so it is refused while compiling; the hint is the nearest name, {fixed}."
 api = "2.5"
 since = "0.1.0"
 source = "ai"
-uses = "ui.test_app"
+uses = "roop.test_app"
 template = '''
 use roop.{div, text, tw, test_app}
 

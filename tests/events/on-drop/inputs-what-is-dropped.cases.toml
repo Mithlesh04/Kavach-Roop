@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.handler.on_drop"
+item = "roop.handler.on_drop"
 category = "inputs"
 about = "{about}"
 api = "5.1, 5.2, 6.5, 9.2"
 since = "0.1.0"
 source = "ai"
-uses = "ui.Dropped, roop.Do.Drop"
+uses = "roop.Dropped, roop.Do.Drop"
 template = '''
 use roop
 use roop.{div, text, test_app, Do}

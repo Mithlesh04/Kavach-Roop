@@ -1,5 +1,5 @@
 schema = 1
-item = "ui.behaviour.empty-text"
+item = "roop.behaviour.empty-text"
 category = "layout"
 about = "A {display} box holding {content.name}, under white-space {mode}, between two 10px boxes."
 api = "1.2, 3.3, 9.3"
@@ -7,7 +7,7 @@ since = "0.1.0"
 source = "ai"
 tier = "web"
 strength = "full"
-uses = "ui.div, roop.span, roop.text, roop.css, css.white-space, roop.App.layout"
+uses = "roop.div, roop.span, roop.text, roop.css, css.white-space, roop.App.layout"
 expect_from = "web"
 html = '''
 <div id="page">

@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.use_state"
+item = "roop.use_state"
 category = "forms"
 about = "use_state written {what} keeps the count the same way."
 api = "4.2, 4.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.State.update, roop.Do.Click"
+uses = "roop.State.update, roop.Do.Click"
 template = '''
 use roop
 use roop.{names}

@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.{elem}"
+item = "roop.{elem}"
 category = "basic"
 about = "{elem} inside a paragraph marks part of a sentence, and the sentence stays one line: {why}."
 api = "1.1, 1.2, 3.3, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.p, roop.text, roop.test_app, roop.App.text"
+uses = "roop.p, roop.text, roop.test_app, roop.App.text"
 template = '''
 use roop
 

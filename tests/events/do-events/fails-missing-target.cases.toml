@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.Do"
+item = "roop.Do"
 category = "fails"
 about = "{about} nothing matches its target {selector}, so playing it panics with a message that names the selector."
 api = "9.2"
 since = "0.1.0"
 source = "ai"
-uses = "ui.test_app"
+uses = "roop.test_app"
 template = '''
 {use_ui}use roop.{div, button, text, test_app, Do}
 

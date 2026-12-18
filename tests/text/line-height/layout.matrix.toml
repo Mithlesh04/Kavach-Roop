@@ -1,5 +1,5 @@
 schema = 1
-item = "ui.behaviour.line-height"
+item = "roop.behaviour.line-height"
 category = "layout"
 about = "A paragraph with line-height {lh} and font-size {font}, holding a span with {span}, in a 120px box."
 api = "3.3, 3.4, 9.3"
@@ -7,7 +7,7 @@ since = "0.1.0"
 source = "ai"
 tier = "web"
 strength = "full"
-uses = "ui.div, roop.span, roop.text, roop.css, css.line-height, css.font-size, css.vertical-align, roop.App.layout"
+uses = "roop.div, roop.span, roop.text, roop.css, css.line-height, css.font-size, css.vertical-align, roop.App.layout"
 expect_from = "web"
 html = '''
 <div id="note" style="width: 120px; line-height: {lh}; font-size: {font}">tea <span id="price" style="{span}">and toast</span> today</div>

@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.App.wait"
+item = "roop.App.wait"
 category = "inputs"
 about = "A script of {what} gives {renders} renders: one to start, and one more for each event that changes a state's value or the window."
 api = "9.1, 9.2, 4.1, 4.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.use_state, roop.Do.Click, roop.App.renders"
+uses = "roop.use_state, roop.Do.Click, roop.App.renders"
 template = '''
 use roop.{div, p, text, use_state, test_app}
 use roop

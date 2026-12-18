@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.Do.Reader"
+item = "roop.Do.Reader"
 category = "a11y"
 about = "{about}"
 api = "8.4, 9.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.ReaderAction, roop.use_state, roop.State.set, roop.App.text"
+uses = "roop.ReaderAction, roop.use_state, roop.State.set, roop.App.text"
 template = '''
 use roop
 use roop.{div, p, button, input, InputKind, text, test_app, use_state, Do}

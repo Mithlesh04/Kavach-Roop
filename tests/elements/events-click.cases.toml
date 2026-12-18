@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.{elem}"
+item = "roop.{elem}"
 category = "events"
 about = "on_click on {elem} runs once when the element is clicked."
 api = "5.1, 9.2"
 since = "0.1.0"
 source = "ai"
-uses = "ui.text, roop.test_app, roop.Do.Click"
+uses = "roop.text, roop.test_app, roop.Do.Click"
 template = '''
 use roop
 

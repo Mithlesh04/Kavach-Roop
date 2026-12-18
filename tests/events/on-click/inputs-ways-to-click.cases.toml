@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.handler.on_click"
+item = "roop.handler.on_click"
 category = "inputs"
 about = "{about}"
 api = "5.1, 5.4, 9.2"
 since = "0.1.0"
 source = "ai"
-uses = "ui.button, roop.a, roop.Do.Click, roop.Do.PointerDown, roop.Do.PointerUp, roop.Do.Key, roop.Do.Tab"
+uses = "roop.button, roop.a, roop.Do.Click, roop.Do.PointerDown, roop.Do.PointerUp, roop.Do.Key, roop.Do.Tab"
 template = '''
 use roop.{div, button, a, text, test_app, Do}
 

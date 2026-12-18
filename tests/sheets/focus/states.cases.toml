@@ -5,7 +5,7 @@ about = "After {what}, input:focus gives the search field the background {shown}
 api = "2.3, 5.4, 9.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.sheet, roop.test_app, roop.Do.Click, roop.Do.Tab, roop.Do.Focus, roop.Do.Blur, roop.Do.Type, roop.App.style"
+uses = "roop.sheet, roop.test_app, roop.Do.Click, roop.Do.Tab, roop.Do.Focus, roop.Do.Blur, roop.Do.Type, roop.App.style"
 template = '''
 use roop.{div, input, button, text, sheet, test_app, Do}
 

@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.p"
+item = "roop.p"
 category = "layout"
 about = "{about}: p keeps HTML's margins of 1em, and they collapse as CSS says."
 api = "2.4, 3.1, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.div, roop.text, roop.test_app, roop.App.layout"
+uses = "roop.div, roop.text, roop.test_app, roop.App.layout"
 tier = "web"
 expect_from = "web"
 html = '''

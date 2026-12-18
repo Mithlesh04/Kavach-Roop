@@ -35,7 +35,7 @@ applies_to = "all elements except ruby base containers and ruby annotation conta
 animatable = true
 animation_type = "by computed value"
 spec = "https://drafts.csswg.org/css-backgrounds-3/#border-width"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "1px", style_value = "ui.px(1)" }, { name = "2px 4px", style_value = "" }, { name = "thin medium thick", style_value = "" }, { name = "1px 2px 3px 4px", style_value = "" }, { name = "0.5em", style_value = "ui.em(0.5)" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "1px", style_value = "roop.px(1)" }, { name = "2px 4px", style_value = "" }, { name = "thin medium thick", style_value = "" }, { name = "1px 2px 3px 4px", style_value = "" }, { name = "0.5em", style_value = "roop.em(0.5)" }]
 bad = [{ value = "-1px", kind = "css-bad-value" }, { value = "10%", kind = "css-bad-value" }, { value = "1pc", kind = "css-bad-unit" }]
 
 [[property]]
@@ -48,7 +48,7 @@ applies_to = "all elements except ruby base containers and ruby annotation conta
 animatable = false
 animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-backgrounds-3/#border-style"
-samples = [{ name = "none", style_value = "ui.BorderStyle.None" }, { name = "solid", style_value = "ui.BorderStyle.Solid" }, { name = "dashed", style_value = "ui.BorderStyle.Dashed" }, { name = "dotted", style_value = "ui.BorderStyle.Dotted" }, { name = "double", style_value = "ui.BorderStyle.Double" }, { name = "solid none", style_value = "" }, { name = "inset outset", style_value = "" }]
+samples = [{ name = "none", style_value = "roop.BorderStyle.None" }, { name = "solid", style_value = "roop.BorderStyle.Solid" }, { name = "dashed", style_value = "roop.BorderStyle.Dashed" }, { name = "dotted", style_value = "roop.BorderStyle.Dotted" }, { name = "double", style_value = "roop.BorderStyle.Double" }, { name = "solid none", style_value = "" }, { name = "inset outset", style_value = "" }]
 bad = [{ value = "wavy", kind = "css-bad-value" }, { value = "line", kind = "css-bad-value" }]
 
 [[property]]
@@ -61,7 +61,7 @@ applies_to = "all elements except ruby base containers and ruby annotation conta
 animatable = true
 animation_type = "by computed value"
 spec = "https://drafts.csswg.org/css-backgrounds-3/#border-color"
-samples = [{ name = "currentcolor", style_value = "" }, { name = "#d1d5db", style_value = "ui.hex(`#d1d5db`)" }, { name = "red", style_value = "ui.colors.red" }, { name = "rgb(37, 99, 235)", style_value = "ui.rgb(37, 99, 235)" }, { name = "red blue", style_value = "" }, { name = "transparent", style_value = "ui.colors.transparent" }]
+samples = [{ name = "currentcolor", style_value = "" }, { name = "#d1d5db", style_value = "roop.hex(`#d1d5db`)" }, { name = "red", style_value = "roop.colors.red" }, { name = "rgb(37, 99, 235)", style_value = "roop.rgb(37, 99, 235)" }, { name = "red blue", style_value = "" }, { name = "transparent", style_value = "roop.colors.transparent" }]
 bad = [{ value = "#12", kind = "css-bad-value" }, { value = "blu", kind = "css-bad-value" }]
 
 [[property]]
@@ -126,7 +126,7 @@ applies_to = "all elements except ruby base containers and ruby annotation conta
 animatable = true
 animation_type = "by computed value"
 spec = "https://drafts.csswg.org/css-backgrounds-3/#border-width"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "1px", style_value = "ui.px(1)" }, { name = "thin", style_value = "" }, { name = "thick", style_value = "" }, { name = "0.25em", style_value = "ui.em(0.25)" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "1px", style_value = "roop.px(1)" }, { name = "thin", style_value = "" }, { name = "thick", style_value = "" }, { name = "0.25em", style_value = "roop.em(0.25)" }]
 bad = [{ value = "-2px", kind = "css-bad-value" }, { value = "50%", kind = "css-bad-value" }]
 
 [[property]]
@@ -139,7 +139,7 @@ applies_to = "all elements except ruby base containers and ruby annotation conta
 animatable = true
 animation_type = "by computed value"
 spec = "https://drafts.csswg.org/css-backgrounds-3/#border-width"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "2px", style_value = "ui.px(2)" }, { name = "medium", style_value = "" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "2px", style_value = "roop.px(2)" }, { name = "medium", style_value = "" }]
 bad = [{ value = "-2px", kind = "css-bad-value" }, { value = "2", kind = "css-bad-value" }]
 
 [[property]]
@@ -152,7 +152,7 @@ applies_to = "all elements except ruby base containers and ruby annotation conta
 animatable = true
 animation_type = "by computed value"
 spec = "https://drafts.csswg.org/css-backgrounds-3/#border-width"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "3px", style_value = "ui.px(3)" }, { name = "thick", style_value = "" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "3px", style_value = "roop.px(3)" }, { name = "thick", style_value = "" }]
 bad = [{ value = "fat", kind = "css-bad-value" }, { value = "1pt", kind = "css-bad-unit" }]
 
 [[property]]
@@ -165,7 +165,7 @@ applies_to = "all elements except ruby base containers and ruby annotation conta
 animatable = true
 animation_type = "by computed value"
 spec = "https://drafts.csswg.org/css-backgrounds-3/#border-width"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "4px", style_value = "ui.px(4)" }, { name = "thin", style_value = "" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "4px", style_value = "roop.px(4)" }, { name = "thin", style_value = "" }]
 bad = [{ value = "-4px", kind = "css-bad-value" }, { value = "auto", kind = "css-bad-value" }]
 
 [[property]]
@@ -178,7 +178,7 @@ applies_to = "all elements except ruby base containers and ruby annotation conta
 animatable = false
 animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-backgrounds-3/#border-style"
-samples = [{ name = "none", style_value = "ui.BorderTopStyle.None" }, { name = "solid", style_value = "ui.BorderTopStyle.Solid" }, { name = "dashed", style_value = "ui.BorderTopStyle.Dashed" }]
+samples = [{ name = "none", style_value = "roop.BorderTopStyle.None" }, { name = "solid", style_value = "roop.BorderTopStyle.Solid" }, { name = "dashed", style_value = "roop.BorderTopStyle.Dashed" }]
 bad = [{ value = "solid dashed", kind = "css-bad-value" }, { value = "wavy", kind = "css-bad-value" }]
 
 [[property]]
@@ -191,7 +191,7 @@ applies_to = "all elements except ruby base containers and ruby annotation conta
 animatable = false
 animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-backgrounds-3/#border-style"
-samples = [{ name = "none", style_value = "ui.BorderRightStyle.None" }, { name = "solid", style_value = "ui.BorderRightStyle.Solid" }, { name = "dotted", style_value = "ui.BorderRightStyle.Dotted" }]
+samples = [{ name = "none", style_value = "roop.BorderRightStyle.None" }, { name = "solid", style_value = "roop.BorderRightStyle.Solid" }, { name = "dotted", style_value = "roop.BorderRightStyle.Dotted" }]
 bad = [{ value = "1px", kind = "css-bad-value" }, { value = "line", kind = "css-bad-value" }]
 
 [[property]]
@@ -204,7 +204,7 @@ applies_to = "all elements except ruby base containers and ruby annotation conta
 animatable = false
 animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-backgrounds-3/#border-style"
-samples = [{ name = "none", style_value = "ui.BorderBottomStyle.None" }, { name = "solid", style_value = "ui.BorderBottomStyle.Solid" }, { name = "double", style_value = "ui.BorderBottomStyle.Double" }]
+samples = [{ name = "none", style_value = "roop.BorderBottomStyle.None" }, { name = "solid", style_value = "roop.BorderBottomStyle.Solid" }, { name = "double", style_value = "roop.BorderBottomStyle.Double" }]
 bad = [{ value = "wavy", kind = "css-bad-value" }, { value = "red", kind = "css-bad-value" }]
 
 [[property]]
@@ -217,7 +217,7 @@ applies_to = "all elements except ruby base containers and ruby annotation conta
 animatable = false
 animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-backgrounds-3/#border-style"
-samples = [{ name = "none", style_value = "ui.BorderLeftStyle.None" }, { name = "solid", style_value = "ui.BorderLeftStyle.Solid" }, { name = "groove", style_value = "ui.BorderLeftStyle.Groove" }]
+samples = [{ name = "none", style_value = "roop.BorderLeftStyle.None" }, { name = "solid", style_value = "roop.BorderLeftStyle.Solid" }, { name = "groove", style_value = "roop.BorderLeftStyle.Groove" }]
 bad = [{ value = "line", kind = "css-bad-value" }, { value = "2px", kind = "css-bad-value" }]
 
 [[property]]
@@ -230,7 +230,7 @@ applies_to = "all elements except ruby base containers and ruby annotation conta
 animatable = true
 animation_type = "by computed value"
 spec = "https://drafts.csswg.org/css-backgrounds-3/#border-color"
-samples = [{ name = "currentcolor", style_value = "" }, { name = "red", style_value = "ui.colors.red" }, { name = "#2563eb", style_value = "ui.hex(`#2563eb`)" }, { name = "transparent", style_value = "ui.colors.transparent" }]
+samples = [{ name = "currentcolor", style_value = "" }, { name = "red", style_value = "roop.colors.red" }, { name = "#2563eb", style_value = "roop.hex(`#2563eb`)" }, { name = "transparent", style_value = "roop.colors.transparent" }]
 bad = [{ value = "red blue", kind = "css-bad-value" }, { value = "#1234567", kind = "css-bad-value" }]
 
 [[property]]
@@ -243,7 +243,7 @@ applies_to = "all elements except ruby base containers and ruby annotation conta
 animatable = true
 animation_type = "by computed value"
 spec = "https://drafts.csswg.org/css-backgrounds-3/#border-color"
-samples = [{ name = "currentcolor", style_value = "" }, { name = "gray", style_value = "ui.colors.gray" }, { name = "rgba(0, 0, 0, 0.1)", style_value = "ui.rgba(0, 0, 0, 0.1)" }]
+samples = [{ name = "currentcolor", style_value = "" }, { name = "gray", style_value = "roop.colors.gray" }, { name = "rgba(0, 0, 0, 0.1)", style_value = "roop.rgba(0, 0, 0, 0.1)" }]
 bad = [{ value = "blu", kind = "css-bad-value" }, { value = "1px", kind = "css-bad-value" }]
 
 [[property]]
@@ -256,7 +256,7 @@ applies_to = "all elements except ruby base containers and ruby annotation conta
 animatable = true
 animation_type = "by computed value"
 spec = "https://drafts.csswg.org/css-backgrounds-3/#border-color"
-samples = [{ name = "currentcolor", style_value = "" }, { name = "#e5e7eb", style_value = "ui.hex(`#e5e7eb`)" }, { name = "green", style_value = "ui.colors.green" }]
+samples = [{ name = "currentcolor", style_value = "" }, { name = "#e5e7eb", style_value = "roop.hex(`#e5e7eb`)" }, { name = "green", style_value = "roop.colors.green" }]
 bad = [{ value = "#12", kind = "css-bad-value" }, { value = "solid", kind = "css-bad-value" }]
 
 [[property]]
@@ -269,7 +269,7 @@ applies_to = "all elements except ruby base containers and ruby annotation conta
 animatable = true
 animation_type = "by computed value"
 spec = "https://drafts.csswg.org/css-backgrounds-3/#border-color"
-samples = [{ name = "currentcolor", style_value = "" }, { name = "navy", style_value = "ui.colors.navy" }, { name = "rgb(30 64 175)", style_value = "ui.rgb(30, 64, 175)" }]
+samples = [{ name = "currentcolor", style_value = "" }, { name = "navy", style_value = "roop.colors.navy" }, { name = "rgb(30 64 175)", style_value = "roop.rgb(30, 64, 175)" }]
 bad = [{ value = "redd", kind = "css-bad-value" }, { value = "auto", kind = "css-bad-value" }]
 
 # A slash separates horizontal radii from vertical ones.
@@ -283,7 +283,7 @@ applies_to = "all elements, except table element when border-collapse is collaps
 animatable = true
 animation_type = "by computed value"
 spec = "https://drafts.csswg.org/css-backgrounds-3/#border-radius"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "4px", style_value = "ui.px(4)" }, { name = "6px", style_value = "ui.px(6)" }, { name = "50%", style_value = "ui.pct(50)" }, { name = "4px 8px", style_value = "" }, { name = "10px 0 10px 0", style_value = "" }, { name = "10px / 20px", style_value = "" }, { name = "9999px", style_value = "ui.px(9999)" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "4px", style_value = "roop.px(4)" }, { name = "6px", style_value = "roop.px(6)" }, { name = "50%", style_value = "roop.pct(50)" }, { name = "4px 8px", style_value = "" }, { name = "10px 0 10px 0", style_value = "" }, { name = "10px / 20px", style_value = "" }, { name = "9999px", style_value = "roop.px(9999)" }]
 bad = [{ value = "-2px", kind = "css-bad-value" }, { value = "round", kind = "css-bad-value" }, { value = "1pt", kind = "css-bad-unit" }]
 
 [[property]]
@@ -296,7 +296,7 @@ applies_to = "all elements, except table element when border-collapse is collaps
 animatable = true
 animation_type = "by computed value"
 spec = "https://drafts.csswg.org/css-backgrounds-3/#border-radius"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "8px", style_value = "ui.px(8)" }, { name = "50%", style_value = "ui.pct(50)" }, { name = "8px 16px", style_value = "" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "8px", style_value = "roop.px(8)" }, { name = "50%", style_value = "roop.pct(50)" }, { name = "8px 16px", style_value = "" }]
 bad = [{ value = "-8px", kind = "css-bad-value" }, { value = "8px 8px 8px", kind = "css-bad-value" }]
 
 [[property]]
@@ -309,7 +309,7 @@ applies_to = "all elements, except table element when border-collapse is collaps
 animatable = true
 animation_type = "by computed value"
 spec = "https://drafts.csswg.org/css-backgrounds-3/#border-radius"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "8px", style_value = "ui.px(8)" }, { name = "25%", style_value = "ui.pct(25)" }, { name = "4px 2px", style_value = "" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "8px", style_value = "roop.px(8)" }, { name = "25%", style_value = "roop.pct(25)" }, { name = "4px 2px", style_value = "" }]
 bad = [{ value = "-1px", kind = "css-bad-value" }, { value = "auto", kind = "css-bad-value" }]
 
 [[property]]
@@ -322,7 +322,7 @@ applies_to = "all elements, except table element when border-collapse is collaps
 animatable = true
 animation_type = "by computed value"
 spec = "https://drafts.csswg.org/css-backgrounds-3/#border-radius"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "12px", style_value = "ui.px(12)" }, { name = "50%", style_value = "ui.pct(50)" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "12px", style_value = "roop.px(12)" }, { name = "50%", style_value = "roop.pct(50)" }]
 bad = [{ value = "-12px", kind = "css-bad-value" }, { value = "round", kind = "css-bad-value" }]
 
 [[property]]
@@ -335,5 +335,5 @@ applies_to = "all elements, except table element when border-collapse is collaps
 animatable = true
 animation_type = "by computed value"
 spec = "https://drafts.csswg.org/css-backgrounds-3/#border-radius"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "12px", style_value = "ui.px(12)" }, { name = "1em 2em", style_value = "" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "12px", style_value = "roop.px(12)" }, { name = "1em 2em", style_value = "" }]
 bad = [{ value = "-1em", kind = "css-bad-value" }, { value = "1in", kind = "css-bad-unit" }]

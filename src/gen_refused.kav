@@ -1,0 +1,38 @@
+// Made by scripts/generate.py from the catalog: change catalog/ and run it again.
+
+/// Properties Roop refuses, with what to write instead.
+pub const refused_props: {String: String} = {
+    "float": "display: flex on the parent, or display: grid",
+    "clear": "display: flex; flex-direction: column on the parent",
+    "columns": "display: grid; grid-template-columns: repeat(2, 1fr)",
+    "column-count": "display: grid; grid-template-columns: repeat(3, 1fr)",
+    "column-width": "display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr))",
+    "column-rule": "a border on the grid's items",
+    "column-span": "grid-column: 1 / -1 on a grid item",
+    "container-type": "@media (min-width: ...) on the window's width",
+    "container": "@media (min-width: ...) on the window's width",
+    "filter": "opacity, or a picture made already blurred",
+    "backdrop-filter": "a background colour with alpha: background: rgba(255, 255, 255, 0.8)",
+    "clip-path": "border-radius: 50% with overflow: hidden",
+    "mask": "a gradient background over the content",
+}
+
+/// `property value` pairs Roop refuses, with what to write instead.
+pub const refused_values: {String: String} = {
+    "cursor url": "cursor: pointer, or another cursor keyword",
+    "display table": "display: grid",
+    "display inline-table": "display: inline-grid",
+    "display table-row": "display: contents on rows of a grid, or a grid per row",
+    "display table-cell": "a grid item",
+    "display table-row-group": "display: contents",
+    "display table-header-group": "display: contents",
+    "display table-footer-group": "display: contents",
+    "display table-column": "grid-template-columns on the grid",
+    "display table-column-group": "grid-template-columns on the grid",
+    "display table-caption": "a block before the grid",
+    "display run-in": "display: inline on the heading, inside the paragraph",
+    "display ruby": "a small span above the text, placed with grid or flex",
+    "grid-template-columns subgrid": "the same track list on the child grid",
+    "grid-template-rows subgrid": "the same track list on the child grid",
+    "grid-template-rows masonry": "display: flex; flex-direction: column per column",
+}

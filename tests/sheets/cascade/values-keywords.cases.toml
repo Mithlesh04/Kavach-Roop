@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.cascade"
+item = "roop.behaviour.cascade"
 category = "values"
 about = "{rule} gives the heading inside a blue panel the {prop} {shown}."
 api = "2.3, 2.4, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.sheet, roop.test_app, roop.App.style"
+uses = "roop.sheet, roop.test_app, roop.App.style"
 template = '''
 use roop.{div, h1, text, sheet, test_app}
 

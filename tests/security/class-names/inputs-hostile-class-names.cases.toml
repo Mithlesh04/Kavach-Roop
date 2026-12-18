@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.class-names"
+item = "roop.behaviour.class-names"
 category = "inputs"
 about = "A class taken from user input, {what}, is only a name to match: no sheet names it, so it adds no style and is reported once."
 api = "1.3, 2.3, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.div.class, roop.App.style, roop.App.warnings"
+uses = "roop.div.class, roop.App.style, roop.App.warnings"
 template = '''
 use roop.{div, text, sheet, test_app}
 
@@ -20,8 +20,8 @@ fn main() {
     print(app.warnings().join(" | "))
 }
 '''
-expect_output = ["rgb(0, 0, 0)", "ui: no style sheet has the class \"{class}\""]
-expect_stderr = ["ui: no style sheet has the class \"{class}\""]
+expect_output = ["rgb(0, 0, 0)", "roop: no style sheet has the class \"{class}\""]
+expect_stderr = ["roop: no style sheet has the class \"{class}\""]
 columns = ["id", "what", "class"]
 rows = [
   ["declaration",  "a declaration after a semicolon",  'card;color:red'],

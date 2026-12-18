@@ -5,7 +5,7 @@ about = "After {what}, button:active gives the Save button the colour {shown}."
 api = "2.3, 9.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.sheet, roop.test_app, roop.Do.PointerDown, roop.Do.PointerUp, roop.Do.Click, roop.App.style"
+uses = "roop.sheet, roop.test_app, roop.Do.PointerDown, roop.Do.PointerUp, roop.Do.Click, roop.App.style"
 template = '''
 use roop.{div, button, text, sheet, test_app, Do}
 

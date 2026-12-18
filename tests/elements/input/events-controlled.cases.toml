@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.input"
+item = "roop.input"
 category = "events"
 about = "Typing \"tea\" into a text input whose on_input {what}."
 api = "5.3, 8.4, 9.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.use_state, roop.test_app, roop.Do.Type, roop.App.a11y"
+uses = "roop.use_state, roop.test_app, roop.Do.Type, roop.App.a11y"
 template = '''
 use roop.{input, use_state, test_app, Do, Node}
 

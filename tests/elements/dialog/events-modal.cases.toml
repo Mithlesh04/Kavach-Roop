@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.dialog.modal"
+item = "roop.dialog.modal"
 category = "events"
 about = "An open dialog with modal: {modal}, then {what}."
 api = "5.1, 5.2, 9.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.dialog, roop.div, roop.button, roop.text, roop.use_state, roop.test_app, roop.Do.Key, roop.Do.Click, roop.App.text"
+uses = "roop.dialog, roop.div, roop.button, roop.text, roop.use_state, roop.test_app, roop.Do.Key, roop.Do.Click, roop.App.text"
 template = '''
 use roop.{div, dialog, button, text, use_state, test_app, Do, Node}
 

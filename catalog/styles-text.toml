@@ -38,7 +38,7 @@ applies_to = "all elements and text"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-fonts-4/#font-size-prop"
-samples = [{ name = "16px", style_value = "ui.px(16)" }, { name = "1.5em", style_value = "ui.em(1.5)" }, { name = "2rem", style_value = "ui.rem(2)" }, { name = "120%", style_value = "ui.pct(120)" }, { name = "small", style_value = "" }, { name = "larger", style_value = "" }, { name = "clamp(14px, 2vw, 20px)", style_value = "" }]
+samples = [{ name = "16px", style_value = "roop.px(16)" }, { name = "1.5em", style_value = "roop.em(1.5)" }, { name = "2rem", style_value = "roop.rem(2)" }, { name = "120%", style_value = "roop.pct(120)" }, { name = "small", style_value = "" }, { name = "larger", style_value = "" }, { name = "clamp(14px, 2vw, 20px)", style_value = "" }]
 bad = [{ value = "-1px", kind = "css-bad-value" }, { value = "big", kind = "css-bad-value" }, { value = "12pt", kind = "css-bad-unit" }]
 
 [[property]]
@@ -64,7 +64,7 @@ applies_to = "all elements and text"
 animatable = true
 animation_type = "by computed value type; normal animates as oblique 0deg"
 spec = "https://drafts.csswg.org/css-fonts-4/#font-style-prop"
-samples = [{ name = "normal", style_value = "ui.FontStyle.Normal" }, { name = "italic", style_value = "ui.FontStyle.Italic" }, { name = "oblique", style_value = "ui.FontStyle.Oblique" }, { name = "oblique 10deg", style_value = "" }]
+samples = [{ name = "normal", style_value = "roop.FontStyle.Normal" }, { name = "italic", style_value = "roop.FontStyle.Italic" }, { name = "oblique", style_value = "roop.FontStyle.Oblique" }, { name = "oblique 10deg", style_value = "" }]
 bad = [{ value = "slanted", kind = "css-bad-value" }, { value = "italic 10deg", kind = "css-bad-value" }]
 
 # A unitless number is a Float in roop.style (API 2.2).
@@ -78,7 +78,7 @@ applies_to = "all elements"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://www.w3.org/TR/CSS22/visudet.html#propdef-line-height"
-samples = [{ name = "normal", style_value = "" }, { name = "1", style_value = "1.0" }, { name = "1.5", style_value = "1.5" }, { name = "24px", style_value = "ui.px(24)" }, { name = "150%", style_value = "ui.pct(150)" }, { name = "2em", style_value = "ui.em(2)" }]
+samples = [{ name = "normal", style_value = "" }, { name = "1", style_value = "1.0" }, { name = "1.5", style_value = "1.5" }, { name = "24px", style_value = "roop.px(24)" }, { name = "150%", style_value = "roop.pct(150)" }, { name = "2em", style_value = "roop.em(2)" }]
 bad = [{ value = "-1", kind = "css-bad-value" }, { value = "tall", kind = "css-bad-value" }, { value = "1pc", kind = "css-bad-unit" }]
 
 [[property]]
@@ -91,7 +91,7 @@ applies_to = "inline boxes"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-text-3/#letter-spacing-property"
-samples = [{ name = "normal", style_value = "" }, { name = "0", style_value = "ui.px(0)" }, { name = "1px", style_value = "ui.px(1)" }, { name = "0.1em", style_value = "ui.em(0.1)" }, { name = "-0.5px", style_value = "ui.px(-0.5)" }]
+samples = [{ name = "normal", style_value = "" }, { name = "0", style_value = "roop.px(0)" }, { name = "1px", style_value = "roop.px(1)" }, { name = "0.1em", style_value = "roop.em(0.1)" }, { name = "-0.5px", style_value = "roop.px(-0.5)" }]
 bad = [{ value = "1", kind = "css-bad-value" }, { value = "wide", kind = "css-bad-value" }]
 
 [[property]]
@@ -104,7 +104,7 @@ applies_to = "text"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-text-3/#word-spacing-property"
-samples = [{ name = "normal", style_value = "" }, { name = "0", style_value = "ui.px(0)" }, { name = "4px", style_value = "ui.px(4)" }, { name = "0.5em", style_value = "ui.em(0.5)" }, { name = "-2px", style_value = "ui.px(-2)" }]
+samples = [{ name = "normal", style_value = "" }, { name = "0", style_value = "roop.px(0)" }, { name = "4px", style_value = "roop.px(4)" }, { name = "0.5em", style_value = "roop.em(0.5)" }, { name = "-2px", style_value = "roop.px(-2)" }]
 bad = [{ value = "2", kind = "css-bad-value" }, { value = "wide", kind = "css-bad-value" }]
 
 [[property]]
@@ -117,7 +117,7 @@ applies_to = "block containers"
 animatable = false
 animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-text-3/#text-align-property"
-samples = [{ name = "start", style_value = "ui.TextAlign.Start" }, { name = "end", style_value = "ui.TextAlign.End" }, { name = "left", style_value = "ui.TextAlign.Left" }, { name = "right", style_value = "ui.TextAlign.Right" }, { name = "center", style_value = "ui.TextAlign.Center" }, { name = "justify", style_value = "ui.TextAlign.Justify" }]
+samples = [{ name = "start", style_value = "roop.TextAlign.Start" }, { name = "end", style_value = "roop.TextAlign.End" }, { name = "left", style_value = "roop.TextAlign.Left" }, { name = "right", style_value = "roop.TextAlign.Right" }, { name = "center", style_value = "roop.TextAlign.Center" }, { name = "justify", style_value = "roop.TextAlign.Justify" }]
 bad = [{ value = "middle", kind = "css-bad-value" }, { value = "centre", kind = "css-bad-value" }]
 
 [[property]]
@@ -143,7 +143,7 @@ applies_to = "all elements"
 animatable = false
 animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-text-decor-3/#text-decoration-line-property"
-samples = [{ name = "none", style_value = "ui.TextDecorationLine.None" }, { name = "underline", style_value = "ui.TextDecorationLine.Underline" }, { name = "overline", style_value = "ui.TextDecorationLine.Overline" }, { name = "line-through", style_value = "ui.TextDecorationLine.LineThrough" }, { name = "underline line-through", style_value = "" }]
+samples = [{ name = "none", style_value = "roop.TextDecorationLine.None" }, { name = "underline", style_value = "roop.TextDecorationLine.Underline" }, { name = "overline", style_value = "roop.TextDecorationLine.Overline" }, { name = "line-through", style_value = "roop.TextDecorationLine.LineThrough" }, { name = "underline line-through", style_value = "" }]
 bad = [{ value = "underlined", kind = "css-bad-value" }, { value = "underline underline", kind = "css-bad-value" }]
 
 [[property]]
@@ -156,7 +156,7 @@ applies_to = "all elements"
 animatable = false
 animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-text-decor-3/#text-decoration-style-property"
-samples = [{ name = "solid", style_value = "ui.TextDecorationStyle.Solid" }, { name = "double", style_value = "ui.TextDecorationStyle.Double" }, { name = "dotted", style_value = "ui.TextDecorationStyle.Dotted" }, { name = "dashed", style_value = "ui.TextDecorationStyle.Dashed" }, { name = "wavy", style_value = "ui.TextDecorationStyle.Wavy" }]
+samples = [{ name = "solid", style_value = "roop.TextDecorationStyle.Solid" }, { name = "double", style_value = "roop.TextDecorationStyle.Double" }, { name = "dotted", style_value = "roop.TextDecorationStyle.Dotted" }, { name = "dashed", style_value = "roop.TextDecorationStyle.Dashed" }, { name = "wavy", style_value = "roop.TextDecorationStyle.Wavy" }]
 bad = [{ value = "zigzag", kind = "css-bad-value" }, { value = "solid dashed", kind = "css-bad-value" }]
 
 [[property]]
@@ -169,7 +169,7 @@ applies_to = "all elements"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-text-decor-3/#text-decoration-color-property"
-samples = [{ name = "currentcolor", style_value = "" }, { name = "red", style_value = "ui.colors.red" }, { name = "#2563eb", style_value = "ui.hex(`#2563eb`)" }, { name = "rgb(0 0 0 / 0.5)", style_value = "ui.rgba(0, 0, 0, 0.5)" }]
+samples = [{ name = "currentcolor", style_value = "" }, { name = "red", style_value = "roop.colors.red" }, { name = "#2563eb", style_value = "roop.hex(`#2563eb`)" }, { name = "rgb(0 0 0 / 0.5)", style_value = "roop.rgba(0, 0, 0, 0.5)" }]
 bad = [{ value = "blu", kind = "css-bad-value" }, { value = "1px", kind = "css-bad-value" }]
 
 [[property]]
@@ -182,7 +182,7 @@ applies_to = "all elements"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-text-decor-4/#text-decoration-width-property"
-samples = [{ name = "auto", style_value = "" }, { name = "from-font", style_value = "" }, { name = "1px", style_value = "ui.px(1)" }, { name = "3px", style_value = "ui.px(3)" }, { name = "0.1em", style_value = "ui.em(0.1)" }, { name = "10%", style_value = "ui.pct(10)" }]
+samples = [{ name = "auto", style_value = "" }, { name = "from-font", style_value = "" }, { name = "1px", style_value = "roop.px(1)" }, { name = "3px", style_value = "roop.px(3)" }, { name = "0.1em", style_value = "roop.em(0.1)" }, { name = "10%", style_value = "roop.pct(10)" }]
 bad = [{ value = "thick", kind = "css-bad-value" }, { value = "2", kind = "css-bad-value" }]
 
 [[property]]
@@ -195,7 +195,7 @@ applies_to = "text"
 animatable = false
 animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-text-3/#text-transform-property"
-samples = [{ name = "none", style_value = "ui.TextTransform.None" }, { name = "capitalize", style_value = "ui.TextTransform.Capitalize" }, { name = "uppercase", style_value = "ui.TextTransform.Uppercase" }, { name = "lowercase", style_value = "ui.TextTransform.Lowercase" }]
+samples = [{ name = "none", style_value = "roop.TextTransform.None" }, { name = "capitalize", style_value = "roop.TextTransform.Capitalize" }, { name = "uppercase", style_value = "roop.TextTransform.Uppercase" }, { name = "lowercase", style_value = "roop.TextTransform.Lowercase" }]
 bad = [{ value = "upper", kind = "css-bad-value" }, { value = "uppercase lowercase", kind = "css-bad-value" }]
 
 [[property]]
@@ -208,7 +208,7 @@ applies_to = "block containers"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-text-3/#text-indent-property"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "16px", style_value = "ui.px(16)" }, { name = "2em", style_value = "ui.em(2)" }, { name = "10%", style_value = "ui.pct(10)" }, { name = "-1em", style_value = "ui.em(-1)" }, { name = "2em hanging", style_value = "" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "16px", style_value = "roop.px(16)" }, { name = "2em", style_value = "roop.em(2)" }, { name = "10%", style_value = "roop.pct(10)" }, { name = "-1em", style_value = "roop.em(-1)" }, { name = "2em hanging", style_value = "" }]
 bad = [{ value = "5", kind = "css-bad-value" }, { value = "auto", kind = "css-bad-value" }]
 
 # It shows only where the text overflows a box whose overflow isn't
@@ -223,7 +223,7 @@ applies_to = "block containers"
 animatable = false
 animation_type = "discrete"
 spec = "https://www.w3.org/TR/css-ui-3/#text-overflow"
-samples = [{ name = "clip", style_value = "ui.TextOverflow.Clip" }, { name = "ellipsis", style_value = "ui.TextOverflow.Ellipsis" }]
+samples = [{ name = "clip", style_value = "roop.TextOverflow.Clip" }, { name = "ellipsis", style_value = "roop.TextOverflow.Ellipsis" }]
 bad = [{ value = "dots", kind = "css-bad-value" }, { value = "1px", kind = "css-bad-value" }]
 
 [[property]]
@@ -236,7 +236,7 @@ applies_to = "text"
 animatable = false
 animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-text-3/#white-space-property"
-samples = [{ name = "normal", style_value = "ui.WhiteSpace.Normal" }, { name = "pre", style_value = "ui.WhiteSpace.Pre" }, { name = "nowrap", style_value = "ui.WhiteSpace.Nowrap" }, { name = "pre-wrap", style_value = "ui.WhiteSpace.PreWrap" }, { name = "break-spaces", style_value = "ui.WhiteSpace.BreakSpaces" }, { name = "pre-line", style_value = "ui.WhiteSpace.PreLine" }]
+samples = [{ name = "normal", style_value = "roop.WhiteSpace.Normal" }, { name = "pre", style_value = "roop.WhiteSpace.Pre" }, { name = "nowrap", style_value = "roop.WhiteSpace.Nowrap" }, { name = "pre-wrap", style_value = "roop.WhiteSpace.PreWrap" }, { name = "break-spaces", style_value = "roop.WhiteSpace.BreakSpaces" }, { name = "pre-line", style_value = "roop.WhiteSpace.PreLine" }]
 bad = [{ value = "no-wrap", kind = "css-bad-value" }, { value = "10px", kind = "css-bad-value" }]
 
 [[property]]
@@ -249,7 +249,7 @@ applies_to = "text"
 animatable = false
 animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-text-3/#word-break-property"
-samples = [{ name = "normal", style_value = "ui.WordBreak.Normal" }, { name = "keep-all", style_value = "ui.WordBreak.KeepAll" }, { name = "break-all", style_value = "ui.WordBreak.BreakAll" }, { name = "break-word", style_value = "ui.WordBreak.BreakWord" }]
+samples = [{ name = "normal", style_value = "roop.WordBreak.Normal" }, { name = "keep-all", style_value = "roop.WordBreak.KeepAll" }, { name = "break-all", style_value = "roop.WordBreak.BreakAll" }, { name = "break-word", style_value = "roop.WordBreak.BreakWord" }]
 bad = [{ value = "anywhere", kind = "css-bad-value" }, { value = "break", kind = "css-bad-value" }]
 
 [[property]]
@@ -262,7 +262,7 @@ applies_to = "text"
 animatable = false
 animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-text-3/#overflow-wrap-property"
-samples = [{ name = "normal", style_value = "ui.OverflowWrap.Normal" }, { name = "break-word", style_value = "ui.OverflowWrap.BreakWord" }, { name = "anywhere", style_value = "ui.OverflowWrap.Anywhere" }]
+samples = [{ name = "normal", style_value = "roop.OverflowWrap.Normal" }, { name = "break-word", style_value = "roop.OverflowWrap.BreakWord" }, { name = "anywhere", style_value = "roop.OverflowWrap.Anywhere" }]
 bad = [{ value = "break-all", kind = "css-bad-value" }, { value = "wrap", kind = "css-bad-value" }]
 
 [[property]]
@@ -275,7 +275,7 @@ applies_to = "inline-level and table-cell elements"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://www.w3.org/TR/CSS22/visudet.html#propdef-vertical-align"
-samples = [{ name = "baseline", style_value = "" }, { name = "middle", style_value = "" }, { name = "top", style_value = "" }, { name = "bottom", style_value = "" }, { name = "sub", style_value = "" }, { name = "super", style_value = "" }, { name = "-0.2em", style_value = "ui.em(-0.2)" }, { name = "4px", style_value = "ui.px(4)" }]
+samples = [{ name = "baseline", style_value = "" }, { name = "middle", style_value = "" }, { name = "top", style_value = "" }, { name = "bottom", style_value = "" }, { name = "sub", style_value = "" }, { name = "super", style_value = "" }, { name = "-0.2em", style_value = "roop.em(-0.2)" }, { name = "4px", style_value = "roop.px(4)" }]
 bad = [{ value = "center", kind = "css-bad-value" }, { value = "1pc", kind = "css-bad-unit" }]
 
 # A <string> is used as the marker itself: list-style-type: '- '.
@@ -289,7 +289,7 @@ applies_to = "list items"
 animatable = false
 animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-lists-3/#text-markers"
-samples = [{ name = "disc", style_value = "ui.ListStyleType.Disc" }, { name = "circle", style_value = "ui.ListStyleType.Circle" }, { name = "square", style_value = "ui.ListStyleType.Square" }, { name = "decimal", style_value = "ui.ListStyleType.Decimal" }, { name = "lower-roman", style_value = "ui.ListStyleType.LowerRoman" }, { name = "upper-alpha", style_value = "ui.ListStyleType.UpperAlpha" }, { name = "none", style_value = "ui.ListStyleType.None" }, { name = "'- '", style_value = "" }]
+samples = [{ name = "disc", style_value = "roop.ListStyleType.Disc" }, { name = "circle", style_value = "roop.ListStyleType.Circle" }, { name = "square", style_value = "roop.ListStyleType.Square" }, { name = "decimal", style_value = "roop.ListStyleType.Decimal" }, { name = "lower-roman", style_value = "roop.ListStyleType.LowerRoman" }, { name = "upper-alpha", style_value = "roop.ListStyleType.UpperAlpha" }, { name = "none", style_value = "roop.ListStyleType.None" }, { name = "'- '", style_value = "" }]
 bad = [{ value = "10px", kind = "css-bad-value" }, { value = "none disc", kind = "css-bad-value" }]
 
 # The `dir` attribute (API 1.3) sets direction as HTML's dir does, and
@@ -306,7 +306,7 @@ applies_to = "all elements"
 animatable = false
 animation_type = "not animatable"
 spec = "https://drafts.csswg.org/css-writing-modes-3/#direction"
-samples = [{ name = "ltr", style_value = "ui.Direction.Ltr" }, { name = "rtl", style_value = "ui.Direction.Rtl" }]
+samples = [{ name = "ltr", style_value = "roop.Direction.Ltr" }, { name = "rtl", style_value = "roop.Direction.Rtl" }]
 bad = [{ value = "auto", kind = "css-bad-value" }, { value = "right", kind = "css-bad-value" }]
 
 [[property]]
@@ -319,5 +319,5 @@ applies_to = "all elements"
 animatable = false
 animation_type = "not animatable"
 spec = "https://drafts.csswg.org/css-writing-modes-3/#unicode-bidi"
-samples = [{ name = "normal", style_value = "ui.UnicodeBidi.Normal" }, { name = "isolate", style_value = "ui.UnicodeBidi.Isolate" }, { name = "bidi-override", style_value = "ui.UnicodeBidi.BidiOverride" }, { name = "plaintext", style_value = "ui.UnicodeBidi.Plaintext" }]
+samples = [{ name = "normal", style_value = "roop.UnicodeBidi.Normal" }, { name = "isolate", style_value = "roop.UnicodeBidi.Isolate" }, { name = "bidi-override", style_value = "roop.UnicodeBidi.BidiOverride" }, { name = "plaintext", style_value = "roop.UnicodeBidi.Plaintext" }]
 bad = [{ value = "auto", kind = "css-bad-value" }, { value = "override", kind = "css-bad-value" }]

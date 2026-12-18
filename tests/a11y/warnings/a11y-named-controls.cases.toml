@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.a11y-warnings"
+item = "roop.behaviour.a11y-warnings"
 category = "a11y"
 about = "{about} so it has a name and the framework warns about nothing."
 api = "8.5, 8.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.form, roop.App.warnings"
+uses = "roop.form, roop.App.warnings"
 template = '''
 use roop
 

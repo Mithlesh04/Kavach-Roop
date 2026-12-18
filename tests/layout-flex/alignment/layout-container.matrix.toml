@@ -1,5 +1,5 @@
 schema = 1
-item = "ui.behaviour.flex-alignment"
+item = "roop.behaviour.flex-alignment"
 category = "layout"
 about = "A 300x120 flex container with flex-direction {direction}, flex-wrap {wrap}, justify-content {justify}, align-items {items}, align-content {content} and gap {gap}, holding four items of different sizes, two with text."
 api = "3.1, 3.2, 3.4, 9.3"
@@ -7,7 +7,7 @@ since = "0.1.0"
 source = "ai"
 tier = "web"
 strength = "3-wise"
-uses = "ui.div, roop.text, roop.css, css.flex-direction, css.flex-wrap, css.justify-content, css.align-items, css.align-content, css.gap, roop.App.layout"
+uses = "roop.div, roop.text, roop.css, css.flex-direction, css.flex-wrap, css.justify-content, css.align-items, css.align-content, css.gap, roop.App.layout"
 expect_from = "web"
 html = '''
 <div id="shelf" style="display: flex; flex-direction: {direction}; flex-wrap: {wrap}; justify-content: {justify}; align-items: {items}; align-content: {content}; gap: {gap}; width: 300px; height: 120px">

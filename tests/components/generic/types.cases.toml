@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.behaviour.generic-components"
+item = "roop.behaviour.generic-components"
 category = "types"
 about = "A generic component that puts each item in a text template shows {what} as {about_shown}."
 api = "1.5, 9.3"
 spec = "2.9, 1.11"
 since = "0.1.0"
 source = "ai"
-uses = "ui.div, roop.text, roop.test_app, roop.App.text, list.map"
+uses = "roop.div, roop.text, roop.test_app, roop.App.text, list.map"
 template = '''
 use roop.{div, text, test_app, Node}
 

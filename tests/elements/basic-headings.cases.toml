@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.{elem}"
+item = "roop.{elem}"
 category = "basic"
 about = "{elem} titles the paragraph after it; the tree dump shows both as given."
 api = "1.1, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.div, roop.p, roop.text, roop.test_app, roop.App.tree"
+uses = "roop.div, roop.p, roop.text, roop.test_app, roop.App.tree"
 template = '''
 use roop
 

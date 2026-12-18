@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.{elem}"
+item = "roop.{elem}"
 category = "misuse"
 about = "A String in {elem}'s children is refused: text goes in a tree only through text()."
 api = "1.2"
 since = "0.1.0"
 source = "ai"
-uses = "ui.text, roop.test_app"
+uses = "roop.text, roop.test_app"
 template = '''
 use roop
 

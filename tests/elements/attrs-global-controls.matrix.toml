@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.{elem.name}"
+item = "roop.{elem.name}"
 category = "attrs"
 about = "The control {elem.name}, named by label, given {attr.what}: the tree dump shows both, in the catalog's order."
 api = "1.3, 8.5, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.test_app, roop.App.tree, roop.sheet"
+uses = "roop.test_app, roop.App.tree, roop.sheet"
 strength = "full"
 template = '''
 use roop

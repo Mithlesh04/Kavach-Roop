@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.text-editing"
+item = "roop.behaviour.text-editing"
 category = "inputs"
 about = "In a field holding \"{start}\" with the caret at the end, {about} gives \"{result}\"."
 api = "5.5, 5.3, 9.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.input, roop.handler.on_input, roop.use_state, roop.State.set, roop.Do.Type, roop.Do.Key, roop.App.a11y"
+uses = "roop.input, roop.handler.on_input, roop.use_state, roop.State.set, roop.Do.Type, roop.Do.Key, roop.App.a11y"
 template = '''
 use roop
 use roop.{input, test_app, use_state, Do}

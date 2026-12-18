@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.Do.{event}"
+item = "roop.Do.{event}"
 category = "events"
 about = "Do.{event} does what a person or a screen reader does: {what}."
 api = "9.2, 8.4, 5.1, 5.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.select, roop.option, roop.button, roop.input, roop.Change, roop.ReaderAction"
+uses = "roop.select, roop.option, roop.button, roop.input, roop.Change, roop.ReaderAction"
 template = '''
 use roop.{div, button, select, option, input, text, test_app, Do, InputKind}
 use roop

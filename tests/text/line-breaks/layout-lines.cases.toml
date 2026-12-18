@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.line-breaks"
+item = "roop.behaviour.line-breaks"
 category = "layout"
 about = "{what}: br() ends a line, as HTML's br does."
 api = "1.2, 3.3, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.br, roop.div, roop.span, roop.text, roop.App.text"
+uses = "roop.br, roop.div, roop.span, roop.text, roop.App.text"
 template = '''
 use roop.{names}
 

@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.input"
+item = "roop.input"
 category = "attrs"
 about = "An input of kind InputKind.{kind} is controlled the same way: typed text given back shows, and the field has the {role} role."
 api = "5.3, 8.1, 8.4, 9.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.InputKind, roop.handler.on_input, roop.use_state, roop.State.set, roop.Do.Type, roop.App.a11y"
+uses = "roop.InputKind, roop.handler.on_input, roop.use_state, roop.State.set, roop.Do.Type, roop.App.a11y"
 template = '''
 use roop
 use roop.{input, InputKind, test_app, use_state, Do}

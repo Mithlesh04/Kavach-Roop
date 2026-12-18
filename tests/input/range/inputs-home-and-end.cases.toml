@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.input"
+item = "roop.input"
 category = "inputs"
 about = "A range from 0 to 100 at \"30\": {key} moves it to \"{out}\", as on the web."
 api = "5.3, 9.2"
 since = "0.1.0"
 source = "ai"
 only = "windows, linux"
-uses = "ui.handler.on_input, roop.use_state, roop.State.set, roop.Do.Focus, roop.Do.Key"
+uses = "roop.handler.on_input, roop.use_state, roop.State.set, roop.Do.Focus, roop.Do.Key"
 template = '''
 use roop
 use roop.{input, InputKind, test_app, use_state, Do}

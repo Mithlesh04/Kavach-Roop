@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.App.a11y"
+item = "roop.App.a11y"
 category = "inputs"
 about = "a11y() writes a button {what}."
 api = "9.3, 8.2, 8.3, 8.4"
 since = "0.1.0"
 source = "ai"
-uses = "ui.button"
+uses = "roop.button"
 template = '''
 use roop.{div, button, text, test_app}
 

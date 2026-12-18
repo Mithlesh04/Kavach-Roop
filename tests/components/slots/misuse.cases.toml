@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.behaviour.slots"
+item = "roop.behaviour.slots"
 category = "misuse"
 about = "{about}"
 api = "1.2, 1.5"
 spec = "3.2, 13.6"
 since = "0.1.0"
 source = "ai"
-uses = "ui.div, roop.text, roop.nothing, roop.test_app"
+uses = "roop.div, roop.text, roop.nothing, roop.test_app"
 template = '''
 use roop.{div, text, nothing, test_app, Node}
 

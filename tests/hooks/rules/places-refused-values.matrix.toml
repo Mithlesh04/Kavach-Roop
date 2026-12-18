@@ -7,7 +7,7 @@ spec = "3.11, 3.2, 7.1, 7.6"
 since = "0.1.0"
 source = "ai"
 strength = "full"
-uses = "ui.use_state, and, or, operator.default, while, require, ensure, example"
+uses = "roop.use_state, and, or, operator.default, while, require, ensure, example"
 template = '''
 use roop
 {hook.use}
@@ -41,28 +41,28 @@ expect_compile_error = true
 # use_effect gives nothing, so it has no place here.
 [[axes.hook]]
 name = "use_state"
-item = "ui.use_state"
+item = "roop.use_state"
 use = "use roop.{{p, text, test_app, use_state}}"
 test = "use_state(0).get() > 0"
 test_keyed = 'use_state(0, key: "saved").get() > 0'
 
 [[axes.hook]]
 name = "use_ref"
-item = "ui.use_ref"
+item = "roop.use_ref"
 use = "use roop.{{p, text, test_app, use_ref, use_state}}"
 test = "use_ref(0).get() > 0"
 test_keyed = 'use_ref(0, key: "saved").get() > 0'
 
 [[axes.hook]]
 name = "use_memo"
-item = "ui.use_memo"
+item = "roop.use_memo"
 use = "use roop.{{p, text, test_app, use_memo, use_state}}"
 test = "use_memo([5, 7], list => list.len()) > 2"
 test_keyed = 'use_memo([5, 7], list => list.len(), key: "saved") > 2'
 
 [[axes.hook]]
 name = "use_task"
-item = "ui.use_task"
+item = "roop.use_task"
 use = "use roop.{{p, text, test_app, use_state, use_task, Load}}"
 test = "use_task(3, load_total) == Load.Loading"
 test_keyed = 'use_task(3, load_total, key: "saved") == Load.Loading'

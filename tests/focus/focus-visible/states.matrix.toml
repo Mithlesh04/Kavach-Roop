@@ -6,7 +6,7 @@ api = "5.4, 2.3, 9.2, 9.3"
 since = "0.1.0"
 source = "ai"
 strength = "full"
-uses = "ui.sheet, roop.App.style, roop.App.focused, roop.Do.Tab, roop.Do.Click"
+uses = "roop.sheet, roop.App.style, roop.App.focused, roop.Do.Tab, roop.Do.Click"
 template = '''
 use roop.{div, button, text, sheet, {elem.imports}test_app, Do}
 

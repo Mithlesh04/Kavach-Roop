@@ -1,5 +1,5 @@
 schema = 1
-item = "ui.behaviour.nested-flex"
+item = "roop.behaviour.nested-flex"
 category = "layout"
 about = "An outer {outer} flex container with align-items {align} holds a fixed item and an inner {inner} flex container with flex {grow}, whose items hold text."
 api = "3.1, 3.2, 3.4, 9.3"
@@ -7,7 +7,7 @@ since = "0.1.0"
 source = "ai"
 tier = "web"
 strength = "pairwise"
-uses = "ui.div, roop.text, roop.css, css.flex, css.flex-direction, css.align-items, roop.App.layout"
+uses = "roop.div, roop.text, roop.css, css.flex, css.flex-direction, css.align-items, roop.App.layout"
 expect_from = "web"
 html = '''
 <div id="app" style="display: flex; flex-direction: {outer}; align-items: {align}; width: 300px; height: 200px">

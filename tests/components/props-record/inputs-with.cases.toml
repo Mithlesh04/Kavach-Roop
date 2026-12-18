@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.behaviour.props-record"
+item = "roop.behaviour.props-record"
 category = "inputs"
 about = "The props record given as {what} gives the button {shown}."
 api = "1.5, 8.2, 8.4, 9.3"
 spec = "2.4"
 since = "0.1.0"
 source = "ai"
-uses = "ui.button, roop.text, roop.test_app, roop.App.a11y"
+uses = "roop.button, roop.text, roop.test_app, roop.App.a11y"
 template = '''
 use roop.{button, text, test_app, Node}
 

@@ -1,0 +1,137 @@
+// Colours: names, rgb() and hsl() as red, green and blue from 0 to 255.
+
+use css_value.{Value, word_of}
+use gen_colors
+use std.math
+
+const system_colors: {String: (Int, Int, Int)} = {
+    "canvastext": (0, 0, 0),
+    "canvas": (255, 255, 255),
+    "threedface": (240, 240, 240),
+    "graytext": (128, 128, 128),
+    "field": (255, 255, 255),
+    "fieldtext": (0, 0, 0),
+    "buttonface": (240, 240, 240),
+    "buttontext": (0, 0, 0),
+    "buttonborder": (0, 0, 0),
+    "highlight": (0, 120, 215),
+    "highlighttext": (255, 255, 255),
+    "linktext": (0, 0, 238),
+}
+
+/// `v` as a colour: an `Rgba`, or the word `currentcolor`. `none` when it isn't one.
+pub fn read_color(v: Value) -> Value? {
+    match v {
+        Value.Rgba(r: _) => v,
+        Value.Word(name) => {
+            const key = name.lower()
+            if key == "currentcolor" { return Value.Word(name: key) }
+            if key == "transparent" { return Value.Rgba(r: 0.0, g: 0.0, b: 0.0, a: 0.0) }
+            const found = gen_colors.named[key] ?? system_colors[key]
+            if let (r, g, b) = found { Value.Rgba(r: Float(r), g: Float(g), b: Float(b), a: 1.0) } else { none }
+        },
+        Value.Call(name, args) => match name {
+            _ if ["rgb", "rgba"].contains(name) => read_rgb(args),
+            _ if ["hsl", "hsla"].contains(name) => read_hsl(args),
+            _ => none,
+        },
+        _ => none,
+    }
+}
+
+/// The three channels and the alpha of a colour function, in either form:
+/// `1, 2, 3, 0.5` or `1 2 3 / 0.5`.
+fn channels(args: [Value]) -> ([Value], Value)? {
+    const full = Value.Num(n: 1.0)
+    if args.len() == 3 { return (args, full) }
+    if args.len() == 4 { return (args[:3], args[3]) }
+    if args.len() != 1 { return none }
+    match args[0] {
+        Value.Row(items) => {
+            if items.len() == 3 { return (items, full) }
+            if items.len() == 5 and items[3] == Value.Mark(c: "/") { return (items[:3], items[4]) }
+            none
+        },
+        _ => none,
+    }
+}
+
+fn alpha_of(v: Value) -> Float? {
+    match v {
+        Value.Num(n) => n.clamp(0.0, 1.0),
+        Value.Dim(n, unit) if unit == "%" => (n / 100.0).clamp(0.0, 1.0),
+        _ => none,
+    }
+}
+
+fn read_rgb(args: [Value]) -> Value? {
+    if let (parts, last) = channels(args) {
+        let out: [Float] = []
+        for p in parts {
+            match p {
+                Value.Num(n) => out.push(n.clamp(0.0, 255.0)),
+                Value.Dim(n, unit) if unit == "%" => out.push((n * 2.55).clamp(0.0, 255.0)),
+                _ => return none,
+            }
+        }
+        if let a = alpha_of(last) { return Value.Rgba(r: out[0], g: out[1], b: out[2], a: a) }
+    }
+    none
+}
+
+fn degrees(v: Value) -> Float? {
+    match v {
+        Value.Num(n) => n,
+        Value.Dim(n, unit) => angle(n, unit),
+        _ => none,
+    }
+}
+
+/// An angle in degrees, or `none` for a unit that isn't an angle's.
+pub fn angle(n: Float, unit: String) -> Float? {
+    match unit {
+        "deg" => n,
+        "turn" => n * 360.0,
+        "rad" => n * 180.0 / math.pi,
+        "grad" => n * 0.9,
+        _ => none,
+    }
+}
+
+fn percent(v: Value) -> Float? {
+    match v {
+        Value.Dim(n, unit) if unit == "%" => (n / 100.0).clamp(0.0, 1.0),
+        _ => none,
+    }
+}
+
+fn read_hsl(args: [Value]) -> Value? {
+    if let (parts, last) = channels(args) {
+        const hue = degrees(parts[0])
+        const sat = percent(parts[1])
+        const light = percent(parts[2])
+        if let h = hue {
+            if let s = sat {
+                if let l = light {
+                    if let a = alpha_of(last) {
+                        const part = (k0: Float) => {
+                            const k = (k0 + h / 30.0) - 12.0 * math.floor((k0 + h / 30.0) / 12.0)
+                            const amount = s * l.min(1.0 - l)
+                            255.0 * (l - amount * (k - 3.0).min(9.0 - k).clamp(-1.0, 1.0))
+                        }
+                        return Value.Rgba(r: part(0.0), g: part(8.0), b: part(4.0), a: a)
+                    }
+                }
+            }
+        }
+    }
+    none
+}
+
+/// Whether `v` is written like a colour, right or wrong.
+pub fn looks_like_color(v: Value) -> Bool {
+    match v {
+        Value.Call(name) => ["rgb", "rgba", "hsl", "hsla"].contains(name),
+        _ => word_of(v) == "currentcolor",
+    }
+}

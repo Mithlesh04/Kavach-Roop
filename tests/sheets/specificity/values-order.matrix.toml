@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.specificity"
+item = "roop.behaviour.specificity"
 category = "values"
 about = "{pair.first} is written before {pair.second}, {place.what}; {pair.why}, so the Save button's colour is {pair.wins}."
 api = "2.3, 2.4, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.sheet, roop.test_app, roop.App.style"
+uses = "roop.sheet, roop.test_app, roop.App.style"
 strength = "full"
 template = '''
 use roop.{div, button, text, sheet, test_app}

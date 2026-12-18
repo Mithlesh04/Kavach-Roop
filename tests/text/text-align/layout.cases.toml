@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.text-align"
+item = "roop.behaviour.text-align"
 category = "layout"
 about = "\"tea\" in a 400px line with text-align {align} starts at x {x}."
 api = "3.3, 3.4, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.div, roop.text, roop.css, css.text-align, roop.App.layout"
+uses = "roop.div, roop.text, roop.css, css.text-align, roop.App.layout"
 template = '''
 use roop.{div, text, css, test_app}
 

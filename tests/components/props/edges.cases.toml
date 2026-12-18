@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.props"
+item = "roop.behaviour.props"
 category = "edges"
 about = "A label prop given {what} is shown exactly as given: {shown}."
 api = "1.2, 1.5, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.p, roop.text, roop.test_app, roop.App.text"
+uses = "roop.p, roop.text, roop.test_app, roop.App.text"
 template = '''
 use roop.{p, text, test_app, Node}
 

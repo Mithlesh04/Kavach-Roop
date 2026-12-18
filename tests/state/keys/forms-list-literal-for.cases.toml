@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.behaviour.keys"
+item = "roop.behaviour.keys"
 category = "forms"
 about = "Rows keyed by name and made {what} keep their own state when the list is reversed: eggs, marked done, stays done."
 api = "4.6, 4.7"
 spec = "3.11, 2.2"
 since = "0.1.0"
 source = "ai"
-uses = "ui.use_state, for, if, roop.Do.Click"
+uses = "roop.use_state, for, if, roop.Do.Click"
 template = '''
 use roop
 use roop.{button, div, p, text, test_app, use_state, Do}

@@ -23,7 +23,7 @@ ua_style = "display: block; margin-block: 1em"
 role = "paragraph"
 attrs = []
 children = "inline"
-sample = "ui.p(children: [roop.text(`Fresh soda every morning`)])"
+sample = "roop.p(children: [roop.text(`Fresh soda every morning`)])"
 html = '<p>Fresh soda every morning</p>'
 
 [[element]]
@@ -34,7 +34,7 @@ ua_style = "display: block; margin-block: 0.67em; font-size: 2em; font-weight: b
 role = "heading"
 attrs = []
 children = "inline"
-sample = "ui.h1(children: [roop.text(`Orders`)])"
+sample = "roop.h1(children: [roop.text(`Orders`)])"
 html = '<h1>Orders</h1>'
 
 [[element]]
@@ -45,7 +45,7 @@ ua_style = "display: block; margin-block: 0.83em; font-size: 1.5em; font-weight:
 role = "heading"
 attrs = []
 children = "inline"
-sample = "ui.h2(children: [roop.text(`Today`)])"
+sample = "roop.h2(children: [roop.text(`Today`)])"
 html = '<h2>Today</h2>'
 
 [[element]]
@@ -56,7 +56,7 @@ ua_style = "display: block; margin-block: 1em; font-size: 1.17em; font-weight: b
 role = "heading"
 attrs = []
 children = "inline"
-sample = "ui.h3(children: [roop.text(`Snacks`)])"
+sample = "roop.h3(children: [roop.text(`Snacks`)])"
 html = '<h3>Snacks</h3>'
 
 [[element]]
@@ -67,7 +67,7 @@ ua_style = "display: block; margin-block: 1.33em; font-size: 1em; font-weight: b
 role = "heading"
 attrs = []
 children = "inline"
-sample = "ui.h4(children: [roop.text(`Muffin`)])"
+sample = "roop.h4(children: [roop.text(`Muffin`)])"
 html = '<h4>Muffin</h4>'
 
 [[element]]
@@ -78,7 +78,7 @@ ua_style = "display: block; margin-block: 1.67em; font-size: 0.83em; font-weight
 role = "heading"
 attrs = []
 children = "inline"
-sample = "ui.h5(children: [roop.text(`Spice level`)])"
+sample = "roop.h5(children: [roop.text(`Spice level`)])"
 html = '<h5>Spice level</h5>'
 
 [[element]]
@@ -89,7 +89,7 @@ ua_style = "display: block; margin-block: 2.33em; font-size: 0.67em; font-weight
 role = "heading"
 attrs = []
 children = "inline"
-sample = "ui.h6(children: [roop.text(`Notes`)])"
+sample = "roop.h6(children: [roop.text(`Notes`)])"
 html = '<h6>Notes</h6>'
 
 # HTML-AAM maps pre to generic. A monospace family keeps the inherited
@@ -102,7 +102,7 @@ ua_style = "display: block; margin-block: 1em; font-family: monospace; white-spa
 role = "generic"
 attrs = []
 children = "inline"
-sample = "ui.pre(children: [roop.text(`total  42`)])"
+sample = "roop.pre(children: [roop.text(`total  42`)])"
 html = '<pre>total  42</pre>'
 
 [[element]]
@@ -113,7 +113,7 @@ ua_style = "display: block; margin-block: 1em; margin-inline: 40px"
 role = "blockquote"
 attrs = []
 children = "any"
-sample = "ui.blockquote(children: [roop.p(children: [roop.text(`Best soda in town`)])])"
+sample = "roop.blockquote(children: [roop.p(children: [roop.text(`Best soda in town`)])])"
 html = '<blockquote><p>Best soda in town</p></blockquote>'
 
 # for_id names the control it labels (API 8.2), as HTML's `for`.
@@ -126,7 +126,7 @@ ua_style = ""
 role = ""
 attrs = ['for_id:String=""']
 children = "inline"
-sample = "ui.label(for_id: `email`, children: [roop.text(`Email`)])"
+sample = "roop.label(for_id: `email`, children: [roop.text(`Email`)])"
 html = '<label for="email">Email</label>'
 
 # A legend that is the first child of a fieldset is drawn in the
@@ -140,5 +140,5 @@ ua_style = "display: block; padding-inline: 2px"
 role = ""
 attrs = []
 children = "inline"
-sample = "ui.legend(children: [roop.text(`Delivery`)])"
+sample = "roop.legend(children: [roop.text(`Delivery`)])"
 html = '<legend>Delivery</legend>'

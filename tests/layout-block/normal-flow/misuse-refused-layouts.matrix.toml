@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.behaviour.normal-flow"
+item = "roop.behaviour.normal-flow"
 category = "misuse"
 about = "{refused.text} is refused when compiling, as {refused.kind}: {refused.why}"
 api = "2.1, 3.2"
 since = "0.1.0"
 source = "ai"
 strength = "each"
-uses = "ui.css"
+uses = "roop.css"
 expect_compile_error = true
 template = '''
 use roop.{div, css, test_app}

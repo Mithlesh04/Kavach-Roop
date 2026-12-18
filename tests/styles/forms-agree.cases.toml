@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.style"
+item = "roop.style"
 category = "forms"
 about = "css\"{css}\" == style({code}) is {same}: the two forms give equal values for the same declarations."
 api = "2.1, 2.2"
 since = "0.1.0"
 source = "ai"
-uses = "ui.css"
+uses = "roop.css"
 template = '''
 use roop
 

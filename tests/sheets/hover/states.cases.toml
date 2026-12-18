@@ -5,7 +5,7 @@ about = "After {what}, .row:hover gives the first row the background {shown}."
 api = "2.3, 9.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.sheet, roop.test_app, roop.Do.Hover, roop.Do.Unhover, roop.App.style"
+uses = "roop.sheet, roop.test_app, roop.Do.Hover, roop.Do.Unhover, roop.App.style"
 template = '''
 use roop.{div, button, text, sheet, test_app, Do}
 

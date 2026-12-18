@@ -1,5 +1,5 @@
 schema = 1
-item = "ui.behaviour.grid-track-sizing"
+item = "roop.behaviour.grid-track-sizing"
 category = "layout"
 about = "A grid {width} wide with columns {cols}, rows {rows} and gap {gap}, holding a short label, a long label and {third}."
 api = "3.1, 3.2, 3.4, 9.3"
@@ -7,7 +7,7 @@ since = "0.1.0"
 source = "ai"
 tier = "web"
 strength = "pairwise"
-uses = "ui.div, roop.text, roop.css, css.grid-template-columns, css.grid-template-rows, css.gap, roop.App.layout"
+uses = "roop.div, roop.text, roop.css, css.grid-template-columns, css.grid-template-rows, css.gap, roop.App.layout"
 expect_from = "web"
 html = '''
 <div id="board" style="display: grid; grid-template-columns: {cols}; grid-template-rows: {rows}; gap: {gap}; width: {width}">

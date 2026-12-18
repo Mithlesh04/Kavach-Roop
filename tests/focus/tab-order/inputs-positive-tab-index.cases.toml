@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.tab-order"
+item = "roop.behaviour.tab-order"
 category = "inputs"
 about = "{about}"
 api = "5.4, 1.3, 9.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.Do.Tab, roop.Do.ShiftTab, roop.App.focused"
+uses = "roop.Do.Tab, roop.Do.ShiftTab, roop.App.focused"
 template = '''
 use roop.{div, button, text, test_app, Do}
 

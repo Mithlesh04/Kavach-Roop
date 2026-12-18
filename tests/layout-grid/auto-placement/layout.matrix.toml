@@ -1,5 +1,5 @@
 schema = 1
-item = "ui.behaviour.grid-auto-placement"
+item = "roop.behaviour.grid-auto-placement"
 category = "layout"
 about = "With grid-auto-flow {flow}, five items where the second has {second} and the fourth has {fourth}, in a grid with {tracks}."
 api = "3.1, 3.2, 9.3"
@@ -7,7 +7,7 @@ since = "0.1.0"
 source = "ai"
 tier = "web"
 strength = "pairwise"
-uses = "ui.div, roop.css, css.grid-auto-flow, css.grid-column, css.grid-row, roop.App.layout"
+uses = "roop.div, roop.css, css.grid-auto-flow, css.grid-column, css.grid-row, roop.App.layout"
 expect_from = "web"
 html = '''
 <div id="feed" style="display: grid; grid-auto-flow: {flow}; {tracks.css}">

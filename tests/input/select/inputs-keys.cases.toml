@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.select"
+item = "roop.select"
 category = "inputs"
 about = "A closed select on Tea, with focus: {about}"
 api = "5.3, 9.2"
 since = "0.1.0"
 source = "ai"
 only = "windows, linux"
-uses = "ui.option, roop.handler.on_change, roop.use_state, roop.State.set, roop.Do.Focus, roop.Do.Key"
+uses = "roop.option, roop.handler.on_change, roop.use_state, roop.State.set, roop.Do.Focus, roop.Do.Key"
 template = '''
 use roop
 use roop.{select, option, text, test_app, use_state, Do}

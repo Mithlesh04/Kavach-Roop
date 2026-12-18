@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.{elem}"
+item = "roop.{elem}"
 category = "misuse"
 about = "There is no heading with a level argument; level {level} is the element {elem}."
 api = "1.1"
 since = "0.1.0"
 source = "ai"
-uses = "ui.text, roop.test_app"
+uses = "roop.text, roop.test_app"
 template = '''
 use roop
 

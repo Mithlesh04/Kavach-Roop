@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.component-lists"
+item = "roop.behaviour.component-lists"
 category = "edges"
 about = "A list of grocery rows made with map from {what} shows {about_shown}."
 api = "1.4, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.div, roop.text, roop.test_app, roop.App.text, list.map"
+uses = "roop.div, roop.text, roop.test_app, roop.App.text, list.map"
 template = '''
 use roop.{div, text, test_app, Node}
 

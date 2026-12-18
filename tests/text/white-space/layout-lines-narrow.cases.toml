@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.behaviour.white-space"
+item = "roop.behaviour.white-space"
 category = "layout"
 about = "\"aa bb cc\" in a 48px box under white-space {mode} is laid out as {lines}: {why}."
 api = "3.3, 3.4, 9.3"
 since = "0.1.0"
 source = "ai"
 tier = "web"
-uses = "ui.div, roop.text, roop.css, css.white-space, roop.App.layout"
+uses = "roop.div, roop.text, roop.css, css.white-space, roop.App.layout"
 expect_from = "web"
 html = '''<div id="tags" style="width: 48px; white-space: {mode}">aa bb cc</div>'''
 template = '''

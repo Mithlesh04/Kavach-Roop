@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.bubbling"
+item = "roop.behaviour.bubbling"
 category = "edges"
 about = "{depth} nested divs, each with an on_click: a click on #{target} lands on the centre of its box, which is inside the deepest div, so every handler runs from the deepest up."
 api = "5.1, 5.2, 4.3, 9.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.handler.on_click, roop.use_state, roop.State.update, roop.Do.Click, roop.App.text"
+uses = "roop.handler.on_click, roop.use_state, roop.State.update, roop.Do.Click, roop.App.text"
 template = '''
 use roop
 use roop.{div, p, text, test_app, use_state, Do}

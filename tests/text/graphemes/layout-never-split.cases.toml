@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.behaviour.graphemes"
+item = "roop.behaviour.graphemes"
 category = "layout"
 about = "{what}, in a box one character wide where any two characters may break, keeps each grapheme cluster whole on its line."
 api = "3.3, 3.4, 9.3"
 since = "0.1.0"
 source = "ai"
 tier = "web"
-uses = "ui.div, roop.text, roop.css, css.word-break, roop.App.layout"
+uses = "roop.div, roop.text, roop.css, css.word-break, roop.App.layout"
 expect_from = "web"
 html = '''<div id="label" style="width: 16px; word-break: break-all">{html_chars}</div>'''
 template = '''

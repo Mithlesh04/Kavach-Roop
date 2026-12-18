@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.form.on_submit"
+item = "roop.form.on_submit"
 category = "events"
 about = "A sign-in form whose button is {button_word}, after {what}: on_submit {result}."
 api = "4.3, 5.1, 5.3, 9.2"
 since = "0.1.0"
 source = "ai"
-uses = "ui.form, roop.input, roop.button, roop.text, roop.use_state, roop.test_app, roop.Do.Type, roop.Do.Key, roop.Do.Click, roop.Do.Focus"
+uses = "roop.form, roop.input, roop.button, roop.text, roop.use_state, roop.test_app, roop.Do.Type, roop.Do.Key, roop.Do.Click, roop.Do.Focus"
 template = '''
 use roop.{form, input, button, text, use_state, test_app, Do, {imports}Node}
 

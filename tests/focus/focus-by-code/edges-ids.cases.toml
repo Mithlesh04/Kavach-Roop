@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.focus"
+item = "roop.focus"
 category = "edges"
-about = "ui.focus(\"{id}\") {about}"
+about = "roop.focus(\"{id}\") {about}"
 api = "5.4, 9.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.handler.on_click, roop.Do.Click, roop.App.focused"
+uses = "roop.handler.on_click, roop.Do.Click, roop.App.focused"
 template = '''
 use roop
 use roop.{div, p, input, InputKind, button, text, test_app, Do}

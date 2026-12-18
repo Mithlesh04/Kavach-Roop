@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.Do.FinishTasks"
+item = "roop.Do.FinishTasks"
 category = "script"
 about = "With finish_tasks: false, tasks end only on Do.FinishTasks: {what}."
 api = "9.1, 9.2, 4.5"
 since = "0.1.0"
 source = "ai"
-uses = "ui.test_app, roop.use_task, roop.use_state, roop.Load, roop.App.text"
+uses = "roop.test_app, roop.use_task, roop.use_state, roop.Load, roop.App.text"
 template = '''
 use roop.{button, text, use_state, use_task, test_app, Load}
 use roop

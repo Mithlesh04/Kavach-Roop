@@ -1,5 +1,5 @@
 schema = 1
-item = "ui.behaviour.text-align"
+item = "roop.behaviour.text-align"
 category = "layout"
 about = "\"{words}\" in a box {width} wide with text-align {align} and text-indent {indent}."
 api = "3.3, 3.4, 9.3"
@@ -7,7 +7,7 @@ since = "0.1.0"
 source = "ai"
 tier = "web"
 strength = "full"
-uses = "ui.div, roop.text, roop.css, css.text-align, css.text-indent, roop.App.layout"
+uses = "roop.div, roop.text, roop.css, css.text-align, css.text-indent, roop.App.layout"
 expect_from = "web"
 html = '''
 <div id="note" style="width: {width}; text-align: {align}; text-indent: {indent}">{words}</div>

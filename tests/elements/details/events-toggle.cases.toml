@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.details.on_toggle"
+item = "roop.details.on_toggle"
 category = "events"
 about = "A details first {first_word}, with on_toggle: {handler}, after {what}."
 api = "4.3, 5.1, 9.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.details, roop.summary, roop.p, roop.text, roop.css, roop.use_state, roop.test_app, roop.Do.Click, roop.Do.Focus, roop.Do.Key, roop.App.text"
+uses = "roop.details, roop.summary, roop.p, roop.text, roop.css, roop.use_state, roop.test_app, roop.Do.Click, roop.Do.Focus, roop.Do.Key, roop.App.text"
 template = '''
 use roop.{details, summary, p, text, css, use_state, test_app, Do, Node}
 

@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.margin-collapsing"
+item = "roop.behaviour.margin-collapsing"
 category = "layout"
 about = "Sibling margins {bottom} and {top} collapse to {gap}: {why}."
 api = "3.1, 3.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.div, roop.css, roop.App.layout"
+uses = "roop.div, roop.css, roop.App.layout"
 template = '''
 use roop.{div, css, test_app}
 

@@ -50,7 +50,7 @@ applies_to = "all elements"
 animatable = false
 animation_type = "not animatable"
 spec = "https://drafts.csswg.org/css-transitions-1/#transition-duration-property"
-samples = [{ name = "0s", style_value = "ui.s(0)" }, { name = "200ms", style_value = "ui.ms(200)" }, { name = "0.5s", style_value = "ui.s(0.5)" }, { name = "1s, 300ms", style_value = "" }]
+samples = [{ name = "0s", style_value = "roop.s(0)" }, { name = "200ms", style_value = "roop.ms(200)" }, { name = "0.5s", style_value = "roop.s(0.5)" }, { name = "1s, 300ms", style_value = "" }]
 bad = [{ value = "-1s", kind = "css-bad-value" }, { value = "200", kind = "css-bad-value" }, { value = "200px", kind = "css-bad-value" }]
 
 [[property]]
@@ -77,7 +77,7 @@ applies_to = "all elements"
 animatable = false
 animation_type = "not animatable"
 spec = "https://drafts.csswg.org/css-transitions-1/#transition-delay-property"
-samples = [{ name = "0s", style_value = "ui.s(0)" }, { name = "100ms", style_value = "ui.ms(100)" }, { name = "-50ms", style_value = "ui.ms(-50)" }, { name = "1s, 0s", style_value = "" }]
+samples = [{ name = "0s", style_value = "roop.s(0)" }, { name = "100ms", style_value = "roop.ms(100)" }, { name = "-50ms", style_value = "roop.ms(-50)" }, { name = "1s, 0s", style_value = "" }]
 bad = [{ value = "100", kind = "css-bad-value" }, { value = "soon", kind = "css-bad-value" }]
 
 [[property]]
@@ -116,7 +116,7 @@ applies_to = "all elements"
 animatable = false
 animation_type = "not animatable"
 spec = "https://drafts.csswg.org/css-animations-1/#animation-duration"
-samples = [{ name = "0s", style_value = "ui.s(0)" }, { name = "300ms", style_value = "ui.ms(300)" }, { name = "1s", style_value = "ui.s(1)" }, { name = "2.5s", style_value = "ui.s(2.5)" }]
+samples = [{ name = "0s", style_value = "roop.s(0)" }, { name = "300ms", style_value = "roop.ms(300)" }, { name = "1s", style_value = "roop.s(1)" }, { name = "2.5s", style_value = "roop.s(2.5)" }]
 bad = [{ value = "-1s", kind = "css-bad-value" }, { value = "300", kind = "css-bad-value" }]
 
 [[property]]
@@ -142,7 +142,7 @@ applies_to = "all elements"
 animatable = false
 animation_type = "not animatable"
 spec = "https://drafts.csswg.org/css-animations-1/#animation-delay"
-samples = [{ name = "0s", style_value = "ui.s(0)" }, { name = "250ms", style_value = "ui.ms(250)" }, { name = "-100ms", style_value = "ui.ms(-100)" }, { name = "1s", style_value = "ui.s(1)" }]
+samples = [{ name = "0s", style_value = "roop.s(0)" }, { name = "250ms", style_value = "roop.ms(250)" }, { name = "-100ms", style_value = "roop.ms(-100)" }, { name = "1s", style_value = "roop.s(1)" }]
 bad = [{ value = "250", kind = "css-bad-value" }, { value = "later", kind = "css-bad-value" }]
 
 [[property]]
@@ -168,7 +168,7 @@ applies_to = "all elements"
 animatable = false
 animation_type = "not animatable"
 spec = "https://drafts.csswg.org/css-animations-1/#animation-direction"
-samples = [{ name = "normal", style_value = "ui.AnimationDirection.Normal" }, { name = "reverse", style_value = "ui.AnimationDirection.Reverse" }, { name = "alternate", style_value = "ui.AnimationDirection.Alternate" }, { name = "alternate-reverse", style_value = "ui.AnimationDirection.AlternateReverse" }]
+samples = [{ name = "normal", style_value = "roop.AnimationDirection.Normal" }, { name = "reverse", style_value = "roop.AnimationDirection.Reverse" }, { name = "alternate", style_value = "roop.AnimationDirection.Alternate" }, { name = "alternate-reverse", style_value = "roop.AnimationDirection.AlternateReverse" }]
 bad = [{ value = "backwards", kind = "css-bad-value" }, { value = "sideways", kind = "css-bad-value" }]
 
 [[property]]
@@ -181,7 +181,7 @@ applies_to = "all elements"
 animatable = false
 animation_type = "not animatable"
 spec = "https://drafts.csswg.org/css-animations-1/#animation-fill-mode"
-samples = [{ name = "none", style_value = "ui.AnimationFillMode.None" }, { name = "forwards", style_value = "ui.AnimationFillMode.Forwards" }, { name = "backwards", style_value = "ui.AnimationFillMode.Backwards" }, { name = "both", style_value = "ui.AnimationFillMode.Both" }]
+samples = [{ name = "none", style_value = "roop.AnimationFillMode.None" }, { name = "forwards", style_value = "roop.AnimationFillMode.Forwards" }, { name = "backwards", style_value = "roop.AnimationFillMode.Backwards" }, { name = "both", style_value = "roop.AnimationFillMode.Both" }]
 bad = [{ value = "forward", kind = "css-bad-value" }, { value = "reverse", kind = "css-bad-value" }]
 
 [[property]]
@@ -194,5 +194,5 @@ applies_to = "all elements"
 animatable = false
 animation_type = "not animatable"
 spec = "https://drafts.csswg.org/css-animations-1/#animation-play-state"
-samples = [{ name = "running", style_value = "ui.AnimationPlayState.Running" }, { name = "paused", style_value = "ui.AnimationPlayState.Paused" }, { name = "paused, running", style_value = "" }]
+samples = [{ name = "running", style_value = "roop.AnimationPlayState.Running" }, { name = "paused", style_value = "roop.AnimationPlayState.Paused" }, { name = "paused, running", style_value = "" }]
 bad = [{ value = "stopped", kind = "css-bad-value" }, { value = "pause", kind = "css-bad-value" }]

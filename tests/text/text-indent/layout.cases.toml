@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.text-indent"
+item = "roop.behaviour.text-indent"
 category = "layout"
 about = "\"aa bb cc\" in a 112px box with text-indent {indent}: {why}."
 api = "3.3, 3.4, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.div, roop.text, roop.css, css.text-indent, roop.App.layout"
+uses = "roop.div, roop.text, roop.css, css.text-indent, roop.App.layout"
 template = '''
 use roop.{div, text, css, test_app}
 

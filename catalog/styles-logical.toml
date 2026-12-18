@@ -25,7 +25,7 @@ applies_to = "same as height and width"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-logical-1/#dimension-properties"
-samples = [{ name = "auto", style_value = "ui.auto()" }, { name = "40px", style_value = "ui.px(40)" }, { name = "50%", style_value = "ui.pct(50)" }, { name = "2em", style_value = "ui.em(2)" }]
+samples = [{ name = "auto", style_value = "roop.auto()" }, { name = "40px", style_value = "roop.px(40)" }, { name = "50%", style_value = "roop.pct(50)" }, { name = "2em", style_value = "roop.em(2)" }]
 bad = [{ value = "-1px", kind = "css-bad-value" }, { value = "40", kind = "css-bad-value" }]
 
 [[property]]
@@ -38,7 +38,7 @@ applies_to = "same as height and width"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-logical-1/#dimension-properties"
-samples = [{ name = "auto", style_value = "ui.auto()" }, { name = "120px", style_value = "ui.px(120)" }, { name = "50%", style_value = "ui.pct(50)" }, { name = "max-content", style_value = "" }]
+samples = [{ name = "auto", style_value = "roop.auto()" }, { name = "120px", style_value = "roop.px(120)" }, { name = "50%", style_value = "roop.pct(50)" }, { name = "max-content", style_value = "" }]
 bad = [{ value = "-10px", kind = "css-bad-value" }, { value = "wide", kind = "css-bad-value" }]
 
 # --- Margins -------------------------------------------------------------------
@@ -53,7 +53,7 @@ applies_to = "same as margin-top"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-logical-1/#margin-properties"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "8px", style_value = "ui.px(8)" }, { name = "8px 16px", style_value = "" }, { name = "1em auto", style_value = "" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "8px", style_value = "roop.px(8)" }, { name = "8px 16px", style_value = "" }, { name = "1em auto", style_value = "" }]
 bad = [{ value = "8", kind = "css-bad-value" }, { value = "1px 2px 3px", kind = "css-bad-value" }]
 
 [[property]]
@@ -66,7 +66,7 @@ applies_to = "same as margin-top"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-logical-1/#margin-properties"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "16px", style_value = "ui.px(16)" }, { name = "-8px", style_value = "ui.px(-8)" }, { name = "auto", style_value = "ui.auto()" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "16px", style_value = "roop.px(16)" }, { name = "-8px", style_value = "roop.px(-8)" }, { name = "auto", style_value = "roop.auto()" }]
 bad = [{ value = "16", kind = "css-bad-value" }, { value = "2pt", kind = "css-bad-unit" }]
 
 [[property]]
@@ -79,7 +79,7 @@ applies_to = "same as margin-top"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-logical-1/#margin-properties"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "16px", style_value = "ui.px(16)" }, { name = "1em", style_value = "ui.em(1)" }, { name = "10%", style_value = "ui.pct(10)" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "16px", style_value = "roop.px(16)" }, { name = "1em", style_value = "roop.em(1)" }, { name = "10%", style_value = "roop.pct(10)" }]
 bad = [{ value = "16", kind = "css-bad-value" }]
 
 [[property]]
@@ -92,7 +92,7 @@ applies_to = "same as margin-top"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-logical-1/#margin-properties"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "auto", style_value = "ui.auto()" }, { name = "8px 16px", style_value = "" }, { name = "0 auto", style_value = "" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "auto", style_value = "roop.auto()" }, { name = "8px 16px", style_value = "" }, { name = "0 auto", style_value = "" }]
 bad = [{ value = "8", kind = "css-bad-value" }, { value = "1px 2px 3px", kind = "css-bad-value" }]
 
 [[property]]
@@ -105,7 +105,7 @@ applies_to = "same as margin-top"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-logical-1/#margin-properties"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "12px", style_value = "ui.px(12)" }, { name = "auto", style_value = "ui.auto()" }, { name = "-4px", style_value = "ui.px(-4)" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "12px", style_value = "roop.px(12)" }, { name = "auto", style_value = "roop.auto()" }, { name = "-4px", style_value = "roop.px(-4)" }]
 bad = [{ value = "12", kind = "css-bad-value" }]
 
 [[property]]
@@ -118,7 +118,7 @@ applies_to = "same as margin-top"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-logical-1/#margin-properties"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "12px", style_value = "ui.px(12)" }, { name = "auto", style_value = "ui.auto()" }, { name = "5%", style_value = "ui.pct(5)" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "12px", style_value = "roop.px(12)" }, { name = "auto", style_value = "roop.auto()" }, { name = "5%", style_value = "roop.pct(5)" }]
 bad = [{ value = "12", kind = "css-bad-value" }]
 
 # --- Padding -------------------------------------------------------------------
@@ -133,7 +133,7 @@ applies_to = "same as padding-top"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-logical-1/#padding-properties"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "4px", style_value = "ui.px(4)" }, { name = "4px 8px", style_value = "" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "4px", style_value = "roop.px(4)" }, { name = "4px 8px", style_value = "" }]
 bad = [{ value = "-4px", kind = "css-bad-value" }, { value = "auto", kind = "css-bad-value" }]
 
 [[property]]
@@ -146,7 +146,7 @@ applies_to = "same as padding-top"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-logical-1/#padding-properties"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "8px", style_value = "ui.px(8)" }, { name = "1em", style_value = "ui.em(1)" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "8px", style_value = "roop.px(8)" }, { name = "1em", style_value = "roop.em(1)" }]
 bad = [{ value = "-4px", kind = "css-bad-value" }]
 
 [[property]]
@@ -159,7 +159,7 @@ applies_to = "same as padding-top"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-logical-1/#padding-properties"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "8px", style_value = "ui.px(8)" }, { name = "10%", style_value = "ui.pct(10)" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "8px", style_value = "roop.px(8)" }, { name = "10%", style_value = "roop.pct(10)" }]
 bad = [{ value = "-4px", kind = "css-bad-value" }]
 
 [[property]]
@@ -172,7 +172,7 @@ applies_to = "same as padding-top"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-logical-1/#padding-properties"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "12px", style_value = "ui.px(12)" }, { name = "8px 16px", style_value = "" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "12px", style_value = "roop.px(12)" }, { name = "8px 16px", style_value = "" }]
 bad = [{ value = "-4px", kind = "css-bad-value" }, { value = "auto", kind = "css-bad-value" }]
 
 [[property]]
@@ -185,7 +185,7 @@ applies_to = "same as padding-top"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-logical-1/#padding-properties"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "40px", style_value = "ui.px(40)" }, { name = "1em", style_value = "ui.em(1)" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "40px", style_value = "roop.px(40)" }, { name = "1em", style_value = "roop.em(1)" }]
 bad = [{ value = "-4px", kind = "css-bad-value" }]
 
 [[property]]
@@ -198,7 +198,7 @@ applies_to = "same as padding-top"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-logical-1/#padding-properties"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "12px", style_value = "ui.px(12)" }, { name = "5%", style_value = "ui.pct(5)" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "12px", style_value = "roop.px(12)" }, { name = "5%", style_value = "roop.pct(5)" }]
 bad = [{ value = "-4px", kind = "css-bad-value" }]
 
 # --- Insets --------------------------------------------------------------------
@@ -213,7 +213,7 @@ applies_to = "positioned elements"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-logical-1/#inset-properties"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "auto", style_value = "ui.auto()" }, { name = "10px 20px", style_value = "" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "auto", style_value = "roop.auto()" }, { name = "10px 20px", style_value = "" }]
 bad = [{ value = "1px 2px 3px", kind = "css-bad-value" }, { value = "2pc", kind = "css-bad-unit" }]
 
 [[property]]
@@ -226,7 +226,7 @@ applies_to = "positioned elements"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-logical-1/#inset-properties"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "12px", style_value = "ui.px(12)" }, { name = "50%", style_value = "ui.pct(50)" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "12px", style_value = "roop.px(12)" }, { name = "50%", style_value = "roop.pct(50)" }]
 bad = [{ value = "12", kind = "css-bad-value" }]
 
 [[property]]
@@ -239,7 +239,7 @@ applies_to = "positioned elements"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-logical-1/#inset-properties"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "12px", style_value = "ui.px(12)" }, { name = "-4px", style_value = "ui.px(-4)" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "12px", style_value = "roop.px(12)" }, { name = "-4px", style_value = "roop.px(-4)" }]
 bad = [{ value = "12", kind = "css-bad-value" }]
 
 [[property]]
@@ -252,7 +252,7 @@ applies_to = "positioned elements"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-logical-1/#inset-properties"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "auto", style_value = "ui.auto()" }, { name = "8px 16px", style_value = "" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "auto", style_value = "roop.auto()" }, { name = "8px 16px", style_value = "" }]
 bad = [{ value = "1px 2px 3px", kind = "css-bad-value" }]
 
 [[property]]
@@ -265,7 +265,7 @@ applies_to = "positioned elements"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-logical-1/#inset-properties"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "16px", style_value = "ui.px(16)" }, { name = "2em", style_value = "ui.em(2)" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "16px", style_value = "roop.px(16)" }, { name = "2em", style_value = "roop.em(2)" }]
 bad = [{ value = "16", kind = "css-bad-value" }]
 
 [[property]]
@@ -278,5 +278,5 @@ applies_to = "positioned elements"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-logical-1/#inset-properties"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "16px", style_value = "ui.px(16)" }, { name = "10%", style_value = "ui.pct(10)" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "16px", style_value = "roop.px(16)" }, { name = "10%", style_value = "roop.pct(10)" }]
 bad = [{ value = "16", kind = "css-bad-value" }]

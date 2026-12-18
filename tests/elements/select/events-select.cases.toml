@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.select"
+item = "roop.select"
 category = "events"
 about = "A select showing Medium, after {what}: on_change {result}."
 api = "5.3, 9.2"
 since = "0.1.0"
 source = "ai"
-uses = "ui.select, roop.option, roop.text, roop.test_app, roop.Do.Select"
+uses = "roop.select, roop.option, roop.text, roop.test_app, roop.Do.Select"
 template = '''
 use roop.{select, option, text, test_app, Do}
 

@@ -1,6 +1,6 @@
 // Item: roop.img
 // Category: fails
-// About: Bytes that aren't a picture show nothing and print one "ui: image failed:" warning, however many renders show them.
+// About: Bytes that aren't a picture show nothing and print one "roop: image failed:" warning, however many renders show them.
 // Api: 7.1, 9.2, 9.3
 // Since: 0.1.0
 // Source: ai
@@ -24,5 +24,5 @@ fn main() {
     }
     print(`renders {app.renders()}`)
     print(app.warnings().len())
-    print(app.warnings()[0].starts_with("ui: image failed: "))
+    print(app.warnings()[0].starts_with("roop: image failed: "))
 }

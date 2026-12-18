@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.button.disabled"
+item = "roop.button.disabled"
 category = "attrs"
 about = "A button with disabled: {disabled}, clicked inside a div that also has on_click: {what}."
 api = "5.1, 5.2, 5.3, 8.4, 9.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.button, roop.div, roop.text, roop.test_app, roop.Do.Click, roop.App.a11y"
+uses = "roop.button, roop.div, roop.text, roop.test_app, roop.Do.Click, roop.App.a11y"
 template = '''
 use roop.{div, button, text, test_app, Do}
 

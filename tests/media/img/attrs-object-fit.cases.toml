@@ -1,5 +1,5 @@
 schema = 1
-item = "ui.img"
+item = "roop.img"
 category = "attrs"
 about = "object-fit: {fit} on an image changes how the picture fills its box, never the box: it stays 80 x 80."
 api = "7.1, 2.4, 9.3"

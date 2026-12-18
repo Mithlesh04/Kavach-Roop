@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.Do"
+item = "roop.Do"
 category = "events"
 about = "Do.{event.name} on a {elem.name} calls the pointer handlers a person's {event.name} would: {event.says}."
 api = "9.2, 5.1, 5.2"
 since = "0.1.0"
 source = "ai"
 strength = "full"
-uses = "ui.handler.on_click, roop.handler.on_double_click, roop.handler.on_context_menu, roop.handler.on_wheel, roop.test_app"
+uses = "roop.handler.on_click, roop.handler.on_double_click, roop.handler.on_context_menu, roop.handler.on_wheel, roop.test_app"
 template = '''
 use roop.{text, {elem.tag}, test_app, Do}
 

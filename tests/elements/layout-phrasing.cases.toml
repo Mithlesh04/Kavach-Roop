@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.{elem}"
+item = "roop.{elem}"
 category = "layout"
 about = "{elem} is inline: its box is only as wide as its text, on the line of the block around it."
 api = "3.1, 3.3, 3.4, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.div, roop.text, roop.sheet, roop.test_app, roop.App.layout"
+uses = "roop.div, roop.text, roop.sheet, roop.test_app, roop.App.layout"
 template = '''
 use roop
 

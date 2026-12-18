@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.textarea"
+item = "roop.textarea"
 category = "inputs"
 about = "{about} Line breaks are printed as |."
 api = "5.3, 9.2"
 since = "0.1.0"
 source = "ai"
-uses = "ui.handler.on_input, roop.handler.on_change, roop.use_state, roop.State.set, roop.Do.Type, roop.Do.Key, roop.Do.Blur"
+uses = "roop.handler.on_input, roop.handler.on_change, roop.use_state, roop.State.set, roop.Do.Type, roop.Do.Key, roop.Do.Blur"
 template = '''
 use roop
 use roop.{textarea, test_app, use_state, Do}

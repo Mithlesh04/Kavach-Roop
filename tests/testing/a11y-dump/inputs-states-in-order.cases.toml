@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.App.a11y"
+item = "roop.App.a11y"
 category = "inputs"
 about = "a11y() writes {what}: states in the order focused, disabled, checked, mixed, expanded, selected, required, invalid, readonly, protected, then value=\"…\" only when the value isn't empty."
 api = "9.3, 8.4, 5.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.input, roop.InputKind"
+uses = "roop.input, roop.InputKind"
 template = '''
 use roop.{div, input, test_app}
 use roop

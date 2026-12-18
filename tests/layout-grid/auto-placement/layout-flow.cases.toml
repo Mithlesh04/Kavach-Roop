@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.grid-auto-placement"
+item = "roop.behaviour.grid-auto-placement"
 category = "layout"
 about = "With grid-auto-flow {flow}, a card, a banner spanning three tracks and a second card are placed {why}."
 api = "3.1, 3.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.div, roop.css, css.grid-auto-flow, css.grid-column, css.grid-row, roop.App.layout"
+uses = "roop.div, roop.css, css.grid-auto-flow, css.grid-column, css.grid-row, roop.App.layout"
 template = '''
 use roop.{div, css, test_app}
 

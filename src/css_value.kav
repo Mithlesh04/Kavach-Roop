@@ -1,0 +1,256 @@
+// CSS values as data, and reading them from text. The same code runs while a
+// program is compiled (the `css`, `sheet` and `tw` tags) and while it runs.
+
+/// One part of a declaration's value.
+pub(out) type Value =
+    | Word(name: String)                    // a keyword, in lower case, or a name as written
+    | Num(n: Float)
+    | Dim(n: Float, unit: String)           // 8px, 50%, 200ms
+    | Rgba(r: Float, g: Float, b: Float, a: Float)
+    | Text(s: String)                       // a quoted string
+    | Call(name: String, args: [Value])     // rgb(…), calc(…): one item per comma
+    | Row(items: [Value])                   // parts with spaces between
+    | Comma(items: [Value])                 // parts with commas between
+    | Mark(c: String)                       // / and the signs inside calc()
+    | Names(list: [String])                 // [line-names] of a grid
+
+/// `name: value`, with where its name starts in the text it was read from.
+pub(out) type Decl {
+    pub name: String
+    pub value: Value
+    pub when: String = ""                   // a `tw` variant, as `hover`
+}
+
+pub type TokenKind = Ident | Number | Hash | Quoted | Open | Punct | Space | End
+
+pub type Token {
+    pub kind: TokenKind
+    pub text: String
+    pub n: Float = 0.0
+    pub unit: String = ""
+    pub at: Int
+    pub end: Int
+}
+
+pub fn problem(at: Int, end: Int, kind: String, message: String) -> LiteralProblem {
+    LiteralProblem(at: at, length: (end - at).max(1), message: `[{kind}] {message}`)
+}
+
+fn is_digit(c: Char) -> Bool { c >= '0' and c <= '9' }
+
+fn is_name(c: Char) -> Bool {
+    (c >= 'a' and c <= 'z') or (c >= 'A' and c <= 'Z') or is_digit(c) or c == '-' or c == '_' or c > '\u{7f}'
+}
+
+/// `text` from `from` as tokens, comments left out, with an `End` at the end.
+pub fn tokens(text: String) -> [Token] {
+    const cs = text.chars()
+    const n = cs.len()
+    let out: [Token] = []
+    let i = 0
+    while i < n {
+        const c = cs[i]
+        const start = i
+        if c == ' ' or c == '\t' or c == '\n' or c == '\r' {
+            while i < n and (cs[i] == ' ' or cs[i] == '\t' or cs[i] == '\n' or cs[i] == '\r') { i += 1 }
+            out.push(Token(kind: TokenKind.Space, text: " ", at: start, end: i))
+            continue
+        }
+        if c == '/' and i + 1 < n and cs[i + 1] == '*' {
+            i += 2
+            while i < n and not (cs[i] == '*' and i + 1 < n and cs[i + 1] == '/') { i += 1 }
+            i = (i + 2).min(n)
+            continue
+        }
+        if c == '\'' or c == '"' {
+            i += 1
+            while i < n and cs[i] != c { i += 1 }
+            const inner = cs[start + 1:i].join("")
+            i = (i + 1).min(n)
+            out.push(Token(kind: TokenKind.Quoted, text: inner, at: start, end: i))
+            continue
+        }
+        const next = if i + 1 < n { cs[i + 1] } else { ' ' }
+        const after = if i + 2 < n { cs[i + 2] } else { ' ' }
+        const signed = (c == '-' or c == '+') and (is_digit(next) or (next == '.' and is_digit(after)))
+        if is_digit(c) or (c == '.' and is_digit(next)) or signed {
+            if signed { i += 1 }
+            while i < n and (is_digit(cs[i]) or (cs[i] == '.' and i + 1 < n and is_digit(cs[i + 1]))) { i += 1 }
+            const number = Float(cs[start:i].join("").remove_prefix("+")) catch 0.0
+            const unit_at = i
+            if i < n and cs[i] == '%' { i += 1 } else {
+                while i < n and is_name(cs[i]) { i += 1 }
+            }
+            out.push(Token(kind: TokenKind.Number, text: cs[start:i].join(""), n: number, unit: cs[unit_at:i].join("").lower(), at: start, end: i))
+            continue
+        }
+        if c == '#' and is_name(next) {
+            i += 1
+            while i < n and is_name(cs[i]) { i += 1 }
+            out.push(Token(kind: TokenKind.Hash, text: cs[start + 1:i].join(""), at: start, end: i))
+            continue
+        }
+        if is_name(c) and not (c == '-' and not is_name(next)) {
+            while i < n and is_name(cs[i]) { i += 1 }
+            const name = cs[start:i].join("")
+            if i < n and cs[i] == '(' {
+                i += 1
+                out.push(Token(kind: TokenKind.Open, text: name, at: start, end: i))
+                if name.lower() == "url" {              // its text is raw up to the )
+                    const from = i
+                    while i < n and cs[i] != ')' { i += 1 }
+                    out.push(Token(kind: TokenKind.Quoted, text: cs[from:i].join(""), at: from, end: i))
+                }
+            } else {
+                out.push(Token(kind: TokenKind.Ident, text: name, at: start, end: i))
+            }
+            continue
+        }
+        i += 1
+        out.push(Token(kind: TokenKind.Punct, text: String(c), at: start, end: i))
+    }
+    out.push(Token(kind: TokenKind.End, text: "", at: n, end: n))
+    out
+}
+
+fn hex_digit(c: Char) -> Int? {
+    "0123456789abcdef".index_of(c)
+}
+
+/// The colour `#abc`, `#abcd`, `#aabbcc` or `#aabbccdd` without its `#`.
+pub fn hex_color(digits: String) -> Value? {
+    const ds = digits.lower().chars()
+    let ns: [Int] = []
+    for c in ds {
+        if let d = hex_digit(c) { ns.push(d) } else { return none }
+    }
+    const short = ds.len() == 3 or ds.len() == 4
+    if not short and ds.len() != 6 and ds.len() != 8 { return none }
+    let parts: [Float] = []
+    const count = if short { ds.len() } else { ds.len() / 2 }
+    for i in 0..count {
+        parts.push(if short { Float(ns[i] * 17) } else { Float(ns[2 * i] * 16 + ns[2 * i + 1]) })
+    }
+    const alpha = if parts.len() == 4 { parts[3] / 255.0 } else { 1.0 }
+    Value.Rgba(r: parts[0], g: parts[1], b: parts[2], a: alpha)
+}
+
+/// Reads a value from `ts` from place `i` up to a `;`, `}`, `)`, `,` (unless
+/// `commas`) or the end. Gives it and the place after it.
+pub fn read_value(ts: [Token], from: Int, commas: Bool) -> (Value, Int) ! [LiteralProblem] {
+    let i = from
+    let lists: [Value] = []
+    let row: [Value] = []
+    while true {
+        const t = ts[i]
+        match t.kind {
+            TokenKind.End => break,
+            TokenKind.Space => { i += 1 },
+            TokenKind.Ident => {
+                row.push(Value.Word(name: t.text))
+                i += 1
+            },
+            TokenKind.Number => {
+                row.push(if t.unit == "" { Value.Num(n: t.n) } else { Value.Dim(n: t.n, unit: t.unit) })
+                i += 1
+            },
+            TokenKind.Quoted => {
+                row.push(Value.Text(s: t.text))
+                i += 1
+            },
+            TokenKind.Hash => {
+                if let c = hex_color(t.text) { row.push(c) } else {
+                    fail [problem(t.at, t.end, "css-bad-value", `#{t.text} is not a colour: write 3, 4, 6 or 8 hexadecimal digits`)]
+                }
+                i += 1
+            },
+            TokenKind.Open => {
+                let args: [Value] = []
+                i += 1
+                while true {
+                    const (arg, after) = try read_value(ts, i, false)
+                    args.push(arg)
+                    i = after
+                    if ts[i].kind == TokenKind.End {
+                        fail [problem(t.at, t.end, "css-syntax", `{t.text}( is never closed: write )`)]
+                    }
+                    const closer = ts[i].text
+                    i += 1
+                    if closer == ")" { break }
+                    if closer != "," {
+                        fail [problem(ts[i - 1].at, ts[i - 1].end, "css-syntax", `{closer} can't be inside {t.text}(…)`)]
+                    }
+                }
+                row.push(Value.Call(name: t.text.lower(), args: args))
+            },
+            TokenKind.Punct => {
+                if t.text == "," and commas {
+                    lists.push(one(row))
+                    row = []
+                    i += 1
+                } else if t.text == "/" or t.text == "*" or t.text == "+" or t.text == "-" {
+                    row.push(Value.Mark(c: t.text))
+                    i += 1
+                } else if t.text == "[" {
+                    let names: [String] = []
+                    i += 1
+                    while ts[i].kind == TokenKind.Ident or ts[i].kind == TokenKind.Space {
+                        if ts[i].kind == TokenKind.Ident { names.push(ts[i].text) }
+                        i += 1
+                    }
+                    if ts[i].text != "]" { fail [problem(t.at, t.end, "css-syntax", "[ is never closed: write ]")] }
+                    i += 1
+                    row.push(Value.Names(list: names))
+                } else if t.text == "(" {
+                    const (inner, after) = try read_value(ts, i + 1, false)
+                    if ts[after].text != ")" { fail [problem(t.at, t.end, "css-syntax", "( is never closed: write )")] }
+                    row.push(Value.Call(name: "calc", args: [inner]))
+                    i = after + 1
+                } else {
+                    break
+                }
+            },
+        }
+    }
+    if lists.is_empty() { return (one(row), i) }
+    lists.push(one(row))
+    (Value.Comma(items: lists), i)
+}
+
+fn one(row: [Value]) -> Value {
+    if row.len() == 1 { row[0] } else { Value.Row(items: row) }
+}
+
+/// The parts of a value written with spaces: one for a single value.
+pub fn parts_of(v: Value) -> [Value] {
+    match v {
+        Value.Row(items) => items,
+        _ => [v],
+    }
+}
+
+/// The parts of a value written with commas: one for a single value.
+pub fn comma_parts(v: Value) -> [Value] {
+    match v {
+        Value.Comma(items) => items,
+        _ => [v],
+    }
+}
+
+/// The keyword a value is, in lower case, or `""`.
+pub fn word_of(v: Value) -> String {
+    match v {
+        Value.Word(name) => name.lower(),
+        _ => "",
+    }
+}
+
+/// Whether `var(…)` is anywhere in `v`: such a value is checked only when used.
+pub fn has_var(v: Value) -> Bool {
+    match v {
+        Value.Call(name, args) => name == "var" or args.any(has_var),
+        Value.Row(items) => items.any(has_var),
+        Value.Comma(items) => items.any(has_var),
+        _ => false,
+    }
+}

@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.cascade"
+item = "roop.behaviour.cascade"
 category = "values"
 about = "With {what}, the heading's {prop} is {shown}: the default style, then the sheets, then the style attribute, weakest first."
 api = "2.1, 2.3, 2.4, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.sheet, roop.css, roop.test_app, roop.App.style"
+uses = "roop.sheet, roop.css, roop.test_app, roop.App.style"
 template = '''
 use roop.{div, h1, text, {imports}sheet, test_app}
 

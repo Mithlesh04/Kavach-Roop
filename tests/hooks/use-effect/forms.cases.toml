@@ -1,5 +1,5 @@
 schema = 1
-item = "ui.use_effect"
+item = "roop.use_effect"
 category = "forms"
 about = "use_effect written {what} runs once after the first render."
 api = "4.2, 4.5"
@@ -30,5 +30,5 @@ rows = [
   ["named-function", "with a named function",            "{p, text, test_app, use_effect}", "\nfn greet(who: String) {\n    print(`hello {who}`)\n}\n", "use_effect(name, greet)"],
   ["no-cleanup",     "with cleanup: none written out",   "{p, text, test_app, use_effect}", "", "use_effect(name, who => print(`hello {who}`), cleanup: none)"],
   ["type-argument",  "with its type argument",           "{p, text, test_app, use_effect}", "", "use_effect<String>(name, who => print(`hello {who}`))"],
-  ["through-module", "through the module, roop.use_effect", "{p, text, test_app}",            "", "ui.use_effect(name, who => print(`hello {who}`))"],
+  ["through-module", "through the module, roop.use_effect", "{p, text, test_app}",            "", "roop.use_effect(name, who => print(`hello {who}`))"],
 ]

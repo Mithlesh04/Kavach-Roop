@@ -1,5 +1,5 @@
 schema = 1
-item = "ui.behaviour.inline-elements"
+item = "roop.behaviour.inline-elements"
 category = "layout"
 about = "\"aa bb cc dd\" with a {tag} around {inner} that has {box}, in a box {width} wide."
 api = "1.2, 3.3, 3.4, 9.3"
@@ -7,7 +7,7 @@ since = "0.1.0"
 source = "ai"
 tier = "web"
 strength = "full"
-uses = "ui.div, roop.text, roop.span, roop.b, roop.a, roop.small, roop.css, roop.App.layout"
+uses = "roop.div, roop.text, roop.span, roop.b, roop.a, roop.small, roop.css, roop.App.layout"
 expect_from = "web"
 html = '''
 <div id="note" style="width: {width}">aa <{tag} id="mark" style="{box}">{inner}</{tag}> dd</div>

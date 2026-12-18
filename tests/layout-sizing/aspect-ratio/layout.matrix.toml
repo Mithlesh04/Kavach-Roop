@@ -1,5 +1,5 @@
 schema = 1
-item = "ui.behaviour.aspect-ratio"
+item = "roop.behaviour.aspect-ratio"
 category = "layout"
 about = "A {display.name} poster with aspect-ratio {ratio}, {size} and {limit}, holding {content.name}."
 api = "3.1, 3.2, 3.4, 9.3"
@@ -7,7 +7,7 @@ since = "0.1.0"
 source = "ai"
 tier = "web"
 strength = "pairwise"
-uses = "ui.div, roop.text, roop.css, css.aspect-ratio, roop.App.layout"
+uses = "roop.div, roop.text, roop.css, css.aspect-ratio, roop.App.layout"
 expect_from = "web"
 html = '''
 <div id="frame" style="width: 300px; height: 200px; {display.parent}">

@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.slots"
+item = "roop.behaviour.slots"
 category = "inputs"
 about = "A panel whose actions slot is {what} shows {about_shown}."
 api = "1.4, 1.5, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.div, roop.text, roop.fragment, roop.nothing, roop.test_app, roop.App.text"
+uses = "roop.div, roop.text, roop.fragment, roop.nothing, roop.test_app, roop.App.text"
 template = '''
 use roop.{div, text, {imports}nothing, test_app, Node}
 

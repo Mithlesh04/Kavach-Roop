@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.behaviour.batching"
+item = "roop.behaviour.batching"
 category = "mix"
 about = "{writes.what}, written from {trigger.what}, are applied together and leave the count == to 0, so the writes cause no render: {trigger.result}."
 api = "4.3, 4.5, 5.1, 5.2, 9.1"
 since = "0.1.0"
 source = "ai"
 strength = "full"
-uses = "ui.use_state, roop.State.set, roop.State.update, roop.App.renders"
+uses = "roop.use_state, roop.State.set, roop.State.update, roop.App.renders"
 template = '''
 use roop
 {trigger.use}

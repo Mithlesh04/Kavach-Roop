@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.Do.{event}"
+item = "roop.Do.{event}"
 category = "states"
 about = "After {what}, the button {matches} the {state} rule, so its background is {shown}."
 api = "9.2, 2.3, 5.4, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.button, roop.App.style, css.selector.hover, css.selector.active, css.selector.focus, css.selector.focus-visible"
+uses = "roop.button, roop.App.style, css.selector.hover, css.selector.active, css.selector.focus, css.selector.focus-visible"
 template = '''
 use roop.{div, button, input, text, sheet, test_app, Do}
 use roop

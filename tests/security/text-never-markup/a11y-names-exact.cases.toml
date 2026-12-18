@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.text"
+item = "roop.text"
 category = "a11y"
 about = "A button's text holding {what} reaches the screen reader as exactly that text, in the order written."
 api = "1.2, 8.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.button, roop.App.a11y"
+uses = "roop.button, roop.App.a11y"
 template = '''
 use roop.{div, button, text, test_app}
 

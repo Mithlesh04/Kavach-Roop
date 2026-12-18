@@ -1,5 +1,5 @@
 schema = 1
-item = "ui.behaviour.percentages"
+item = "roop.behaviour.percentages"
 category = "layout"
 about = "{prop}: {value} on a child of a parent that is {parent}, with padding {padding}."
 api = "3.1, 3.2, 9.3"
@@ -7,7 +7,7 @@ since = "0.1.0"
 source = "ai"
 tier = "web"
 strength = "pairwise"
-uses = "ui.div, roop.text, roop.css, roop.App.layout"
+uses = "roop.div, roop.text, roop.css, roop.App.layout"
 expect_from = "web"
 html = '''
 <div id="page" style="padding: 10px">

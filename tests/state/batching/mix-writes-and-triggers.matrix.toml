@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.behaviour.batching"
+item = "roop.behaviour.batching"
 category = "mix"
 about = "{writes.what}, written from {trigger.what}, are applied together before the next render: {writes.result}."
 api = "4.3, 4.5, 5.1, 5.2, 9.1"
 since = "0.1.0"
 source = "ai"
 strength = "full"
-uses = "ui.use_state, roop.State.set, roop.State.update, roop.State.get, roop.App.renders"
+uses = "roop.use_state, roop.State.set, roop.State.update, roop.State.get, roop.App.renders"
 template = '''
 use roop
 {trigger.use}

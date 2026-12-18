@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.div"
+item = "roop.div"
 category = "edges"
 about = "A div holding {about}."
 api = "1.2, 3.1, 3.3, 3.4, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.text, roop.test_app, roop.App.layout, roop.App.text"
+uses = "roop.text, roop.test_app, roop.App.layout, roop.App.text"
 template = '''
 use roop.{div, text, test_app}
 

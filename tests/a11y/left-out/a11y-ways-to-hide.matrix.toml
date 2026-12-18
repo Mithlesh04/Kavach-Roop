@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.behaviour.left-out"
+item = "roop.behaviour.left-out"
 category = "a11y"
 about = "A {elem.name} with {way.name} is left out of the accessibility tree with its children, as on the web, so only the Keep button is there."
 api = "8.3, 1.3, 9.3"
 since = "0.1.0"
 source = "ai"
 strength = "full"
-uses = "ui.App.a11y, roop.css"
+uses = "roop.App.a11y, roop.css"
 template = '''
 use roop
 

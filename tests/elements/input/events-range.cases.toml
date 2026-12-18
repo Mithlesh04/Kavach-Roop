@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.input"
+item = "roop.input"
 category = "events"
 about = "A focused range input with value \"{value}\"{about_more}, then {what}: on_input {result}."
 api = "5.3, 5.4, 8.4, 9.2"
 since = "0.1.0"
 source = "ai"
-uses = "ui.InputKind, roop.test_app, roop.Do.Focus, roop.Do.Key, roop.Do.Reader"
+uses = "roop.InputKind, roop.test_app, roop.Do.Focus, roop.Do.Key, roop.Do.Reader"
 template = '''
 use roop.{input, InputKind, test_app, Do{imports}}
 

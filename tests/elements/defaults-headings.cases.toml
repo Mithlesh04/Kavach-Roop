@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.{elem}"
+item = "roop.{elem}"
 category = "defaults"
 about = "{elem} keeps the HTML standard's default style: a block, bold, with a font of {size}."
 api = "2.4, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.text, roop.test_app, roop.App.style"
+uses = "roop.text, roop.test_app, roop.App.style"
 template = '''
 use roop
 

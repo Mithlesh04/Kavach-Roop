@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.links"
+item = "roop.behaviour.links"
 category = "inputs"
 about = "A link is opened only by a click or Enter: {what} opens nothing."
 api = "6.1, 5.1, 9.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.a, roop.App.links"
+uses = "roop.a, roop.App.links"
 template = '''
 use roop.{p, a, text, test_app}
 use roop

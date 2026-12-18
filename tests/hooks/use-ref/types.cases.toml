@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.use_ref"
+item = "roop.use_ref"
 category = "types"
 about = "use_ref holds {what}, and a set in a handler is seen by the get after it."
 api = "4.4"
 spec = "1.11"
 since = "0.1.0"
 source = "ai"
-uses = "ui.Ref.get, roop.Ref.set, roop.Do.Click"
+uses = "roop.Ref.get, roop.Ref.set, roop.Do.Click"
 template = '''
 use roop
 use roop.{button, text, test_app, use_ref, Do}

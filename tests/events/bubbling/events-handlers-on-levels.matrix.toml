@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.behaviour.bubbling"
+item = "roop.behaviour.bubbling"
 category = "events"
 about = "A click on a {kind.name} inside two divs runs the click handlers it meets on the way up, child first; handlers are on {on.name}, and a log kept in a State list shows the order."
 api = "5.1, 5.2, 4.3, 9.2, 9.3"
 since = "0.1.0"
 source = "ai"
 strength = "full"
-uses = "ui.handler.on_click, roop.use_state, roop.State.update, roop.Do.Click, roop.App.text"
+uses = "roop.handler.on_click, roop.use_state, roop.State.update, roop.Do.Click, roop.App.text"
 template = '''
 use roop
 use roop.{div{kind.import}, p, text, test_app, use_state, Do}

@@ -52,7 +52,7 @@ sample = "const total = roop.use_memo(items, xs => xs.sum(.price))"
 name = "use_effect"
 signature = "use_effect<I>(inputs: I, run: fn(I), cleanup: (fn(I))? = none)"
 renders = "never by itself; a state write in run renders once per round of effects (API 9.1)"
-sample = "ui.use_effect(query, log_search, cleanup: stop_search)"
+sample = "roop.use_effect(query, log_search, cleanup: stop_search)"
 
 # work(inputs) starts in a task after the render, when inputs changed. A
 # panic in work gives Load.Panicked(message), whatever E is. When inputs
@@ -72,4 +72,4 @@ sample = "const orders = roop.use_task(customer_id, load_orders)"
 name = "use_interval"
 signature = "use_interval(ms: Int, run: fn())"
 renders = "never by itself; writes queued by a run render once after it, as a handler's (API 4.5)"
-sample = "ui.use_interval(1000, tick)"
+sample = "roop.use_interval(1000, tick)"

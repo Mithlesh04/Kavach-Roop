@@ -1,5 +1,5 @@
 schema = 1
-item = "ui.use_memo"
+item = "roop.use_memo"
 category = "forms"
 about = "use_memo written {what} gives the same total."
 api = "4.2"
@@ -32,5 +32,5 @@ rows = [
   ["named-function", "with a named function",       "{p, text, test_app, use_memo}", "\nfn sum_prices(list: [Int]) -> Int {\n    list.sum(price => price)\n}\n", "use_memo(prices, sum_prices)"],
   ["block-lambda",   "with a lambda with a block body", "{p, text, test_app, use_memo}", "", "use_memo(prices, list => {\n        const sum = list.sum(price => price)\n        sum\n    })"],
   ["type-arguments", "with its type arguments",     "{p, text, test_app, use_memo}", "", "use_memo<[Int], Int>(prices, list => list.sum(price => price))"],
-  ["through-module", "through the module, roop.use_memo", "{p, text, test_app}",       "", "ui.use_memo(prices, list => list.sum(price => price))"],
+  ["through-module", "through the module, roop.use_memo", "{p, text, test_app}",       "", "roop.use_memo(prices, list => list.sum(price => price))"],
 ]

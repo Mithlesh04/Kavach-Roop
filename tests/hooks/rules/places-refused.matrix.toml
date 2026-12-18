@@ -7,7 +7,7 @@ spec = "3.11"
 since = "0.1.0"
 source = "ai"
 strength = "full"
-uses = "ui.use_state, if, match, for, while, spawn, return, try, fail, catch"
+uses = "roop.use_state, if, match, for, while, spawn, return, try, fail, catch"
 template = '''
 use roop
 {hook.use}
@@ -40,42 +40,42 @@ expect_compile_error = true
 # Each hook as a statement, without a key and with one.
 [[axes.hook]]
 name = "use_state"
-item = "ui.use_state"
+item = "roop.use_state"
 use = "use roop.{{p, text, test_app, use_state}}"
 stmt = "const _ = use_state(0)"
 keyed = 'const _ = use_state(0, key: "saved")'
 
 [[axes.hook]]
 name = "use_ref"
-item = "ui.use_ref"
+item = "roop.use_ref"
 use = "use roop.{{p, text, test_app, use_ref, use_state}}"
 stmt = "const _ = use_ref(0)"
 keyed = 'const _ = use_ref(0, key: "saved")'
 
 [[axes.hook]]
 name = "use_memo"
-item = "ui.use_memo"
+item = "roop.use_memo"
 use = "use roop.{{p, text, test_app, use_memo, use_state}}"
 stmt = "const _ = use_memo([5, 7], list => list.len())"
 keyed = 'const _ = use_memo([5, 7], list => list.len(), key: "saved")'
 
 [[axes.hook]]
 name = "use_effect"
-item = "ui.use_effect"
+item = "roop.use_effect"
 use = "use roop.{{p, text, test_app, use_effect, use_state}}"
 stmt = 'use_effect([5, 7], _ => print("saved"))'
 keyed = 'use_effect([5, 7], _ => print("saved"), key: "saved")'
 
 [[axes.hook]]
 name = "use_task"
-item = "ui.use_task"
+item = "roop.use_task"
 use = "use roop.{{p, text, test_app, use_state, use_task}}"
 stmt = "const _ = use_task(3, load_total)"
 keyed = 'const _ = use_task(3, load_total, key: "saved")'
 
 [[axes.hook]]
 name = "use_interval"
-item = "ui.use_interval"
+item = "roop.use_interval"
 use = "use roop.{{p, text, test_app, use_interval, use_state}}"
 stmt = 'use_interval(1000, () => print("tick"))'
 keyed = 'use_interval(1000, () => print("tick"), key: "saved")'

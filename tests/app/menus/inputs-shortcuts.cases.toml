@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.menu_item.shortcut"
+item = "roop.menu_item.shortcut"
 category = "inputs"
 about = "{what}"
 api = "6.3, 5.4, 9.2"
 since = "0.1.0"
 source = "ai"
-uses = "ui.menu_bar, roop.menu, roop.Do.Shortcut, roop.Do.Key"
+uses = "roop.menu_bar, roop.menu, roop.Do.Shortcut, roop.Do.Key"
 template = '''
 use roop.{div, p, menu_bar, menu, menu_item, text, test_app, Do}
 use roop

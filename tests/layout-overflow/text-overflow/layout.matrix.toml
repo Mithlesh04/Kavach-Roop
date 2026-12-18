@@ -1,5 +1,5 @@
 schema = 1
-item = "ui.behaviour.text-overflow"
+item = "roop.behaviour.text-overflow"
 category = "layout"
 about = "A title {width} wide with text-overflow {ending}, white-space {space} and overflow {overflow}, holding {words}."
 api = "3.1, 3.3, 9.3"
@@ -7,7 +7,7 @@ since = "0.1.0"
 source = "ai"
 tier = "web"
 strength = "pairwise"
-uses = "ui.div, roop.text, roop.css, css.text-overflow, css.white-space, css.overflow, roop.App.layout"
+uses = "roop.div, roop.text, roop.css, css.text-overflow, css.white-space, css.overflow, roop.App.layout"
 expect_from = "web"
 html = '''
 <div id="title" style="width: {width}; text-overflow: {ending}; white-space: {space}; overflow: {overflow}">{words}</div>

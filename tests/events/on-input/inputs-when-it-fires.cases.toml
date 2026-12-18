@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.handler.on_input"
+item = "roop.handler.on_input"
 category = "inputs"
 about = "{about}"
 api = "5.3, 5.5, 5.6, 9.2"
 since = "0.1.0"
 source = "ai"
-uses = "ui.input, roop.use_state, roop.State.set, roop.Do.Type, roop.Do.Key, roop.Do.Paste, roop.Do.Compose, roop.Do.Commit, roop.Do.CancelCompose"
+uses = "roop.input, roop.use_state, roop.State.set, roop.Do.Type, roop.Do.Key, roop.Do.Paste, roop.Do.Compose, roop.Do.Commit, roop.Do.CancelCompose"
 template = '''
 use roop
 use roop.{input, test_app, use_state, Do}

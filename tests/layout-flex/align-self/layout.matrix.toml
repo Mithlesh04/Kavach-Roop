@@ -1,5 +1,5 @@
 schema = 1
-item = "ui.behaviour.flex-align-self"
+item = "roop.behaviour.flex-align-self"
 category = "layout"
 about = "In a {direction} {wrap} container with align-items {items}, an item with align-self {self} and {size}, between two plain items."
 api = "3.1, 3.2, 9.3"
@@ -7,7 +7,7 @@ since = "0.1.0"
 source = "ai"
 tier = "web"
 strength = "pairwise"
-uses = "ui.div, roop.text, roop.css, css.align-self, css.align-items, roop.App.layout"
+uses = "roop.div, roop.text, roop.css, css.align-self, css.align-items, roop.App.layout"
 expect_from = "web"
 html = '''
 <div id="chart" style="display: flex; flex-direction: {direction}; flex-wrap: {wrap}; align-items: {items}; width: 200px; height: 120px">

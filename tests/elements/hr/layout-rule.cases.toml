@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.hr"
+item = "roop.hr"
 category = "layout"
 about = "An hr {about}: its margins, border and width are the web's."
 api = "2.4, 3.1, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.div, roop.p, roop.text, roop.test_app, roop.App.layout, roop.App.style"
+uses = "roop.div, roop.p, roop.text, roop.test_app, roop.App.layout, roop.App.style"
 tier = "web"
 expect_from = "web"
 html = '''

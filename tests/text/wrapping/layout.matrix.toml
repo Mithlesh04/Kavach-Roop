@@ -1,5 +1,5 @@
 schema = 1
-item = "ui.behaviour.text-wrapping"
+item = "roop.behaviour.text-wrapping"
 category = "layout"
 about = "\"{words}\" at font-size {font} in a box {width} wide with padding {padding}."
 api = "3.1, 3.3, 3.4, 9.3"
@@ -7,7 +7,7 @@ since = "0.1.0"
 source = "ai"
 tier = "web"
 strength = "full"
-uses = "ui.div, roop.text, roop.css, roop.App.layout"
+uses = "roop.div, roop.text, roop.css, roop.App.layout"
 expect_from = "web"
 html = '''
 <div id="note" style="width: {width}; font-size: {font}; padding: {padding}">{words}</div>

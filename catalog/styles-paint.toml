@@ -23,7 +23,7 @@ applies_to = "all elements and text"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-color-4/#the-color-property"
-samples = [{ name = "black", style_value = "ui.colors.black" }, { name = "#1f2937", style_value = "ui.hex(`#1f2937`)" }, { name = "#fff", style_value = "ui.hex(`#fff`)" }, { name = "rgb(37, 99, 235)", style_value = "ui.rgb(37, 99, 235)" }, { name = "rgba(0, 0, 0, 0.5)", style_value = "ui.rgba(0, 0, 0, 0.5)" }, { name = "rgb(37 99 235 / 50%)", style_value = "ui.rgba(37, 99, 235, 0.5)" }, { name = "currentcolor", style_value = "" }, { name = "rebeccapurple", style_value = "ui.colors.rebeccapurple" }]
+samples = [{ name = "black", style_value = "roop.colors.black" }, { name = "#1f2937", style_value = "roop.hex(`#1f2937`)" }, { name = "#fff", style_value = "roop.hex(`#fff`)" }, { name = "rgb(37, 99, 235)", style_value = "roop.rgb(37, 99, 235)" }, { name = "rgba(0, 0, 0, 0.5)", style_value = "roop.rgba(0, 0, 0, 0.5)" }, { name = "rgb(37 99 235 / 50%)", style_value = "roop.rgba(37, 99, 235, 0.5)" }, { name = "currentcolor", style_value = "" }, { name = "rebeccapurple", style_value = "roop.colors.rebeccapurple" }]
 bad = [{ value = "#12", kind = "css-bad-value" }, { value = "blu", kind = "css-bad-value" }, { value = "rgb(1, 2)", kind = "css-bad-value" }]
 
 [[property]]
@@ -36,7 +36,7 @@ applies_to = "all elements"
 animatable = true
 animation_type = "by computed value"
 spec = "https://drafts.csswg.org/css-backgrounds-3/#background-color"
-samples = [{ name = "transparent", style_value = "ui.colors.transparent" }, { name = "white", style_value = "ui.colors.white" }, { name = "#f3f4f6", style_value = "ui.hex(`#f3f4f6`)" }, { name = "rgb(30, 140, 60)", style_value = "ui.rgb(30, 140, 60)" }, { name = "#2563eb80", style_value = "ui.hex(`#2563eb80`)" }, { name = "rgba(255, 255, 255, 0.9)", style_value = "ui.rgba(255, 255, 255, 0.9)" }]
+samples = [{ name = "transparent", style_value = "roop.colors.transparent" }, { name = "white", style_value = "roop.colors.white" }, { name = "#f3f4f6", style_value = "roop.hex(`#f3f4f6`)" }, { name = "rgb(30, 140, 60)", style_value = "roop.rgb(30, 140, 60)" }, { name = "#2563eb80", style_value = "roop.hex(`#2563eb80`)" }, { name = "rgba(255, 255, 255, 0.9)", style_value = "roop.rgba(255, 255, 255, 0.9)" }]
 bad = [{ value = "#ggg", kind = "css-bad-value" }, { value = "red blue", kind = "css-bad-value" }]
 
 # Only gradients: a sheet can't read files (as for fonts, API 7.4).
@@ -66,7 +66,7 @@ applies_to = "all elements"
 animatable = true
 animation_type = "by computed value (color); discrete (image)"
 spec = "https://drafts.csswg.org/css-backgrounds-3/#background"
-samples = [{ name = "#fff", style_value = "ui.hex(`#fff`)" }, { name = "white", style_value = "ui.colors.white" }, { name = "transparent", style_value = "ui.colors.transparent" }, { name = "linear-gradient(white, #e5e7eb)", style_value = "" }, { name = "none", style_value = "" }, { name = "rgb(30 140 60)", style_value = "ui.rgb(30, 140, 60)" }]
+samples = [{ name = "#fff", style_value = "roop.hex(`#fff`)" }, { name = "white", style_value = "roop.colors.white" }, { name = "transparent", style_value = "roop.colors.transparent" }, { name = "linear-gradient(white, #e5e7eb)", style_value = "" }, { name = "none", style_value = "" }, { name = "rgb(30 140 60)", style_value = "roop.rgb(30, 140, 60)" }]
 bad = [{ value = "#fff #000", kind = "css-bad-value" }, { value = "blu", kind = "css-bad-value" }]
 
 # Values below 0 or above 1 are valid, and clamped. A number is a Float
@@ -95,7 +95,7 @@ applies_to = "all elements"
 animatable = false
 animation_type = "visible between the ends when either end is visible; otherwise discrete"
 spec = "https://drafts.csswg.org/css-display-4/#visibility"
-samples = [{ name = "visible", style_value = "ui.Visibility.Visible" }, { name = "hidden", style_value = "ui.Visibility.Hidden" }, { name = "collapse", style_value = "ui.Visibility.Collapse" }]
+samples = [{ name = "visible", style_value = "roop.Visibility.Visible" }, { name = "hidden", style_value = "roop.Visibility.Hidden" }, { name = "collapse", style_value = "roop.Visibility.Collapse" }]
 bad = [{ value = "none", kind = "css-bad-value" }, { value = "invisible", kind = "css-bad-value" }]
 
 [[property]]
@@ -148,7 +148,7 @@ applies_to = "replaced elements"
 animatable = false
 animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-images-3/#the-object-fit"
-samples = [{ name = "fill", style_value = "ui.ObjectFit.Fill" }, { name = "contain", style_value = "ui.ObjectFit.Contain" }, { name = "cover", style_value = "ui.ObjectFit.Cover" }, { name = "none", style_value = "ui.ObjectFit.None" }, { name = "scale-down", style_value = "ui.ObjectFit.ScaleDown" }]
+samples = [{ name = "fill", style_value = "roop.ObjectFit.Fill" }, { name = "contain", style_value = "roop.ObjectFit.Contain" }, { name = "cover", style_value = "roop.ObjectFit.Cover" }, { name = "none", style_value = "roop.ObjectFit.None" }, { name = "scale-down", style_value = "roop.ObjectFit.ScaleDown" }]
 bad = [{ value = "stretch", kind = "css-bad-value" }, { value = "cover contain", kind = "css-bad-value" }]
 
 [[property]]
@@ -187,7 +187,7 @@ applies_to = "all elements"
 animatable = true
 animation_type = "by computed value"
 spec = "https://drafts.csswg.org/css-ui-4/#outline-width"
-samples = [{ name = "thin", style_value = "" }, { name = "medium", style_value = "" }, { name = "thick", style_value = "" }, { name = "2px", style_value = "ui.px(2)" }, { name = "0", style_value = "ui.px(0)" }]
+samples = [{ name = "thin", style_value = "" }, { name = "medium", style_value = "" }, { name = "thick", style_value = "" }, { name = "2px", style_value = "roop.px(2)" }, { name = "0", style_value = "roop.px(0)" }]
 bad = [{ value = "-1px", kind = "css-bad-value" }, { value = "10%", kind = "css-bad-value" }]
 
 # hidden is a border-style but not an outline-style.
@@ -201,7 +201,7 @@ applies_to = "all elements"
 animatable = false
 animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-ui-4/#outline-style"
-samples = [{ name = "auto", style_value = "ui.OutlineStyle.Auto" }, { name = "none", style_value = "ui.OutlineStyle.None" }, { name = "solid", style_value = "ui.OutlineStyle.Solid" }, { name = "dashed", style_value = "ui.OutlineStyle.Dashed" }, { name = "dotted", style_value = "ui.OutlineStyle.Dotted" }]
+samples = [{ name = "auto", style_value = "roop.OutlineStyle.Auto" }, { name = "none", style_value = "roop.OutlineStyle.None" }, { name = "solid", style_value = "roop.OutlineStyle.Solid" }, { name = "dashed", style_value = "roop.OutlineStyle.Dashed" }, { name = "dotted", style_value = "roop.OutlineStyle.Dotted" }]
 bad = [{ value = "hidden", kind = "css-bad-value" }, { value = "wavy", kind = "css-bad-value" }]
 
 [[property]]
@@ -214,7 +214,7 @@ applies_to = "all elements"
 animatable = true
 animation_type = "by computed value"
 spec = "https://drafts.csswg.org/css-ui-4/#outline-color"
-samples = [{ name = "auto", style_value = "" }, { name = "currentcolor", style_value = "" }, { name = "#2563eb", style_value = "ui.hex(`#2563eb`)" }, { name = "red", style_value = "ui.colors.red" }]
+samples = [{ name = "auto", style_value = "" }, { name = "currentcolor", style_value = "" }, { name = "#2563eb", style_value = "roop.hex(`#2563eb`)" }, { name = "red", style_value = "roop.colors.red" }]
 bad = [{ value = "invert-ish", kind = "css-bad-value" }, { value = "2px", kind = "css-bad-value" }]
 
 # Negative values are valid: the outline is drawn inside the border edge.
@@ -228,5 +228,5 @@ applies_to = "all elements"
 animatable = true
 animation_type = "by computed value"
 spec = "https://drafts.csswg.org/css-ui-4/#outline-offset"
-samples = [{ name = "0", style_value = "ui.px(0)" }, { name = "2px", style_value = "ui.px(2)" }, { name = "-2px", style_value = "ui.px(-2)" }, { name = "0.25em", style_value = "ui.em(0.25)" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "2px", style_value = "roop.px(2)" }, { name = "-2px", style_value = "roop.px(-2)" }, { name = "0.25em", style_value = "roop.em(0.25)" }]
 bad = [{ value = "2", kind = "css-bad-value" }, { value = "10%", kind = "css-bad-value" }]

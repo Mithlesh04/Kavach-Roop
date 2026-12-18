@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.{elem.name}"
+item = "roop.{elem.name}"
 category = "attrs"
 about = "{elem.name} given {attr.what} shows it in the tree dump, and nothing else changes."
 api = "1.3, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.test_app, roop.App.tree, roop.sheet"
+uses = "roop.test_app, roop.App.tree, roop.sheet"
 strength = "full"
 template = '''
 use roop

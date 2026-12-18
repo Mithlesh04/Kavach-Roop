@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.recipes.data-table"
+item = "roop.recipes.data-table"
 category = "recipes"
 about = "The grid table after {about}."
 api = "2.3, 3.2, 4.3, 9.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.use_state, roop.sheet, roop.Do.Click, roop.App.text, list.sort_by, list.slice, union, match"
+uses = "roop.use_state, roop.sheet, roop.Do.Click, roop.App.text, list.sort_by, list.slice, union, match"
 template = '''
 use roop
 use roop.{{div, p, span, button, text, sheet, use_state, test_app, Do}}

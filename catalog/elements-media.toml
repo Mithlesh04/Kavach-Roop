@@ -26,7 +26,7 @@ ua_style = ""
 role = ""
 attrs = []
 children = "none"
-sample = "ui.br()"
+sample = "roop.br()"
 html = '<br>'
 
 # HTML 15.3.11. Its height is its two 1px borders: 2 px, with margins of
@@ -40,7 +40,7 @@ ua_style = "display: block; color: gray; border-style: inset; border-width: 1px;
 role = "separator"
 attrs = []
 children = "none"
-sample = "ui.hr()"
+sample = "roop.hr()"
 html = '<hr>'
 
 # API 7.1: alt is required; alt "" makes it decorative (role none, left
@@ -54,7 +54,7 @@ ua_style = ""
 role = "img"
 attrs = ["src:roop.Image", "alt:String", "width:Int?=none", "height:Int?=none"]
 children = "none"
-sample = "ui.img(src: roop.Image.bytes(logo), alt: `Shop logo`, width: 120, height: 40)"
+sample = "roop.img(src: roop.Image.bytes(logo), alt: `Shop logo`, width: 120, height: 40)"
 html = '<img src="logo.png" alt="Shop logo" width="120" height="40">'
 
 # HTML 15.4: object-fit: contain. With no size of its own, a replaced
@@ -68,7 +68,7 @@ ua_style = "object-fit: contain"
 role = ""
 attrs = ["source:roop.Video", "playing:Bool=false", "muted:Bool=false", "looped:Bool=false", "at:Float?=none"]
 children = "none"
-sample = "ui.video(source: clip, muted: true)"
+sample = "roop.video(source: clip, muted: true)"
 html = '<video src="clip.mp4" muted></video>'
 
 # API 7.5: width and height are required; draw is called after each
@@ -82,5 +82,5 @@ ua_style = ""
 role = ""
 attrs = ["width:Int", "height:Int", "draw:fn(roop.Painter)"]
 children = "none"
-sample = "ui.canvas(width: 120, height: 80, label: `Sales chart`, draw: draw_chart)"
+sample = "roop.canvas(width: 120, height: 80, label: `Sales chart`, draw: draw_chart)"
 html = '<canvas width="120" height="80" aria-label="Sales chart"></canvas>'

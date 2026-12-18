@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.handler.on_wheel"
+item = "roop.handler.on_wheel"
 category = "inputs"
 about = "{about} A State flag records whether on_wheel was called at all."
 api = "5.1, 5.2, 4.3, 9.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.use_state, roop.State.set, roop.Do.Scroll, roop.App.text"
+uses = "roop.use_state, roop.State.set, roop.Do.Scroll, roop.App.text"
 template = '''
 use roop
 use roop.{div, p, text, test_app, use_state, Do}

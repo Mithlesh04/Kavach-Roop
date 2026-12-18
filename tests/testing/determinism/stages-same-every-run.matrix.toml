@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.determinism"
+item = "roop.behaviour.determinism"
 category = "stages"
 about = "A test app's dumps are the same on every run and in both engines, at any screen scale: {script.what} at scale {scale}."
 api = "9.4, 9.1, 9.3, 3.5"
 since = "0.1.0"
 source = "ai"
-uses = "ui.test_app, roop.use_state, roop.App.layout, roop.App.a11y, roop.App.renders"
+uses = "roop.test_app, roop.use_state, roop.App.layout, roop.App.a11y, roop.App.renders"
 strength = "full"
 check = ["same-every-repeat"]
 template = '''

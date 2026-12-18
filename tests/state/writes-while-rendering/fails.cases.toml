@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.writes-while-rendering"
+item = "roop.behaviour.writes-while-rendering"
 category = "fails"
 about = "{what} in the component's own body is a write during a render, which panics."
 api = "4.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.use_state, roop.State.{method}"
+uses = "roop.use_state, roop.State.{method}"
 template = '''
 use roop
 use roop.{p, text, test_app, use_state}

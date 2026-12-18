@@ -5,7 +5,7 @@ about = "With animation: {animation} and the clock moved by {waited}, the toast'
 api = "2.3, 2.6, 9.1, 9.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.sheet, css.animation, roop.test_app, roop.Do.Wait, roop.App.style"
+uses = "roop.sheet, css.animation, roop.test_app, roop.Do.Wait, roop.App.style"
 template = '''
 use roop.{div, text, sheet, test_app, Do}
 

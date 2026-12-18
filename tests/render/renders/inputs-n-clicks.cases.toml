@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.App.renders"
+item = "roop.App.renders"
 category = "inputs"
 about = "A script of {clicks} clicks that each change a state gives {renders} renders: one more than the events."
 api = "9.1, 9.3, 4.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.use_state, roop.Do.Click, range.map"
+uses = "roop.use_state, roop.Do.Click, range.map"
 template = '''
 use roop
 use roop.{button, text, test_app, use_state, Do}

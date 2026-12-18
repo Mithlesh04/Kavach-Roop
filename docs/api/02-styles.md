@@ -55,9 +55,9 @@ fn bar(done: Float) -> roop.Node {
 | Times | `roop.Time` | `ms(200)`, `s(1.5)` |
 
 - A value the property can't take, worked out while running (a negative `px` for `padding`), is ignored, as CSS ignores an invalid declaration, and prints a warning on standard error once per property: `roop: padding can't be -4px; ignored`.
-- A shorthand sets each of its longhands, so in `a.and(b)` a shorthand in `b` replaces the longhands `a` set, and a longhand in `b` replaces that part of a shorthand in `a`.
+- A shorthand sets each of its longhands, so in `a.merge(b)` a shorthand in `b` replaces the longhands `a` set, and a longhand in `b` replaces that part of a shorthand in `a`.
 - A `Float` parameter takes a number literal (`px(4)`), but an `Int` variable needs converting: `px(Float(width))` (Kavach spec 1.7).
-- `a.and(b)` gives a style with both; where both set a property, `b`'s wins: `card.and(style(width: px(w)))`.
+- `a.merge(b)` gives a style with both; where both set a property, `b`'s wins: `card.merge(style(width: px(w)))`.
 - A `css` literal and the same declarations through `style` give equal values: `css"width: 4px" == style(width: px(4))` is `true`.
 
 ## 2.3 Style sheets and classes: the `sheet` tag

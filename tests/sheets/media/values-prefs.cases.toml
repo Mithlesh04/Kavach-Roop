@@ -5,7 +5,7 @@ about = "@media {query} {before_word} with the test app's default settings, and 
 api = "2.3, 4.1, 6.6, 9.2, 9.3, 9.4"
 since = "0.1.0"
 source = "ai"
-uses = "ui.sheet, roop.test_app, roop.Do.Prefs, roop.Prefs, roop.App.style"
+uses = "roop.sheet, roop.test_app, roop.Do.Prefs, roop.Prefs, roop.App.style"
 template = '''
 use roop.{div, h1, text, sheet, test_app, Prefs, Do}
 

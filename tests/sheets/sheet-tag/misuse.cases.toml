@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.sheet"
+item = "roop.sheet"
 category = "misuse"
 about = "A sheet holding {what} is refused while compiling, with the kind {kind}."
 api = "2.1, 2.3, 3.2, 7.4"
 since = "0.1.0"
 source = "ai"
-uses = "ui.test_app"
+uses = "roop.test_app"
 template = '''
 use roop.{div, text, sheet, test_app}
 

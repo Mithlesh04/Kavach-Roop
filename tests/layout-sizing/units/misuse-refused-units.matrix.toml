@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.behaviour.units"
+item = "roop.behaviour.units"
 category = "misuse"
 about = "{unit.sample} is refused when compiling: {unit.name} is not a unit the framework takes."
 api = "2.1, 3.2"
 since = "0.1.0"
 source = "ai"
 strength = "each"
-uses = "ui.css"
+uses = "roop.css"
 expect_compile_error = true
 template = '''
 use roop.{div, css, test_app}

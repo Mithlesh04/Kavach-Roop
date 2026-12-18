@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.select"
+item = "roop.select"
 category = "inputs"
 about = "A select on Tea: {about}"
 api = "5.3, 9.2"
 since = "0.1.0"
 source = "ai"
-uses = "ui.option, roop.handler.on_change, roop.Change, roop.use_state, roop.State.set, roop.Do.Select"
+uses = "roop.option, roop.handler.on_change, roop.Change, roop.use_state, roop.State.set, roop.Do.Select"
 template = '''
 use roop
 use roop.{select, option, text, test_app, use_state, Do}

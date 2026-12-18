@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.recipes.shopping-cart"
+item = "roop.recipes.shopping-cart"
 category = "recipes"
 about = "The shop after {about}."
 api = "1.5, 4.3, 9.2, 9.3"
 spec = "1.11, 2.1"
 since = "0.1.0"
 source = "ai"
-uses = "ui.use_state, roop.sheet, roop.Do.Click, roop.App.text, Decimal, record, with, list.any, list.filter"
+uses = "roop.use_state, roop.sheet, roop.Do.Click, roop.App.text, Decimal, record, with, list.any, list.filter"
 template = '''
 use roop
 use roop.{{div, p, span, button, text, sheet, use_state, test_app, Do}}

@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.input.kind"
+item = "roop.input.kind"
 category = "attrs"
 about = "An input of kind {kind}{about}."
 api = "5.3, 8.1, 8.2, 8.3, 8.4, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.input, roop.InputKind, roop.test_app, roop.App.a11y"
+uses = "roop.input, roop.InputKind, roop.test_app, roop.App.a11y"
 template = '''
 use roop.{input, InputKind, test_app}
 

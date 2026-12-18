@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.overflow"
+item = "roop.behaviour.overflow"
 category = "values"
 about = "overflow-x {x} with overflow-y {y} computes to {cx} and {cy}: {why}."
 api = "2.4, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.div, roop.css, css.overflow-x, css.overflow-y, roop.App.style"
+uses = "roop.div, roop.css, css.overflow-x, css.overflow-y, roop.App.style"
 template = '''
 use roop.{div, css, test_app}
 

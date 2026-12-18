@@ -1,0 +1,34 @@
+// The tags `css`, `sheet` and `tw`, read while a program is compiled.
+
+use css_decls.{read_decls}
+use css_value.{Decl, problem, tokens}
+
+/// Declarations for one element (API 2.1).
+pub(out) type Style {
+    pub decls: [Decl] = []
+
+    /// Both styles: where both set a property, `other`'s wins.
+    pub fn merge(self, other: Style) -> Style { Style(decls: last_wins(self.decls + other.decls)) }
+}
+
+/// Each property once, where its last declaration stands.
+pub fn last_wins(decls: [Decl]) -> [Decl] {
+    let out: [Decl] = []
+    for d in decls {
+        if let at = out.find_index(o => o.name == d.name and o.when == d.when) { out.remove(at) }
+        out.push(d)
+    }
+    out
+}
+
+pub(out) literal css: Style check read_css language "css"
+
+fn read_css(text: String) -> Style ! [LiteralProblem] {
+    const ts = tokens(text)
+    const read = read_decls(ts, 0)
+    let problems = read.problems
+    const end = ts[read.next]
+    if end.text == "}" { problems.push(problem(end.at, end.end, "css-syntax", "} has no { before it: css holds declarations only, and sheet holds rules")) }
+    if not problems.is_empty() { fail problems }
+    Style(decls: last_wins(read.decls))
+}

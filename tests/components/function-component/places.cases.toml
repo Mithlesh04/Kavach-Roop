@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.behaviour.component"
+item = "roop.behaviour.component"
 category = "places"
 about = "A stateless component may be called {where}."
 api = "1.4, 1.5, 9.3"
 spec = "3.3, 3.11"
 since = "0.1.0"
 source = "ai"
-uses = "ui.div, roop.text, roop.test_app, roop.App.text, roop.App.renders"
+uses = "roop.div, roop.text, roop.test_app, roop.App.text, roop.App.renders"
 template = '''
 use roop.{div, text, test_app, Node}
 

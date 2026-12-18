@@ -21,7 +21,7 @@ ua_style = ""
 role = "generic"
 attrs = []
 children = "inline"
-sample = "ui.span(children: [roop.text(`New`)])"
+sample = "roop.span(children: [roop.text(`New`)])"
 html = '<span>New</span>'
 
 # ua_style is HTML's `:link` rule, which applies only when href is set:
@@ -36,7 +36,7 @@ ua_style = "color: #0000EE; text-decoration: underline; cursor: pointer"
 role = "link"
 attrs = ["href:String?=none"]
 children = "any"
-sample = "ui.a(href: `/orders`, children: [roop.text(`Orders`)])"
+sample = "roop.a(href: `/orders`, children: [roop.text(`Orders`)])"
 html = '<a href="/orders">Orders</a>'
 
 [[element]]
@@ -47,7 +47,7 @@ ua_style = "font-weight: bolder"
 role = "generic"
 attrs = []
 children = "inline"
-sample = "ui.b(children: [roop.text(`Sold out`)])"
+sample = "roop.b(children: [roop.text(`Sold out`)])"
 html = '<b>Sold out</b>'
 
 [[element]]
@@ -58,7 +58,7 @@ ua_style = "font-weight: bolder"
 role = "strong"
 attrs = []
 children = "inline"
-sample = "ui.strong(children: [roop.text(`Hot`)])"
+sample = "roop.strong(children: [roop.text(`Hot`)])"
 html = '<strong>Hot</strong>'
 
 [[element]]
@@ -69,7 +69,7 @@ ua_style = "font-style: italic"
 role = "generic"
 attrs = []
 children = "inline"
-sample = "ui.i(children: [roop.text(`soda`)])"
+sample = "roop.i(children: [roop.text(`soda`)])"
 html = '<i>soda</i>'
 
 [[element]]
@@ -80,7 +80,7 @@ ua_style = "font-style: italic"
 role = "emphasis"
 attrs = []
 children = "inline"
-sample = "ui.em(children: [roop.text(`today`)])"
+sample = "roop.em(children: [roop.text(`today`)])"
 html = '<em>today</em>'
 
 [[element]]
@@ -91,7 +91,7 @@ ua_style = "font-family: monospace"
 role = "code"
 attrs = []
 children = "inline"
-sample = "ui.code(children: [roop.text(`ORD-42`)])"
+sample = "roop.code(children: [roop.text(`ORD-42`)])"
 html = '<code>ORD-42</code>'
 
 # smaller: 16px becomes 13.333px in Chromium and Firefox (a ratio of 1.2).
@@ -103,7 +103,7 @@ ua_style = "font-size: smaller"
 role = "generic"
 attrs = []
 children = "inline"
-sample = "ui.small(children: [roop.text(`incl. tax`)])"
+sample = "roop.small(children: [roop.text(`incl. tax`)])"
 html = '<small>incl. tax</small>'
 
 # HTML writes `background: Mark; color: MarkText` in its newest text and
@@ -117,7 +117,7 @@ ua_style = "background-color: yellow; color: black"
 role = "mark"
 attrs = []
 children = "inline"
-sample = "ui.mark(children: [roop.text(`soda`)])"
+sample = "roop.mark(children: [roop.text(`soda`)])"
 html = '<mark>soda</mark>'
 
 [[element]]
@@ -128,7 +128,7 @@ ua_style = "vertical-align: sub; line-height: normal; font-size: smaller"
 role = "subscript"
 attrs = []
 children = "inline"
-sample = "ui.sub(children: [roop.text(`2`)])"
+sample = "roop.sub(children: [roop.text(`2`)])"
 html = '<sub>2</sub>'
 
 [[element]]
@@ -139,7 +139,7 @@ ua_style = "vertical-align: super; line-height: normal; font-size: smaller"
 role = "superscript"
 attrs = []
 children = "inline"
-sample = "ui.sup(children: [roop.text(`3`)])"
+sample = "roop.sup(children: [roop.text(`3`)])"
 html = '<sup>3</sup>'
 
 # HTML-AAM gives kbd no role.
@@ -151,5 +151,5 @@ ua_style = "font-family: monospace"
 role = ""
 attrs = []
 children = "inline"
-sample = "ui.kbd(children: [roop.text(`Ctrl+S`)])"
+sample = "roop.kbd(children: [roop.text(`Ctrl+S`)])"
 html = '<kbd>Ctrl+S</kbd>'

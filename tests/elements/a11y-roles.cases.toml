@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.{elem}"
+item = "roop.{elem}"
 category = "a11y"
 about = "{elem} holding a text has the role HTML-AAM gives it: {what}."
 api = "8.1, 8.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.text, roop.test_app, roop.App.a11y"
+uses = "roop.text, roop.test_app, roop.App.a11y"
 template = '''
 use roop
 

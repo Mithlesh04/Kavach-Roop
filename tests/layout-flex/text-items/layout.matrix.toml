@@ -1,5 +1,5 @@
 schema = 1
-item = "ui.behaviour.flex-text-items"
+item = "roop.behaviour.flex-text-items"
 category = "layout"
 about = "A {direction} flex container {width} wide with align-items {align} holds a label of {label} with flex {flex} and white-space {space}, and a short label."
 api = "3.1, 3.2, 3.3, 3.4, 9.3"
@@ -7,7 +7,7 @@ since = "0.1.0"
 source = "ai"
 tier = "web"
 strength = "pairwise"
-uses = "ui.div, roop.span, roop.text, roop.css, css.flex, css.white-space, css.align-items, roop.App.layout"
+uses = "roop.div, roop.span, roop.text, roop.css, css.flex, css.white-space, css.align-items, roop.App.layout"
 expect_from = "web"
 html = '''
 <div id="bar" style="display: flex; flex-direction: {direction}; align-items: {align}; width: {width}">

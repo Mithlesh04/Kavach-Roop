@@ -5,7 +5,7 @@ about = "@media {query} {before_word} in a 400 x 300 window, and {after_word} af
 api = "2.3, 4.1, 9.1, 9.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.sheet, roop.test_app, roop.Do.Resize, roop.App.style"
+uses = "roop.sheet, roop.test_app, roop.Do.Resize, roop.App.style"
 template = '''
 use roop.{div, h1, text, sheet, test_app, Do}
 

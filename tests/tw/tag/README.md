@@ -5,6 +5,6 @@
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-card](basic-card.kav) | basic | positive | four utilities in one literal |
-| [mix-and-css](mix-and-css.kav) | mix | positive | `tw"p-4".and(css"padding-top: 2px")` |
+| [mix-and-css](mix-and-css.kav) | mix | positive | `tw"p-4".merge(css"padding-top: 2px")` |
 | [misuse.cases.toml](misuse.cases.toml) | misuse | negative, 6 rows | misspelt names, each one edit or two from the name meant |
 | [edges-later-wins](edges-later-wins.kav) | edges | positive | two utilities that set one property in one literal: the later wins |

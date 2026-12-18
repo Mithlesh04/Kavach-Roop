@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.fieldset"
+item = "roop.fieldset"
 category = "a11y"
 about = "A fieldset's first legend names its group: {about}."
 api = "8.1, 8.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.legend, roop.input, roop.text, roop.test_app, roop.App.a11y"
+uses = "roop.legend, roop.input, roop.text, roop.test_app, roop.App.a11y"
 tier = "web"
 expect_from = "web"
 html = '''

@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.use_interval"
+item = "roop.use_interval"
 category = "inputs"
 about = "An interval of {ms} ms over waits of {waits} ms in all calls run {ticks} times: once for each whole interval the clock passes."
 api = "4.5, 9.1, 9.2"
 since = "0.1.0"
 source = "ai"
-uses = "ui.use_state, roop.Do.Wait, roop.App.text"
+uses = "roop.use_state, roop.Do.Wait, roop.App.text"
 template = '''
 use roop
 use roop.{p, text, test_app, use_state, use_interval, Do}

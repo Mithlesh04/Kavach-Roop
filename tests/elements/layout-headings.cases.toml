@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.{elem}"
+item = "roop.{elem}"
 category = "layout"
 about = "With margins reset, {elem} is a block as wide as the window and as tall as its {size} px font."
 api = "3.1, 3.4, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.text, roop.sheet, roop.test_app, roop.App.layout"
+uses = "roop.text, roop.sheet, roop.test_app, roop.App.layout"
 template = '''
 use roop
 

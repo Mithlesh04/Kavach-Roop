@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.handler.on_key"
+item = "roop.handler.on_key"
 category = "inputs"
 about = "Do.Key(\"{key.key}\") on a focused element calls its on_key with that key's DOM name."
 api = "5.1, 5.4, 9.2"
 since = "0.1.0"
 source = "ai"
 strength = "each"
-uses = "ui.KeyPress, roop.Handled, roop.Do.Focus, roop.Do.Key"
+uses = "roop.KeyPress, roop.Handled, roop.Do.Focus, roop.Do.Key"
 template = '''
 use roop
 use roop.{div, text, test_app, Do}

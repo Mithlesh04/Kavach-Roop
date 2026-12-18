@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.math-functions"
+item = "roop.behaviour.math-functions"
 category = "values"
 about = "width: {expr} in a 400px window is {w}px."
 api = "3.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.div, roop.css, css.width, roop.App.layout"
+uses = "roop.div, roop.css, css.width, roop.App.layout"
 template = '''
 use roop.{div, css, test_app}
 

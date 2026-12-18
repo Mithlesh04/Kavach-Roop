@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.a11y-states"
+item = "roop.behaviour.a11y-states"
 category = "a11y"
 about = "{about}"
 api = "8.4, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.App.a11y, roop.InputKind"
+uses = "roop.App.a11y, roop.InputKind"
 template = '''
 use roop
 

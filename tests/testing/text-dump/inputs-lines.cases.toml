@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.App.text"
+item = "roop.App.text"
 category = "inputs"
 about = "text() gives the text a person sees, as the DOM's innerText does: {what}."
 api = "9.3, 1.2, 3.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.css"
+uses = "roop.css"
 template = '''
 use roop.{div, {elements}, text, css, test_app}
 

@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.box-sizing"
+item = "roop.behaviour.box-sizing"
 category = "layout"
 about = "box-sizing {sizing} with width {width}, height 40px, padding {padding} and border {border} gives a border box of {w}x{h}."
 api = "3.1, 3.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.div, roop.css, roop.App.layout"
+uses = "roop.div, roop.css, roop.App.layout"
 template = '''
 use roop.{div, css, test_app}
 

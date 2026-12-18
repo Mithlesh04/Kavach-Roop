@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.flex-alignment"
+item = "roop.behaviour.flex-alignment"
 category = "layout"
 about = "Three 50px items in a 400px row with justify-content {justify} and gap {gap} start at {a}, {b} and {c}."
 api = "3.1, 3.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.div, roop.css, css.justify-content, css.gap, roop.App.layout"
+uses = "roop.div, roop.css, css.justify-content, css.gap, roop.App.layout"
 template = '''
 use roop.{div, css, test_app}
 

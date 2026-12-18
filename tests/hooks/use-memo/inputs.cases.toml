@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.use_memo"
+item = "roop.use_memo"
 category = "inputs"
 about = "use_memo's inputs can be {what}, and compute gets them as they are."
 api = "4.2"
 since = "0.1.0"
 source = "ai"
-uses = "ui.App.text"
+uses = "roop.App.text"
 template = '''
 use roop
 use roop.{p, text, test_app, use_memo}

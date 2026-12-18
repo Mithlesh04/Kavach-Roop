@@ -1,0 +1,74 @@
+// What each CSS property takes, and the shorthands' parts.
+
+use gen_props
+
+/// One property of the catalog.
+pub type Prop {
+    pub name: String
+    pub words: [String]          // the keywords it takes
+    pub kinds: [String]          // the value types it takes: length, percentage, color, …
+    pub calls: [String]          // the functions it takes, besides calc() and the like
+    pub initial: String
+    pub inherited: Bool
+    pub positive: Bool           // a negative number is refused
+}
+
+const by_name: {String: Prop} = index_props()
+
+fn index_props() -> {String: Prop} {
+    let out: {String: Prop} = {:}
+    for p in gen_props.props { out[p.name] = p }
+    out
+}
+
+pub fn find_prop(name: String) -> Prop? {
+    by_name[name]
+}
+
+const sides = ["top", "right", "bottom", "left"]
+
+fn four(before: String, after: String) -> [String] {
+    sides.map(s => `{before}{s}{after}`)
+}
+
+const longhands: {String: [String]} = {
+    "border-width": four("border-", "-width"),
+    "border-style": four("border-", "-style"),
+    "border-color": four("border-", "-color"),
+    "border-top": ["border-top-width", "border-top-style", "border-top-color"],
+    "border-right": ["border-right-width", "border-right-style", "border-right-color"],
+    "border-bottom": ["border-bottom-width", "border-bottom-style", "border-bottom-color"],
+    "border-left": ["border-left-width", "border-left-style", "border-left-color"],
+    "border": four("border-", "-width") + four("border-", "-style") + four("border-", "-color"),
+    "border-radius": ["border-top-left-radius", "border-top-right-radius", "border-bottom-right-radius", "border-bottom-left-radius"],
+    "margin": four("margin-", ""),
+    "padding": four("padding-", ""),
+    "inset": sides,
+    "margin-block": ["margin-block-start", "margin-block-end"],
+    "margin-inline": ["margin-inline-start", "margin-inline-end"],
+    "padding-block": ["padding-block-start", "padding-block-end"],
+    "padding-inline": ["padding-inline-start", "padding-inline-end"],
+    "inset-block": ["inset-block-start", "inset-block-end"],
+    "inset-inline": ["inset-inline-start", "inset-inline-end"],
+    "overflow": ["overflow-x", "overflow-y"],
+    "gap": ["row-gap", "column-gap"],
+    "place-content": ["align-content", "justify-content"],
+    "place-items": ["align-items", "justify-items"],
+    "place-self": ["align-self", "justify-self"],
+    "flex-flow": ["flex-direction", "flex-wrap"],
+    "flex": ["flex-grow", "flex-shrink", "flex-basis"],
+    "grid-row": ["grid-row-start", "grid-row-end"],
+    "grid-column": ["grid-column-start", "grid-column-end"],
+    "grid-area": ["grid-row-start", "grid-column-start", "grid-row-end", "grid-column-end"],
+    "grid-template": ["grid-template-rows", "grid-template-columns", "grid-template-areas"],
+    "outline": ["outline-color", "outline-style", "outline-width"],
+    "background": ["background-color", "background-image"],
+    "text-decoration": ["text-decoration-line", "text-decoration-thickness", "text-decoration-style", "text-decoration-color"],
+    "transition": ["transition-property", "transition-duration", "transition-timing-function", "transition-delay"],
+    "animation": ["animation-name", "animation-duration", "animation-timing-function", "animation-delay", "animation-iteration-count", "animation-direction", "animation-fill-mode", "animation-play-state"],
+}
+
+/// The longhands a shorthand sets, or `none` for a longhand.
+pub fn parts_set(name: String) -> [String]? {
+    longhands[name]
+}

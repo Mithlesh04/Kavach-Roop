@@ -139,146 +139,146 @@ when = "The video reaches its end"
 [[do]]
 name = "Click"
 fields = "target: String"
-sample = "ui.Do.Click(`#save`)"
+sample = "roop.Do.Click(`#save`)"
 
 [[do]]
 name = "DoubleClick"
 fields = "target: String"
-sample = "ui.Do.DoubleClick(`#note`)"
+sample = "roop.Do.DoubleClick(`#note`)"
 
 [[do]]
 name = "RightClick"
 fields = "target: String"
-sample = "ui.Do.RightClick(`#order-row`)"
+sample = "roop.Do.RightClick(`#order-row`)"
 
 [[do]]
 name = "PointerDown"
 fields = "target: String"
-sample = "ui.Do.PointerDown(`#save`)"
+sample = "roop.Do.PointerDown(`#save`)"
 
 [[do]]
 name = "PointerUp"
 fields = "target: String"
-sample = "ui.Do.PointerUp(`#save`)"
+sample = "roop.Do.PointerUp(`#save`)"
 
 [[do]]
 name = "Hover"
 fields = "target: String"
-sample = "ui.Do.Hover(`.btn`)"
+sample = "roop.Do.Hover(`.btn`)"
 
 [[do]]
 name = "Unhover"
 fields = ""
-sample = "ui.Do.Unhover"
+sample = "roop.Do.Unhover"
 
 [[do]]
 name = "Type"
 fields = "target: String, text: String"
-sample = "ui.Do.Type(`#name`, `Anna`)"
+sample = "roop.Do.Type(`#name`, `Anna`)"
 
 [[do]]
 name = "Key"
 fields = "key: String, ctrl: Bool = false, shift: Bool = false, alt: Bool = false, meta: Bool = false"
-sample = "ui.Do.Key(`Enter`)"
+sample = "roop.Do.Key(`Enter`)"
 
 [[do]]
 name = "Shortcut"
 fields = "keys: String"
-sample = "ui.Do.Shortcut(`Ctrl+S`)"
+sample = "roop.Do.Shortcut(`Ctrl+S`)"
 
 [[do]]
 name = "Tab"
 fields = ""
-sample = "ui.Do.Tab"
+sample = "roop.Do.Tab"
 
 [[do]]
 name = "ShiftTab"
 fields = ""
-sample = "ui.Do.ShiftTab"
+sample = "roop.Do.ShiftTab"
 
 [[do]]
 name = "Focus"
 fields = "target: String"
-sample = "ui.Do.Focus(`#email`)"
+sample = "roop.Do.Focus(`#email`)"
 
 [[do]]
 name = "Blur"
 fields = ""
-sample = "ui.Do.Blur"
+sample = "roop.Do.Blur"
 
 [[do]]
 name = "Compose"
 fields = "target: String, text: String"
-sample = "ui.Do.Compose(`#name`, `nihon`)"
+sample = "roop.Do.Compose(`#name`, `nihon`)"
 
 [[do]]
 name = "Commit"
 fields = ""
-sample = "ui.Do.Commit"
+sample = "roop.Do.Commit"
 
 [[do]]
 name = "CancelCompose"
 fields = ""
-sample = "ui.Do.CancelCompose"
+sample = "roop.Do.CancelCompose"
 
 # dx and dy are CSS pixels. Scroll(`body`, 0, 100) scrolls the window.
 [[do]]
 name = "Scroll"
 fields = "target: String, dx: Float, dy: Float"
-sample = "ui.Do.Scroll(`#log`, 0, 120)"
+sample = "roop.Do.Scroll(`#log`, 0, 120)"
 
 [[do]]
 name = "Resize"
 fields = "width: Int, height: Int"
-sample = "ui.Do.Resize(600, 400)"
+sample = "roop.Do.Resize(600, 400)"
 
 [[do]]
 name = "Scale"
 fields = "factor: Float"
-sample = "ui.Do.Scale(1.5)"
+sample = "roop.Do.Scale(1.5)"
 
 [[do]]
 name = "Wait"
 fields = "ms: Int"
-sample = "ui.Do.Wait(100)"
+sample = "roop.Do.Wait(100)"
 
 [[do]]
 name = "Prefs"
 fields = "prefs: roop.Prefs"
-sample = "ui.Do.Prefs(roop.Prefs(dark: true))"
+sample = "roop.Do.Prefs(roop.Prefs(dark: true))"
 
 [[do]]
 name = "Paste"
 fields = "target: String, text: String"
-sample = "ui.Do.Paste(`#note`, `less sugar`)"
+sample = "roop.Do.Paste(`#note`, `less sugar`)"
 
 # Picks the option whose value is `value`, on every system.
 [[do]]
 name = "Select"
 fields = "target: String, value: String"
-sample = "ui.Do.Select(`#size`, `m`)"
+sample = "roop.Do.Select(`#size`, `m`)"
 
 # A screen-reader action (API 8.4). roop.ReaderAction = Click | Focus |
 # SetValue(value: String) | ScrollIntoView | Increment | Decrement.
 [[do]]
 name = "Reader"
 fields = "target: String, action: roop.ReaderAction"
-sample = "ui.Do.Reader(`#volume`, roop.ReaderAction.Increment)"
+sample = "roop.Do.Reader(`#volume`, roop.ReaderAction.Increment)"
 
 [[do]]
 name = "DragOver"
 fields = "target: String, items: [roop.Dropped]"
-sample = "ui.Do.DragOver(`#inbox`, [roop.Dropped.Text(value: `ORD-42`)])"
+sample = "roop.Do.DragOver(`#inbox`, [roop.Dropped.Text(value: `ORD-42`)])"
 
 [[do]]
 name = "Drop"
 fields = "target: String, items: [roop.Dropped]"
-sample = "ui.Do.Drop(`#inbox`, [roop.Dropped.File(path: `orders.csv`)])"
+sample = "roop.Do.Drop(`#inbox`, [roop.Dropped.File(path: `orders.csv`)])"
 
 [[do]]
 name = "DragOut"
 fields = "target: String"
-sample = "ui.Do.DragOut(`#ticket`)"
+sample = "roop.Do.DragOut(`#ticket`)"
 
 # A path names a menu-bar item (File/Open), an item of the open context
 # menu (Copy) or the tray's menu (tray/Quit); naming none is a panic:
@@ -286,20 +286,20 @@ sample = "ui.Do.DragOut(`#ticket`)"
 [[do]]
 name = "Menu"
 fields = "path: String"
-sample = "ui.Do.Menu(`File/Open`)"
+sample = "roop.Do.Menu(`File/Open`)"
 
 [[do]]
 name = "Tray"
 fields = ""
-sample = "ui.Do.Tray"
+sample = "roop.Do.Tray"
 
 # Only with test_app(finish_tasks: false).
 [[do]]
 name = "FinishTasks"
 fields = ""
-sample = "ui.Do.FinishTasks"
+sample = "roop.Do.FinishTasks"
 
 [[do]]
 name = "CloseWindow"
 fields = "title: String"
-sample = "ui.Do.CloseWindow(`Settings`)"
+sample = "roop.Do.CloseWindow(`Settings`)"

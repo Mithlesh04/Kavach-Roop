@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.behaviour.component-fragments"
+item = "roop.behaviour.component-fragments"
 category = "misuse"
 about = "{about}"
 api = "1.4, 1.5"
 spec = "2.7, 13.6"
 since = "0.1.0"
 source = "ai"
-uses = "ui.div, roop.text, roop.fragment, roop.nothing, roop.test_app"
+uses = "roop.div, roop.text, roop.fragment, roop.nothing, roop.test_app"
 template = '''
 use roop.{div, text, {imports}test_app, Node}
 

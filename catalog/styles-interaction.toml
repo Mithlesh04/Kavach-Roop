@@ -18,7 +18,7 @@ applies_to = "all elements"
 animatable = false
 animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-ui-3/#cursor"
-samples = [{ name = "auto", style_value = "ui.Cursor.Auto" }, { name = "default", style_value = "ui.Cursor.Default" }, { name = "pointer", style_value = "ui.Cursor.Pointer" }, { name = "text", style_value = "ui.Cursor.Text" }, { name = "not-allowed", style_value = "ui.Cursor.NotAllowed" }, { name = "grab", style_value = "ui.Cursor.Grab" }, { name = "col-resize", style_value = "ui.Cursor.ColResize" }, { name = "wait", style_value = "ui.Cursor.Wait" }]
+samples = [{ name = "auto", style_value = "roop.Cursor.Auto" }, { name = "default", style_value = "roop.Cursor.Default" }, { name = "pointer", style_value = "roop.Cursor.Pointer" }, { name = "text", style_value = "roop.Cursor.Text" }, { name = "not-allowed", style_value = "roop.Cursor.NotAllowed" }, { name = "grab", style_value = "roop.Cursor.Grab" }, { name = "col-resize", style_value = "roop.Cursor.ColResize" }, { name = "wait", style_value = "roop.Cursor.Wait" }]
 bad = [{ value = "hand", kind = "css-bad-value" }, { value = "finger", kind = "css-bad-value" }, { value = "url(hand.png), pointer", kind = "css-unsupported" }]
 
 [[property]]
@@ -31,7 +31,7 @@ applies_to = "all elements"
 animatable = false
 animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-ui-4/#pointer-events-control"
-samples = [{ name = "auto", style_value = "ui.PointerEvents.Auto" }, { name = "none", style_value = "ui.PointerEvents.None" }]
+samples = [{ name = "auto", style_value = "roop.PointerEvents.Auto" }, { name = "none", style_value = "roop.PointerEvents.None" }]
 bad = [{ value = "off", kind = "css-bad-value" }, { value = "0", kind = "css-bad-value" }]
 
 [[property]]
@@ -44,7 +44,7 @@ applies_to = "all elements"
 animatable = false
 animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-ui-4/#content-selection"
-samples = [{ name = "auto", style_value = "ui.UserSelect.Auto" }, { name = "text", style_value = "ui.UserSelect.Text" }, { name = "none", style_value = "ui.UserSelect.None" }, { name = "all", style_value = "ui.UserSelect.All" }]
+samples = [{ name = "auto", style_value = "roop.UserSelect.Auto" }, { name = "text", style_value = "roop.UserSelect.Text" }, { name = "none", style_value = "roop.UserSelect.None" }, { name = "all", style_value = "roop.UserSelect.All" }]
 bad = [{ value = "off", kind = "css-bad-value" }, { value = "select", kind = "css-bad-value" }]
 
 # Scroll bars are overlay bars that take no space (API 3.2); this sets
@@ -59,7 +59,7 @@ applies_to = "scroll containers"
 animatable = false
 animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-scrollbars-1/#scrollbar-width"
-samples = [{ name = "auto", style_value = "ui.ScrollbarWidth.Auto" }, { name = "thin", style_value = "ui.ScrollbarWidth.Thin" }, { name = "none", style_value = "ui.ScrollbarWidth.None" }]
+samples = [{ name = "auto", style_value = "roop.ScrollbarWidth.Auto" }, { name = "thin", style_value = "roop.ScrollbarWidth.Thin" }, { name = "none", style_value = "roop.ScrollbarWidth.None" }]
 bad = [{ value = "8px", kind = "css-bad-value" }, { value = "thick", kind = "css-bad-value" }]
 
 [[property]]
@@ -72,7 +72,7 @@ applies_to = "all elements"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-ui-4/#widget-accent"
-samples = [{ name = "auto", style_value = "" }, { name = "#2563eb", style_value = "ui.hex(`#2563eb`)" }, { name = "green", style_value = "ui.colors.green" }, { name = "rgb(30, 140, 60)", style_value = "ui.rgb(30, 140, 60)" }]
+samples = [{ name = "auto", style_value = "" }, { name = "#2563eb", style_value = "roop.hex(`#2563eb`)" }, { name = "green", style_value = "roop.colors.green" }, { name = "rgb(30, 140, 60)", style_value = "roop.rgb(30, 140, 60)" }]
 bad = [{ value = "blu", kind = "css-bad-value" }, { value = "none", kind = "css-bad-value" }]
 
 [[property]]
@@ -85,5 +85,5 @@ applies_to = "all elements"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-ui-4/#caret-color"
-samples = [{ name = "auto", style_value = "" }, { name = "red", style_value = "ui.colors.red" }, { name = "#111827", style_value = "ui.hex(`#111827`)" }, { name = "transparent", style_value = "ui.colors.transparent" }, { name = "currentcolor", style_value = "" }]
+samples = [{ name = "auto", style_value = "" }, { name = "red", style_value = "roop.colors.red" }, { name = "#111827", style_value = "roop.hex(`#111827`)" }, { name = "transparent", style_value = "roop.colors.transparent" }, { name = "currentcolor", style_value = "" }]
 bad = [{ value = "#1", kind = "css-bad-value" }, { value = "blink", kind = "css-bad-value" }]

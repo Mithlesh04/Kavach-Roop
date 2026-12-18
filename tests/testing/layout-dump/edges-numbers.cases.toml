@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.App.layout"
+item = "roop.App.layout"
 category = "edges"
 about = "A width of {width} is written {shown}: at most 2 decimals, halves rounded to even, trailing zeros and a trailing dot removed."
 api = "9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.css"
+uses = "roop.css"
 template = '''
 use roop.{div, css, test_app}
 

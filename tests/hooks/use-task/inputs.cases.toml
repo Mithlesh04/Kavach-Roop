@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.use_task"
+item = "roop.use_task"
 category = "inputs"
 about = "use_task's inputs can be {what}; the work gets them as they are."
 api = "4.5, 9.1"
 since = "0.1.0"
 source = "ai"
-uses = "ui.Load, roop.App.text"
+uses = "roop.Load, roop.App.text"
 template = '''
 use roop
 use roop.{p, text, test_app, use_task, Load}

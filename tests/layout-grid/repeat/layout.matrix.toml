@@ -1,5 +1,5 @@
 schema = 1
-item = "ui.behaviour.grid-repeat"
+item = "roop.behaviour.grid-repeat"
 category = "layout"
 about = "A grid {width} wide with columns {cols} and gap {gap}, holding {count.name}."
 api = "3.1, 3.2, 9.3"
@@ -7,7 +7,7 @@ since = "0.1.0"
 source = "ai"
 tier = "web"
 strength = "full"
-uses = "ui.div, roop.css, css.grid-template-columns, css.gap, roop.App.layout"
+uses = "roop.div, roop.css, css.grid-template-columns, css.gap, roop.App.layout"
 expect_from = "web"
 html = '''
 <div id="gallery" style="display: grid; grid-template-columns: {cols}; gap: {gap}; width: {width}">{count.html}</div>

@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.Handled"
+item = "roop.Handled"
 category = "events"
 about = "{key.name}, with on_key on the focused element answering {handlers.child_says} and on its parent answering {handlers.parent_says}: a Yes stops the key going up and stops its default action ({key.effect})."
 api = "5.1, 5.2, 5.3, 5.4, 9.2"
 since = "0.1.0"
 source = "ai"
 strength = "full"
-uses = "ui.handler.on_key, roop.handler.on_input, roop.handler.on_click, roop.handler.on_focus, roop.Do.Focus, roop.Do.Key"
+uses = "roop.handler.on_key, roop.handler.on_input, roop.handler.on_click, roop.handler.on_focus, roop.Do.Focus, roop.Do.Key"
 template = '''
 use roop
 use roop.{div, input, button, text, test_app, Do}

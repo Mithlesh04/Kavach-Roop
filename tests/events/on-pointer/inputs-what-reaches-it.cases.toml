@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.handler.on_pointer"
+item = "roop.handler.on_pointer"
 category = "inputs"
 about = "{about} A State flag records whether on_pointer was called at all."
 api = "5.1, 4.3, 9.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.use_state, roop.State.set, roop.App.text"
+uses = "roop.use_state, roop.State.set, roop.App.text"
 template = '''
 use roop
 use roop.{div, p, text, test_app, use_state, Do}

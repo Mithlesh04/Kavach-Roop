@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.div.dir"
+item = "roop.div.dir"
 category = "attrs"
 about = "A div with dir: Dir.{dir} holding \"{word}\": its direction is {direction}, so the inline text starts at the {side}."
 api = "1.3, 3.3, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.div, roop.span, roop.text, roop.sheet, roop.Dir, roop.test_app, roop.App.style, roop.App.layout"
+uses = "roop.div, roop.span, roop.text, roop.sheet, roop.Dir, roop.test_app, roop.App.style, roop.App.layout"
 template = '''
 use roop.{div, span, text, sheet, test_app, Dir}
 

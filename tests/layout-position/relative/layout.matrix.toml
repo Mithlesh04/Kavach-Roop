@@ -1,5 +1,5 @@
 schema = 1
-item = "ui.behaviour.position-relative"
+item = "roop.behaviour.position-relative"
 category = "layout"
 about = "A relative item in {parent.name} with top {top}, left {left}, right {right} and bottom {bottom}, between two siblings."
 api = "3.1, 3.2, 9.3"
@@ -7,7 +7,7 @@ since = "0.1.0"
 source = "ai"
 tier = "web"
 strength = "pairwise"
-uses = "ui.div, roop.text, roop.css, css.position, css.top, css.left, css.right, css.bottom, roop.App.layout"
+uses = "roop.div, roop.text, roop.css, css.position, css.top, css.left, css.right, css.bottom, roop.App.layout"
 expect_from = "web"
 html = '''
 <div id="page" style="padding: 10px">

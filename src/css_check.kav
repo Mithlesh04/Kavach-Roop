@@ -1,0 +1,171 @@
+// Whether a longhand property takes a value, and the value in its plain form:
+// keywords in lower case, colours as numbers, a length's 0 as 0px.
+
+use css_color.{angle, read_color}
+use css_props.{Prop}
+use css_value.{Value, comma_parts, parts_of, word_of}
+use css_grammar
+use gen_refused
+
+/// Why a value is refused: the problem's kind (API 2.1) and what to say.
+pub type Bad {
+    pub kind: String
+    pub message: String
+}
+
+pub const everywhere = ["inherit", "initial", "unset"]
+const lengths = ["px", "em", "rem", "vw", "vh", "vmin", "vmax", "ch"]
+const align_first = ["safe", "unsafe", "first", "last", "legacy"]
+
+pub fn is_length(unit: String) -> Bool { lengths.contains(unit) }
+
+fn bad(message: String) -> Bad { Bad(kind: "css-bad-value", message: message) }
+
+/// What `v` is, as a value type's name: `length`, `number`, … or `""`.
+/// Fails for a unit the catalog doesn't take.
+pub fn type_of(v: Value) -> String ! Bad {
+    match v {
+        Value.Num(n: _) => "number",
+        Value.Dim(n: _, unit) => {
+            if unit == "%" { return "percentage" }
+            if lengths.contains(unit) { return "length" }
+            if unit == "fr" { return "flex" }
+            if unit == "s" or unit == "ms" { return "time" }
+            if angle(1.0, unit) != none { return "angle" }
+            fail Bad(kind: "css-bad-unit", message: `{unit} is not a unit Roop takes: write px, %, em, rem, vw, vh, vmin, vmax or ch`)
+        },
+        Value.Call(name, args) => match name {
+            "calc" => if args.len() == 1 { try sum_type(args[0]) } else { "" },
+            _ if ["min", "max", "clamp"].contains(name) => {
+                if name == "clamp" and args.len() != 3 { return "" }
+                let out = ""
+                for a in args {
+                    out = mixed(out, try sum_type(a))
+                    if out == "" { return "" }
+                }
+                out
+            },
+            _ => "",
+        },
+        _ => "",
+    }
+}
+
+/// The type of two values added: a length and a percentage give a length.
+fn mixed(a: String, b: String) -> String {
+    if a == "" or a == b { return b }
+    if ["length", "percentage"].contains(a) and ["length", "percentage"].contains(b) { return "length" }
+    ""
+}
+
+/// The type of what `calc()` holds: products joined by `+` and `-`.
+fn sum_type(v: Value) -> String ! Bad {
+    const items = parts_of(v)
+    let total = ""
+    let factor = ""
+    let divide = false
+    let want_value = true
+    for item in items {
+        match item {
+            Value.Mark(c) => {
+                if want_value { return "" }
+                want_value = true
+                divide = c == "/"
+                if c == "+" or c == "-" {
+                    total = mixed(total, factor)
+                    if total == "" { return "" }
+                    factor = ""
+                }
+            },
+            _ => {
+                if not want_value { return "" }
+                want_value = false
+                const t = try type_of(item)
+                if t == "" { return "" }
+                if factor == "" { factor = t } else if t == "number" {
+                    // a value times or over a number keeps its type
+                } else if factor == "number" and not divide { factor = t } else { return "" }
+            },
+        }
+    }
+    if want_value { return "" }
+    mixed(total, factor)
+}
+
+fn negative(v: Value) -> Bool {
+    match v {
+        Value.Num(n) => n < 0.0,
+        Value.Dim(n, unit: _) => n < 0.0,
+        _ => false,
+    }
+}
+
+/// `v` in its plain form when it is a number, length, time or colour `p` takes.
+fn plain(p: Prop, v: Value) -> Value? ! Bad {
+    const t = try type_of(v)
+    if t != "" {
+        if p.positive and negative(v) { fail bad(`{p.name} can't be negative`) }
+        const whole = match v {
+            Value.Num(n) => n.fract() == 0.0,
+            _ => true,
+        }
+        if t == "number" and p.kinds.contains("length") and v == Value.Num(n: 0.0) and not p.kinds.contains("number") { return Value.Dim(n: 0.0, unit: "px") }
+        if t == "number" and p.kinds.contains("integer") and whole { return v }
+        if p.kinds.contains(t) and not (t == "time" and p.name.ends_with("duration") and negative(v)) { return v }
+        return none
+    }
+    if p.kinds.contains("color") { return read_color(v) }
+    none
+}
+
+fn takes(p: Prop) -> String {
+    const kinds = p.kinds.map(k => `a {k}`)
+    (p.words + kinds + p.calls.map(c => `{c}()`)).join(", ")
+}
+
+fn refuse(p: Prop) -> Bad { bad(`{p.name} takes {takes(p)}`) }
+
+/// `v` as longhand `p` holds it, or why it is refused.
+pub fn check_longhand(p: Prop, v: Value) -> Value ! Bad {
+    const word = word_of(v)
+    if everywhere.contains(word) { return Value.Word(name: word) }
+    if comma_parts(v).any(x => x == Value.Row(items: [])) { fail refuse(p) }
+    const first_part = parts_of(comma_parts(v)[0])[0]
+    const key = match first_part {
+        Value.Call(name) => name,
+        _ => word_of(first_part),
+    }
+    if let instead = gen_refused.refused_values[`{p.name} {key}`] {
+        fail Bad(kind: "css-unsupported", message: `{p.name}: {key} isn't supported: use {instead}`)
+    }
+    if special(p.name) { return try css_grammar.check(p, v) }
+    if p.words.contains(word) { return Value.Word(name: word) }
+    if let ok = try plain(p, v) { return ok }
+    match v {
+        Value.Row(items) if items.len() == 2 => {
+            const first = word_of(items[0])
+            const second = word_of(items[1])
+            if p.words.contains(`{first} {second}`) { return Value.Word(name: if first == "first" { second } else { `{first} {second}` }) }
+            const safe = (first == "safe" or first == "unsafe") and p.words.contains("safe")
+            const held = not align_first.contains(second) and not ["normal", "stretch", "baseline", "auto"].contains(second) and not second.starts_with("space-")
+            if safe and held and p.words.contains(second) { return Value.Row(items: [Value.Word(name: first), Value.Word(name: second)]) }
+            fail refuse(p)
+        },
+        Value.Call(name, args) if p.calls.contains(name) and name == "fit-content" and args.len() == 1 => {
+            if try plain(p, args[0]) == none { fail refuse(p) }
+            v
+        },
+        _ => fail refuse(p),
+    }
+}
+
+/// Longhands whose value is a list or has a grammar of its own (`css_grammar`).
+fn special(name: String) -> Bool {
+    name.starts_with("grid-") or name.starts_with("transition-") or name.starts_with("animation-") or special_names.contains(name)
+}
+
+const special_names = [
+    "aspect-ratio", "box-shadow", "transform", "transform-origin", "background-image", "font-family", "font-style",
+    "object-position", "text-indent", "text-decoration-line", "border-top-left-radius", "border-top-right-radius",
+    "border-bottom-left-radius", "border-bottom-right-radius", "font-weight", "list-style-type",
+]

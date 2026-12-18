@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.children-prop"
+item = "roop.behaviour.children-prop"
 category = "inputs"
 about = "A card given {what} as children shows {about_shown}."
 api = "1.4, 1.5, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.div, roop.h2, roop.p, roop.text, roop.fragment, roop.nothing, roop.test_app, roop.App.text"
+uses = "roop.div, roop.h2, roop.p, roop.text, roop.fragment, roop.nothing, roop.test_app, roop.App.text"
 template = '''
 use roop.{div, h2, text, {imports}test_app, Node}
 

@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.position-relative"
+item = "roop.behaviour.position-relative"
 category = "layout"
 about = "A relative 100x20 tag with {inset} moves to {x},{y}: {why}."
 api = "3.1, 3.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.div, roop.css, css.position, css.inset, roop.App.layout"
+uses = "roop.div, roop.css, css.position, css.inset, roop.App.layout"
 template = '''
 use roop.{div, css, test_app}
 

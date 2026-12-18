@@ -1,5 +1,5 @@
 schema = 1
-item = "ui.behaviour.grid-alignment"
+item = "roop.behaviour.grid-alignment"
 category = "layout"
 about = "A 300x200 grid of two 80px columns and two 50px rows with justify-content {jc}, align-content {ac}, justify-items {ji} and align-items {ai}; one item sets justify-self {js} and align-self {as}."
 api = "3.1, 3.2, 3.4, 9.3"
@@ -7,7 +7,7 @@ since = "0.1.0"
 source = "ai"
 tier = "web"
 strength = "pairwise"
-uses = "ui.div, roop.text, roop.css, css.justify-content, css.align-content, css.justify-items, css.align-items, css.justify-self, css.align-self, roop.App.layout"
+uses = "roop.div, roop.text, roop.css, css.justify-content, css.align-content, css.justify-items, css.align-items, css.justify-self, css.align-self, roop.App.layout"
 expect_from = "web"
 html = '''
 <div id="board" style="display: grid; grid-template-columns: 80px 80px; grid-template-rows: 50px 50px; width: 300px; height: 200px; justify-content: {jc}; align-content: {ac}; justify-items: {ji}; align-items: {ai}">

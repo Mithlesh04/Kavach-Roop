@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.Do.Wait"
+item = "roop.Do.Wait"
 category = "edges"
 about = "The test clock moves only on Do.Wait: {ms} ms into a 200 ms linear opacity transition, the value is exactly {shown}, and the loop still ends."
 api = "9.2, 9.1, 2.6, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.App.wait, roop.Do.Hover, css.transition, roop.App.style"
+uses = "roop.App.wait, roop.Do.Hover, css.transition, roop.App.style"
 template = '''
 use roop.{div, text, sheet, test_app, Do}
 

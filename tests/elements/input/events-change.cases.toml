@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.input"
+item = "roop.input"
 category = "events"
 about = "A click on a {kind} given checked: {checked}: {what}."
 api = "5.3, 9.2"
 since = "0.1.0"
 source = "ai"
-uses = "ui.InputKind, roop.test_app, roop.Do.Click"
+uses = "roop.InputKind, roop.test_app, roop.Do.Click"
 template = '''
 use roop.{input, InputKind, test_app, Do}
 

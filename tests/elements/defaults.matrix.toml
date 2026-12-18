@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.{elem.name}"
+item = "roop.{elem.name}"
 category = "defaults"
 about = "{elem.name} holding one text, with no attributes and no styles: its default display, its box and its role are the web's."
 api = "2.4, 3.1, 8.1, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.text, roop.test_app, roop.App.style, roop.App.layout, roop.App.a11y"
+uses = "roop.text, roop.test_app, roop.App.style, roop.App.layout, roop.App.a11y"
 strength = "each"
 tier = "web"
 expect_from = "web"

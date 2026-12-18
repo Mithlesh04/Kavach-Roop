@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.names"
+item = "roop.behaviour.names"
 category = "a11y"
 about = "{about}"
 api = "8.2, 8.3, 7.1, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.img, roop.Image, std.image.new, roop.App.a11y"
+uses = "roop.img, roop.Image, std.image.new, roop.App.a11y"
 template = '''
 use roop
 use std.image

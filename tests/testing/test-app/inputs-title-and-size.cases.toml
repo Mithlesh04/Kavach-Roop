@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.test_app"
+item = "roop.test_app"
 category = "inputs"
 about = "A test app titled {title}, {width} x {height}, lists that title and lays its body out at that size."
 api = "9.1, 3.1, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.nothing, roop.App.windows, roop.App.layout"
+uses = "roop.nothing, roop.App.windows, roop.App.layout"
 template = '''
 use roop.{nothing, test_app}
 

@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.bidi"
+item = "roop.behaviour.bidi"
 category = "layout"
 about = "In a left-to-right line, a span holding \"{first}\", then \"{gap}\", then a span holding \"{second}\" are placed at x {fx} and {sx}: {why}."
 api = "3.3, 3.4, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.div, roop.span, roop.text, roop.App.box"
+uses = "roop.div, roop.span, roop.text, roop.App.box"
 template = '''
 use roop.{div, span, text, test_app}
 

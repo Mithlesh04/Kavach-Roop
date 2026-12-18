@@ -1,5 +1,5 @@
 schema = 1
-item = "ui.behaviour.line-breaks"
+item = "roop.behaviour.line-breaks"
 category = "layout"
 about = "{kids.name}, under white-space {mode}, in a box {width} wide."
 api = "1.2, 3.3, 3.4, 9.3"
@@ -7,7 +7,7 @@ since = "0.1.0"
 source = "ai"
 tier = "web"
 strength = "full"
-uses = "ui.br, roop.div, roop.span, roop.text, roop.css, roop.App.layout"
+uses = "roop.br, roop.div, roop.span, roop.text, roop.css, roop.App.layout"
 expect_from = "web"
 html = '''
 <div id="address" style="width: {width}; white-space: {mode}">{kids.html}</div>

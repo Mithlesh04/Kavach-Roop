@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.behaviour.recursive-components"
+item = "roop.behaviour.recursive-components"
 category = "edges"
 about = "A tree view of {what} shows {about_shown}."
 api = "1.5, 9.3"
 spec = "2.6, 3.8"
 since = "0.1.0"
 source = "ai"
-uses = "ui.div, roop.text, roop.test_app, roop.App.text, list.map"
+uses = "roop.div, roop.text, roop.test_app, roop.App.text, list.map"
 template = '''
 use roop.{div, text, test_app, Node}
 

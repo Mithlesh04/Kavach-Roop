@@ -1,5 +1,5 @@
 schema = 1
-item = "ui.behaviour.position-absolute"
+item = "roop.behaviour.position-absolute"
 category = "layout"
 about = "An absolute item with {inset} and {size}, inside a {ancestor} ancestor with {frame}, behind a static wrapper."
 api = "3.1, 3.2, 3.4, 9.3"
@@ -7,7 +7,7 @@ since = "0.1.0"
 source = "ai"
 tier = "web"
 strength = "pairwise"
-uses = "ui.div, roop.text, roop.css, css.position, css.inset, roop.App.layout"
+uses = "roop.div, roop.text, roop.css, css.position, css.inset, roop.App.layout"
 expect_from = "web"
 html = '''
 <div id="page" style="padding: 10px">

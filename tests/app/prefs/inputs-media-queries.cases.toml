@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.prefs"
+item = "roop.prefs"
 category = "inputs"
 about = "With {what}, a sheet's @media rules follow the same settings roop.prefs gives, so the label is {shown}."
 api = "6.6, 2.3, 9.1, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.Prefs, css.at.media, roop.App.style"
+uses = "roop.Prefs, css.at.media, roop.App.style"
 template = '''
 use roop.{div, text, sheet, test_app, Prefs}
 

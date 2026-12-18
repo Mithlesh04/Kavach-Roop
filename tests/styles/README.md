@@ -54,7 +54,7 @@ Most of the corpus here is **matrices over the whole group**, at the top of this
 | [overflow/](overflow/README.md) | property | 11 cases, 1 matrix | `css.overflow` |
 | [pointer-events/](pointer-events/README.md) | property | 7 cases, 1 matrix | `css.pointer-events`, where clicks land |
 | [position/](position/README.md) | property | 14 cases, 1 matrix | `css.position` |
-| [style/](style/README.md) | function | 10 cases | `roop.style`, `Style.and`, its misuses |
+| [style/](style/README.md) | function | 10 cases | `roop.style`, `Style.merge`, its misuses |
 | [text-transform/](text-transform/README.md) | property | 10 cases, 1 matrix | `css.text-transform` |
 | [transform/](transform/README.md) | property | 13 cases, 1 matrix | `css.transform` |
 | [transition/](transition/README.md) | property | 14 cases, 1 matrix | `css.transition` |

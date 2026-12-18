@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.a11y-warnings"
+item = "roop.behaviour.a11y-warnings"
 category = "edges"
 about = "A control with no name that is hidden with {way} is not shown, so it prints no unnamed-control warning."
 api = "8.5, 8.3, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.form, roop.css, roop.App.warnings"
+uses = "roop.form, roop.css, roop.App.warnings"
 template = '''
 use roop
 

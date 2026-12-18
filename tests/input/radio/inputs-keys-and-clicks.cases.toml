@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.input"
+item = "roop.input"
 category = "inputs"
 about = "A radio group by name, with Medium checked: {about}"
 api = "5.3, 5.4, 9.2"
 since = "0.1.0"
 source = "ai"
-uses = "ui.handler.on_change, roop.use_state, roop.State.set, roop.Do.Click, roop.Do.Focus, roop.Do.Key, roop.Do.Tab, roop.App.focused"
+uses = "roop.handler.on_change, roop.use_state, roop.State.set, roop.Do.Click, roop.Do.Focus, roop.Do.Key, roop.Do.Tab, roop.App.focused"
 template = '''
 use roop
 use roop.{div, input, InputKind, button, text, test_app, use_state, Do}

@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.text"
+item = "roop.text"
 category = "inputs"
 about = "Text holding {what} is shown exactly as given, as plain characters."
 api = "1.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.App.text"
+uses = "roop.App.text"
 template = '''
 use roop.{div, text, test_app}
 use roop

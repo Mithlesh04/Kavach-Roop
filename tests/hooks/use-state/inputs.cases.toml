@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.use_state"
+item = "roop.use_state"
 category = "inputs"
 about = "use_state's first value can be {what}; a click then adds the step."
 api = "4.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.State.update, roop.Do.Click"
+uses = "roop.State.update, roop.Do.Click"
 template = '''
 use roop
 use roop.{button, text, test_app, use_state, Do}

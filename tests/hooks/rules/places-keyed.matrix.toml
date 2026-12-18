@@ -7,7 +7,7 @@ spec = "3.11"
 since = "0.1.0"
 source = "ai"
 strength = "full"
-uses = "ui.use_state, roop.App.renders, if, if-let, match, for, while, return, try, fail, catch"
+uses = "roop.use_state, roop.App.renders, if, if-let, match, for, while, return, try, fail, catch"
 template = '''
 use roop
 {hook.use}
@@ -42,42 +42,42 @@ expect_output = ["{hook.after}"]
 # an effect prints once after the first render, and a task's end makes a second render.
 [[axes.hook]]
 name = "use_state"
-item = "ui.use_state"
+item = "roop.use_state"
 use = "use roop.{{p, text, test_app, use_state}}"
 keyed = 'const _ = use_state(0, key: "saved")'
 after = "1"
 
 [[axes.hook]]
 name = "use_ref"
-item = "ui.use_ref"
+item = "roop.use_ref"
 use = "use roop.{{p, text, test_app, use_ref, use_state}}"
 keyed = 'const _ = use_ref(0, key: "saved")'
 after = "1"
 
 [[axes.hook]]
 name = "use_memo"
-item = "ui.use_memo"
+item = "roop.use_memo"
 use = "use roop.{{p, text, test_app, use_memo, use_state}}"
 keyed = 'const _ = use_memo([5, 7], list => list.len(), key: "saved")'
 after = "1"
 
 [[axes.hook]]
 name = "use_effect"
-item = "ui.use_effect"
+item = "roop.use_effect"
 use = "use roop.{{p, text, test_app, use_effect, use_state}}"
 keyed = 'use_effect([5, 7], _ => print("saved"), key: "saved")'
 after = "saved\n1"
 
 [[axes.hook]]
 name = "use_task"
-item = "ui.use_task"
+item = "roop.use_task"
 use = "use roop.{{p, text, test_app, use_state, use_task}}"
 keyed = 'const _ = use_task(3, load_total, key: "saved")'
 after = "2"
 
 [[axes.hook]]
 name = "use_interval"
-item = "ui.use_interval"
+item = "roop.use_interval"
 use = "use roop.{{p, text, test_app, use_interval, use_state}}"
 keyed = 'use_interval(1000, () => print("tick"), key: "saved")'
 after = "1"

@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.css"
+item = "roop.css"
 category = "forms"
 about = "css\"{decl}\" and {call} give equal styles."
 api = "2.1, 2.2"
 since = "0.1.0"
 source = "ai"
-uses = "ui.style"
+uses = "roop.style"
 template = '''
 use roop.{css, style, {helper}}
 

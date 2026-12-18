@@ -5,7 +5,7 @@ about = "line-height: {value} with 16px text computes to {shown}, and the one-li
 api = "2.1, 3.1, 3.4, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.App.box"
+uses = "roop.App.box"
 template = '''
 use roop.{div, text, css, test_app}
 

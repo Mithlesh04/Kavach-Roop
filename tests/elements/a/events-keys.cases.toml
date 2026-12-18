@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.a"
+item = "roop.a"
 category = "events"
 about = "A focused link and the {key} key: {what}."
 api = "5.1, 5.4, 6.1, 9.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.text, roop.test_app, roop.Do.Focus, roop.Do.Key, roop.App.links"
+uses = "roop.text, roop.test_app, roop.Do.Focus, roop.Do.Key, roop.App.links"
 template = '''
 use roop.{a, text, test_app, Do}
 

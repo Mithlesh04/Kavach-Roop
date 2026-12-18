@@ -1,12 +1,12 @@
 schema = 1
-item = "ui.Role"
+item = "roop.Role"
 category = "a11y"
 about = "A div with role: roop.Role.{role.variant} and label \"Panel\" is in the accessibility tree as a {role.name} named Panel."
 api = "8.1, 8.2, 1.3, 9.3"
 since = "0.1.0"
 source = "ai"
 strength = "each"
-uses = "ui.div, roop.App.a11y"
+uses = "roop.div, roop.App.a11y"
 template = '''
 use roop
 

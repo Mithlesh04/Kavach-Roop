@@ -1,11 +1,11 @@
 schema = 1
-item = "ui.behaviour.graphemes"
+item = "roop.behaviour.graphemes"
 category = "edges"
 about = "After typing {about}, {keys_said} never splits the last grapheme cluster, so x lands before or over the whole cluster."
 api = "5.5, 5.3, 3.3, 9.2, 9.3"
 since = "0.1.0"
 source = "ai"
-uses = "ui.input, roop.handler.on_input, roop.use_state, roop.State.set, roop.Do.Type, roop.Do.Key, roop.App.a11y"
+uses = "roop.input, roop.handler.on_input, roop.use_state, roop.State.set, roop.Do.Type, roop.Do.Key, roop.App.a11y"
 template = '''
 use roop
 use roop.{input, test_app, use_state, Do}

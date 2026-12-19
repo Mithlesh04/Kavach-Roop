@@ -6,6 +6,8 @@
 // Source: ai
 // Schema: 1
 // Spec: 14.30
+// Tier: platform
+// Needs: window
 // Uses: std.app.confirm, roop.use_state, roop.Do.Click
 // expect output: Buy tea
 // expect output:

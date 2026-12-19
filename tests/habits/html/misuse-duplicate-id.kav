@@ -11,7 +11,7 @@
 //         p(id: "subtotal", children: [text("Subtotal: 40")]),
 //         p(id: "total", children: [text("Total: 44")]),
 //     ])
-// expect panic
+// expect panic: two siblings have the id "total"
 
 use roop
 use roop.{div, p, text, test_app}

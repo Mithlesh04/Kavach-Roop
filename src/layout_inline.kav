@@ -423,17 +423,17 @@ pub fn field_size(el: El) -> (Float, Float) {
             _ => (20.0 * c.size, tall),
         },
         "textarea" => (20.0 * c.size, tall * (el.node.real_attr("rows") ?? 2.0)),
-        "select" => (el.node.children.map(o => text_width(c, o.all_text())).max() ?? 0.0, tall),
+        "select" => (el.node.choices.map(o => text_width(c, o.text)).max() ?? 0.0, tall),
         "canvas" => (el.node.real_attr("width") ?? 300.0, el.node.real_attr("height") ?? 150.0),
         "video" => (300.0, 150.0),
-        "img" => el.node.more.image?.size() ?? (0.0, 0.0),
+        "img" => el.node.picture ?? (0.0, 0.0),
         _ => (0.0, 0.0),
     }
 }
 
 /// A picture's own width over its height.
 pub fn own_ratio(el: El) -> Float? {
-    const (w, h) = el.node.more.image?.size() ?? return none
+    const (w, h) = el.node.picture ?? return none
     if h == 0.0 { none } else { w / h }
 }
 

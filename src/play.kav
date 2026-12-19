@@ -17,7 +17,7 @@ use windows.{blocked, close_window, drag_out, open_context, play_menu, play_tray
 /// The app as the window that holds `target` sees it: the main one first.
 pub fn with_target(c: Core, target: String) -> Core {
     if target == "" or target == "body" or has(c, target) { return c }
-    for (i, o) in c.others.enumerate() { if has(c with { els: o.els }, target) { return swapped(c, i) } }
+    for (i, o) in c.others.enumerate() { if has(c with { els: o.els, doing: o.doing }, target) { return swapped(c, i) } }
     c
 }
 
@@ -200,15 +200,18 @@ fn shows_change(c: Core, before: Doing, after: Doing) -> Bool {
 
 // Time and readers -------------------------------------------------------------------
 
-/// Moves the clock on, running intervals in the order they fall due.
+/// Moves the clock on, to the next moment an interval is due or to the end.
+/// All that are due then run, and the rest of the wait follows their render.
 fn pass(core: Shared<Core>, ms: Int) {
-    const end = core.get().now + ms
-    while true {
-        const due = core.get().timers.filter(t => t.every > 0 and t.next <= end).min_by(t => t.next) ?? break
-        core.update(c => c with { now: due.next, timers: c.timers.map(t => if t.id == due.id { t with { next: t.next + t.every } } else { t }) })
-        contained(core, "use_interval", core.get().els.find(e => e.id > 0 and e.tag != "#text")?.path ?? "body", due.run)
-    }
-    core.update(c => c with { now: end })
+    const now = core.get().now
+    const end = now + ms
+    const moment = core.get().timers.filter(t => t.every > 0 and t.next <= end).map(.next).min() ?? end
+    const due = core.get().timers.filter(t => t.every > 0 and t.next == moment)
+    core.update(c => c with { now: moment, timers: c.timers.map(t => if t.every > 0 and t.next == moment { t with { next: t.next + t.every } } else { t }) })
+    const path = core.get().els.find(e => e.id > 0 and e.tag != "#text")?.path ?? "body"
+    for t in due { contained(core, "use_interval", path, t.run) }
+    const left = end - moment
+    if left > 0 or (not due.is_empty() and core.get().timers.any(t => t.every > 0 and t.next <= end)) { core.update(c => c with { events: [Do.Wait(ms: left)] + c.events }) }
 }
 
 fn reader(core: Shared<Core>, el: El, action: ReaderAction) {

@@ -1,6 +1,6 @@
 // One key: the handlers it reaches, then what it does by itself (API 5.4).
 
-use core.{Core, contained}
+use core.{Core, contained, on_of}
 use edit
 use focusing.{focus, natural, radios, step_focus}
 use model.{Event, From, InputKind, new_key, ready_before}
@@ -28,8 +28,8 @@ pub fn press_key(core: Shared<Core>, key: String, m: Mods) {
     const path = if on.is_empty() { c.els.filter(e => e.parent == 0 and e.tag != "#text") } else { on }
     const way = Way()
     const info = new_key(key, code_of(key), m.ctrl, m.shift, m.alt, m.meta, way)
-    const goes_on = travel(core, path, "on_key", way, e => ready_before(e.node, Event.Key(key: info)), e => {
-        const h = e.node.on.key ?? return none
+    const goes_on = travel(core, path, "on_key", way, e => ready_before(on_of(core, e), Event.Key(key: info)), e => {
+        const h = on_of(core, e).key ?? return none
         () => h(info)
     })
     if not goes_on or by_shortcut(core, key, m) { return }
@@ -43,7 +43,7 @@ fn key_action(core: Shared<Core>, key: String, m: Mods) {
     }
     const c = core.get()
     if key == "Escape" {
-        if let d = c.els.find(e => e.tag == "dialog" and e.node.flag("open") and e.node.flag("modal")) { if let h = d.node.on.close { contained(core, "on_close", d.path, h) } }
+        if let d = c.els.find(e => e.tag == "dialog" and e.node.flag("open") and e.node.flag("modal")) { if let h = on_of(core, d).close { contained(core, "on_close", d.path, h) } }
         return
     }
     const el = focused(c) ?? return

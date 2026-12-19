@@ -1,0 +1,71 @@
+// The order elements are painted in: CSS 2.2, Appendix E. Clicks use the same
+// order read backwards, so what a person sees on top is what they click.
+
+use layout.{inline_level}
+use tree.{El}
+
+/// One box painted as a whole, with what is inside it.
+type Layer {
+    id: Int
+    z: Int
+    whole: Bool                      // a stacking context: nothing inside it leaves it
+    blocks: [Int] = []
+    inlines: [Int] = []
+}
+
+fn z_of(e: El) -> Int { if e.css.word("z-index") == "auto" { 0 } else { Int(e.css.number("z-index")) } }
+
+fn placed(e: El) -> Bool { e.css.word("position") != "static" }
+
+/// Whether `e` starts a stacking context.
+fn is_context(els: [El], e: El) -> Bool {
+    if e.id == 0 { return true }
+    const position = e.css.word("position")
+    const up = els[e.parent].display
+    const item = ["flex", "inline-flex", "grid", "inline-grid"].contains(up)
+    const z = e.css.word("z-index") != "auto"
+    const clear = e.css.number("opacity") < 1.0 or e.css.word("transform") != "none"
+    position == "fixed" or position == "sticky" or (z and (position != "static" or item)) or clear
+}
+
+/// Every element's id, the first painted first.
+pub fn paint_order(els: [El]) -> [Int] { context(els, 0) }
+
+/// Each element's place in that order, by its id.
+pub fn ranks(els: [El]) -> [Int] {
+    let out = [for _ in els { 0 }]
+    for (i, id) in paint_order(els).enumerate() { out[id] = i }
+    out
+}
+
+fn context(els: [El], id: Int) -> [Int] {
+    let layers = [Layer(id: id, z: 0, whole: false)]
+    collect(els, id, 0, layers)
+    const first = layers[0]
+    const rest = layers[1:].sort_by(.z)         // equal ones stay in tree order
+    let out = [id]
+    for l in rest { if l.z < 0 { out += painted(els, l) } }
+    out += first.blocks + first.inlines
+    for l in rest { if l.z >= 0 { out += painted(els, l) } }
+    out
+}
+
+fn painted(els: [El], l: Layer) -> [Int] { if l.whole { context(els, l.id) } else { [l.id] + l.blocks + l.inlines } }
+
+/// Puts what is inside `id` into layer `at`, or into layers of its own.
+fn collect(els: [El], id: Int, at: Int, inout layers: [Layer]) {
+    for k in els[id].kids {
+        const e = els[k]
+        if e.tag != "#text" and e.display == "none" { continue }
+        if e.tag != "#text" and is_context(els, e) {
+            layers.push(Layer(id: k, z: z_of(e), whole: true))
+        } else if e.tag != "#text" and placed(e) {
+            layers.push(Layer(id: k, z: 0, whole: false))
+            const last = layers.len() - 1
+            collect(els, k, last, layers)
+        } else {
+            if inline_level(e.display) { layers[at].inlines.push(k) } else { layers[at].blocks.push(k) }
+            collect(els, k, at, layers)
+        }
+    }
+}

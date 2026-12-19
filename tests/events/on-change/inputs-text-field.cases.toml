@@ -36,7 +36,7 @@ rows = [
   ["type-then-tab",         'Do.Type(target: "#city", text: "Rome"), Do.Key(key: "Tab")',                             "change Rome\n",                  "Tab moves focus to the button, so the field loses focus after a change."],
   ["enter-then-blur",       'Do.Type(target: "#city", text: "Rome"), Do.Key(key: "Enter"), Do.Blur',                  "change Rome\n",                  "After Enter, blur with no new change calls nothing more."],
   ["two-changes",           'Do.Type(target: "#city", text: "Rome"), Do.Key(key: "Enter"), Do.Type(target: "#city", text: "!"), Do.Blur', "change Rome\nchange Rome!\n", "A new change after Enter calls on_change again on blur."],
-  ["paste-then-blur",       'Do.Paste(target: "#city", text: "Agra"), Do.Blur',                                  "change Agra\n",                  "A pasted change counts as a change."],
+  ["paste-then-blur",       'Do.Paste(target: "#city", text: "Oslo"), Do.Blur',                                  "change Oslo\n",                  "A pasted change counts as a change."],
   ["typing-only",           'Do.Type(target: "#city", text: "Rome")',                                            "",                               "While the field keeps focus, typing alone never calls on_change."],
   ["focus-then-blur",       'Do.Focus(target: "#city"), Do.Blur',                                          "",                               "Focus and blur with no change call nothing."],
   ["enter-without-change",  'Do.Focus(target: "#city"), Do.Key(key: "Enter")',                                  "",                               "Enter with no change calls nothing."],

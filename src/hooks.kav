@@ -2,7 +2,8 @@
 // keeps its values in the app around the render, under its call's id.
 
 use app.{App}
-use core.{Core, Effect, Job, Slot, Timer, Write, contained, panic_text}
+use core.{Core, Job, Timer, Write, contained, panic_text}
+use store.{Slot}
 
 /// A value that renders again when it changes (API 4.3).
 pub(out) type State<T> {
@@ -50,12 +51,14 @@ type StateSlot<T>: Slot {
     next: Shared<T>
 
     fn end(self) {}
+    fn waiting(self) -> (fn())? { none }
 }
 
 type RefSlot<T>: Slot {
     value: Shared<T>
 
     fn end(self) {}
+    fn waiting(self) -> (fn())? { none }
 }
 
 type MemoSlot<I, T>: Slot {
@@ -63,13 +66,16 @@ type MemoSlot<I, T>: Slot {
     value: Shared<T>
 
     fn end(self) {}
+    fn waiting(self) -> (fn())? { none }
 }
 
 type EffectSlot<I>: Slot {
     last: Shared<[I]>                // the inputs of its last run, when it has run
     clean: Shared<[fn()]>            // what undoes that run
+    next: Shared<[fn()]>             // the run this render asks for
 
     fn end(self) { for c in self.clean.get() { c() } }
+    fn waiting(self) -> (fn())? { self.next.get().first() }
 }
 
 type TaskSlot<I, T, E>: Slot {
@@ -77,12 +83,14 @@ type TaskSlot<I, T, E>: Slot {
     load: Shared<Load<T, E>>
 
     fn end(self) {}
+    fn waiting(self) -> (fn())? { none }
 }
 
 type TimerSlot: Slot {
     every: Shared<Int>
 
     fn end(self) {}
+    fn waiting(self) -> (fn())? { none }
 }
 
 fn here(name: String) -> Shared<Core> {
@@ -91,22 +99,9 @@ fn here(name: String) -> Shared<Core> {
 }
 
 /// Says that hook `id` was called in this render, and gives what it keeps.
-fn reach(core: Shared<Core>, id: Int) -> Slot? {
-    core.update(c => {
-        let reached = c.reached
-        reached.add(id)
-        c with { reached: reached, order: c.order + [id] }
-    })
-    core.get().slots[id]
-}
+fn reach(core: Shared<Core>, id: Int) -> Slot? { core.get().store.reach(id, core.get().renders) }
 
-fn keep(core: Shared<Core>, id: Int, slot: Slot) {
-    core.update(c => {
-        let slots = c.slots
-        slots[id] = slot
-        c with { slots: slots }
-    })
-}
+fn keep(core: Shared<Core>, id: Int, slot: Slot) { core.get().store.keep(id, slot, core.get().renders) }
 
 pub(out) hook fn use_state<T>(first: T) -> State<T> {
     const core = here("use_state")
@@ -157,22 +152,23 @@ pub(out) hook fn use_effect<I>(inputs: I, run: fn(I), cleanup: (fn(I))? = none) 
     }
     const none_yet: [I] = []
     const no_clean: [fn()] = []
-    const mine = slot ?? EffectSlot(last: Shared(none_yet), clean: Shared(no_clean))
+    const mine = slot ?? EffectSlot(last: Shared(none_yet), clean: Shared(no_clean), next: Shared(no_clean))
     if slot == none { keep(core, id, mine) }
     const link = core.weak()
-    core.update(c => c with { effects: c.effects + [Effect(id: id, go: () => run_effect(link, mine, inputs, run, cleanup))] })
+    const go = () => run_effect(link, mine.last, mine.clean, inputs, run, cleanup)
+    mine.next.update(_ => [go])
 }
 
-fn run_effect<I>(link: Weak<Core>, slot: EffectSlot<I>, inputs: I, run: fn(I), cleanup: (fn(I))?) {
-    const last = slot.last.get()
+fn run_effect<I>(link: Weak<Core>, kept: Shared<[I]>, clean: Shared<[fn()]>, inputs: I, run: fn(I), cleanup: (fn(I))?) {
+    const last = kept.get()
     if not last.is_empty() {
         if last[0] == inputs { return }
     }
     if let core = link.shared() {
         const path = first_path(core)
-        for c in slot.clean.get() { c() }
-        slot.last.update(_ => [inputs])
-        slot.clean.update(_ => if let undo = cleanup { [() => undo_effect(link, path, undo, inputs)] } else { [] })
+        for c in clean.get() { c() }
+        kept.update(_ => [inputs])
+        clean.update(_ => if let undo = cleanup { [() => undo_effect(link, path, undo, inputs)] } else { [] })
         contained(core, "use_effect", path, () => run(inputs))
     }
 }

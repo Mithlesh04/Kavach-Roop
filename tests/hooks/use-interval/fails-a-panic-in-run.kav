@@ -7,6 +7,7 @@
 // Schema: 1
 // Uses: roop.use_state, roop.Do.Wait, roop.Do.Click, roop.App.text
 // expect output: Saved 1
+// expect stderr: roop: panic in use_interval at body > button#save: disk is full
 
 use roop
 use roop.{button, text, test_app, use_state, use_interval, Do, App}

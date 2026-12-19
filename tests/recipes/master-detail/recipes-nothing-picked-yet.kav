@@ -36,7 +36,7 @@ fn address_book() -> roop.Node {
     const selected = use_state<Int?>(none)
     div(children: [
         div(id: "list", children: contacts.map(c => button(id: `contact-{c.id}`, on_click: () => selected.set(c.id), children: [text(c.name)]))),
-        details(contacts.find(c => c.id == selected.get())),
+        details(if let id = selected.get() { contacts.find(c => c.id == id) } else { none }),
     ])
 }
 

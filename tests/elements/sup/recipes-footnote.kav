@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: roop.div, roop.p, roop.small, roop.text, roop.test_app, roop.App.text
-// expect output: Soda 60 INR1
+// expect output: Soda 60 EUR1
 // expect output:
 // expect output: 1 Taxes included.
 

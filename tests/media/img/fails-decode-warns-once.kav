@@ -9,6 +9,7 @@
 // expect output: renders 2
 // expect output: 1
 // expect output: true
+// expect stderr: roop: image failed: BadImage(reason: "this is not a PNG, JPEG, GIF or WebP file")
 
 use roop.{img, test_app, Do}
 use roop

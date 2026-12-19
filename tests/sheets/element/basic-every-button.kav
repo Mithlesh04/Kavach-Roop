@@ -9,6 +9,7 @@
 // expect output: 6px
 // expect output: 6px
 // expect output: 0px
+// expect stderr: roop: no style sheet has the class "primary"
 
 use roop.{div, button, p, text, sheet, test_app}
 

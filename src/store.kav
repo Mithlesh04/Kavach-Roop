@@ -1,0 +1,84 @@
+// What hooks keep between renders, by their call's id.
+//
+// It is shared out over many small dictionaries. A `Shared` copies a dictionary
+// it holds when one entry is added, so a single one would slow down with the
+// square of the number of hooks.
+
+/// What one hook keeps.
+pub interface Slot {
+    /// Lets go of it when its component leaves the tree.
+    fn end(self)
+
+    /// The effect that waits to run after this render, when it is one.
+    fn waiting(self) -> (fn())?
+}
+
+type Kept {
+    slot: Slot
+    seen: Shared<(Int, Int)>         // the last render that called it, and its turn in it
+}
+
+pub type Store {
+    parts: [Shared<{Int: Kept}>]
+    turn: Shared<Int> = Shared(0)
+}
+
+const parts_count = 256
+
+pub fn new_store() -> Store {
+    const empty: {Int: Kept} = {:}
+    Store(parts: [for _ in 0..parts_count { Shared(empty) }])
+}
+
+extend Store {
+    fn part(self, id: Int) -> Shared<{Int: Kept}> { self.parts[id.mod(parts_count)] }
+
+    fn next_turn(self) -> Int { self.turn.update_with(n => (n + 1, n + 1)) }
+
+    /// Says that render `render` called hook `id`, and gives what it keeps.
+    pub fn reach(self, id: Int, render: Int) -> Slot? {
+        const kept = self.part(id).get()[id] ?? return none
+        const turn = self.next_turn()
+        kept.seen.update(_ => (render, turn))
+        kept.slot
+    }
+
+    pub fn keep(self, id: Int, slot: Slot, render: Int) {
+        const made = Kept(slot: slot, seen: Shared((render, self.next_turn())))
+        self.part(id).update(d => {
+            let out = d
+            out[id] = made
+            out
+        })
+    }
+
+    fn all(self) -> [(Int, Int, Kept)] {
+        let out: [(Int, Int, Kept)] = []
+        for p in self.parts { for (id, k) in p.get() { out.push((k.seen.get().1, id, k)) } }
+        out.sort_by(x => x.0)
+    }
+
+    /// The effects render `render` left waiting, by id, in the order it called them.
+    pub fn effects(self, render: Int) -> [(Int, fn())] {
+        let out: [(Int, fn())] = []
+        for (_, id, k) in self.all() {
+            if k.seen.get().0 != render { continue }
+            if let go = k.slot.waiting() { out.push((id, go)) }
+        }
+        out
+    }
+
+    /// Takes out the hooks render `render` didn't call, or all for `none`. Gives
+    /// them in the order they were last called.
+    pub fn leave(self, render: Int?) -> [(Int, Slot)] {
+        const gone = self.all().filter(x => x.2.seen.get().0 != (render ?? -1))
+        for (_, id, _) in gone {
+            self.part(id).update(d => {
+                let out = d
+                out.remove(id)
+                out
+            })
+        }
+        gone.map(x => (x.1, x.2.slot))
+    }
+}

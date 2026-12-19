@@ -4,10 +4,11 @@ use app.{Rect}
 use core.{Core}
 use css_compute.{Computed, border, color_of, physical}
 use css_props.{find_prop, parts_set}
-use css_value.{Value, word_of}
+use css_value.{Value, comma_parts, word_of}
 use inline_items.{spaces_of, transformed}
 use layout.{frame, inline_level, is_field}
 use model.{Node, Val}
+use matrix.{matrix_of}
 use pointer.{find}
 use std.math
 use tree.{El, flat, placeholder_css}
@@ -221,10 +222,26 @@ fn resolved(e: El, css: Computed, name: String) -> String {
     }
     const v = css.get(name)
     const word = word_of(v)
+    if name == "font-weight" { return if word == "normal" { "400" } else if word == "bold" { "700" } else { shown(v) } }
+    if name == "transform" and word != "none" { return matrix_text(v, e) }
+    if name.ends_with("-duration") or name.ends_with("-delay") { return comma_parts(v).map(seconds).join(", ") }
     if ["border-top-width", "outline-width"].contains(name) and word == "medium" { return "3px" }
     if word == "normal" and (name == "letter-spacing") { return "normal" }
     if name == "line-height" { return if let n = line_px(css, v) { px(n) } else { "normal" } }
     shown(v)
+}
+
+/// A time in seconds, as browsers give it.
+fn seconds(v: Value) -> String {
+    match v {
+        Value.Dim(n, unit) if unit == "ms" => `{decimal(n / 1000.0)}s`,
+        _ => shown(v),
+    }
+}
+
+fn matrix_text(v: Value, e: El) -> String {
+    const (a, b, c, d, x, y) = matrix_of(v, e.w, e.h)
+    `matrix({[a, b, c, d, x, y].map(decimal).join(", ")})`
 }
 
 fn line_px(css: Computed, v: Value) -> Float? {

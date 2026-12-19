@@ -167,6 +167,65 @@ pub(out) fn fragment(children: [Node] = []) -> Node { Node(tag: "#group", childr
 /// A node that shows nothing.
 pub(out) fn nothing() -> Node { fragment() }
 
+/// One `option` of a `select`.
+pub type Choice {
+    pub value: String
+    pub text: String
+    pub selected: Bool
+    pub disabled: Bool
+}
+
+/// A node without its handlers and children: all that style, layout and
+/// drawing may see. It holds no function, and must not: Kavach copies a value
+/// that may hold one at each `inout` call, so layout would slow down with the
+/// square of the number of elements.
+pub type Plain {
+    pub tag: String
+    pub text: String = ""
+    pub id: String = ""
+    pub classes: [String] = []
+    pub style: Style = Style()
+    pub attrs: [Attr] = []
+    pub choices: [Choice] = []
+    pub picture: (Float, Float)? = none        // an image's own size
+}
+
+pub fn plain(n: Node) -> Plain {
+    const choices = if n.tag == "select" { n.children.filter(o => o.tag == "option").map(choice) } else { [] }
+    Plain(tag: n.tag, text: n.text, id: n.id, classes: n.classes, style: n.style, attrs: n.attrs, choices: choices, picture: n.more.image?.size())
+}
+
+fn choice(o: Node) -> Choice {
+    const said = o.all_text()
+    Choice(value: if o.attr("value") == none { said } else { o.text_attr("value") }, text: said, selected: o.flag("selected"), disabled: o.flag("disabled"))
+}
+
+extend Plain {
+    /// The attribute `name`, or `none` when it has its default.
+    pub fn attr(self, name: String) -> Val? { self.attrs.find(a => a.name == name)?.value }
+
+    pub fn flag(self, name: String) -> Bool { self.attr(name) == Val.Flag(on: true) }
+
+    pub fn text_attr(self, name: String) -> String {
+        match self.attr(name) ?? Val.Other {
+            Val.Text(s) => s,
+            Val.Word(name: w) => w,
+            _ => "",
+        }
+    }
+
+    pub fn real_attr(self, name: String) -> Float? {
+        match self.attr(name) ?? Val.Other {
+            Val.Real(n) => n,
+            Val.Whole(n) => Float(n),
+            _ => none,
+        }
+    }
+
+    /// The kind of an `input`, `Text` when it isn't given.
+    pub fn input_kind(self) -> InputKind { InputKind.parse(self.text_attr("kind")) ?? InputKind.Text }
+}
+
 extend Node {
     /// The attribute `name`, or `none` when it has its default.
     pub fn attr(self, name: String) -> Val? { self.attrs.find(a => a.name == name)?.value }
@@ -224,8 +283,8 @@ pub fn ready(h: (fn() | fn(Click))?, e: Click) -> (fn())? {
 }
 
 /// `on_before`, ready to run.
-pub fn ready_before(n: Node, e: Event) -> (fn())? {
-    const h = n.on.before ?? return none
+pub fn ready_before(on: Handlers, e: Event) -> (fn())? {
+    const h = on.before ?? return none
     () => h(e)
 }
 

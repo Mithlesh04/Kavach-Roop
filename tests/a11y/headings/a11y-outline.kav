@@ -12,7 +12,7 @@
 // expect output:   heading "Breakfast" level=2
 // expect output:     text "Breakfast"
 // expect output:   paragraph
-// expect output:     text "Poha with peanuts"
+// expect output:     text "Oats with peanuts"
 // expect output:   heading "Dinner" level=2
 // expect output:     text "Dinner"
 // expect output:   heading "Sides" level=3
@@ -26,7 +26,7 @@ fn main() {
         app.show(div(children: [
             h1(children: [text("Recipes")]),
             h2(children: [text("Breakfast")]),
-            p(children: [text("Poha with peanuts")]),
+            p(children: [text("Oats with peanuts")]),
             h2(children: [text("Dinner")]),
             h3(children: [text("Sides")]),
         ]))

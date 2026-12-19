@@ -10,7 +10,7 @@ fn made(tag: String, attrs: [Attr], on: Handlers, children: [Node], more: More =
 fn text_attr(name: String, s: String) -> Attr { Attr(name: name, value: Val.Text(s: s)) }
 
 /// A window of its own, open while it is in the tree.
-pub(out) fn window(title: String, width: Int, height: Int, modal: Bool = false, on_close: (fn())? = none, children: [Node] = []) -> Node {
+pub(out) fn window(title: String, width: Int, height: Int, on_close: fn(), modal: Bool = false, children: [Node] = []) -> Node {
     const attrs = [text_attr("title", title), Attr(name: "width", value: Val.Whole(n: width)), Attr(name: "height", value: Val.Whole(n: height)), if modal { Attr(name: "modal", value: Val.Flag(on: true)) }]
     made("window", attrs, Handlers(close: on_close), children)
 }
@@ -19,7 +19,7 @@ pub(out) fn menu_bar(children: [Node] = []) -> Node { made("menu_bar", [], Handl
 
 pub(out) fn menu(label: String, children: [Node] = []) -> Node { made("menu", [text_attr("label", label)], Handlers(), children) }
 
-pub(out) fn menu_item(label: String, shortcut: String = "", disabled: Bool = false, checked: Bool? = none, on_click: (fn())? = none) -> Node {
+pub(out) fn menu_item(label: String, shortcut: String = "", disabled: Bool = false, checked: Bool? = none, on_click: fn()) -> Node {
     const attrs = [text_attr("label", label), if shortcut != "" { text_attr("shortcut", shortcut) }, if disabled { Attr(name: "disabled", value: Val.Flag(on: true)) }, if let on = checked { Attr(name: "checked", value: Val.Flag(on: on)) }]
     made("menu_item", attrs, Handlers(click: on_click), [])
 }

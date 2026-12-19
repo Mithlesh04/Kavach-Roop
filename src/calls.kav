@@ -4,6 +4,8 @@ use app.{App}
 use core.{Core, Prefs}
 use focusing
 use scroll.{bring_in}
+use tree.{El}
+use windows.{within_window}
 
 fn here(name: String) -> Shared<Core> {
     const app = App.current() ?? panic(`roop.{name} was called with no app around it: write the loop inside provide App = app \{ … }`)
@@ -13,10 +15,20 @@ fn here(name: String) -> Shared<Core> {
 /// Moves focus to the element whose id is `id`. Gives whether it could.
 pub(out) fn focus(id: String) -> Bool {
     const core = here("focus")
-    const el = core.get().els.find(e => e.node.id == id and id != "") ?? return false
-    if not focusing.can_focus(core.get(), el) { return false }
+    const named = (els: [El]) => id != "" and els.any(e => e.node.id == id)
+    const c = core.get()
+    const title = if named(c.els) { "" } else { c.others.find(o => named(o.els))?.title ?? return false }
+    const could = Shared(false)
+    within_window(core, title, () => focus_here(core, id, could))
+    if could.get() { core.update(k => k with { front: title }) }
+    could.get()
+}
+
+fn focus_here(core: Shared<Core>, id: String, could: Shared<Bool>) {
+    const el = core.get().els.find(e => e.node.id == id) ?? return
+    if not focusing.can_focus(core.get(), el) { return }
     focusing.focus(core, el.key, true)
-    true
+    could.update(_ => true)
 }
 
 /// Scrolls what is around the element `id` so that it is in view.

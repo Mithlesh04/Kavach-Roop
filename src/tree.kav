@@ -6,14 +6,15 @@ use css_sheet.{Compound, Condition, Pseudo, Selector, Sheet, classes_of, strengt
 use css_value.{Decl, Value, word_of}
 use gen_facts.{facts}
 use css_tags.{Style}
-use model.{Handlers, InputKind, Node, Val, make}
+use model.{Handlers, InputKind, Node, Plain, Val, make, plain}
 
 /// One element, text or the window's body.
 pub type El {
     pub id: Int
     pub parent: Int
     pub tag: String                  // "body", an element's name, or "#text"
-    pub node: Node
+    pub node: Plain
+    pub place: Int = 0               // among the nodes its parent shows
     pub key: String                  // the same element's name in the next render
     pub path: String                 // for messages: body > div > button#save
     pub css: Computed
@@ -65,6 +66,7 @@ pub type View {
 
 pub type Tree {
     pub els: [El] = []
+    pub nodes: [Node] = []           // each element's node, by its id
     pub warnings: [String] = []
 }
 
@@ -138,11 +140,34 @@ pub fn build(root: Node, sheets: [Sheet], env: View, doing: Doing) -> Tree {
     let m = Maker(rules: rules.sort_by(.rank), doing: doing, env: env, known: names, sheets: not sheets.is_empty())
     const top = Computed(size: size, root: size, view: (env.width, env.height))
     const body = make("body", "", "", Style(), [], Handlers(), [root])
-    let first = El(id: 0, parent: -1, tag: "body", node: body, key: "", path: "body", css: top, display: "block")
+    let first = El(id: 0, parent: -1, tag: "body", node: plain(body), key: "", path: "body", css: top, display: "block")
     first.css = compute(top, use_text("display: block; font-size: 1rem") + matched(m, first, ""))
     m.els.push(first)
-    add_kids(m, 0, [root], false)
-    Tree(els: m.els, warnings: m.warnings)
+    add_kids(m, 0, shown_kids(body), false)
+    Tree(els: m.els, nodes: nodes_of(m.els, body), warnings: m.warnings)
+}
+
+/// The node of each element. They stand apart because they hold functions
+/// (see `Plain`).
+fn nodes_of(els: [El], body: Node) -> [Node] {
+    let out = [body]
+    let shown: {Int: [Node]} = {:}
+    let known: Set<Int> = Set.of(-1)
+    for e in els[1:] {
+        if not known.contains(e.parent) {
+            known.add(e.parent)
+            shown[e.parent] = shown_kids(out[e.parent])
+        }
+        if let kids = shown[e.parent] { out.push(kids[e.place]) }
+    }
+    out
+}
+
+/// The children of `n` that become elements of its window.
+fn shown_kids(n: Node) -> [Node] {
+    if ["select", "textarea", "input"].contains(n.tag) { return [] }
+    const all = flat(n.children).filter(k => not no_box.contains(k.tag))
+    if n.tag == "details" and not n.flag("open") { all.filter(k => k.tag == "summary")[:1] } else { all }
 }
 
 /// Children with fragments' children in their place.
@@ -158,13 +183,13 @@ pub fn flat(nodes: [Node]) -> [Node] {
 const no_box = ["window", "menu_bar", "tray"]
 const see_through = ["context_menu", "drag_source"]
 
-fn add_kids(inout m: Maker, parent: Int, children: [Node], off: Bool) {
-    const nodes = flat(children).filter(n => not no_box.contains(n.tag))
+fn add_kids(inout m: Maker, parent: Int, nodes: [Node], off: Bool) {
     const count = nodes.count(n => n.tag != "#text")
     let nth = 0
     let same: {String: Int} = {:}
     let ids: Set<String> = Set.of("")
-    for n in nodes {
+    let kids: [Int] = []
+    for (place, n) in nodes.enumerate() {
         if n.id != "" {
             if ids.contains(n.id) { panic(`two siblings have the id "{n.id}"`) }
             ids.add(n.id)
@@ -173,23 +198,32 @@ fn add_kids(inout m: Maker, parent: Int, children: [Node], off: Bool) {
         const seen = same[label] ?? 0
         same[label] = seen + 1
         if n.tag != "#text" { nth += 1 }
-        add(m, n, parent, if n.id == "" { `{label}:{seen}` } else { label }, nth, count, off)
+        kids.push(m.els.len())
+        add(m, n, parent, Spot(name: if n.id == "" { `{label}:{seen}` } else { label }, place: place, nth: nth, of: count), off)
     }
+    m.els[parent].kids = kids
 }
 
-fn add(inout m: Maker, n: Node, parent: Int, name: String, nth: Int, of: Int, off: Bool) {
+/// Where a node stands among its parent's.
+type Spot {
+    name: String
+    place: Int
+    nth: Int
+    of: Int
+}
+
+fn add(inout m: Maker, n: Node, parent: Int, spot: Spot, off: Bool) {
     const up = m.els[parent]
     const id = m.els.len()
-    const key = `{up.key}/{name}`
+    const key = `{up.key}/{spot.name}`
     if n.tag == "#text" {
         const css = up.css.for_child()
-        m.els.push(El(id: id, parent: parent, tag: n.tag, node: n, key: key, path: up.path, css: css, display: "inline"))
-        m.els[parent].kids.push(id)
+        m.els.push(El(id: id, parent: parent, tag: n.tag, node: plain(n), place: spot.place, key: key, path: up.path, css: css, display: "inline"))
         return
     }
     const path = if see_through.contains(n.tag) { up.path } else if n.id == "" { `{up.path} > {n.tag}` } else { `{up.path} > {n.tag}#{n.id}` }
     const disabled = (n.flag("disabled") or off) and (is_control(n.tag) or n.tag == "option" or n.tag == "fieldset")
-    let el = El(id: id, parent: parent, tag: n.tag, node: n, key: key, path: path, css: up.css, display: "block", disabled: disabled, nth: nth, of: of)
+    let el = El(id: id, parent: parent, tag: n.tag, node: plain(n), place: spot.place, key: key, path: path, css: up.css, display: "block", disabled: disabled, nth: spot.nth, of: spot.of)
     const kind = if n.tag == "input" { `input:{n.input_kind().name()}` } else { n.tag }
     let decls = (ua[kind] ?? []) + html_rules(n, up, m.env) + matched(m, el, "")
     decls += n.style.decls.filter(d => d.when == "" or when_ok(m, el, d.when)).map(d => d with { when: "" })
@@ -213,11 +247,8 @@ fn add(inout m: Maker, n: Node, parent: Int, name: String, nth: Int, of: Int, of
         }
     }
     m.els.push(el)
-    m.els[parent].kids.push(id)
-    if el.display == "none" or ["select", "textarea", "input"].contains(n.tag) { return }
-    const closed = n.tag == "details" and not n.flag("open")
-    const kids = if closed { flat(n.children).filter(k => k.tag == "summary")[:1] } else { n.children }
-    add_kids(m, id, kids, off or (n.tag == "fieldset" and disabled))
+    if el.display == "none" { return }
+    add_kids(m, id, shown_kids(n), off or (n.tag == "fieldset" and disabled))
 }
 
 pub fn blockified(display: String) -> String {

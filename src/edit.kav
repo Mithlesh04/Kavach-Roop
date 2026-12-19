@@ -2,8 +2,8 @@
 // (API 5.3 and 5.5). Carets and selections never split a grapheme cluster.
 
 use clusters.{clusters}
-use core.{Core, Edit, contained}
-use model.{Change, InputKind, Node}
+use core.{Core, Edit, contained, on_of}
+use model.{Change, InputKind}
 use pointer.{Mods}
 use std.math
 use tree.{El, types_text}
@@ -11,17 +11,11 @@ use tree.{El, types_text}
 /// The value a control shows: as it was given at the last render.
 pub fn value_of(el: El) -> String {
     const given = el.node.text_attr("value")
-    if el.tag == "option" and el.node.attr("value") == none { return el.node.all_text() }
     if el.tag == "select" and el.node.attr("value") == none {
-        const options = el.node.children.filter(o => o.tag == "option")
-        const picked = options.find(o => o.flag("selected")) ?? options.first()
-        return if let o = picked { option_value(o) } else { "" }
+        const picked = el.node.choices.find(.selected) ?? el.node.choices.first()
+        return if let o = picked { o.value } else { "" }
     }
     given
-}
-
-pub fn option_value(o: Node) -> String {
-    if o.attr("value") == none { o.all_text() } else { o.text_attr("value") }
 }
 
 pub fn can(el: El) -> Bool { types_text(el) and not el.disabled and not el.node.flag("readonly") }
@@ -71,7 +65,7 @@ pub fn settle(core: Shared<Core>, el: El) {
     const e = core.get().edit
     if not types_text(el) or e.key != el.key or e.text == e.start { return }
     core.update(c => c with { edit: c.edit with { start: e.text } })
-    if let h = el.node.on.change { contained(core, "on_change", el.path, () => h(Change(value: e.text, checked: false))) }
+    if let h = on_of(core, el).change { contained(core, "on_change", el.path, () => h(Change(value: e.text, checked: false))) }
 }
 
 /// The field's text and caret are now these; `on_input` is told.
@@ -83,7 +77,7 @@ fn write(core: Shared<Core>, el: El, value: String, caret: Int, undoable: Bool) 
     }
     const past = if undoable { old.past + [(old.text, old.caret)] } else { old.past }
     core.update(c => c with { dirty: true, edit: c.edit with { text: value, caret: caret, anchor: caret, past: past } })
-    if let h = el.node.on.input { contained(core, "on_input", el.path, () => h(value)) }
+    if let h = on_of(core, el).input { contained(core, "on_input", el.path, () => h(value)) }
 }
 
 fn utf16(s: String) -> Int { s.chars().sum(c => if c > '\u{ffff}' { 2 } else { 1 }) }
@@ -111,8 +105,8 @@ pub fn insert(core: Shared<Core>, el: El, added: String) {
 
 pub fn set_value(core: Shared<Core>, el: El, value: String) {
     if el.node.flag("readonly") { return }
-    if let h = el.node.on.input { contained(core, "on_input", el.path, () => h(value)) }
-    if let h = el.node.on.change { contained(core, "on_change", el.path, () => h(Change(value: value, checked: false))) }
+    if let h = on_of(core, el).input { contained(core, "on_input", el.path, () => h(value)) }
+    if let h = on_of(core, el).change { contained(core, "on_change", el.path, () => h(Change(value: value, checked: false))) }
     core.update(c => c with { dirty: true, edit: if c.edit.key == el.key { c.edit with { text: value, start: value } } else { c.edit } })
 }
 
@@ -234,8 +228,8 @@ pub fn range_key(core: Shared<Core>, el: El, name: String) {
     }.clamp(low, high)
     if next == now { return }
     const value = plain_number(next)
-    if let h = el.node.on.input { contained(core, "on_input", el.path, () => h(value)) }
-    if let h = el.node.on.change { contained(core, "on_change", el.path, () => h(Change(value: value, checked: false))) }
+    if let h = on_of(core, el).input { contained(core, "on_input", el.path, () => h(value)) }
+    if let h = on_of(core, el).change { contained(core, "on_change", el.path, () => h(Change(value: value, checked: false))) }
 }
 
 fn step_number(core: Shared<Core>, el: El, by: Float) {
@@ -247,10 +241,10 @@ fn step_number(core: Shared<Core>, el: El, by: Float) {
 }
 
 pub fn select_key(core: Shared<Core>, el: El, name: String) {
-    const options = el.node.children.filter(o => o.tag == "option" and not o.flag("disabled"))
+    const options = el.node.choices.filter(o => not o.disabled)
     if options.is_empty() { return }
     const now = value_of(el)
-    const at = options.find_index(o => option_value(o) == now) ?? 0
+    const at = options.find_index(o => o.value == now) ?? 0
     const next = match name {
         "ArrowDown" => at + 1,
         "ArrowRight" => at + 1,
@@ -260,6 +254,6 @@ pub fn select_key(core: Shared<Core>, el: El, name: String) {
         "End" => options.len() - 1,
         _ => at,
     }.clamp(0, options.len() - 1)
-    const value = option_value(options[next])
-    if value != now { if let h = el.node.on.change { contained(core, "on_change", el.path, () => h(Change(value: value, checked: false))) } }
+    const value = options[next].value
+    if value != now { if let h = on_of(core, el).change { contained(core, "on_change", el.path, () => h(Change(value: value, checked: false))) } }
 }

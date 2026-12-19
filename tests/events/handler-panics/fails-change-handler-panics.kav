@@ -6,12 +6,12 @@
 // Source: ai
 // Schema: 1
 // Uses: roop.handler.on_change, roop.Change, roop.input, roop.use_state, roop.State.set, roop.Do.Type, roop.Do.Blur, roop.App.a11y
-// expect stderr: roop: panic in on_change of body > div > input#work: no deliveries to Agra yet
+// expect stderr: roop: panic in on_change of body > div > input#work: no deliveries to Oslo yet
 // expect output: window "Test"
 // expect output:   paragraph
 // expect output:     text "Saved: Rome"
 // expect output:   textbox "Home" value="Rome"
-// expect output:   textbox "Work" value="Agra"
+// expect output:   textbox "Work" value="Oslo"
 
 use roop
 use roop.{div, p, input, text, test_app, use_state, Do, App}
@@ -22,8 +22,8 @@ fn cities() -> roop.Node {
     const saved = use_state("none")
     const save = (c: roop.Change) => {
         saved.set(c.value)
-        if c.value == "Agra" {
-            panic("no deliveries to Agra yet")
+        if c.value == "Oslo" {
+            panic("no deliveries to Oslo yet")
         }
     }
     div(children: [
@@ -34,7 +34,7 @@ fn cities() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(events: [Do.Type(target: "#home", text: "Rome"), Do.Blur, Do.Type(target: "#work", text: "Agra"), Do.Blur])
+    const app = test_app(events: [Do.Type(target: "#home", text: "Rome"), Do.Blur, Do.Type(target: "#work", text: "Oslo"), Do.Blur])
     provide App = app {
         while app.wait() {
             app.show(cities(key: "root"))

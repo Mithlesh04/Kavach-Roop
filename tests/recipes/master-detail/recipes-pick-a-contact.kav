@@ -10,7 +10,7 @@
 // expect output: window "Contacts"
 // expect output:   button "Anna"
 // expect output:   button "Liam" focused
-// expect output:   button "Meera"
+// expect output:   button "Maria"
 // expect output:   paragraph
 // expect output:     text "Liam"
 // expect output:   paragraph
@@ -31,7 +31,7 @@ type Contact {
 const contacts = [
     Contact(id: 1, name: "Anna", phone: "555-0101", city: "Rome"),
     Contact(id: 2, name: "Liam", phone: "555-0102", city: "Paris"),
-    Contact(id: 3, name: "Meera", phone: "555-0103", city: "Goa"),
+    Contact(id: 3, name: "Maria", phone: "555-0103", city: "Rio"),
 ]
 
 fn details(contact: Contact?) -> roop.Node {
@@ -50,7 +50,7 @@ fn address_book() -> roop.Node {
     const selected = use_state<Int?>(none)
     div(children: [
         div(id: "list", children: contacts.map(c => button(id: `contact-{c.id}`, on_click: () => selected.set(c.id), children: [text(c.name)]))),
-        details(contacts.find(c => c.id == selected.get())),
+        details(if let id = selected.get() { contacts.find(c => c.id == id) } else { none }),
     ])
 }
 

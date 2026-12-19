@@ -9,5 +9,4 @@ Each property's values through `style(...)` are in the group's [values-style.cas
 | [basic-progress-bar](basic-progress-bar.kav) | basic | positive | a bar's width from a `Float` worked out while running |
 | [basic-and-later-wins](basic-and-later-wins.kav) | basic | positive | `card.merge(style(width: …))` overrides the width and keeps the radius |
 | [forms-and-order.cases.toml](forms-and-order.cases.toml) | forms | positive, 6 rows | which side of `and` wins, what each side keeps, a chain of three |
-| [misuse-int-to-px](misuse-int-to-px.kav) | misuse | negative | an `Int` passed to `px` is `type-mismatch`; the fix is `px(Float(width))` |
 | [misuse-unknown-argument](misuse-unknown-argument.kav) | misuse | negative | `style(colour: …)` is `arguments`; the fix is `color` |

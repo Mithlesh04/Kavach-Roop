@@ -9,6 +9,8 @@
 // expect output: 2
 // expect output: true
 // expect output: true
+// expect stderr: roop: no style sheet has the class "cardd"
+// expect stderr: roop: no style sheet has the class "btnn"
 
 use roop.{div, button, text, sheet, test_app}
 

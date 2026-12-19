@@ -37,7 +37,7 @@ fn main() {
 use roop.{div, p, text, test_app}
 
 fn main() {
-    const names = ["Anna", "Liam", "Meera"]
+    const names = ["Anna", "Liam", "Maria"]
     const app = test_app()
     while app.wait() {
         app.show(div(children: names.map(n => p(children: [text(n)]))))

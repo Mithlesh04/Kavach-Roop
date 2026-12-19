@@ -1,0 +1,55 @@
+// `transform` as one matrix: a point (x, y) goes to (ax + cy + e, bx + dy + f).
+
+use css_compute.{degrees_of, to_px}
+use css_value.{Value, parts_of}
+use std.math
+
+pub type Matrix = (Float, Float, Float, Float, Float, Float)
+
+fn number(v: Value) -> Float {
+    match v {
+        Value.Num(n) => n,
+        Value.Dim(n, unit) if unit == "%" => n / 100.0,
+        _ => 0.0,
+    }
+}
+
+/// First `n`, then `m`.
+fn times(m: Matrix, n: Matrix) -> Matrix {
+    const (a, b, c, d, e, f) = m
+    const (g, h, i, j, k, l) = n
+    (a * g + c * h, b * g + d * h, a * i + c * j, b * i + d * j, a * k + c * l + e, b * k + d * l + f)
+}
+
+/// The matrix of a `transform` on a box `w` by `h`.
+pub fn matrix_of(v: Value, w: Float, h: Float) -> Matrix {
+    let out: Matrix = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
+    for part in parts_of(v) {
+        match part {
+            Value.Call(name, args) => out = times(out, one(name, args, w, h)),
+            _ => {},
+        }
+    }
+    out
+}
+
+fn one(name: String, args: [Value], w: Float, h: Float) -> Matrix {
+    const first = args[0]
+    const second = if args.len() > 1 { args[1] } else { first }
+    const turn = degrees_of(first) * math.pi / 180.0
+    const tilt = degrees_of(second) * math.pi / 180.0
+    match name {
+        "translate" => (1.0, 0.0, 0.0, 1.0, to_px(first, w) ?? 0.0, if args.len() > 1 { to_px(second, h) ?? 0.0 } else { 0.0 }),
+        "translatex" => (1.0, 0.0, 0.0, 1.0, to_px(first, w) ?? 0.0, 0.0),
+        "translatey" => (1.0, 0.0, 0.0, 1.0, 0.0, to_px(first, h) ?? 0.0),
+        "scale" => (number(first), 0.0, 0.0, number(second), 0.0, 0.0),
+        "scalex" => (number(first), 0.0, 0.0, 1.0, 0.0, 0.0),
+        "scaley" => (1.0, 0.0, 0.0, number(first), 0.0, 0.0),
+        "rotate" => (math.cos(turn), math.sin(turn), -math.sin(turn), math.cos(turn), 0.0, 0.0),
+        "skew" => (1.0, if args.len() > 1 { math.tan(tilt) } else { 0.0 }, math.tan(turn), 1.0, 0.0, 0.0),
+        "skewx" => (1.0, 0.0, math.tan(turn), 1.0, 0.0, 0.0),
+        "skewy" => (1.0, math.tan(turn), 0.0, 1.0, 0.0, 0.0),
+        "matrix" => (number(args[0]), number(args[1]), number(args[2]), number(args[3]), number(args[4]), number(args[5])),
+        _ => (1.0, 0.0, 0.0, 1.0, 0.0, 0.0),
+    }
+}

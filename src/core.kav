@@ -3,27 +3,16 @@
 
 use css_sheet.{Sheet}
 use media.{Shape}
-use model.{Dropped, Node}
+use model.{Dropped, Handlers, Node}
 use script.{Do}
+use store.{Store, new_store}
 use tree.{Doing, El, View}
-
-/// What a hook keeps for its call's id.
-pub interface Slot {
-    /// Lets go of it when its component leaves the tree.
-    fn end(self)
-}
 
 /// A state write: `run` makes it, `commit` shows it and says if it changed
 /// anything.
 pub type Write {
     pub run: fn()
     pub commit: fn() -> Bool
-}
-
-/// An effect of the last render.
-pub type Effect {
-    pub id: Int
-    pub go: fn()
 }
 
 pub type Timer {
@@ -63,7 +52,9 @@ pub type Picture {
     pub title: String
     pub view: View
     pub els: [El] = []
+    pub nodes: [Node] = []           // each element's node, by its id
     pub corners: [(Float, Float)] = []
+    pub ranks: [Int] = []            // each element's place in the order of painting
     pub doing: Doing = Doing()
     pub pointer: (Float, Float)? = none
     pub scrolled: {String: (Float, Float)} = {:}
@@ -82,23 +73,23 @@ pub type Core {
     pub shown: Bool = false          // `show` ran since the last `wait`
     pub over: Bool = false
     pub dirty: Bool = false          // something besides a state needs a render
-    pub renders: Int = 0
+    pub renders: Int = 0             // times the program was asked to render
+    pub shows: Int = 0               // and times it did
     pub rounds: Int = 0              // renders since the last event
     pub settle: Bool = false         // effects and tasks of the last render wait
     // The picture.
     pub node: Node? = none
     pub els: [El] = []
+    pub nodes: [Node] = []           // each element's node, by its id
     pub corners: [(Float, Float)] = []
+    pub ranks: [Int] = []            // each element's place in the order of painting
     pub doing: Doing = Doing()
     pub pointer: (Float, Float)? = none
     pub scrolled: {String: (Float, Float)} = {:}
     pub edit: Edit = Edit()
     // Hooks.
-    pub slots: {Int: Slot} = {:}
-    pub reached: Set<Int> = Set.of(0)
-    pub order: [Int] = []            // hook ids in the order this render called them
+    pub store: Store = new_store()
     pub queue: [Write] = []
-    pub effects: [Effect] = []
     pub jobs: [Job] = []
     pub timers: [Timer] = []
     // A test app.
@@ -158,3 +149,6 @@ pub fn flush(core: Shared<Core>) -> Bool {
     for w in writes { if w.commit() { changed = true } }
     changed
 }
+
+/// The handlers of `e`, as the latest render gave them.
+pub fn on_of(core: Shared<Core>, e: El) -> Handlers { core.get().nodes[e.id].on }

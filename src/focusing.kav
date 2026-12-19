@@ -1,6 +1,6 @@
 // Focus, and the order Tab goes in (API 5.4).
 
-use core.{Core, contained}
+use core.{Core, contained, on_of}
 use edit
 use model.{InputKind, Val}
 use pointer.{by_key, focused}
@@ -56,12 +56,12 @@ pub fn focus(core: Shared<Core>, key: String, by_keys: Bool) {
     if (old?.key ?? "") == key { return }
     if let e = old {
         edit.leave(core, e)
-        if let h = e.node.on.focus { contained(core, "on_focus", e.path, () => h(false)) }
+        if let h = on_of(core, e).focus { contained(core, "on_focus", e.path, () => h(false)) }
     }
     core.update(c => c with { doing: c.doing with { focus: key, by_keys: by_keys }, dirty: true })
     if let e = by_key(core.get(), key) {
         edit.enter(core, e)
-        if let h = e.node.on.focus { contained(core, "on_focus", e.path, () => h(true)) }
+        if let h = on_of(core, e).focus { contained(core, "on_focus", e.path, () => h(true)) }
     }
 }
 

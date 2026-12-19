@@ -18,8 +18,8 @@ pub fn all_of(n: Node, tag: String) -> [Node] {
 pub fn swapped(c: Core, at: Int) -> Core {
     const o = c.others[at]
     let others = c.others
-    others[at] = Picture(title: c.title, view: c.view, els: c.els, corners: c.corners, doing: c.doing, pointer: c.pointer, scrolled: c.scrolled, edit: c.edit)
-    c with { others: others, title: o.title, view: o.view, els: o.els, corners: o.corners, doing: o.doing, pointer: o.pointer, scrolled: o.scrolled, edit: o.edit }
+    others[at] = Picture(title: c.title, view: c.view, els: c.els, nodes: c.nodes, corners: c.corners, ranks: c.ranks, doing: c.doing, pointer: c.pointer, scrolled: c.scrolled, edit: c.edit)
+    c with { others: others, title: o.title, view: o.view, els: o.els, nodes: o.nodes, corners: o.corners, ranks: o.ranks, doing: o.doing, pointer: o.pointer, scrolled: o.scrolled, edit: o.edit }
 }
 
 /// The app as window `title` sees it; `""` is the main one.
@@ -134,13 +134,13 @@ pub fn by_shortcut(core: Shared<Core>, key: String, m: Mods) -> Bool {
 /// Drags what is at `key` out of the window.
 pub fn drag_out(core: Shared<Core>, key: String) {
     const from = chain(core.get(), key).find(e => e.tag == "drag_source")
-    if let e = from { if let d = e.node.more.data { core.update(c => c with { out: c.out + [d] }) } }
+    if let e = from { if let d = core.get().nodes[e.id].more.data { core.update(c => c with { out: c.out + [d] }) } }
 }
 
 /// The items of the context menu around `key`.
 pub fn open_context(core: Shared<Core>, key: String) {
     const around = chain(core.get(), key).find(e => e.tag == "context_menu")
-    core.update(c => c with { context: if let e = around { e.node.more.items } else { [] } })
+    core.update(c => c with { context: if let e = around { core.get().nodes[e.id].more.items } else { [] } })
 }
 
 /// The menu bar as a reader is given it.

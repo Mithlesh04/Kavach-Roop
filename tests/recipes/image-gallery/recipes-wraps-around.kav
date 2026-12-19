@@ -53,7 +53,7 @@ fn gallery() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Gallery", styles: [gallery_styles], events: [
+    const app = test_app(title: "Gallery", height: 400, styles: [gallery_styles], events: [
         Do.Click(target: "#prev"),
         Do.Click(target: "#next"),
         Do.Click(target: "#next"),

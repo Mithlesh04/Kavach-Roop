@@ -7,7 +7,7 @@ use edit
 use gen_facts.{facts}
 use gen_roles.{role_names}
 use inline_items.{transformed}
-use model.{InputKind, Node, Val}
+use model.{InputKind, Plain, Val}
 use tree.{El, is_control, types_text}
 use windows.{menu_lines}
 
@@ -152,7 +152,7 @@ fn one(c: Core, id: Int, depth: Int, inout lines: [String]) {
 
 fn level(e: El) -> String { if e.tag.starts_with("h") and e.tag.len() == 2 { e.tag[1:] } else { "2" } }
 
-fn on(n: Node, name: String) -> Bool { n.flag(name) }
+fn on(n: Plain, name: String) -> Bool { n.flag(name) }
 
 fn states(c: Core, e: El) -> [String] {
     const n = e.node
@@ -183,8 +183,8 @@ fn value_of(e: El, role: String) -> String {
         "textarea" => e.node.text_attr("value"),
         "select" => {
             const now = edit.value_of(e)
-            const found = e.node.children.find(o => o.tag == "option" and edit.option_value(o) == now)
-            if let o = found { squeezed(o.all_text()) } else { "" }
+            const found = e.node.choices.find(o => o.value == now)
+            if let o = found { squeezed(o.text) } else { "" }
         },
         _ => if role == "progressbar" or role == "meter" { if let n = e.node.real_attr("value") { number(n) } else { "" } } else { "" },
     }
@@ -198,7 +198,7 @@ pub fn mistakes(c: Core) -> [String] {
             const id = e.node.text_attr("for_id")
             if id != "" and not c.els.any(k => k.node.id == id) { out.push(`roop: label for "{id}" names no element`) }
         }
-        if not is_control(e.tag) or e.display == "none" { continue }
+        if not is_control(e.tag) or e.display == "none" or e.css.word("visibility") != "visible" { continue }
         if e.tag == "input" and e.node.input_kind() == InputKind.Hidden { continue }
         const role = role_of(c, e)
         const placeholder_only = e.node.text_attr("placeholder") != "" and name_of(c, e, role) == squeezed(e.node.text_attr("placeholder"))

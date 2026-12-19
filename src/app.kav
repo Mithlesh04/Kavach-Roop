@@ -7,11 +7,13 @@ use dumps
 use layout.{lay_out}
 use layout_place.{corners}
 use media.{new_painter}
+use paint.{ranks}
 use model.{Dropped, Node}
 use play
 use play.{with_target}
 use pointer.{find}
 use script.{Do}
+use store.{Slot}
 use scroll
 use tree.{View, build}
 use windows.{match_windows, seen, within_window}
@@ -25,7 +27,7 @@ pub(out) type App {
         const core = self.core
         if core.get().over { return false }
         if not core.get().started {
-            core.update(c => c with { started: true, rendering: true, shown: false })
+            core.update(c => c with { started: true, rendering: true, shown: false, renders: 1 })
             return true
         }
         core.update(c => c with { rendering: false })
@@ -34,7 +36,7 @@ pub(out) type App {
             const changed = flush(core)
             if changed or core.get().dirty {
                 if core.get().rounds >= most_rounds { panic(`an effect writes a state after every render, so the program never ends: {core.get().els.find(e => e.id > 0)?.path ?? "body"} rendered {most_rounds} times with no event between`) }
-                core.update(c => c with { rendering: true, shown: false, dirty: false, rounds: c.rounds + 1, order: [], reached: Set.of(0), effects: [] })
+                core.update(c => c with { rendering: true, shown: false, dirty: false, rounds: c.rounds + 1, renders: c.renders + 1 })
                 return true
             }
             const events = core.get().events
@@ -51,17 +53,18 @@ pub(out) type App {
         const core = self.core
         if not core.get().started { panic("show was called before wait") }
         if core.get().shown or not core.get().rendering { panic("show was called twice for one render") }
-        core.update(c => c with { node: node, renders: c.renders + 1 })
+        core.update(c => c with { node: node, shows: c.shows + 1 })
         draw(core)
-        // The state of hooks this render didn't reach is dropped.
-        const left = core.get().slots.keys().filter(id => not core.get().reached.contains(id))
-        core.update(c => c with { rendering: false, shown: true, settle: true, timers: c.timers.filter(t => c.reached.contains(t.id)), jobs: c.jobs.filter(j => c.reached.contains(j.id)) })
-        drop_slots(core, left)
+        // The state of hooks this render didn't call is dropped.
+        const gone = core.get().store.leave(core.get().renders)
+        const ids = Set.of(0).union(set_of(gone.map(x => x.0)))
+        core.update(c => c with { rendering: false, shown: true, settle: true, timers: c.timers.filter(t => not ids.contains(t.id)), jobs: c.jobs.filter(j => not ids.contains(j.id)) })
+        for (_, slot) in gone[::-1] { slot.end() }
     }
 
     /// New style sheets, from the next render on.
     pub fn set_styles(self, styles: [Sheet]) {
-        if self.core.get().rendering and not self.core.get().shown and self.core.get().renders > 0 and not self.core.get().order.is_empty() { panic("set_styles was called while rendering") }
+        if self.core.get().rendering and not self.core.get().shown and self.core.get().shows > 0 { panic("set_styles was called while rendering") }
         self.core.update(c => c with { sheets: styles, dirty: true })
     }
 
@@ -72,10 +75,10 @@ pub(out) type App {
     pub fn style(self, target: String, property: String) -> String { dumps.style(with_target(self.core.get(), target), target, property) }
     pub fn box(self, target: String) -> Rect { dumps.box(with_target(self.core.get(), target), target) }
     pub fn focused(self) -> String { dumps.focused(seen(self.core.get(), self.core.get().front)) }
-    pub fn renders(self) -> Int { self.core.get().renders }
+    pub fn renders(self) -> Int { self.core.get().shows }
     pub fn windows(self) -> [String] { [self.core.get().title] + self.core.get().others.map(.title) }
     /// Which frame an animated `img` shows now.
-    pub fn frame_of(self, target: String) -> Int { find(self.core.get(), target).node.more.image?.frame_at(self.core.get().now) ?? 0 }
+    pub fn frame_of(self, target: String) -> Int { self.core.get().nodes[find(self.core.get(), target).id].more.image?.frame_at(self.core.get().now) ?? 0 }
     pub fn warnings(self) -> [String] { self.core.get().warnings }
     pub fn links(self) -> [String] { self.core.get().links }
     pub fn dragged_out(self) -> [Dropped] { self.core.get().out }
@@ -124,7 +127,7 @@ fn draw_window(core: Shared<Core>, node: Node) {
     const held = els.find(e => e.key == doing.focus)
     if doing.focus != "" and (held == none or (held?.disabled ?? false)) { doing = doing with { focus: "", by_keys: false } }
     const scrolled = scroll.kept_scroll(els, c.scrolled)
-    core.update(k => k with { els: els, corners: corners(els, scrolled), doing: doing, scrolled: scrolled, edit: scroll.kept_edit(els, k.edit, doing) })
+    core.update(k => k with { els: els, nodes: tree.nodes, ranks: ranks(els), corners: corners(els, scrolled), doing: doing, scrolled: scrolled, edit: scroll.kept_edit(els, k.edit, doing) })
     for w in tree.warnings { warn(core, w) }
     for w in a11y.mistakes(core.get()) { warn(core, w) }
     draw_media(core)
@@ -133,8 +136,9 @@ fn draw_window(core: Shared<Core>, node: Node) {
 /// Pictures that failed are warned about; canvases are drawn.
 fn draw_media(core: Shared<Core>) {
     for e in core.get().els {
-        if let picture = e.node.more.image { if picture.failed != "" { warn(core, `roop: image failed: {picture.failed}`) } }
-        const draw = e.node.more.draw ?? continue
+        const more = core.get().nodes[e.id].more
+        if let picture = more.image { if picture.failed != "" { warn(core, `roop: image failed: {picture.failed}`) } }
+        const draw = more.draw ?? continue
         if e.display == "none" { continue }
         const painter = new_painter()
         core.update(c => c with { rendering: true })
@@ -147,24 +151,19 @@ fn draw_media(core: Shared<Core>) {
     }
 }
 
-fn drop_slots(core: Shared<Core>, ids: [Int]) {
-    for id in ids[::-1] {
-        if let slot = core.get().slots[id] { slot.end() }
-        core.update(c => {
-            let slots = c.slots
-            slots.remove(id)
-            c with { slots: slots }
-        })
-    }
+fn set_of(ids: [Int]) -> Set<Int> {
+    let out: Set<Int> = Set.of(0)
+    for id in ids { out.add(id) }
+    out
 }
 
 /// What follows a render: its effects, then the tasks that were started.
 fn settle(core: Shared<Core>) {
-    const effects = core.get().effects
-    core.update(c => c with { settle: false, effects: [] })
-    for id in children_first(effects.map(.id)) {
-        for e in effects { if e.id == id { e.go() } }
-    }
+    const effects = core.get().store.effects(core.get().renders)
+    core.update(c => c with { settle: false })
+    let by_id: {Int: fn()} = {:}
+    for (id, go) in effects { by_id[id] = go }
+    for id in children_first(effects.map(x => x.0)) { if let go = by_id[id] { go() } }
     if core.get().finish_tasks { finish_jobs(core) }
 }
 
@@ -220,8 +219,10 @@ fn inside(outer: Int, inner: Int, root: Bool) -> Bool {
 
 /// The end: every effect still there is undone, children first.
 fn finish(core: Shared<Core>) {
-    const ids = children_first(core.get().order)
     core.update(c => c with { over: true })
-    drop_slots(core, ids[::-1])
-    core.update(c => c with { slots: {:}, effects: [], jobs: [], timers: [], queue: [] })
+    let by_id: {Int: Slot} = {:}
+    const gone = core.get().store.leave(none)
+    for (id, slot) in gone { by_id[id] = slot }
+    for id in children_first(gone.map(x => x.0)) { if let slot = by_id[id] { slot.end() } }
+    core.update(c => c with { jobs: [], timers: [], queue: [] })
 }

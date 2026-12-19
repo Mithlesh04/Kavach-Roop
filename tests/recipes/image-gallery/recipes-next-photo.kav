@@ -49,7 +49,7 @@ fn gallery() -> roop.Node {
 }
 
 fn main() {
-    const app = test_app(title: "Gallery", styles: [gallery_styles], events: [Do.Click(target: "#next")])
+    const app = test_app(title: "Gallery", height: 400, styles: [gallery_styles], events: [Do.Click(target: "#next")])
     provide App = app {
         while app.wait() {
             app.show(gallery(key: "root"))

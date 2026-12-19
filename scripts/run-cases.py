@@ -23,7 +23,7 @@ SYSTEM = {"Windows": "windows", "Darwin": "macos"}.get(platform.system(), "linux
 
 def read(path):
     text = path.read_text(encoding="utf-8")
-    case = {"path": path, "code": text, "output": None, "stderr": [], "panic": None, "compile_error": False, "errors": [], "tier": "core", "only": ""}
+    case = {"path": path, "code": text, "output": None, "stderr": [], "panic": None, "compile_error": False, "errors": [], "tier": "core", "only": "", "test": False}
     for n, line in enumerate(text.split("\n"), 1):
         if m := re.match(r"// expect output:(.*)$", line):
             case["output"] = (case["output"] or []) + [m[1][1:] if m[1].startswith(" ") else m[1]]
@@ -31,6 +31,8 @@ def read(path):
             case["stderr"].append(m[1])
         elif m := re.match(r"// expect panic: (.*)$", line):
             case["panic"] = m[1]
+        elif line.startswith("// expect test pass"):
+            case["test"] = True
         elif line.startswith("// expect compile error"):
             case["compile_error"] = True
         elif m := re.match(r"// Only: (.*)", line):
@@ -51,7 +53,7 @@ def run(kavach, case, timeout):
         if case["compile_error"] or case["errors"]:
             r = subprocess.run([kavach, "check", "--format", "json"], cwd=tmp, capture_output=True, text=True, encoding="utf-8", timeout=timeout)
             return check_errors(case, r.stdout + r.stderr)
-        r = subprocess.run([kavach, "run"], cwd=tmp, capture_output=True, text=True, encoding="utf-8", timeout=timeout)
+        r = subprocess.run([kavach, "test" if case["test"] else "run"], cwd=tmp, capture_output=True, text=True, encoding="utf-8", timeout=timeout)
         return check_run(case, r)
 
 

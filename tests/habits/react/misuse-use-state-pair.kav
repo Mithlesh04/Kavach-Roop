@@ -24,7 +24,7 @@ fn counter() -> roop.Node {
     const [count, set_count] = use_state(0)     // error: type-mismatch
     div(children: [
         p(children: [text(`Count: {count}`)]),
-        button(id: "plus", on_click: () => set_count(count + 1), children: [text("+1")]),
+        button(id: "plus", on_click: () => set_count(count + 1), children: [text("+1")]),     // error: type-mismatch
     ])
 }
 

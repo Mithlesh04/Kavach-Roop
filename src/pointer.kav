@@ -1,7 +1,7 @@
 // The pointer: what is under it, the handlers it reaches inside out, and what
 // a click does by itself (API 5.1 and 5.2).
 
-use core.{Core, contained}
+use core.{Core, contained, on_of}
 use css_sheet.{target_selector}
 use edit
 use focusing.{can_focus, focus}
@@ -42,14 +42,14 @@ pub fn point_of(core: Shared<Core>, target: String) -> (Float, Float) {
 /// The key of the topmost element at a point.
 pub fn under(c: Core, at: (Float, Float)) -> String {
     let best = ""
-    let best_rank = (-1, -1)
+    let best_rank = -1
     const modal = c.els.find(e => e.tag == "dialog" and e.node.flag("open") and e.node.flag("modal"))
     for e in c.els {
         if e.id == 0 or e.tag == "#text" or not e.laid { continue }
         if e.css.word("pointer-events") == "none" or e.css.word("visibility") != "visible" { continue }
         if let m = modal { if not holds(m.key, e.key) { continue } }
         if not hit(c, e, at) or clipped(c, e, at) { continue }
-        const rank = (layer(c, e), e.id)
+        const rank = c.ranks[e.id]
         if rank > best_rank {
             best = e.key
             best_rank = rank
@@ -63,22 +63,6 @@ fn hit(c: Core, e: El, at: (Float, Float)) -> Bool {
     const (x, y) = c.corners[e.id]
     if e.frags.is_empty() { return px >= x and px < x + e.w.max(0.01) and py >= y and py < y + e.h.max(0.01) }
     e.frags.any(q => px >= x + q.x and px < x + q.x + q.w and py >= y + q.y and py < y + q.y + q.h)
-}
-
-/// How high an element is stacked: its own z-index or an ancestor's, placed
-/// boxes over the rest.
-fn layer(c: Core, e: El) -> Int {
-    let up = e.id
-    let top = 0
-    while up > 0 {
-        const k = c.els[up]
-        if k.css.word("position") != "static" {
-            const z = if k.css.word("z-index") == "auto" { 0.0 } else { k.css.number("z-index") }
-            top = Int(z) * 2 + 1
-        }
-        up = k.parent
-    }
-    top
 }
 
 fn clipped(c: Core, e: El, at: (Float, Float)) -> Bool {
@@ -115,7 +99,7 @@ fn pointer_at(c: Core, e: El, kind: PointerKind, at: (Float, Float), button: Int
 
 /// Enter and leave belong to one element, so they don't travel.
 fn tell_pointer(core: Shared<Core>, e: El, kind: PointerKind, at: (Float, Float)) {
-    if let h = e.node.on.pointer {
+    if let h = on_of(core, e).pointer {
         const p = pointer_at(core.get(), e, kind, at, 0, Way())
         contained(core, "on_pointer", e.path, () => h(p))
     }
@@ -148,8 +132,8 @@ pub fn pointer(core: Shared<Core>, kind: PointerKind, at: (Float, Float), button
     const on = chain(c, c.doing.hover)
     if on.any(.disabled) { return true }
     const way = Way()
-    travel(core, on, "on_pointer", way, e => ready_before(e.node, Event.Pointer(pointer: pointer_at(c, e, kind, at, button, way))), e => {
-        const h = e.node.on.pointer ?? return none
+    travel(core, on, "on_pointer", way, e => ready_before(on_of(core, e), Event.Pointer(pointer: pointer_at(c, e, kind, at, button, way))), e => {
+        const h = on_of(core, e).pointer ?? return none
         const p = pointer_at(c, e, kind, at, button, way)
         () => h(p)
     })
@@ -172,7 +156,7 @@ pub fn press(core: Shared<Core>, at: (Float, Float)) {
 /// elsewhere doesn't keep this from it.
 pub fn tell_outside(core: Shared<Core>, key: String) {
     for e in core.get().els {
-        if let h = e.node.on.outside { if not holds(e.key, key) { contained(core, "on_outside", e.path, h) } }
+        if let h = on_of(core, e).outside { if not holds(e.key, key) { contained(core, "on_outside", e.path, h) } }
     }
 }
 
@@ -214,13 +198,13 @@ pub fn activate(core: Shared<Core>, key: String, cause: Cause) {
     const on = chain(c, key)
     if on.any(e => e.disabled and e.tag != "fieldset") { return }
     const way = Way()
-    const inward = (e: El) => ready_before(e.node, Event.Click(click: click_at(c, e, cause, way)))
-    if travel(core, on, "on_click", way, inward, e => ready(e.node.on.click, click_at(c, e, cause, way))) {
+    const inward = (e: El) => ready_before(on_of(core, e), Event.Click(click: click_at(c, e, cause, way)))
+    if travel(core, on, "on_click", way, inward, e => ready(on_of(core, e).click, click_at(c, e, cause, way))) {
         for e in on { if act(core, e, on) { break } }
     }
     if cause.count == 2 {
         const again = Way()
-        const _ = travel(core, on, "on_double_click", again, _ => none, e => ready(e.node.on.double_click, click_at(c, e, cause, again)))
+        const _ = travel(core, on, "on_double_click", again, _ => none, e => ready(on_of(core, e).double_click, click_at(c, e, cause, again)))
     }
 }
 
@@ -249,7 +233,7 @@ fn act(core: Shared<Core>, e: El, on: [El]) -> Bool {
         "summary" => {
             const up = core.get().els[e.parent]
             if up.tag != "details" { return false }
-            if let h = up.node.on.toggle { contained(core, "on_toggle", up.path, () => h(not up.node.flag("open"))) }
+            if let h = on_of(core, up).toggle { contained(core, "on_toggle", up.path, () => h(not up.node.flag("open"))) }
             true
         },
         "label" => {
@@ -269,11 +253,11 @@ fn act(core: Shared<Core>, e: El, on: [El]) -> Bool {
 }
 
 pub fn submit(core: Shared<Core>, on: [El]) {
-    if let form = on.find(e => e.tag == "form") { if let h = form.node.on.submit { contained(core, "on_submit", form.path, h) } }
+    if let form = on.find(e => e.tag == "form") { if let h = on_of(core, form).submit { contained(core, "on_submit", form.path, h) } }
 }
 
 pub fn change(core: Shared<Core>, e: El, value: Change) {
-    if let h = e.node.on.change { contained(core, "on_change", e.path, () => h(value)) }
+    if let h = on_of(core, e).change { contained(core, "on_change", e.path, () => h(value)) }
 }
 
 /// Gives whether the menu may open.
@@ -286,14 +270,14 @@ pub fn context_menu(core: Shared<Core>, key: String, at: (Float, Float)) -> Bool
         const (x, y, _, _) = rect(c, e)
         new_point(at.0 - x, at.1 - y, way)
     }
-    travel(core, on, "on_context_menu", way, e => ready_before(e.node, Event.Menu(at: point(e))), e => {
-        const h = e.node.on.context_menu ?? return none
+    travel(core, on, "on_context_menu", way, e => ready_before(on_of(core, e), Event.Menu(at: point(e))), e => {
+        const h = on_of(core, e).context_menu ?? return none
         const p = point(e)
         () => h(p)
     })
 }
 
 pub fn drop_on(core: Shared<Core>, key: String, items: [Dropped]) {
-    const taker = chain(core.get(), key).find(e => e.node.on.drop != none)
-    if let e = taker { if let h = e.node.on.drop { contained(core, "on_drop", e.path, () => h(items)) } }
+    const taker = chain(core.get(), key).find(e => on_of(core, e).drop != none)
+    if let e = taker { if let h = on_of(core, e).drop { contained(core, "on_drop", e.path, () => h(items)) } }
 }

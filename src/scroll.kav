@@ -1,6 +1,6 @@
 // Scrolling: by the wheel, and by code (API 3.1 and 5.7).
 
-use core.{Core, Edit}
+use core.{Core, Edit, on_of}
 use edit
 use layout.{borders, scrolls}
 use layout_place.{corners}
@@ -33,8 +33,8 @@ pub fn wheel(core: Shared<Core>, target: String, dx: Float, dy: Float) {
     const on = chain(c, el.key)
     const way = Way()
     const w = new_wheel(dx, dy, way)
-    const goes_on = travel(core, on, "on_wheel", way, e => ready_before(e.node, Event.Wheel(wheel: w)), e => {
-        const h = e.node.on.wheel ?? return none
+    const goes_on = travel(core, on, "on_wheel", way, e => ready_before(on_of(core, e), Event.Wheel(wheel: w)), e => {
+        const h = on_of(core, e).wheel ?? return none
         () => h(w)
     })
     if not goes_on { return }

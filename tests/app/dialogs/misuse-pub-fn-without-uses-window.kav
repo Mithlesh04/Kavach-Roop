@@ -14,8 +14,8 @@ use std.app
 use roop.{button, text}
 use roop
 
-pub fn save_button() -> roop.Node {
-    button(id: "save", on_click: () => app.message("Saved", "Your notes are saved."), children: [text("Save")])          // error: capability
+pub fn save_button() -> roop.Node {          // error: capability
+    button(id: "save", on_click: () => app.message("Saved", "Your notes are saved."), children: [text("Save")])
 }
 
 fn main() {

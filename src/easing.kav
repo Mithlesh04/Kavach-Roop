@@ -1,0 +1,77 @@
+// Easing functions (CSS Easing): how far along a change is when `t` of its time
+// has passed.
+
+use css_value.{Value, parts_of, word_of}
+use std.math
+
+pub fn ease(v: Value, t: Float) -> Float {
+    match v {
+        Value.Call(name, args) => match name {
+            "cubic-bezier" => bezier(number(args[0]), number(args[1]), number(args[2]), number(args[3]), t),
+            "steps" => steps(number(args[0]), if args.len() > 1 { word_of(args[1]) } else { "end" }, t),
+            "linear" => points(args, t),
+            _ => t,
+        },
+        _ => match word_of(v) {
+            "ease" => bezier(0.25, 0.1, 0.25, 1.0, t),
+            "ease-in" => bezier(0.42, 0.0, 1.0, 1.0, t),
+            "ease-out" => bezier(0.0, 0.0, 0.58, 1.0, t),
+            "ease-in-out" => bezier(0.42, 0.0, 0.58, 1.0, t),
+            "step-start" => steps(1.0, "start", t),
+            "step-end" => steps(1.0, "end", t),
+            _ => t,
+        },
+    }
+}
+
+fn number(v: Value) -> Float {
+    match v {
+        Value.Num(n) => n,
+        Value.Dim(n, unit) if unit == "%" => n / 100.0,
+        _ => 0.0,
+    }
+}
+
+/// A point of the curve from 0 to 1 whose two handles are at `a` and `b`.
+fn curve(a: Float, b: Float, s: Float) -> Float { 3.0 * a * s * (1.0 - s) * (1.0 - s) + 3.0 * b * s * s * (1.0 - s) + s * s * s }
+
+fn bezier(x1: Float, y1: Float, x2: Float, y2: Float, t: Float) -> Float
+    example bezier(0.42, 0.0, 0.58, 1.0, 0.5).near(0.5)
+{
+    if t <= 0.0 { return 0.0 }
+    if t >= 1.0 { return 1.0 }
+    // `x` only grows with `s`, so halving finds where it is `t`.
+    let low = 0.0
+    let high = 1.0
+    for _ in 0..50 {
+        const middle = (low + high) / 2.0
+        if curve(x1, x2, middle) < t { low = middle } else { high = middle }
+    }
+    curve(y1, y2, (low + high) / 2.0)
+}
+
+fn steps(n: Float, jump: String, t: Float) -> Float {
+    const first = ["start", "jump-start", "jump-both"].contains(jump)
+    const jumps = match jump {
+        "jump-none" => (n - 1.0).max(1.0),
+        "jump-both" => n + 1.0,
+        _ => n,
+    }
+    const now = math.floor(t * n) + (if first { 1.0 } else { 0.0 })
+    (now / jumps).clamp(0.0, 1.0)
+}
+
+/// `linear(0, 0.5 20%, 1)`: straight lines between points.
+fn points(args: [Value], t: Float) -> Float {
+    let at: [(Float, Float)] = []
+    for (i, a) in args.enumerate() {
+        const parts = parts_of(a)
+        const place = if parts.len() > 1 { number(parts[1]) } else { Float(i) / Float((args.len() - 1).max(1)) }
+        at.push((place, number(parts[0])))
+    }
+    for i in 1..at.len() {
+        const ((x0, y0), (x1, y1)) = (at[i - 1], at[i])
+        if t <= x1 { return if x1 <= x0 { y1 } else { y0 + (y1 - y0) * (t - x0) / (x1 - x0) } }
+    }
+    at[#1].1
+}

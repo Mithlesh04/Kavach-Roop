@@ -18,8 +18,8 @@ pub fn all_of(n: Node, tag: String) -> [Node] {
 pub fn swapped(c: Core, at: Int) -> Core {
     const o = c.others[at]
     let others = c.others
-    others[at] = Picture(title: c.title, view: c.view, els: c.els, nodes: c.nodes, corners: c.corners, ranks: c.ranks, doing: c.doing, pointer: c.pointer, scrolled: c.scrolled, edit: c.edit)
-    c with { others: others, title: o.title, view: o.view, els: o.els, nodes: o.nodes, corners: o.corners, ranks: o.ranks, doing: o.doing, pointer: o.pointer, scrolled: o.scrolled, edit: o.edit }
+    others[at] = Picture(title: c.title, view: c.view, els: c.els, nodes: c.nodes, corners: c.corners, ranks: c.ranks, doing: c.doing, pointer: c.pointer, scrolled: c.scrolled, edit: c.edit, motion: c.motion)
+    c with { others: others, title: o.title, view: o.view, els: o.els, nodes: o.nodes, corners: o.corners, ranks: o.ranks, doing: o.doing, pointer: o.pointer, scrolled: o.scrolled, edit: o.edit, motion: o.motion }
 }
 
 /// The app as window `title` sees it; `""` is the main one.

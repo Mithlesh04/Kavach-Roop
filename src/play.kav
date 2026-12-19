@@ -207,7 +207,8 @@ fn pass(core: Shared<Core>, ms: Int) {
     const end = now + ms
     const moment = core.get().timers.filter(t => t.every > 0 and t.next <= end).map(.next).min() ?? end
     const due = core.get().timers.filter(t => t.every > 0 and t.next == moment)
-    core.update(c => c with { now: moment, timers: c.timers.map(t => if t.every > 0 and t.next == moment { t with { next: t.next + t.every } } else { t }) })
+    const moves = moment > now and (core.get().motion.runs() or core.get().others.any(o => o.motion.runs()))
+    core.update(c => c with { now: moment, dirty: c.dirty or moves, timers: c.timers.map(t => if t.every > 0 and t.next == moment { t with { next: t.next + t.every } } else { t }) })
     const path = core.get().els.find(e => e.id > 0 and e.tag != "#text")?.path ?? "body"
     for t in due { contained(core, "use_interval", path, t.run) }
     const left = end - moment

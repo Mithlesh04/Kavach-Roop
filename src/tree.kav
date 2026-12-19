@@ -1,11 +1,12 @@
 // The element tree of one window: each element with its computed style, as the
 // cascade gives it (API 2.4). Layout then fills in the boxes.
 
-use css_compute.{Computed, compute, use_text}
+use css_compute.{Computed, compute, to_px, use_text}
 use css_sheet.{Compound, Condition, Pseudo, Selector, Sheet, classes_of, strength}
 use css_value.{Decl, Value, word_of}
 use gen_facts.{facts}
 use css_tags.{Style}
+use motion.{Stand}
 use model.{Handlers, InputKind, Node, Plain, Val, make, plain}
 
 /// One element, text or the window's body.
@@ -78,6 +79,7 @@ type Maker {
     known: Set<String>
     sheets: Bool
     warnings: [String] = []
+    stand: Stand
 }
 
 /// A rule's selector, with how strong it is, whose media match now.
@@ -121,7 +123,7 @@ pub fn media_ok(all: [Condition], env: View) -> Bool {
 }
 
 /// The tree of what `show` was given.
-pub fn build(root: Node, sheets: [Sheet], env: View, doing: Doing) -> Tree {
+pub fn build(root: Node, sheets: [Sheet], env: View, doing: Doing, stand: Stand = {:}) -> Tree {
     let rules: [Ready] = []
     let names: Set<String> = Set.of("")
     let order = 0
@@ -137,7 +139,7 @@ pub fn build(root: Node, sheets: [Sheet], env: View, doing: Doing) -> Tree {
         }
     }
     const size = 16.0 * env.text_scale
-    let m = Maker(rules: rules.sort_by(.rank), doing: doing, env: env, known: names, sheets: not sheets.is_empty())
+    let m = Maker(rules: rules.sort_by(.rank), doing: doing, env: env, stand: stand, known: names, sheets: not sheets.is_empty())
     const top = Computed(size: size, root: size, view: (env.width, env.height))
     const body = make("body", "", "", Style(), [], Handlers(), [root])
     let first = El(id: 0, parent: -1, tag: "body", node: plain(body), key: "", path: "body", css: top, display: "block")
@@ -230,6 +232,7 @@ fn add(inout m: Maker, n: Node, parent: Int, spot: Spot, off: Bool) {
     if n.flag("hidden") { decls.push(Decl(name: "display", value: Value.Word(name: "none"))) }
     if see_through.contains(n.tag) { decls = use_text("display: contents") }
     el.css = compute(up.css, decls)
+    if let values = m.stand[key] { for (name, v) in values { el.css = moved(el.css, name, v) } }
     const out_of_flow = ["absolute", "fixed"].contains(el.css.word("position"))
     const item = ["flex", "inline-flex", "grid", "inline-grid"].contains(up.display)
     el.display = el.css.word("display")
@@ -249,6 +252,12 @@ fn add(inout m: Maker, n: Node, parent: Int, spot: Spot, off: Bool) {
     m.els.push(el)
     if el.display == "none" { return }
     add_kids(m, id, shown_kids(n), off or (n.tag == "fieldset" and disabled))
+}
+
+/// A style with one value of a motion in place of its own.
+fn moved(c: Computed, name: String, v: Value) -> Computed {
+    const made = c.set(name, v)
+    if name == "font-size" { made with { size: to_px(v, c.size) ?? c.size } } else { made }
 }
 
 pub fn blockified(display: String) -> String {

@@ -8,6 +8,7 @@ use layout.{lay_out}
 use layout_place.{corners}
 use media.{new_painter}
 use paint.{ranks}
+use motion.{advance}
 use model.{Dropped, Node}
 use play
 use play.{with_target}
@@ -120,14 +121,16 @@ pub fn draw(core: Shared<Core>) {
 /// Builds and lays out what the window in the main one's place shows.
 fn draw_window(core: Shared<Core>, node: Node) {
     const c = core.get()
-    const tree = build(node, c.sheets, c.view, c.doing)
+    const still = build(node, c.sheets, c.view, c.doing)
+    const (motion, stand) = advance(c.motion, still.els, c.sheets, c.now)
+    const tree = if stand.is_empty() { still } else { build(node, c.sheets, c.view, c.doing, stand: stand) }
     const els = lay_out(tree.els, c.view)
     // What isn't there any more can't have focus.
     let doing = c.doing
     const held = els.find(e => e.key == doing.focus)
     if doing.focus != "" and (held == none or (held?.disabled ?? false)) { doing = doing with { focus: "", by_keys: false } }
     const scrolled = scroll.kept_scroll(els, c.scrolled)
-    core.update(k => k with { els: els, nodes: tree.nodes, ranks: ranks(els), corners: corners(els, scrolled), doing: doing, scrolled: scrolled, edit: scroll.kept_edit(els, k.edit, doing) })
+    core.update(k => k with { els: els, nodes: tree.nodes, ranks: ranks(els), corners: corners(els, scrolled), doing: doing, motion: motion, scrolled: scrolled, edit: scroll.kept_edit(els, k.edit, doing) })
     for w in tree.warnings { warn(core, w) }
     for w in a11y.mistakes(core.get()) { warn(core, w) }
     draw_media(core)

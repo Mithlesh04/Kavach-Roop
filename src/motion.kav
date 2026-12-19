@@ -1,0 +1,274 @@
+// Transitions and animations (API 2.6). Both give some properties other values
+// for a while. The tree is built twice only while something moves: once as the
+// sheets say, and once with the values of this moment.
+
+use css_compute.{Computed, absolute, color_of}
+use css_props.{find_prop, parts_set}
+use css_sheet.{Frames, Sheet}
+use css_value.{Value, comma_parts, word_of}
+use easing.{ease}
+use tree.{El}
+
+/// One property on its way from one value to another.
+pub type Move {
+    key: String
+    prop: String
+    from: Value
+    to: Value
+    start: Int                       // when it begins to change, after its delay
+    lasts: Int
+    easing: Value
+}
+
+/// What moves in a window.
+pub type Motion {
+    pub base: {String: Computed} = {:}         // each element's style as the sheets say, last time
+    pub moves: [Move] = []
+    pub began: {String: Int} = {:}             // when each animation began, by element and name
+}
+
+/// Values that stand in for an element's own, by its key.
+pub type Stand = {String: [(String, Value)]}
+
+extend Motion {
+    /// Whether another moment would look different.
+    pub fn runs(self) -> Bool { not self.moves.is_empty() or not self.began.is_empty() }
+}
+
+/// A time in ms.
+pub fn time_of(v: Value) -> Int {
+    match v {
+        Value.Dim(n, unit) => Int(if unit == "s" { n * 1000.0 } else { n }),
+        _ => 0,
+    }
+}
+
+fn nth(list: [Value], i: Int) -> Value { list[i % list.len()] }
+
+fn listed(c: Computed, name: String) -> [Value] { comma_parts(c.get(name)) }
+
+/// What moves after a render at `now`, and the values of this moment.
+pub fn advance(old: Motion, els: [El], sheets: [Sheet], now: Int) -> (Motion, Stand) {
+    let base: {String: Computed} = {:}
+    let moves: [Move] = []
+    let began: {String: Int} = {:}
+    let stand: Stand = {:}
+    for e in els {
+        if e.tag == "#text" { continue }
+        const times = listed(e.css, "transition-duration")
+        const moves_at_all = times.any(t => time_of(t) > 0) or listed(e.css, "transition-delay").any(t => time_of(t) > 0)
+        const named = e.css.word("animation-name") != "none"
+        if not moves_at_all and not named { continue }
+        let values: [(String, Value)] = []
+        if moves_at_all {
+            base[e.key] = e.css
+            const going = old.moves.filter(m => m.key == e.key)
+            const mine = if let before = old.base[e.key] { changed(e, before, going, now) } else { [] }
+            for m in mine {
+                if now >= m.start + m.lasts { continue }
+                moves.push(m)
+                values.push((m.prop, value_at(m, now)))
+            }
+        }
+        if named {
+            const (frames, starts) = animated(e, sheets, old.began, now)
+            values += frames
+            for (name, at) in starts { began[name] = at }
+        }
+        if not values.is_empty() { stand[e.key] = values }
+    }
+    (Motion(base: base, moves: moves, began: began), stand)
+}
+
+fn value_at(m: Move, now: Int) -> Value {
+    if now <= m.start { return m.from }
+    const done = Float(now - m.start) / Float(m.lasts.max(1))
+    between(m.from, m.to, ease(m.easing, done.clamp(0.0, 1.0))) ?? m.to
+}
+
+/// The moves of an element whose style was `before`: those going on, and new
+/// ones for what changed. One that turns round starts from where it is.
+fn changed(e: El, before: Computed, going: [Move], now: Int) -> [Move] {
+    let out: [Move] = []
+    const props = listed(e.css, "transition-property")
+    for name in moving_props(e.css, before, props) {
+        const i = props.find_last_index(p => covers(word_of(p), name)) ?? continue
+        const target = plain_value(e.css, name)
+        const was = plain_value(before, name)
+        const current = going.find(m => m.prop == name)
+        if let m = current {
+            if m.to == target {
+                out.push(m)
+                continue
+            }
+        }
+        if current == none and was == target { continue }
+        const from = if let m = current { value_at(m, now) } else { was }
+        const lasts = time_of(nth(listed(e.css, "transition-duration"), i))
+        const delay = time_of(nth(listed(e.css, "transition-delay"), i))
+        if lasts + delay <= 0 or between(from, target, 0.5) == none { continue }
+        out.push(Move(key: e.key, prop: name, from: from, to: target, start: now + delay, lasts: lasts, easing: nth(listed(e.css, "transition-timing-function"), i)))
+    }
+    out
+}
+
+/// Whether `transition-property: word` is about `name`.
+fn covers(word: String, name: String) -> Bool {
+    if word == "all" or word == name { return true }
+    if let parts = parts_set(word) { parts.contains(name) } else { false }
+}
+
+/// Properties set on either style that some item of `props` covers.
+fn moving_props(now: Computed, before: Computed, props: [Value]) -> [String] {
+    const words = props.map(word_of)
+    const all = (now.own.keys() + before.own.keys() + now.passed.keys()).unique()
+    all.filter(n => not n.starts_with("transition-") and not n.starts_with("animation-") and words.any(w => covers(w, n)))
+}
+
+/// A property's value with `currentcolor` worked out.
+fn plain_value(c: Computed, name: String) -> Value { if name.ends_with("color") { color_of(c, name) } else { c.get(name) } }
+
+// Between two values ------------------------------------------------------------
+
+fn mix(a: Float, b: Float, t: Float) -> Float { a + (b - a) * t }
+
+/// The value `t` of the way from `a` to `b`; `none` when there is nothing in
+/// between, as from `block` to `none`.
+pub fn between(a: Value, b: Value, t: Float) -> Value? {
+    if a == b { return b }
+    match a {
+        Value.Num(n) => match b {
+            Value.Num(n: m) => Value.Num(n: mix(n, m, t)),
+            _ => none,
+        },
+        Value.Dim(n, unit) => match b {
+            Value.Dim(n: m, unit: other) => if unit == other { Value.Dim(n: mix(n, m, t), unit: unit) } else { joined(a, b, t) },
+            Value.Call(name: _) => joined(a, b, t),
+            _ => none,
+        },
+        Value.Rgba(r, g, b: blue, a: clear) => match b {
+            Value.Rgba(r: r2, g: g2, b: b2, a: clear2) => {
+                // Weighed by opacity, so a clear colour adds no tint.
+                const whole = mix(clear, clear2, t)
+                const part = (x: Float, y: Float) => if whole == 0.0 { 0.0 } else { mix(x * clear, y * clear2, t) / whole }
+                Value.Rgba(r: part(r, r2), g: part(g, g2), b: part(blue, b2), a: whole)
+            },
+            _ => none,
+        },
+        Value.Call(name, args) => match b {
+            Value.Call(name: other, args: more) => if name == other and args.len() == more.len() and name != "calc" { if let all = each_between(args, more, t) { Value.Call(name: name, args: all) } else { none } } else { joined(a, b, t) },
+            Value.Dim(n: _, unit: _) => joined(a, b, t),
+            _ => none,
+        },
+        Value.Row(items) => match b {
+            Value.Row(items: more) => if let all = each_between(items, more, t) { Value.Row(items: all) } else { none },
+            _ => none,
+        },
+        Value.Comma(items) => match b {
+            Value.Comma(items: more) => if let all = each_between(items, more, t) { Value.Comma(items: all) } else { none },
+            _ => none,
+        },
+        _ => none,
+    }
+}
+
+fn each_between(a: [Value], b: [Value], t: Float) -> [Value]? {
+    if a.len() != b.len() { return none }
+    let out: [Value] = []
+    for i in 0..a.len() { out.push(between(a[i], b[i], t) ?? return none) }
+    out
+}
+
+/// Lengths of different units: `calc(a * (1 - t) + b * t)`.
+fn joined(a: Value, b: Value, t: Float) -> Value? {
+    const sized = (v: Value) => match v {
+        Value.Dim(n: _, unit) => unit == "px" or unit == "%",
+        Value.Call(name) => ["calc", "min", "max", "clamp"].contains(name),
+        _ => false,
+    }
+    if not sized(a) or not sized(b) { return none }
+    const times = Value.Mark(c: "*")
+    Value.Call(name: "calc", args: [Value.Row(items: [a, times, Value.Num(n: 1.0 - t), Value.Mark(c: "+"), b, times, Value.Num(n: t)])])
+}
+
+// Animations -----------------------------------------------------------------------
+
+/// The values an element's animations give now, and when each began.
+fn animated(e: El, sheets: [Sheet], began: {String: Int}, now: Int) -> ([(String, Value)], [(String, Int)]) {
+    let values: [(String, Value)] = []
+    let starts: [(String, Int)] = []
+    for (i, n) in listed(e.css, "animation-name").enumerate() {
+        const name = match n {
+            Value.Word(name: w) => w,
+            _ => continue,
+        }
+        let frames: Frames? = none
+        for s in sheets { for f in s.frames { if f.name == name { frames = f } } }
+        const found = frames ?? continue
+        const id = `{e.key} {name}`
+        const paused = word_of(nth(listed(e.css, "animation-play-state"), i)) == "paused"
+        // A paused one that never ran stands at its start.
+        const start = began[id] ?? now
+        starts.push((id, if paused and began[id] == none { now } else { start }))
+        const at = progress(e.css, i, now - start) ?? continue
+        values += frame_values(found, e.css, at, nth(listed(e.css, "animation-timing-function"), i))
+    }
+    (values, starts)
+}
+
+/// How far animation `i` is through its frames after `passed` ms, or `none`
+/// when it shows nothing then.
+fn progress(c: Computed, i: Int, passed: Int) -> Float? {
+    const lasts = Float(time_of(nth(listed(c, "animation-duration"), i)))
+    const time = Float(passed - time_of(nth(listed(c, "animation-delay"), i)))
+    const fill = word_of(nth(listed(c, "animation-fill-mode"), i))
+    const count = match nth(listed(c, "animation-iteration-count"), i) {
+        Value.Num(n) => n,
+        _ => 1e30,
+    }
+    const direction = word_of(nth(listed(c, "animation-direction"), i))
+    let round = 0.0                  // which time through, and how far
+    let part = 0.0
+    if time < 0.0 {
+        if fill != "backwards" and fill != "both" { return none }
+    } else if lasts <= 0.0 or time >= lasts * count {
+        if fill != "forwards" and fill != "both" { return none }
+        round = if count.fract() == 0.0 { (count - 1.0).max(0.0) } else { count - count.fract() }
+        part = if count.fract() == 0.0 and count > 0.0 { 1.0 } else { count.fract() }
+    } else {
+        const all = time / lasts
+        part = all.fract()
+        round = all - part
+    }
+    const odd = Int(round.min(1e9)).is_odd()
+    const back = match direction {
+        "reverse" => true,
+        "alternate" => odd,
+        "alternate-reverse" => not odd,
+        _ => false,
+    }
+    if back { 1.0 - part } else { part }
+}
+
+/// Each property's value `at` of the way through `frames`. A side with no
+/// keyframe is the element's own value.
+fn frame_values(frames: Frames, c: Computed, at: Float, easing: Value) -> [(String, Value)] {
+    let names: [String] = []
+    for s in frames.steps { names += s.decls.map(.name) }
+    let out: [(String, Value)] = []
+    for name in names.unique() {
+        if find_prop(name) == none or name.starts_with("animation-") { continue }
+        let low = (0.0, plain_value(c, name))
+        let high = (1.0, plain_value(c, name))
+        for s in frames.steps {
+            const d = s.decls.find(x => x.name == name) ?? continue
+            const v = absolute(d.value, c.size, c)
+            if s.at <= at { low = (s.at, v) }
+            if s.at >= at and (high.0 > s.at or high.0 == 1.0 and s.at == 1.0) { high = (s.at, v) }
+        }
+        const span = high.0 - low.0
+        const t = if span <= 0.0 { 1.0 } else { ease(easing, (at - low.0) / span) }
+        out.push((name, if span <= 0.0 { low.1 } else { between(low.1, high.1, t) ?? (if t < 0.5 { low.1 } else { high.1 }) }))
+    }
+    out
+}

@@ -4,6 +4,7 @@
 use css_sheet.{Sheet}
 use media.{Shape}
 use model.{Dropped, Handlers, Node}
+use motion.{Motion}
 use script.{Do}
 use store.{Store, new_store}
 use tree.{Doing, El, View}
@@ -59,6 +60,7 @@ pub type Picture {
     pub pointer: (Float, Float)? = none
     pub scrolled: {String: (Float, Float)} = {:}
     pub edit: Edit = Edit()
+    pub motion: Motion = Motion()
 }
 
 pub type Core {
@@ -87,6 +89,7 @@ pub type Core {
     pub pointer: (Float, Float)? = none
     pub scrolled: {String: (Float, Float)} = {:}
     pub edit: Edit = Edit()
+    pub motion: Motion = Motion()
     // Hooks.
     pub store: Store = new_store()
     pub queue: [Write] = []

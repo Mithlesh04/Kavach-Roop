@@ -1,6 +1,6 @@
 # roop.behaviour.bubbling
 
-An event goes to the deepest element under the pointer (or the focused element, for keys), then to each parent in turn, ending at the root; there is no capture phase ([API 5.2](../../../docs/api/05-events-and-input.md#52-the-order-events-go-in)). A pointer event of a script lands on the centre of the target's border box ([API 9.2](../../../docs/api/09-testing.md#92-scripted-events-do)), so a click on a parent whose child fills it reaches the child first. Keys and `Handled` are in [handled](../handled/README.md).
+An event goes to the deepest element under the pointer (or the focused element, for keys), then to each parent in turn, ending at the root; the way in is [on-before](../on-before/README.md)'s ([API 5.2](../../../docs/api/05-events-and-input.md#52-the-order-events-go-in)). A pointer event of a script lands on the centre of the target's border box ([API 9.2](../../../docs/api/09-testing.md#92-scripted-events-do)), so a click on a parent whose child fills it reaches the child first. Stopping an event is in [stop-and-prevent](../stop-and-prevent/README.md).
 
 | Case | Category | Check | About |
 |---|---|---|---|

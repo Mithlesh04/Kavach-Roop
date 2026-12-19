@@ -426,8 +426,15 @@ pub fn field_size(el: El) -> (Float, Float) {
         "select" => (el.node.children.map(o => text_width(c, o.all_text())).max() ?? 0.0, tall),
         "canvas" => (el.node.real_attr("width") ?? 300.0, el.node.real_attr("height") ?? 150.0),
         "video" => (300.0, 150.0),
-        _ => (el.node.real_attr("width") ?? 0.0, el.node.real_attr("height") ?? 0.0),
+        "img" => el.node.more.image?.size() ?? (0.0, 0.0),
+        _ => (0.0, 0.0),
     }
+}
+
+/// A picture's own width over its height.
+pub fn own_ratio(el: El) -> Float? {
+    const (w, h) = el.node.more.image?.size() ?? return none
+    if h == 0.0 { none } else { w / h }
 }
 
 /// A field's baseline: its text's, or its bottom for a box or picture.

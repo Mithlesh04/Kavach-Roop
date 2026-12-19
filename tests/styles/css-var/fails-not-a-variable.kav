@@ -1,0 +1,18 @@
+// Item: roop.css_var
+// Category: fails
+// About: css_var sets only custom properties, so a plain property's name is a panic that says so.
+// Api: 2.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.px
+// expect panic: css_var sets a custom property
+
+use roop.{css_var, div, px, test_app}
+
+fn main() {
+    const app = test_app()
+    while app.wait() {
+        app.show(div(style: css_var("width", px(12))))
+    }
+}

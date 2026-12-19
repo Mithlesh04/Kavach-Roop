@@ -1,0 +1,67 @@
+schema = 1
+item = "roop.behaviour.stop-and-prevent"
+category = "events"
+about = "{key.name}, with on_key on the focused element that {handlers.child_says} and one on its parent that {handlers.parent_says}: stopping keeps the key from the parent, preventing keeps the element from acting ({key.effect})."
+api = "5.1, 5.2, 5.3, 5.4, 9.2"
+since = "0.1.0"
+source = "ai"
+strength = "full"
+uses = "roop.handler.on_key, roop.handler.on_input, roop.handler.on_click, roop.handler.on_focus, roop.Do.Focus, roop.Do.Key"
+template = '''
+use roop
+use roop.{div, input, button, text, test_app, Do}
+
+fn answer(name: String, stops: Bool, prevents: Bool) -> fn(roop.KeyPress) {
+    k => {
+        print(name)
+        if stops { k.stop() }
+        if prevents { k.prevent() }
+    }
+}
+
+fn main() {
+    const app = test_app(events: [Do.Focus(target: "#target"), Do.Key(key: "{key.key}")])
+    while app.wait() {
+        app.show(div(id: "parent", {handlers.parent}children: [
+            {key.target}
+            button(id: "next", on_key: answer("next key", false, false), on_focus: gained => print(`next focus {{gained}}`), children: [text("Next")]),
+        ]))
+    }
+    print("done")
+}
+'''
+expect_output = ["{handlers.log}{handlers.after}done"]
+
+[axes]
+key = [
+  { name = "Typing a letter in a field", key = "a",     effect = "input a",         target = 'input(id: "target", label: "Note", {handlers.child}on_input: v => print(`input {{v}}`)),' },
+  { name = "Enter on a button",          key = "Enter", effect = "click",           target = 'button(id: "target", {handlers.child}on_click: () => print("click"), children: [text("Save")]),' },
+  { name = "Tab on a button",            key = "Tab",   effect = "next focus true", target = 'button(id: "target", {handlers.child}children: [text("Save")]),' },
+]
+handlers = [
+  { name = "nothing-then-nothing", child_says = "has no handler", parent_says = "has no handler", child = '', parent = '', log = "", after = "{key.effect}\n" },
+  { name = "nothing-then-goes-on", child_says = "has no handler", parent_says = "goes on", child = '', parent = 'on_key: answer("parent", false, false), ', log = "parent\n", after = "{key.effect}\n" },
+  { name = "nothing-then-stops", child_says = "has no handler", parent_says = "stops", child = '', parent = 'on_key: answer("parent", true, false), ', log = "parent\n", after = "{key.effect}\n" },
+  { name = "nothing-then-prevents", child_says = "has no handler", parent_says = "prevents", child = '', parent = 'on_key: answer("parent", false, true), ', log = "parent\n", after = "" },
+  { name = "nothing-then-does-both", child_says = "has no handler", parent_says = "does both", child = '', parent = 'on_key: answer("parent", true, true), ', log = "parent\n", after = "" },
+  { name = "goes-on-then-nothing", child_says = "goes on", parent_says = "has no handler", child = 'on_key: answer("child", false, false), ', parent = '', log = "child\n", after = "{key.effect}\n" },
+  { name = "goes-on-then-goes-on", child_says = "goes on", parent_says = "goes on", child = 'on_key: answer("child", false, false), ', parent = 'on_key: answer("parent", false, false), ', log = "child\nparent\n", after = "{key.effect}\n" },
+  { name = "goes-on-then-stops", child_says = "goes on", parent_says = "stops", child = 'on_key: answer("child", false, false), ', parent = 'on_key: answer("parent", true, false), ', log = "child\nparent\n", after = "{key.effect}\n" },
+  { name = "goes-on-then-prevents", child_says = "goes on", parent_says = "prevents", child = 'on_key: answer("child", false, false), ', parent = 'on_key: answer("parent", false, true), ', log = "child\nparent\n", after = "" },
+  { name = "goes-on-then-does-both", child_says = "goes on", parent_says = "does both", child = 'on_key: answer("child", false, false), ', parent = 'on_key: answer("parent", true, true), ', log = "child\nparent\n", after = "" },
+  { name = "stops-then-nothing", child_says = "stops", parent_says = "has no handler", child = 'on_key: answer("child", true, false), ', parent = '', log = "child\n", after = "{key.effect}\n" },
+  { name = "stops-then-goes-on", child_says = "stops", parent_says = "goes on", child = 'on_key: answer("child", true, false), ', parent = 'on_key: answer("parent", false, false), ', log = "child\n", after = "{key.effect}\n" },
+  { name = "stops-then-stops", child_says = "stops", parent_says = "stops", child = 'on_key: answer("child", true, false), ', parent = 'on_key: answer("parent", true, false), ', log = "child\n", after = "{key.effect}\n" },
+  { name = "stops-then-prevents", child_says = "stops", parent_says = "prevents", child = 'on_key: answer("child", true, false), ', parent = 'on_key: answer("parent", false, true), ', log = "child\n", after = "{key.effect}\n" },
+  { name = "stops-then-does-both", child_says = "stops", parent_says = "does both", child = 'on_key: answer("child", true, false), ', parent = 'on_key: answer("parent", true, true), ', log = "child\n", after = "{key.effect}\n" },
+  { name = "prevents-then-nothing", child_says = "prevents", parent_says = "has no handler", child = 'on_key: answer("child", false, true), ', parent = '', log = "child\n", after = "" },
+  { name = "prevents-then-goes-on", child_says = "prevents", parent_says = "goes on", child = 'on_key: answer("child", false, true), ', parent = 'on_key: answer("parent", false, false), ', log = "child\nparent\n", after = "" },
+  { name = "prevents-then-stops", child_says = "prevents", parent_says = "stops", child = 'on_key: answer("child", false, true), ', parent = 'on_key: answer("parent", true, false), ', log = "child\nparent\n", after = "" },
+  { name = "prevents-then-prevents", child_says = "prevents", parent_says = "prevents", child = 'on_key: answer("child", false, true), ', parent = 'on_key: answer("parent", false, true), ', log = "child\nparent\n", after = "" },
+  { name = "prevents-then-does-both", child_says = "prevents", parent_says = "does both", child = 'on_key: answer("child", false, true), ', parent = 'on_key: answer("parent", true, true), ', log = "child\nparent\n", after = "" },
+  { name = "does-both-then-nothing", child_says = "does both", parent_says = "has no handler", child = 'on_key: answer("child", true, true), ', parent = '', log = "child\n", after = "" },
+  { name = "does-both-then-goes-on", child_says = "does both", parent_says = "goes on", child = 'on_key: answer("child", true, true), ', parent = 'on_key: answer("parent", false, false), ', log = "child\n", after = "" },
+  { name = "does-both-then-stops", child_says = "does both", parent_says = "stops", child = 'on_key: answer("child", true, true), ', parent = 'on_key: answer("parent", true, false), ', log = "child\n", after = "" },
+  { name = "does-both-then-prevents", child_says = "does both", parent_says = "prevents", child = 'on_key: answer("child", true, true), ', parent = 'on_key: answer("parent", false, true), ', log = "child\n", after = "" },
+  { name = "does-both-then-does-both", child_says = "does both", parent_says = "does both", child = 'on_key: answer("child", true, true), ', parent = 'on_key: answer("parent", true, true), ', log = "child\n", after = "" },
+]

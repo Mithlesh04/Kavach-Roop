@@ -16,8 +16,10 @@ use roop.{test_app, Do}
 
 fn main() {
     const app = test_app(events: [Do.Click(target: "#plus"), Do.Click(target: "#plus")])
-    while app.wait() {
-        app.show(counter(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(counter(key: "root"))
+        }
     }
     print(app.text())                   // Count: 2, a blank line, then +1 (innerText puts a blank line around a `p`)
 }

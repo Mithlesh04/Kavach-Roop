@@ -1,0 +1,28 @@
+// Item: roop.handler.on_outside
+// Category: basic
+// About: on_outside runs for a press elsewhere, also one whose handler stops the event; a press inside does not count.
+// Api: 5.1, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Click.stop, roop.Pointer.stop, roop.Do.Click
+// expect output: pick
+// expect output: close
+// expect output: save
+
+use roop.{button, div, test_app, text, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Click(target: "#copy"), Do.Click(target: "#save")])
+    while app.wait() {
+        app.show(div(children: [
+            div(id: "menu", on_outside: () => print("close"), children: [
+                button(id: "copy", on_click: () => print("pick"), children: [text("Copy")]),
+            ]),
+            button(id: "save", on_pointer: p => p.stop(), on_click: e => {
+                e.stop()
+                print("save")
+            }, children: [text("Save")]),
+        ]))
+    }
+}

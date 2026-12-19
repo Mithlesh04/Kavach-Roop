@@ -1,0 +1,27 @@
+// Item: roop.use_effect
+// Category: fails
+// About: An effect that writes its own input renders again and again; after 100 renders with no event between, a panic says so instead of running for ever.
+// Api: 4.5, 4.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.use_state, roop.State.set
+// expect panic: an effect writes a state after every render
+
+use roop
+use roop.{div, test_app, text, use_effect, use_state, App}
+
+fn counter() -> roop.Node {
+    const n = use_state(0)
+    use_effect(n.get(), now => n.set(now + 1))
+    div(children: [text(`{n.get()}`)])
+}
+
+fn main() {
+    const app = test_app()
+    provide App = app {
+        while app.wait() {
+            app.show(counter(key: "root"))
+        }
+    }
+}

@@ -15,8 +15,10 @@ fn counter() -> roop.Node {
 
 fn main() ! Error uses Window {
     const app = try roop.open(title: "Counter", width: 400, height: 300)
-    while app.wait() {
-        app.show(counter(key: "root"))
+    provide App = app {
+        while app.wait() {
+            app.show(counter(key: "root"))
+        }
     }
 }
 ```
@@ -25,6 +27,7 @@ fn main() ! Error uses Window {
 - `app.show(node)` lays the node out, draws it and shows it. A second `show` before the next `wait` is a panic: `show was called twice for one render`; a `show` before the first `wait` is a panic: `show was called before wait`. A pass of the loop with no `show` keeps the last picture and drops no state.
 - A panic while rendering (in a component's body or a `use_memo` compute) is not caught: it ends the program, as any panic does (Kavach spec 5.6).
 - A new render is needed when a state's value changed (4.3), the window's size or scale changed, the system's settings changed (6.6), a `use_task` finished, an animation or transition is running, or a style sheet changed.
+- **`provide App = app { … }`** around the loop is how hooks, `roop.focus` and the other calls find the app. A hook with no app around it is a panic that shows this line. A program with no hook needs none.
 - **The root call.** `counter` calls a hook, so it is a hook (Kavach spec 3.11), and a hook called in a loop needs a key. `counter(key: "root")` gives it the same id on every pass, so its state lasts. A root that calls no hook takes no key: `key:` on a call of a plain function is a compile error.
 
 ## 4.2 Hooks
@@ -77,6 +80,7 @@ fn clock() -> roop.Node {
 }
 ```
 
+- **An effect that writes a state after every render** would never end. After 100 renders with no event between, it is a panic that says so.
 - A panic in an effect's `run` or `cleanup`, in a `use_interval` run, or in a canvas's `draw` (7.5) is caught as a handler's is (5.1): `roop: panic in use_effect at <path>: <message>`, with the hook's name (`use_interval`) or `draw` in place of `use_effect`, and the program goes on.
 - Handlers and effects run from `app.wait`, outside any `provide` block of the render, so `Name.current()` inside them sees what is provided around the loop (Kavach spec 3.12: a lambda reads the value where it is called). To use a provided value in a handler, read it in the component and let the lambda keep a copy.
 - `type Load<T, E> = Loading | Done(value: T) | Failed(error: E) | Panicked(message: String)`.

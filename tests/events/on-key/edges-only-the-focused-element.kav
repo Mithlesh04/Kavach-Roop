@@ -5,7 +5,7 @@
 // Since: 0.1.0
 // Source: ai
 // Schema: 1
-// Uses: roop.div, roop.Handled, roop.Do.Focus, roop.Do.Key
+// Uses: roop.div, roop.Do.Focus, roop.Do.Key
 // expect output: left a
 // expect output: done
 
@@ -18,11 +18,9 @@ fn main() {
         app.show(div(children: [
             div(id: "left", tab_index: 0, on_key: k => {
                 print(`left {k.key}`)
-                roop.Handled.No
             }, children: [text("Left")]),
             div(id: "right", tab_index: 0, on_key: k => {
                 print(`right {k.key}`)
-                roop.Handled.No
             }, children: [text("Right")]),
         ]))
     }

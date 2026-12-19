@@ -1,0 +1,315 @@
+// A grid's tracks: reading their sizes and line names, and working out how wide
+// each one is (CSS Grid Layout, sections 7 and 12).
+
+use css_compute.{Computed, to_px}
+use css_value.{Value, parts_of, word_of}
+
+pub type Size = Fixed(n: Float) | Least | Most | Auto | Share(n: Float) | Fit(n: Float)
+
+pub type Track {
+    pub low: Size
+    pub high: Size
+    pub base: Float = 0.0
+    pub limit: Float = 0.0
+    pub empty: Bool = false          // an auto-fit track nothing is in
+}
+
+pub const endless = 1e30
+
+/// Tracks, and the names of the line before each, and of the last line.
+pub type Template {
+    pub tracks: [Track] = []
+    pub names: [[String]] = [[]]
+    pub fits: (Int, Int) = (0, 0)    // the tracks auto-fit made
+}
+
+fn size_of(v: Value, room: Float?) -> Size {
+    match word_of(v) {
+        "auto" => return Size.Auto,
+        "min-content" => return Size.Least,
+        "max-content" => return Size.Most,
+        _ => {},
+    }
+    match v {
+        Value.Dim(n, unit) if unit == "fr" => return Size.Share(n: n),
+        Value.Call(name, args) if name == "fit-content" => return Size.Fit(n: to_px(args[0], room) ?? endless),
+        _ => {},
+    }
+    if let n = to_px(v, room) { Size.Fixed(n: n.max(0.0)) } else { Size.Auto }
+}
+
+pub fn track_of(v: Value, room: Float?) -> Track {
+    match v {
+        Value.Call(name, args) if name == "minmax" => {
+            const low = size_of(args[0], room)
+            let high = size_of(args[1], room)
+            match low {
+                Size.Fixed(n: a) => match high {
+                    Size.Fixed(n: b) if b < a => high = low,
+                    _ => {},
+                },
+                _ => {},
+            }
+            Track(low: low, high: high)
+        },
+        _ => {
+            const size = size_of(v, room)
+            match size {
+                Size.Share(n: _) => Track(low: Size.Auto, high: size),
+                Size.Fit(n: _) => Track(low: Size.Auto, high: size),
+                _ => Track(low: size, high: size),
+            }
+        },
+    }
+}
+
+fn fixed(s: Size) -> Float? {
+    match s {
+        Size.Fixed(n) => n,
+        _ => none,
+    }
+}
+
+/// `grid-template-columns` or `-rows` in `room`, `gap` between tracks.
+pub fn read_template(v: Value, room: Float?, gap: Float) -> Template {
+    let t = Template()
+    if word_of(v) == "none" { return t }
+    const parts = parts_of(v)
+    // What the tracks beside an auto-fill take.
+    let taken = 0.0
+    let beside = 0
+    for p in parts {
+        match p {
+            Value.Names(list: _) => {},
+            Value.Call(name, args) if name == "repeat" and word_of(args[0]) != "" => {},
+            Value.Call(name, args) if name == "repeat" => {
+                const inner = read_template(Value.Row(items: repeated(args)), room, gap)
+                for k in inner.tracks { taken += fixed(k.high) ?? fixed(k.low) ?? 0.0 }
+                beside += inner.tracks.len()
+            },
+            _ => {
+                const k = track_of(p, room)
+                taken += fixed(k.high) ?? fixed(k.low) ?? 0.0
+                beside += 1
+            },
+        }
+    }
+    for p in parts {
+        match p {
+            Value.Names(list) => t.names[t.names.len() - 1] = t.names[#1] + list,
+            Value.Call(name, args) if name == "repeat" => {
+                const how = word_of(args[0])
+                let count = 1
+                const one = read_template(args[1], room, gap)
+                if how != "" {
+                    const wide = one.tracks.sum(k => fixed(k.high) ?? fixed(k.low) ?? 0.0) + gap * Float(one.tracks.len())
+                    if let r = room { if wide > 0.0 { count = Int((r - taken - gap * Float(beside - 1) + 0.001) / wide) } }
+                    count = count.max(1)
+                    if how == "auto-fit" { t.fits = (t.tracks.len(), t.tracks.len() + count * one.tracks.len()) }
+                } else {
+                    match args[0] {
+                        Value.Num(n) => count = Int(n),
+                        _ => {},
+                    }
+                }
+                for _ in 0..count { add(t, one) }
+            },
+            _ => add(t, Template(tracks: [track_of(p, room)], names: [[], []])),
+        }
+    }
+    t
+}
+
+fn repeated(args: [Value]) -> [Value] {
+    let out: [Value] = []
+    match args[0] {
+        Value.Num(n) => { for _ in 0..Int(n) { out += parts_of(args[1]) } },
+        _ => {},
+    }
+    out
+}
+
+fn add(inout t: Template, more: Template) {
+    t.names[t.names.len() - 1] = t.names[#1] + more.names[0]
+    t.tracks += more.tracks
+    t.names += more.names[1:]
+}
+
+/// The named areas, each as its first and last lines: row, column, row, column.
+pub fn read_areas(c: Computed) -> {String: (Int, Int, Int, Int)} {
+    let out: {String: (Int, Int, Int, Int)} = {:}
+    const v = c.get("grid-template-areas")
+    if word_of(v) == "none" { return out }
+    for (y, part) in parts_of(v).enumerate() {
+        match part {
+            Value.Text(s) => {
+                for (x, name) in s.words().enumerate() {
+                    if name.starts_with(".") { continue }
+                    const (top, left, bottom, right) = out[name] ?? (y, x, y + 1, x + 1)
+                    out[name] = (top.min(y), left.min(x), bottom.max(y + 1), right.max(x + 1))
+                }
+            },
+            _ => {},
+        }
+    }
+    out
+}
+
+pub fn area_columns(c: Computed) -> Int {
+    const v = c.get("grid-template-areas")
+    if word_of(v) == "none" { return 0 }
+    match parts_of(v)[0] {
+        Value.Text(s) => s.words().len(),
+        _ => 0,
+    }
+}
+
+pub fn area_rows(c: Computed) -> Int {
+    const v = c.get("grid-template-areas")
+    if word_of(v) == "none" { 0 } else { parts_of(v).len() }
+}
+
+/// One item as track sizing sees it: the tracks it spans, and how wide its
+/// content wants to be.
+pub type Wish {
+    pub from: Int
+    pub to: Int
+    pub least: Float                 // its min-content size, with its margins
+    pub most: Float                  // its max-content size
+    pub floor: Float                 // the smallest an auto track may make it
+}
+
+fn grows(s: Size) -> Bool {
+    match s {
+        Size.Fixed(n: _) => false,
+        Size.Share(n: _) => false,
+        _ => true,
+    }
+}
+
+pub fn share_of(t: Track) -> Float {
+    match t.high {
+        Size.Share(n) => n,
+        _ => 0.0,
+    }
+}
+
+fn low_wish(s: Size, w: Wish) -> Float {
+    match s {
+        Size.Least => w.least,
+        Size.Most => w.most,
+        Size.Auto => w.floor,
+        _ => 0.0,
+    }
+}
+
+fn high_wish(s: Size, w: Wish) -> Float {
+    match s {
+        Size.Least => w.least,
+        Size.Fit(n) => w.most.min(n.max(w.least)),
+        _ => w.most,
+    }
+}
+
+/// The tracks' sizes for items' wishes in `room` (`none`: as big as their
+/// content). `squeeze` is for a min-content width.
+pub fn size_tracks(given: [Track], wishes: [Wish], room: Float?, gap: Float, stretch: Bool, squeeze: Bool) -> [Track] {
+    let ts = given
+    for i in 0..ts.len() {
+        ts[i].base = fixed(ts[i].low) ?? 0.0
+        ts[i].limit = fixed(ts[i].high) ?? endless
+        if ts[i].empty {
+            ts[i].base = 0.0
+            ts[i].limit = 0.0
+        }
+        ts[i].limit = ts[i].limit.max(ts[i].base)
+    }
+    const gaps = gap * Float((ts.count(t => not t.empty) - 1).max(0))
+    for w in wishes.sort_by(w => w.to - w.from) {
+        const span = ts[w.from:w.to]
+        const inner = gap * Float(w.to - w.from - 1)
+        if span.any(t => share_of(t) > 0.0) and w.to - w.from > 1 { continue }
+        if w.to - w.from == 1 {
+            const i = w.from
+            if grows(ts[i].low) { ts[i].base = ts[i].base.max(low_wish(ts[i].low, w)) }
+            if grows(ts[i].high) {
+                const wish = high_wish(ts[i].high, w)
+                ts[i].limit = if ts[i].limit == endless { wish } else { ts[i].limit.max(wish) }
+            }
+            ts[i].limit = ts[i].limit.max(ts[i].base)
+            continue
+        }
+        // Over several tracks: what is missing is shared by those that may grow.
+        const open = [for i in w.from..w.to { if grows(ts[i].low) { i } }]
+        if not open.is_empty() {
+            const want = open.map(i => low_wish(ts[i].low, w)).max() ?? 0.0
+            const miss = want - inner - ts[w.from:w.to].sum(.base)
+            if miss > 0.0 { for i in open { ts[i].base += miss / Float(open.len()) } }
+        }
+        const tall = [for i in w.from..w.to { if grows(ts[i].high) { i } }]
+        if not tall.is_empty() {
+            const want = tall.map(i => high_wish(ts[i].high, w)).max() ?? 0.0
+            const miss = want - inner - ts[w.from:w.to].sum(t => if t.limit == endless { t.base } else { t.limit })
+            for i in tall { ts[i].limit = (if ts[i].limit == endless { ts[i].base } else { ts[i].limit }) + miss.max(0.0) / Float(tall.len()) }
+        }
+        for i in w.from..w.to { ts[i].limit = ts[i].limit.max(ts[i].base) }
+    }
+    for i in 0..ts.len() { if ts[i].limit == endless and share_of(ts[i]) == 0.0 { ts[i].limit = ts[i].base } }
+    // Up to their limits, sharing the room left.
+    if not squeeze {
+        let left = if let r = room { r - gaps - ts.sum(.base) } else { endless }
+        while left > 0.0001 {
+            const open = [for i in 0..ts.len() { if share_of(ts[i]) == 0.0 and ts[i].base < ts[i].limit - 0.0001 { i } }]
+            if open.is_empty() { break }
+            const each = left / Float(open.len())
+            for i in open {
+                const more = each.min(ts[i].limit - ts[i].base)
+                ts[i].base += more
+                left -= more
+            }
+        }
+    }
+    const shares = ts.sum(t => share_of(t))
+    if shares > 0.0 {
+        const one = if let r = room { share_size(ts, r - gaps) } else { content_share(ts, wishes, gap, squeeze) }
+        for i in 0..ts.len() { if share_of(ts[i]) > 0.0 { ts[i].base = ts[i].base.max(one * share_of(ts[i])) } }
+    }
+    if stretch {
+        if let r = room {
+            const open = [for i in 0..ts.len() { if ts[i].high == Size.Auto and not ts[i].empty { i } }]
+            const left = r - gaps - ts.sum(.base)
+            if left > 0.0 { for i in open { ts[i].base += left / Float(open.len()) } }
+        }
+    }
+    ts
+}
+
+/// The size of 1fr in `room`, leaving out tracks their content makes bigger.
+fn share_size(ts: [Track], room: Float) -> Float {
+    let out: Set<Int> = Set.of(-1)
+    while true {
+        let left = room
+        let sum = 0.0
+        for (i, t) in ts.enumerate() {
+            if share_of(t) > 0.0 and not out.contains(i) { sum += share_of(t) } else { left -= t.base }
+        }
+        const one = (left / sum.max(1.0)).max(0.0)
+        const big = ts.enumerate().filter(p => share_of(p.1) > 0.0 and not out.contains(p.0) and p.1.base > one * share_of(p.1))
+        if big.is_empty() { return one }
+        for (i, _) in big { out.add(i) }
+        if sum == 0.0 { return 0.0 }
+    }
+}
+
+fn content_share(ts: [Track], wishes: [Wish], gap: Float, squeeze: Bool) -> Float {
+    let one = 0.0
+    for t in ts { if share_of(t) > 0.0 { one = one.max(t.base / share_of(t).max(1.0)) } }
+    if squeeze { return one }
+    for w in wishes {
+        const sum = ts[w.from:w.to].sum(t => share_of(t))
+        if sum == 0.0 { continue }
+        const rest = ts[w.from:w.to].filter(t => share_of(t) == 0.0).sum(.base)
+        one = one.max((w.most - rest - gap * Float(w.to - w.from - 1)) / sum.max(1.0))
+    }
+    one
+}

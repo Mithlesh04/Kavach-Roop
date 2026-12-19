@@ -88,7 +88,7 @@ applies_to = "positioned elements"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-position-3/#insets"
-samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "auto", style_value = "roop.auto()" }, { name = "12px", style_value = "roop.px(12)" }, { name = "-4px", style_value = "roop.px(-4)" }, { name = "50%", style_value = "roop.pct(50)" }, { name = "2em", style_value = "roop.em(2)" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "auto", style_value = "roop.auto()" }, { name = "12px", style_value = "roop.px(12)" }, { name = "-4px", style_value = "roop.px(-4)" }, { name = "50%", style_value = "roop.pct(50)" }, { name = "2em", style_value = "roop.ems(2)" }]
 bad = [{ value = "12", kind = "css-bad-value" }, { value = "1in", kind = "css-bad-unit" }]
 
 [[property]]
@@ -285,7 +285,7 @@ applies_to = "multi-column containers, flex containers, grid containers"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-align-3/#column-row-gap"
-samples = [{ name = "normal", style_value = "" }, { name = "0", style_value = "roop.px(0)" }, { name = "8px", style_value = "roop.px(8)" }, { name = "10%", style_value = "roop.pct(10)" }, { name = "1em", style_value = "roop.em(1)" }]
+samples = [{ name = "normal", style_value = "" }, { name = "0", style_value = "roop.px(0)" }, { name = "8px", style_value = "roop.px(8)" }, { name = "10%", style_value = "roop.pct(10)" }, { name = "1em", style_value = "roop.ems(1)" }]
 bad = [{ value = "-1px", kind = "css-bad-value" }, { value = "auto", kind = "css-bad-value" }]
 
 [[property]]

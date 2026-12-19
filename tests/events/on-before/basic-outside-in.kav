@@ -1,0 +1,33 @@
+// Item: roop.handler.on_before
+// Category: basic
+// About: on_before runs from the outside in, before any other handler, then on_click runs from the inside out.
+// Api: 5.1, 5.2, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.handler.on_click, roop.Do.Click
+// expect output: page, going in
+// expect output: card, going in
+// expect output: button
+// expect output: page
+
+use roop
+use roop.{button, div, test_app, text, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Click(target: "#buy")])
+    while app.wait() {
+        app.show(div(on_before: e => say(e, "page"), on_click: () => print("page"), children: [
+            div(on_before: e => say(e, "card"), children: [
+                button(id: "buy", on_click: () => print("button"), children: [text("Buy")]),
+            ]),
+        ]))
+    }
+}
+
+fn say(e: roop.Event, name: String) {
+    match e {
+        roop.Event.Click(click: _) => print(`{name}, going in`),
+        _ => {},
+    }
+}

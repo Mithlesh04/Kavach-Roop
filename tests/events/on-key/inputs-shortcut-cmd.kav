@@ -17,10 +17,11 @@ fn main() {
     while app.wait() {
         app.show(div(id: "editor", tab_index: 0, on_key: k => {
             if k.code != "KeyS" {
-                return roop.Handled.No
+                return
             }
             print(`ctrl={k.ctrl} meta={k.meta}`)
-            roop.Handled.Yes
+            k.stop()
+            k.prevent()
         }, children: [text("Draft")]))
     }
 }

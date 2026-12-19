@@ -6,7 +6,7 @@ api = "9.2, 5.1, 5.4"
 since = "0.1.0"
 source = "ai"
 strength = "full"
-uses = "roop.handler.on_focus, roop.handler.on_key, roop.Handled, roop.test_app"
+uses = "roop.handler.on_focus, roop.handler.on_key, roop.test_app"
 template = '''
 use roop
 use roop.{div, {elem.imports}, test_app, Do}
@@ -15,9 +15,8 @@ fn seen(gained: Bool) {
     print(`focus {{gained}}`)
 }
 
-fn pressed(k: roop.KeyPress) -> roop.Handled {
+fn pressed(k: roop.KeyPress) {
     print(`key {{k.key}}`)
-    roop.Handled.No
 }
 
 fn main() {

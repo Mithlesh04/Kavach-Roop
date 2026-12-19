@@ -5,7 +5,7 @@
 // Since: 0.1.0
 // Source: ai
 // Schema: 1
-// Uses: roop.div, roop.Handled, roop.KeyPress, roop.use_state, roop.Do.Focus, roop.Do.Key, roop.App.text
+// Uses: roop.div, roop.KeyPress, roop.use_state, roop.Do.Focus, roop.Do.Key, roop.App.text
 // expect output: Column 2
 
 use roop
@@ -16,9 +16,10 @@ fn board() -> roop.Node {
     div(id: "board", tab_index: 0, on_key: k => {
         if k.key == "ArrowRight" {
             column.update(n => n + 1)
-            return roop.Handled.Yes
+            k.stop()
+            k.prevent()
+            return
         }
-        roop.Handled.No
     }, children: [text(`Column {column.get()}`)])
 }
 

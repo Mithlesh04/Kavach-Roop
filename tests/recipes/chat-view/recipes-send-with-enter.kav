@@ -5,7 +5,7 @@
 // Since: 0.1.0
 // Source: ai
 // Schema: 1
-// Uses: roop.use_state, roop.input.on_key, roop.Handled, roop.Do.Type, roop.Do.Key, roop.App.text, record, list.plus
+// Uses: roop.use_state, roop.input.on_key, roop.Do.Type, roop.Do.Key, roop.App.text, record, list.plus
 // expect output: Liam: Lunch?
 // expect output:
 // expect output: Me: Yes, 1 pm
@@ -45,9 +45,10 @@ fn chat() -> roop.Node {
                 on_key: press => {
                     if press.key == "Enter" {
                         send()
-                        return roop.Handled.Yes
+                        press.stop()
+                        press.prevent()
+                        return
                     }
-                    roop.Handled.No
                 },
             ),
             button(id: "send", on_click: send, children: [text("Send")]),

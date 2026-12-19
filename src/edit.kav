@@ -109,11 +109,6 @@ pub fn insert(core: Shared<Core>, el: El, added: String) {
     write(core, el, before + text + after, from + text.len(), true)
 }
 
-/// Types each cluster of `s` as a key press.
-pub fn type_text(core: Shared<Core>, el: El, s: String) {
-    for g in clusters(s) { insert(core, el, g) }
-}
-
 pub fn set_value(core: Shared<Core>, el: El, value: String) {
     if el.node.flag("readonly") { return }
     if let h = el.node.on.input { contained(core, "on_input", el.path, () => h(value)) }

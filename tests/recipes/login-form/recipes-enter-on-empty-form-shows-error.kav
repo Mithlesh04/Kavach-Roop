@@ -5,7 +5,7 @@
 // Since: 0.1.0
 // Source: ai
 // Schema: 1
-// Uses: roop.form.on_key, roop.Handled, roop.use_state, roop.Do.Focus, roop.Do.Key, roop.App.text
+// Uses: roop.form.on_key, roop.use_state, roop.Do.Focus, roop.Do.Key, roop.App.text
 // expect output: Sign in
 // expect output: Email
 // expect output: Password
@@ -51,9 +51,10 @@ fn login() -> roop.Node {
     form(id: "login", on_key: press => {
         if press.key == "Enter" {
             submit()
-            return roop.Handled.Yes
+            press.stop()
+            press.prevent()
+            return
         }
-        roop.Handled.No
     }, children: parts)
 }
 

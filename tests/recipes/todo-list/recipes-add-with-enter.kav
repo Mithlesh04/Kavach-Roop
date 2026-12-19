@@ -69,9 +69,10 @@ fn todo_app() -> roop.Node {
                 on_key: press => {
                     if press.key == "Enter" {
                         add()
-                        return roop.Handled.Yes
+                        press.stop()
+                        press.prevent()
+                        return
                     }
-                    roop.Handled.No
                 },
             ),
             button(id: "add", on_click: add, children: [text("Add")]),

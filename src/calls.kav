@@ -1,0 +1,31 @@
+// What a handler, an effect or a component may ask of the app around it.
+
+use app.{App}
+use core.{Core, Prefs}
+use focusing
+use scroll.{bring_in}
+
+fn here(name: String) -> Shared<Core> {
+    const app = App.current() ?? panic(`roop.{name} was called with no app around it: write the loop inside provide App = app \{ … }`)
+    app.core
+}
+
+/// Moves focus to the element whose id is `id`. Gives whether it could.
+pub(out) fn focus(id: String) -> Bool {
+    const core = here("focus")
+    const el = core.get().els.find(e => e.node.id == id and id != "") ?? return false
+    if not focusing.can_focus(core.get(), el) { return false }
+    focusing.focus(core, el.key, true)
+    true
+}
+
+/// Scrolls what is around the element `id` so that it is in view.
+pub(out) fn scroll_into_view(id: String) -> Bool {
+    const core = here("scroll_into_view")
+    const el = core.get().els.find(e => e.node.id == id and id != "") ?? return false
+    bring_in(core, el.key)
+    true
+}
+
+/// The system's settings.
+pub(out) fn prefs() -> Prefs { here("prefs").get().prefs }

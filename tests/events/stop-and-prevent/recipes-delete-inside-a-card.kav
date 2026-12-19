@@ -1,0 +1,25 @@
+// Item: roop.behaviour.stop-and-prevent
+// Category: recipes
+// About: A Delete button inside a clickable card stops its click, so the card does not open too; a click on the card itself still opens it.
+// Api: 5.1, 5.2, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Click.stop, roop.Do.Click
+// expect output: delete
+// expect output: open
+
+use roop.{button, div, p, test_app, text, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Click(target: "#delete"), Do.Click(target: "#name")])
+    while app.wait() {
+        app.show(div(id: "card", on_click: () => print("open"), children: [
+            p(id: "name", children: [text("Order 12")]),
+            button(id: "delete", on_click: e => {
+                e.stop()
+                print("delete")
+            }, children: [text("Delete")]),
+        ]))
+    }
+}

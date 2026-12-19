@@ -27,7 +27,7 @@ pub fn quoted(s: String) -> String {
 
 // Layout ------------------------------------------------------------------------
 
-pub fn layout(c: Core, _window: String) -> String {
+pub fn layout(c: Core) -> String {
     let lines: [String] = []
     boxes(c, 0, 0, lines)
     lines.join(`\n`)

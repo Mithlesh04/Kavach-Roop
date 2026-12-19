@@ -1,0 +1,127 @@
+// Pictures, video and canvases (API 7).
+
+use css_tags.{Style}
+use gen_roles.{Role}
+use model.{Attr, Handlers, Click, KeyPress, More, Node, Point, Pointer, Val, Wheel, make_more}
+use std.image
+use style_values.{Color}
+
+/// A picture for `img`: from a file's bytes, or one the program made.
+pub(out) type Image {
+    pub(read) frames: [image.ImageFrame] = []
+    pub(read) failed: String = ""
+
+    /// Reads a PNG, JPEG, GIF or WebP file. One that doesn't decode shows
+    /// nothing, with a warning.
+    pub fn bytes(data: Bytes) -> Image {
+        let why = ""
+        const frames = image.decode_frames(data) catch e => {
+            why = `{e}`
+            []
+        }
+        Image(frames: frames, failed: why)
+    }
+
+    pub fn pixels(picture: image.Image) -> Image { Image(frames: [image.ImageFrame(image: picture, duration_ms: 0)]) }
+}
+
+extend Image {
+    /// The picture's own width and height, when it has been read.
+    pub fn size(self) -> (Float, Float)? {
+        if let f = self.frames.first() { (Float(f.image.width), Float(f.image.height)) } else { none }
+    }
+
+    /// Which frame shows at `now` ms; browsers show a frame of 0 ms for 100.
+    pub fn frame_at(self, now: Int) -> Int {
+        const times = self.frames.map(f => if f.duration_ms <= 0 { 100 } else { f.duration_ms })
+        const round = times.sum(t => t)
+        if times.len() < 2 or round == 0 { return 0 }
+        let left = now % round
+        for (i, t) in times.enumerate() {
+            if left < t { return i }
+            left -= t
+        }
+        0
+    }
+}
+
+pub(out) type Video = File(path: String) | Data(bytes: Bytes)
+
+extend Video {
+    pub fn file(path: String) -> Video { Video.File(path: path) }
+    pub fn bytes(data: Bytes) -> Video { Video.Data(bytes: data) }
+}
+
+/// One thing a canvas drew, in its own pixels.
+pub type Shape =
+    | Box(x: Float, y: Float, w: Float, h: Float, radius: Float, color: Color)
+    | Line(x1: Float, y1: Float, x2: Float, y2: Float, width: Float, color: Color)
+    | Path(points: [(Float, Float)], color: Color)
+    | Words(text: String, x: Float, y: Float, size: Float, color: Color)
+    | Picture(source: Image, x: Float, y: Float, w: Float, h: Float)
+    | Clip(x: Float, y: Float, w: Float, h: Float)
+    | Unclip
+
+/// What a canvas's `draw` draws with, in CSS pixels from its corner.
+pub(out) type Painter {
+    pub(read) shapes: Shared<[Shape]>
+
+    pub fn rect(self, x: Float, y: Float, width: Float, height: Float, color: Color, radius: Float = 0.0) { self.add(Shape.Box(x: x, y: y, w: width, h: height, radius: radius, color: color)) }
+    pub fn line(self, x1: Float, y1: Float, x2: Float, y2: Float, color: Color, width: Float = 1.0) { self.add(Shape.Line(x1: x1, y1: y1, x2: x2, y2: y2, width: width, color: color)) }
+    /// A filled shape with these corners.
+    pub fn path(self, points: [(Float, Float)], color: Color) { self.add(Shape.Path(points: points, color: color)) }
+    /// Text whose baseline starts at `x`, `y`.
+    pub fn text(self, value: String, x: Float, y: Float, color: Color, size: Float = 16.0) { self.add(Shape.Words(text: value, x: x, y: y, size: size, color: color)) }
+    pub fn image(self, source: Image, x: Float, y: Float, width: Float, height: Float) { self.add(Shape.Picture(source: source, x: x, y: y, w: width, h: height)) }
+    /// Draws what follows only inside a rectangle, until `unclip`.
+    pub fn clip(self, x: Float, y: Float, width: Float, height: Float) { self.add(Shape.Clip(x: x, y: y, w: width, h: height)) }
+    pub fn unclip(self) { self.add(Shape.Unclip) }
+
+    fn add(self, s: Shape) { self.shapes.update(all => all + [s]) }
+}
+
+pub fn new_painter() -> Painter {
+    const none_yet: [Shape] = []
+    Painter(shapes: Shared(none_yet))
+}
+
+fn common(title: String, label: String, hidden: Bool, role: Role?, tab_index: Int?) -> [Attr] {
+    [
+        if title != "" { Attr(name: "title", value: Val.Text(s: title)) },
+        if hidden { Attr(name: "hidden", value: Val.Flag(on: true)) },
+        if let n = tab_index { Attr(name: "tab_index", value: Val.Whole(n: n)) },
+        if label != "" { Attr(name: "label", value: Val.Text(s: label)) },
+        if let r = role { Attr(name: "role", value: Val.Word(name: r.name())) },
+    ]
+}
+
+/// `<img>` (API 7.1). `alt: ""` is for a picture that only decorates.
+pub(out) fn img(src: Image, alt: String, width: Int? = none, height: Int? = none, id: String = "", class: String = "", style: Style = Style(), title: String = "", hidden: Bool = false, tab_index: Int? = none, label: String = "", role: Role? = none, on_click: (fn() | fn(Click))? = none, on_double_click: (fn() | fn(Click))? = none, on_context_menu: (fn(Point))? = none, on_pointer: (fn(Pointer))? = none, on_wheel: (fn(Wheel))? = none, on_key: (fn(KeyPress))? = none, on_focus: (fn(Bool))? = none) -> Node {
+    const own = [
+        Attr(name: "src", value: Val.Other),
+        Attr(name: "alt", value: Val.Text(s: alt)),
+        if let n = width { Attr(name: "width", value: Val.Whole(n: n)) },
+        if let n = height { Attr(name: "height", value: Val.Whole(n: n)) },
+    ]
+    const on = Handlers(click: on_click, double_click: on_double_click, context_menu: on_context_menu, pointer: on_pointer, wheel: on_wheel, key: on_key, focus: on_focus)
+    make_more("img", id, class, style, common(title, label, hidden, role, tab_index) + own, on, [], More(image: src))
+}
+
+/// `<canvas>`: `draw` draws it after each render that shows it (API 7.5).
+pub(out) fn canvas(width: Int, height: Int, draw: fn(Painter), id: String = "", class: String = "", style: Style = Style(), title: String = "", hidden: Bool = false, tab_index: Int? = none, label: String = "", role: Role? = none, on_click: (fn() | fn(Click))? = none, on_pointer: (fn(Pointer))? = none, on_wheel: (fn(Wheel))? = none, on_key: (fn(KeyPress))? = none, on_focus: (fn(Bool))? = none) -> Node {
+    const own = [Attr(name: "width", value: Val.Whole(n: width)), Attr(name: "height", value: Val.Whole(n: height)), Attr(name: "draw", value: Val.Other)]
+    const on = Handlers(click: on_click, pointer: on_pointer, wheel: on_wheel, key: on_key, focus: on_focus)
+    make_more("canvas", id, class, style, common(title, label, hidden, role, tab_index) + own, on, [], More(draw: draw))
+}
+
+/// `<video>` (API 7.2): it plays while `playing` is true.
+pub(out) fn video(source: Video, playing: Bool = false, muted: Bool = false, looped: Bool = false, at: Float? = none, on_time: (fn(Float))? = none, on_end: (fn())? = none, id: String = "", class: String = "", style: Style = Style(), title: String = "", hidden: Bool = false, tab_index: Int? = none, label: String = "", role: Role? = none, on_click: (fn() | fn(Click))? = none) -> Node {
+    const own = [
+        Attr(name: "source", value: Val.Other),
+        if playing { Attr(name: "playing", value: Val.Flag(on: true)) },
+        if muted { Attr(name: "muted", value: Val.Flag(on: true)) },
+        if looped { Attr(name: "looped", value: Val.Flag(on: true)) },
+        if let t = at { Attr(name: "at", value: Val.Real(n: t)) },
+    ]
+    make_more("video", id, class, style, common(title, label, hidden, role, tab_index) + own, Handlers(click: on_click, time: on_time, ended: on_end), [], More(video: source))
+}

@@ -35,7 +35,7 @@ applies_to = "all elements except ruby base containers and ruby annotation conta
 animatable = true
 animation_type = "by computed value"
 spec = "https://drafts.csswg.org/css-backgrounds-3/#border-width"
-samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "1px", style_value = "roop.px(1)" }, { name = "2px 4px", style_value = "" }, { name = "thin medium thick", style_value = "" }, { name = "1px 2px 3px 4px", style_value = "" }, { name = "0.5em", style_value = "roop.em(0.5)" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "1px", style_value = "roop.px(1)" }, { name = "2px 4px", style_value = "" }, { name = "thin medium thick", style_value = "" }, { name = "1px 2px 3px 4px", style_value = "" }, { name = "0.5em", style_value = "roop.ems(0.5)" }]
 bad = [{ value = "-1px", kind = "css-bad-value" }, { value = "10%", kind = "css-bad-value" }, { value = "1pc", kind = "css-bad-unit" }]
 
 [[property]]
@@ -126,7 +126,7 @@ applies_to = "all elements except ruby base containers and ruby annotation conta
 animatable = true
 animation_type = "by computed value"
 spec = "https://drafts.csswg.org/css-backgrounds-3/#border-width"
-samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "1px", style_value = "roop.px(1)" }, { name = "thin", style_value = "" }, { name = "thick", style_value = "" }, { name = "0.25em", style_value = "roop.em(0.25)" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "1px", style_value = "roop.px(1)" }, { name = "thin", style_value = "" }, { name = "thick", style_value = "" }, { name = "0.25em", style_value = "roop.ems(0.25)" }]
 bad = [{ value = "-2px", kind = "css-bad-value" }, { value = "50%", kind = "css-bad-value" }]
 
 [[property]]

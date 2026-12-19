@@ -38,7 +38,7 @@ applies_to = "all elements and text"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-fonts-4/#font-size-prop"
-samples = [{ name = "16px", style_value = "roop.px(16)" }, { name = "1.5em", style_value = "roop.em(1.5)" }, { name = "2rem", style_value = "roop.rem(2)" }, { name = "120%", style_value = "roop.pct(120)" }, { name = "small", style_value = "" }, { name = "larger", style_value = "" }, { name = "clamp(14px, 2vw, 20px)", style_value = "" }]
+samples = [{ name = "16px", style_value = "roop.px(16)" }, { name = "1.5em", style_value = "roop.ems(1.5)" }, { name = "2rem", style_value = "roop.rem(2)" }, { name = "120%", style_value = "roop.pct(120)" }, { name = "small", style_value = "" }, { name = "larger", style_value = "" }, { name = "clamp(14px, 2vw, 20px)", style_value = "" }]
 bad = [{ value = "-1px", kind = "css-bad-value" }, { value = "big", kind = "css-bad-value" }, { value = "12pt", kind = "css-bad-unit" }]
 
 [[property]]
@@ -78,7 +78,7 @@ applies_to = "all elements"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://www.w3.org/TR/CSS22/visudet.html#propdef-line-height"
-samples = [{ name = "normal", style_value = "" }, { name = "1", style_value = "1.0" }, { name = "1.5", style_value = "1.5" }, { name = "24px", style_value = "roop.px(24)" }, { name = "150%", style_value = "roop.pct(150)" }, { name = "2em", style_value = "roop.em(2)" }]
+samples = [{ name = "normal", style_value = "" }, { name = "1", style_value = "1.0" }, { name = "1.5", style_value = "1.5" }, { name = "24px", style_value = "roop.px(24)" }, { name = "150%", style_value = "roop.pct(150)" }, { name = "2em", style_value = "roop.ems(2)" }]
 bad = [{ value = "-1", kind = "css-bad-value" }, { value = "tall", kind = "css-bad-value" }, { value = "1pc", kind = "css-bad-unit" }]
 
 [[property]]
@@ -91,7 +91,7 @@ applies_to = "inline boxes"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-text-3/#letter-spacing-property"
-samples = [{ name = "normal", style_value = "" }, { name = "0", style_value = "roop.px(0)" }, { name = "1px", style_value = "roop.px(1)" }, { name = "0.1em", style_value = "roop.em(0.1)" }, { name = "-0.5px", style_value = "roop.px(-0.5)" }]
+samples = [{ name = "normal", style_value = "" }, { name = "0", style_value = "roop.px(0)" }, { name = "1px", style_value = "roop.px(1)" }, { name = "0.1em", style_value = "roop.ems(0.1)" }, { name = "-0.5px", style_value = "roop.px(-0.5)" }]
 bad = [{ value = "1", kind = "css-bad-value" }, { value = "wide", kind = "css-bad-value" }]
 
 [[property]]
@@ -104,7 +104,7 @@ applies_to = "text"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-text-3/#word-spacing-property"
-samples = [{ name = "normal", style_value = "" }, { name = "0", style_value = "roop.px(0)" }, { name = "4px", style_value = "roop.px(4)" }, { name = "0.5em", style_value = "roop.em(0.5)" }, { name = "-2px", style_value = "roop.px(-2)" }]
+samples = [{ name = "normal", style_value = "" }, { name = "0", style_value = "roop.px(0)" }, { name = "4px", style_value = "roop.px(4)" }, { name = "0.5em", style_value = "roop.ems(0.5)" }, { name = "-2px", style_value = "roop.px(-2)" }]
 bad = [{ value = "2", kind = "css-bad-value" }, { value = "wide", kind = "css-bad-value" }]
 
 [[property]]
@@ -182,7 +182,7 @@ applies_to = "all elements"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-text-decor-4/#text-decoration-width-property"
-samples = [{ name = "auto", style_value = "" }, { name = "from-font", style_value = "" }, { name = "1px", style_value = "roop.px(1)" }, { name = "3px", style_value = "roop.px(3)" }, { name = "0.1em", style_value = "roop.em(0.1)" }, { name = "10%", style_value = "roop.pct(10)" }]
+samples = [{ name = "auto", style_value = "" }, { name = "from-font", style_value = "" }, { name = "1px", style_value = "roop.px(1)" }, { name = "3px", style_value = "roop.px(3)" }, { name = "0.1em", style_value = "roop.ems(0.1)" }, { name = "10%", style_value = "roop.pct(10)" }]
 bad = [{ value = "thick", kind = "css-bad-value" }, { value = "2", kind = "css-bad-value" }]
 
 [[property]]
@@ -208,7 +208,7 @@ applies_to = "block containers"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-text-3/#text-indent-property"
-samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "16px", style_value = "roop.px(16)" }, { name = "2em", style_value = "roop.em(2)" }, { name = "10%", style_value = "roop.pct(10)" }, { name = "-1em", style_value = "roop.em(-1)" }, { name = "2em hanging", style_value = "" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "16px", style_value = "roop.px(16)" }, { name = "2em", style_value = "roop.ems(2)" }, { name = "10%", style_value = "roop.pct(10)" }, { name = "-1em", style_value = "roop.ems(-1)" }, { name = "2em hanging", style_value = "" }]
 bad = [{ value = "5", kind = "css-bad-value" }, { value = "auto", kind = "css-bad-value" }]
 
 # It shows only where the text overflows a box whose overflow isn't
@@ -275,7 +275,7 @@ applies_to = "inline-level and table-cell elements"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://www.w3.org/TR/CSS22/visudet.html#propdef-vertical-align"
-samples = [{ name = "baseline", style_value = "" }, { name = "middle", style_value = "" }, { name = "top", style_value = "" }, { name = "bottom", style_value = "" }, { name = "sub", style_value = "" }, { name = "super", style_value = "" }, { name = "-0.2em", style_value = "roop.em(-0.2)" }, { name = "4px", style_value = "roop.px(4)" }]
+samples = [{ name = "baseline", style_value = "" }, { name = "middle", style_value = "" }, { name = "top", style_value = "" }, { name = "bottom", style_value = "" }, { name = "sub", style_value = "" }, { name = "super", style_value = "" }, { name = "-0.2em", style_value = "roop.ems(-0.2)" }, { name = "4px", style_value = "roop.px(4)" }]
 bad = [{ value = "center", kind = "css-bad-value" }, { value = "1pc", kind = "css-bad-unit" }]
 
 # A <string> is used as the marker itself: list-style-type: '- '.
@@ -291,6 +291,21 @@ animation_type = "discrete"
 spec = "https://drafts.csswg.org/css-lists-3/#text-markers"
 samples = [{ name = "disc", style_value = "roop.ListStyleType.Disc" }, { name = "circle", style_value = "roop.ListStyleType.Circle" }, { name = "square", style_value = "roop.ListStyleType.Square" }, { name = "decimal", style_value = "roop.ListStyleType.Decimal" }, { name = "lower-roman", style_value = "roop.ListStyleType.LowerRoman" }, { name = "upper-alpha", style_value = "roop.ListStyleType.UpperAlpha" }, { name = "none", style_value = "roop.ListStyleType.None" }, { name = "'- '", style_value = "" }]
 bad = [{ value = "10px", kind = "css-bad-value" }, { value = "none disc", kind = "css-bad-value" }]
+
+# The shorthand sets the marker alone: there is no list-style-position or
+# list-style-image yet, so a value with more parts is refused.
+[[property]]
+name = "list-style"
+area = "text"
+values = ["<'list-style-type'>"]
+initial = "disc"
+inherited = true
+applies_to = "list items"
+animatable = false
+animation_type = "discrete"
+spec = "https://drafts.csswg.org/css-lists-3/#list-style-property"
+samples = [{ name = "none", style_value = "" }, { name = "square", style_value = "" }]
+bad = [{ value = "disc inside", kind = "css-bad-value" }, { value = "12px", kind = "css-bad-value" }]
 
 # The `dir` attribute (API 1.3) sets direction as HTML's dir does, and
 # the HTML standard's UA rules give `[dir] { unicode-bidi: isolate }`.

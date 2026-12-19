@@ -6,12 +6,14 @@ A handler is a named argument holding a function. Every element takes these; for
 
 | Handler | Type | Called when |
 |---|---|---|
-| `on_click` | `fn()` | The primary button is pressed and released on the element, or the keyboard activates it as on the web: Enter or Space on a focused button or checkbox, Enter (not Space) on a focused link |
-| `on_double_click` | `fn()` | A second click within the system's double-click time and distance. As in the DOM, a double click calls `on_click` twice, then `on_double_click` once |
+| `on_click` | `fn()` or `fn(roop.Click)` | The primary button is pressed and released on the element, or the keyboard activates it as on the web: Enter or Space on a focused button or checkbox, Enter (not Space) on a focused link |
+| `on_double_click` | `fn()` or `fn(roop.Click)` | A second click within the system's double-click time and distance. As in the DOM, a double click calls `on_click` twice, then `on_double_click` once |
 | `on_context_menu` | `fn(roop.Point)` | The secondary button is released, or the menu key is pressed; the point is in the element's own pixels |
 | `on_pointer` | `fn(roop.Pointer)` | Every pointer event: down, up, move, enter, leave, with the button, position and modifiers |
 | `on_wheel` | `fn(roop.Wheel)` | The wheel or touchpad scrolls over the element |
-| `on_key` | `fn(roop.KeyPress) -> roop.Handled` | A key is pressed while the element or something inside it has focus |
+| `on_key` | `fn(roop.KeyPress)` | A key is pressed while the element or something inside it has focus |
+| `on_before` | `fn(roop.Event)` | Any event that travels, on its way in, before every other handler (5.2) |
+| `on_outside` | `fn()` | A press lands outside the element. A `stop()` elsewhere doesn't keep it away |
 | `on_focus` | `fn(Bool)` | The element gains (`true`) or loses (`false`) focus. It does not bubble, as the DOM's `focus` event |
 
 The values handlers get:
@@ -21,6 +23,9 @@ type PointerKind = Down | Up | Move | Enter | Leave
 type Pointer { kind: PointerKind, button: Int, x: Float, y: Float, ctrl: Bool, shift: Bool, alt: Bool, meta: Bool }
 type Point { x: Float, y: Float }
 type Wheel { dx: Float, dy: Float, ctrl: Bool, shift: Bool, alt: Bool, meta: Bool }
+type Click { x: Float, y: Float, count: Int, ctrl: Bool, shift: Bool, alt: Bool, meta: Bool, from: From }
+type From = Mouse | Touch | Keyboard | Reader
+type Event = Click(click: Click) | Pointer(pointer: Pointer) | Wheel(wheel: Wheel) | Key(key: KeyPress) | Menu(at: Point)
 ```
 
 - `button` is `0` for the primary button and `2` for the secondary one, as the DOM's `button`.
@@ -32,10 +37,29 @@ type Wheel { dx: Float, dy: Float, ctrl: Bool, shift: Bool, alt: Bool, meta: Boo
 
 ## 5.2 The order events go in
 
-As the DOM's: an event goes to the deepest element under the pointer (or the focused element, for keys), then to each parent in turn, ending at the root. This is **bubbling**; there is no capture phase. `on_focus` is the one handler that doesn't bubble.
+An event's way is its target (the deepest element under the pointer, or the focused element for keys) and everything around it. It is worked out once, before the first handler runs. Then:
 
-- `on_key` gives `roop.Handled.Yes` to stop the event there, or `roop.Handled.No` to let it go on to the parent. The default action of a key (typing into a text field, Tab moving focus, Enter activating a button) happens only when no handler gave `Yes`.
-- `on_click` on a parent and on its child both run, the child's first. A click on a `disabled` control reaches no handler, its own or its parents', as on the web.
+1. **In:** `on_before` of each element on the way, from the outside in. This is the DOM's capture phase.
+2. **Out:** the event's own handler of each element, from the inside out. This is **bubbling**.
+3. **The element's own action:** typing into a field, Tab moving focus, Enter or a click ticking a box, following a link or submitting a form, the wheel scrolling, a press moving focus.
+
+Every event has two methods:
+
+- `e.stop()`: no element further along gets the event. Its own action still happens.
+- `e.prevent()`: the own action doesn't happen. The other handlers still run.
+
+```kavach
+div(on_click: () => open(order.id), children: [
+    button(on_click: e => {
+        e.stop()
+        remove(order.id)
+    }, children: [text("Delete")]),
+])
+```
+
+Called after the event has ended, both do nothing, and a development build warns. `on_focus`, and `Enter` and `Leave` of `on_pointer`, don't travel: they belong to one element.
+
+- `on_click` on a parent and on its child both run, the child's first, unless the child's calls `stop()`. A click on a `disabled` control reaches no handler, its own or its parents', as on the web.
 - Handlers run one at a time, in order, on the task that calls `app.wait`. The writes they queue are applied together before the next render (4.3).
 
 ## 5.3 Form controls

@@ -52,6 +52,7 @@ const longhands: {String: [String]} = {
     "inset-inline": ["inset-inline-start", "inset-inline-end"],
     "overflow": ["overflow-x", "overflow-y"],
     "gap": ["row-gap", "column-gap"],
+    "list-style": ["list-style-type"],
     "place-content": ["align-content", "justify-content"],
     "place-items": ["align-items", "justify-items"],
     "place-self": ["align-self", "justify-self"],

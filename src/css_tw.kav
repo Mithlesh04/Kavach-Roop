@@ -1,0 +1,65 @@
+// The `tw` tag: Tailwind's utility names as a style (API 2.5).
+
+use css_decls.{read_decls}
+use css_tags.{Style, last_wins}
+use css_value.{Decl, tokens}
+use gen_tw_a
+use gen_tw_b
+
+pub(out) literal tw: Style check read_tw
+
+fn css_of(name: String) -> String? { gen_tw_a.utilities[name] ?? gen_tw_b.utilities[name] }
+
+fn read_tw(text: String) -> Style ! [LiteralProblem] {
+    let decls: [Decl] = []
+    let problems: [LiteralProblem] = []
+    let at = 0
+    for part in text.replace(`\n`, " ").split(" ") {
+        const start = at
+        at += part.len() + 1
+        if part == "" { continue }
+        const pieces = part.split(":")
+        const name = pieces[#1]
+        let ok = true
+        for v in pieces[:pieces.len() - 1] {
+            if not gen_tw_b.variants.contains(v) {
+                problems.push(LiteralProblem(at: start, length: part.len(), message: `[tw-unknown-variant] {v}: isn't a variant Roop takes: write {gen_tw_b.variants.join(", ")}`))
+                ok = false
+            }
+        }
+        if not ok { continue }
+        if let css = css_of(name) {
+            const when = pieces[:pieces.len() - 1].join(":")
+            decls += read_decls(tokens(css), 0).decls.map(d => d with { when: when })
+        } else {
+            problems.push(LiteralProblem(at: start, length: part.len(), message: `[tw-unknown-class] {name} is not a utility class`, hint: `did you mean {nearest(name)}?`))
+        }
+    }
+    if not problems.is_empty() { fail problems }
+    Style(decls: last_wins(decls))
+}
+
+/// The utility whose name is the fewest changes away.
+fn nearest(name: String) -> String {
+    const first = name[:1]
+    const all = (gen_tw_a.utilities.keys() + gen_tw_b.utilities.keys()).filter(n => n.starts_with(first) and (n.len() - name.len()).abs() < 4)
+    all.min_by(n => changes(n, name)) ?? "flex"
+}
+
+/// How many letters to add, take out or change to turn `a` into `b`.
+fn changes(a: String, b: String) -> Int
+    example changes("flex", "flx") == 1
+{
+    const (x, y) = (a.chars(), b.chars())
+    let row = [for i in 0..=y.len() { i }]
+    for (i, c) in x.enumerate() {
+        let corner = row[0]
+        row[0] = i + 1
+        for (j, d) in y.enumerate() {
+            const old = row[j + 1]
+            row[j + 1] = (if c == d { corner } else { corner + 1 }).min(old + 1).min(row[j] + 1)
+            corner = old
+        }
+    }
+    row[#1]
+}

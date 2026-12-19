@@ -15,7 +15,9 @@ Every handler of [API 5.1](../../docs/api/05-events-and-input.md#51-handlers) an
 | [on-input/](on-input/README.md) | handler | 14 cases | `roop.handler.on_input`: when it is called and when not |
 | [on-change/](on-change/README.md) | handler | 17 cases | `roop.handler.on_change` and `roop.Change` on text fields and checkboxes |
 | [bubbling/](bubbling/README.md) | behaviour | 57 cases | child first, then each parent |
-| [handled/](handled/README.md) | type | 29 cases | `roop.Handled.Yes` stops a key and its default action |
+| [stop-and-prevent/](stop-and-prevent/README.md) | behaviour | 81 cases | `stop()` and `prevent()` on every event |
+| [on-before/](on-before/README.md) | handler | 2 cases | `roop.handler.on_before`: the way in |
+| [on-outside/](on-outside/README.md) | handler | 1 case | `roop.handler.on_outside`: a press elsewhere |
 | [disabled/](disabled/README.md) | behaviour | 11 cases | a disabled control's click reaches no handler |
 | [handler-panics/](handler-panics/README.md) | behaviour | 3 cases | a panic in a handler is caught and its writes dropped |
 | [handler-errors/](handler-errors/README.md) | behaviour | 3 cases | a handler that can fail is refused |

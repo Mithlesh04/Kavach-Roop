@@ -4,8 +4,9 @@
 use core.{Core, contained}
 use css_sheet.{target_selector}
 use edit
-use focus.{can_focus, focus}
-use model.{ButtonKind, Change, Dropped, InputKind, Pointer, PointerKind, Point}
+use focusing.{can_focus, focus}
+use model.{ButtonKind, Change, Click, Dropped, Event, From, InputKind, Pointer, PointerKind, new_click, new_point, new_pointer, ready, ready_before}
+use travel.{Way, travel}
 use tree.{El, holds, is_control, matches}
 
 pub type Mods {
@@ -107,13 +108,17 @@ pub fn chain(c: Core, key: String) -> [El] {
     out
 }
 
-fn pointer_at(c: Core, e: El, kind: PointerKind, at: (Float, Float), button: Int) -> Pointer {
+fn pointer_at(c: Core, e: El, kind: PointerKind, at: (Float, Float), button: Int, way: Way) -> Pointer {
     const (x, y, _, _) = rect(c, e)
-    Pointer(kind: kind, button: button, x: at.0 - x, y: at.1 - y, ctrl: false, shift: false, alt: false, meta: false)
+    new_pointer(kind, button, at.0 - x, at.1 - y, way)
 }
 
-fn tell_pointer(core: Shared<Core>, e: El, p: Pointer) {
-    if let h = e.node.on.pointer { contained(core, "on_pointer", e.path, () => h(p)) }
+/// Enter and leave belong to one element, so they don't travel.
+fn tell_pointer(core: Shared<Core>, e: El, kind: PointerKind, at: (Float, Float)) {
+    if let h = e.node.on.pointer {
+        const p = pointer_at(core.get(), e, kind, at, 0, Way())
+        contained(core, "on_pointer", e.path, () => h(p))
+    }
 }
 
 /// Moves the pointer: elements it leaves and enters are told, then those it is
@@ -123,46 +128,62 @@ pub fn move_to(core: Shared<Core>, at: (Float, Float)) {
     const to = under(c, at)
     const from = c.doing.hover
     if c.pointer == at and to == from { return }
-    for e in chain(c, from) { if not holds(e.key, to) { tell_pointer(core, e, pointer_at(c, e, PointerKind.Leave, at, 0)) } }
-    for e in chain(c, to)[::-1] { if not holds(e.key, from) { tell_pointer(core, e, pointer_at(c, e, PointerKind.Enter, at, 0)) } }
+    for e in chain(c, from) { if not holds(e.key, to) { tell_pointer(core, e, PointerKind.Leave, at) } }
+    for e in chain(c, to)[::-1] { if not holds(e.key, from) { tell_pointer(core, e, PointerKind.Enter, at) } }
     core.update(k => k with { pointer: at, doing: k.doing with { hover: to } })
-    pointer(core, PointerKind.Move, at, 0)
+    const _ = pointer(core, PointerKind.Move, at, 0)
 }
 
 pub fn leave(core: Shared<Core>) {
     const c = core.get()
     const at = (-1.0, -1.0)
-    for e in chain(c, c.doing.hover) { tell_pointer(core, e, pointer_at(c, e, PointerKind.Leave, at, 0)) }
+    for e in chain(c, c.doing.hover) { tell_pointer(core, e, PointerKind.Leave, at) }
     core.update(k => k with { pointer: none, doing: k.doing with { hover: "" } })
 }
 
-/// Tells the element at `at`, then those around it.
-pub fn pointer(core: Shared<Core>, kind: PointerKind, at: (Float, Float), button: Int) {
+/// Takes a pointer event along its way. Gives whether the element's own action
+/// may follow.
+pub fn pointer(core: Shared<Core>, kind: PointerKind, at: (Float, Float), button: Int) -> Bool {
     const c = core.get()
     const on = chain(c, c.doing.hover)
-    if on.any(.disabled) { return }
-    for e in on { tell_pointer(core, e, pointer_at(c, e, kind, at, button)) }
+    if on.any(.disabled) { return true }
+    const way = Way()
+    travel(core, on, "on_pointer", way, e => ready_before(e.node, Event.Pointer(pointer: pointer_at(c, e, kind, at, button, way))), e => {
+        const h = e.node.on.pointer ?? return none
+        const p = pointer_at(c, e, kind, at, button, way)
+        () => h(p)
+    })
 }
 
 pub fn press(core: Shared<Core>, at: (Float, Float)) {
     const c = core.get()
     const key = c.doing.hover
     core.update(k => k with { doing: k.doing with { active: key } })
-    pointer(core, PointerKind.Down, at, 0)
+    const goes_on = pointer(core, PointerKind.Down, at, 0)
+    tell_outside(core, key)
+    if not goes_on { return }
     const target = chain(c, key).find(e => can_focus(c, e))
     if let el = target {
         if c.doing.focus != el.key { focus(core, el.key, false) } else { core.update(k => k with { doing: k.doing with { by_keys: false } }) }
     }
 }
 
+/// Tells each element with `on_outside` that does not hold `key`. A `stop()`
+/// elsewhere doesn't keep this from it.
+pub fn tell_outside(core: Shared<Core>, key: String) {
+    for e in core.get().els {
+        if let h = e.node.on.outside { if not holds(e.key, key) { contained(core, "on_outside", e.path, h) } }
+    }
+}
+
 pub fn release(core: Shared<Core>, at: (Float, Float), mods: Mods, count: Int) {
     const pressed = core.get().doing.active
-    pointer(core, PointerKind.Up, at, 0)
+    const _ = pointer(core, PointerKind.Up, at, 0)
     const on = core.get().doing.hover
     core.update(k => k with { doing: k.doing with { active: "" } })
     // A click is on the nearest element that holds both ends.
     const both = chain(core.get(), on).find(e => holds(e.key, pressed))
-    if let el = both { if pressed != "" { activate(core, el.key, mods, count) } }
+    if let el = both { if pressed != "" { activate(core, el.key, Cause(mods: mods, count: count, at: at)) } }
 }
 
 pub fn click(core: Shared<Core>, at: (Float, Float), mods: Mods, count: Int) {
@@ -171,14 +192,36 @@ pub fn click(core: Shared<Core>, at: (Float, Float), mods: Mods, count: Int) {
     release(core, at, mods, count)
 }
 
-/// A click on `key`, by pointer, keyboard or reader: handlers inside out, then
-/// what the element itself does.
-pub fn activate(core: Shared<Core>, key: String, _mods: Mods, count: Int) {
-    const on = chain(core.get(), key)
+/// Where a click came from.
+pub type Cause {
+    pub mods: Mods = Mods()
+    pub count: Int = 1
+    pub at: (Float, Float)? = none   // none for a key or a reader: the element's middle
+    pub from: From = From.Mouse
+}
+
+fn click_at(c: Core, e: El, cause: Cause, way: Way) -> Click {
+    const (x, y, w, h) = rect(c, e)
+    const (px, py) = cause.at ?? (x + w / 2.0, y + h / 2.0)
+    const m = cause.mods
+    new_click(px - x, py - y, cause.count, m.ctrl, m.shift, m.alt, m.meta, cause.from, way)
+}
+
+/// A click on `key`, by pointer, keyboard or reader: its handlers, then what
+/// the element does by itself.
+pub fn activate(core: Shared<Core>, key: String, cause: Cause) {
+    const c = core.get()
+    const on = chain(c, key)
     if on.any(e => e.disabled and e.tag != "fieldset") { return }
-    for e in on { if let h = e.node.on.click { contained(core, "on_click", e.path, h) } }
-    for e in on { if act(core, e, on) { break } }
-    if count == 2 { for e in on { if let h = e.node.on.double_click { contained(core, "on_double_click", e.path, h) } } }
+    const way = Way()
+    const inward = (e: El) => ready_before(e.node, Event.Click(click: click_at(c, e, cause, way)))
+    if travel(core, on, "on_click", way, inward, e => ready(e.node.on.click, click_at(c, e, cause, way))) {
+        for e in on { if act(core, e, on) { break } }
+    }
+    if cause.count == 2 {
+        const again = Way()
+        const _ = travel(core, on, "on_double_click", again, _ => none, e => ready(e.node.on.double_click, click_at(c, e, cause, again)))
+    }
 }
 
 /// The element's own action for a click. Gives whether it has one.
@@ -217,7 +260,7 @@ fn act(core: Shared<Core>, e: El, on: [El]) -> Bool {
             if let k = found {
                 if k.disabled { return true }
                 if can_focus(c, k) { focus(core, k.key, false) }
-                activate(core, k.key, plain, 1)
+                activate(core, k.key, Cause())
             }
             true
         },
@@ -233,14 +276,21 @@ pub fn change(core: Shared<Core>, e: El, value: Change) {
     if let h = e.node.on.change { contained(core, "on_change", e.path, () => h(value)) }
 }
 
-pub fn context_menu(core: Shared<Core>, key: String, at: (Float, Float)) {
+/// Gives whether the menu may open.
+pub fn context_menu(core: Shared<Core>, key: String, at: (Float, Float)) -> Bool {
     const c = core.get()
     const on = chain(c, key)
-    if on.any(.disabled) { return }
-    for e in on {
+    if on.any(.disabled) { return false }
+    const way = Way()
+    const point = (e: El) => {
         const (x, y, _, _) = rect(c, e)
-        if let h = e.node.on.context_menu { contained(core, "on_context_menu", e.path, () => h(Point(x: at.0 - x, y: at.1 - y))) }
+        new_point(at.0 - x, at.1 - y, way)
     }
+    travel(core, on, "on_context_menu", way, e => ready_before(e.node, Event.Menu(at: point(e))), e => {
+        const h = e.node.on.context_menu ?? return none
+        const p = point(e)
+        () => h(p)
+    })
 }
 
 pub fn drop_on(core: Shared<Core>, key: String, items: [Dropped]) {

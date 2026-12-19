@@ -23,7 +23,7 @@ Every way to use every part of the framework, written as small Kavach programs w
 | `render/` | The render loop: `wait`, `show`, the root call, when renders happen | one per behaviour |
 | `hooks/` | `use_state`, `use_ref`, `use_memo`, `use_effect`, `use_task`, and the rules of hooks | one per hook |
 | `state/` | Batching, snapshots, keys and lists, leaving the tree, provided values | one per behaviour |
-| `events/` | Every handler, bubbling, `Handled`, disabled controls | one per handler |
+| `events/` | Every handler, bubbling, stopping, disabled controls | one per handler |
 | `input/` | Controlled controls, text editing, the keyboard, composed text | one per control or behaviour |
 | `focus/` | Tab order, focus by click and by code, focus across renders | one per behaviour |
 | `a11y/` | Roles, names, states, actions, what is left out | one per behaviour |

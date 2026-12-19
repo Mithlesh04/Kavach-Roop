@@ -1,0 +1,26 @@
+// Item: roop.css_var
+// Category: basic
+// About: css_var gives a sheet's variable a colour the program knows only while running; the button inside inherits it.
+// Api: 2.2, 2.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.hex, roop.App.style, css.background-color
+// expect output: rgb(220, 38, 38)
+// expect output: 12px
+
+use roop.{button, css_var, div, hex, px, sheet, test_app, text}
+
+const look = sheet".btn { background-color: var(--accent); padding-left: var(--space) }"
+
+fn main() {
+    const picked = "#dc2626"
+    const app = test_app(styles: [look])
+    while app.wait() {
+        app.show(div(style: css_var("--accent", hex(picked)).merge(css_var("--space", px(12))), children: [
+            button(id: "buy", class: "btn", children: [text("Buy")]),
+        ]))
+    }
+    print(app.style("#buy", "background-color"))
+    print(app.style("#buy", "padding-left"))
+}

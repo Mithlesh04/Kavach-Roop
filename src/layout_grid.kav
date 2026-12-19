@@ -1,15 +1,405 @@
-// Grid containers (CSS Grid Layout).
+// Grid containers: where each item goes, then its box in its area (CSS Grid
+// Layout, sections 8, 10 and 11).
 
-use layout.{Edges, Lay}
+use css_compute.{Computed}
+use css_value.{Value, parts_of, word_of}
+use grid_tracks.{Size, Template, Track, Wish, area_columns, area_rows, read_areas, read_template, size_tracks, track_of}
+use layout.{Edges, Lay, Space, asked, borders, box_kids, content_widths, frame, is_auto, is_field, lay_box, limited, margins, out_of_flow, outer_widths, put, ratio_of, scrolls}
+use layout_flex.{align_of, keyword, spread}
+use layout_inline
 
-pub fn grid_widths(inout l: Lay, _id: Int) -> (Float, Float) {
-    const _ = l.els.len()
-    (0.0, 0.0)
+/// An item and the lines around it, from 0.
+type Item {
+    id: Int
+    top: Int
+    left: Int
+    bottom: Int
+    right: Int
 }
 
-pub fn lay_grid(inout l: Lay, _id: Int, _w: Float, _h: Float?, _f: Edges) -> Float {
-    const _ = l.els.len()
-    0.0
+/// A grid's lines in its content box, kept for placed children.
+pub type Lines {
+    pub across: [(Float, Float)]     // each column's start and end
+    pub down: [(Float, Float)]
+    pub columns: Template
+    pub rows: Template
+    pub areas: {String: (Int, Int, Int, Int)}
+    pub shift: (Int, Int)            // implicit rows and columns before the first
 }
 
-pub fn area_for(_l: Lay, _by: Int, _id: Int) -> (Float, Float, Float, Float)? { none }
+type Plan {
+    items: [Item]
+    columns: [Track]
+    rows: [Track]
+    lines: Lines
+}
+
+/// One end of an item as written.
+type End {
+    line: Int? = none
+    span: Int = 0
+    name: String = ""
+}
+
+fn read_end(v: Value) -> End {
+    let e = End()
+    if word_of(v) == "auto" { return e }
+    let spans = false
+    let number: Int? = none
+    for p in parts_of(v) {
+        match p {
+            Value.Num(n) => number = Int(n),
+            Value.Word(name) => if name.lower() == "span" { spans = true } else { e.name = name },
+            _ => {},
+        }
+    }
+    if spans { e.span = (number ?? 1).max(1) } else if number != none { e.line = number } else if e.name != "" { e.line = 1 }
+    e
+}
+
+/// The place of line `e`, from 0, among `count` tracks.
+fn line_at(e: End, t: Template, areas: {String: (Int, Int, Int, Int)}, row: Bool, end: Bool, count: Int) -> Int? {
+    const n = e.line ?? return none
+    if e.name != "" {
+        if let (top, left, bottom, right) = areas[e.name] { return if row { if end { bottom } else { top } } else { if end { right } else { left } } }
+        for (suffix, at_end) in [("-start", false), ("-end", true)] {
+            if e.name.ends_with(suffix) {
+                if let (top, left, bottom, right) = areas[e.name.remove_suffix(suffix)] { return if row { if at_end { bottom } else { top } } else { if at_end { right } else { left } } }
+            }
+        }
+        const wanted = [e.name, `{e.name}{if end { "-end" } else { "-start" }}`]
+        const found = [for (i, names) in t.names.enumerate() { if names.any(x => wanted.contains(x)) { i } }]
+        if found.is_empty() { return count + n }
+        if n > 0 { return if n <= found.len() { found[n - 1] } else { count + n - found.len() } }
+        return if -n <= found.len() { found[found.len() + n] } else { n + found.len() }
+    }
+    if n > 0 { n - 1 } else { count + 1 + n }
+}
+
+/// The lines an item's two ends give: a start when it is known, and a span.
+fn reach(c: Computed, axis: String, t: Template, areas: {String: (Int, Int, Int, Int)}, count: Int) -> (Int?, Int) {
+    const row = axis == "row"
+    const a = read_end(c.get(`grid-{axis}-start`))
+    const b = read_end(c.get(`grid-{axis}-end`))
+    const from = line_at(a, t, areas, row, false, count)
+    const to = line_at(b, t, areas, row, true, count)
+    if let s = from {
+        if let e = to {
+            if s == e { return (s, 1) }
+            return (s.min(e), (s - e).abs())
+        }
+        return (s, b.span.max(1))
+    }
+    if let e = to { return (e - a.span.max(1), a.span.max(1)) }
+    (none, a.span.max(b.span).max(1))
+}
+
+/// Places every item, and gives each a track to stand in.
+fn plan(inout l: Lay, id: Int, w: Float?, h: Float?) -> Plan {
+    const c = l.els[id].css
+    const gap_x = c.px("column-gap", w ?? 0.0) ?? 0.0
+    const gap_y = c.px("row-gap", h ?? 0.0) ?? 0.0
+    const columns = read_template(c.get("grid-template-columns"), w, gap_x)
+    const rows = read_template(c.get("grid-template-rows"), h, gap_y)
+    const areas = read_areas(c)
+    const wide = columns.tracks.len().max(area_columns(c))
+    const tall = rows.tracks.len().max(area_rows(c))
+    const kids = box_kids(l, id).filter(k => not out_of_flow(l.els[k].css) and not (l.els[k].tag == "#text" and layout_inline.is_blank(l, k))).sort_by(k => if l.els[k].tag == "#text" { 0.0 } else { l.els[k].css.number("order") })
+    const flow = parts_of(c.get("grid-auto-flow")).map(word_of)
+    const by_column = flow.contains("column")
+    const dense = flow.contains("dense")
+    // Each item's place along the flow (`main`, rows by default) and across it.
+    let wishes: [(Int, Int?, Int, Int?, Int)] = []
+    for k in kids {
+        const kc = if l.els[k].tag == "#text" { l.els[id].css.for_child() } else { l.els[k].css }
+        const (r, rs) = reach(kc, "row", rows, areas, tall)
+        const (q, qs) = reach(kc, "column", columns, areas, wide)
+        wishes.push(if by_column { (k, q, qs, r, rs) } else { (k, r, rs, q, qs) })
+    }
+    const low_main = wishes.map(x => x.1 ?? 0).min() ?? 0
+    const low_cross = wishes.map(x => x.3 ?? 0).min() ?? 0
+    const main_shift = (-low_main).max(0)
+    const cross_shift = (-low_cross).max(0)
+    let cross_count = (if by_column { tall } else { wide }) + cross_shift
+    for (_, _, _, at, span) in wishes { cross_count = cross_count.max((at ?? 0) + cross_shift + span) }
+    cross_count = cross_count.max(1)
+    let used: Set<Int> = Set.of(-1)
+    const cell = (m: Int, x: Int) => m * 10000 + x
+    const open = (taken: Set<Int>, m: Int, ms: Int, x: Int, xs: Int) => x + xs <= cross_count and not (m..m + ms).any(a => (x..x + xs).any(b => taken.contains(cell(a, b))))
+    let placed: {Int: (Int, Int, Int, Int)} = {:}
+    for (k, m, ms, x, xs) in wishes {
+        if let a = m { if let b = x { placed[k] = (a + main_shift, ms, b + cross_shift, xs) } }
+    }
+    for (_, (m, ms, x, xs)) in placed { for a in m..m + ms { for b in x..x + xs { used.add(cell(a, b)) } } }
+    for (k, m, ms, x, xs) in wishes {
+        if let a = m {
+            if x != none { continue }
+            let at = 0
+            while not open(used, a + main_shift, ms, at, xs) and at + xs < cross_count + 50 {
+                at += 1
+                if at + xs > cross_count { cross_count += 1 }
+            }
+            placed[k] = (a + main_shift, ms, at, xs)
+            for p in a + main_shift..a + main_shift + ms { for q in at..at + xs { used.add(cell(p, q)) } }
+        }
+    }
+    let (line, at) = (0, 0)
+    for (k, m, ms, x, xs) in wishes {
+        if m != none { continue }
+        if dense { (line, at) = (0, 0) }
+        if let b = x {
+            if b + cross_shift < at and not dense { line += 1 }
+            at = b + cross_shift
+            while not open(used, line, ms, at, xs) { line += 1 }
+        } else {
+            while not open(used, line, ms, at, xs) {
+                at += 1
+                if at + xs > cross_count {
+                    at = 0
+                    line += 1
+                }
+            }
+        }
+        placed[k] = (line, ms, at, xs)
+        for p in line..line + ms { for q in at..at + xs { used.add(cell(p, q)) } }
+        if x == none { at += xs }
+    }
+    const items = [for k in kids {
+        const (m, ms, x, xs) = placed[k] ?? (0, 1, 0, 1)
+        if by_column { Item(id: k, top: x, left: m, bottom: x + xs, right: m + ms) } else { Item(id: k, top: m, left: x, bottom: m + ms, right: x + xs) }
+    }]
+    const shift = if by_column { (cross_shift, main_shift) } else { (main_shift, cross_shift) }
+    let cols = filled(columns, c.get("grid-auto-columns"), shift.1, (items.map(.right).max() ?? 0).max(wide + shift.1), w)
+    const lines = filled(rows, c.get("grid-auto-rows"), shift.0, (items.map(.bottom).max() ?? 0).max(tall + shift.0), h)
+    const (fit_from, fit_to) = columns.fits
+    for i in fit_from + shift.1..fit_to + shift.1 { cols[i].empty = not items.any(it => it.left <= i and it.right > i) }
+    Plan(items: items, columns: cols, rows: lines, lines: Lines(across: [], down: [], columns: columns, rows: rows, areas: areas, shift: shift))
+}
+
+/// The explicit tracks with implicit ones before and after, up to `count`.
+fn filled(t: Template, auto: Value, before: Int, count: Int, room: Float?) -> [Track] {
+    const sizes = parts_of(auto).map(v => track_of(v, room))
+    const n = sizes.len()
+    let out = [for i in 0..before { sizes[(n - (before - i) % n) % n] }]
+    out += t.tracks
+    let i = 0
+    while out.len() < count {
+        out.push(sizes[i % n])
+        i += 1
+    }
+    out
+}
+
+fn gap_of(c: Computed, name: String, base: Float?) -> Float { c.px(name, base ?? 0.0) ?? 0.0 }
+
+fn column_wishes(inout l: Lay, id: Int, items: [Item], cols: [Track]) -> [Wish] {
+    let out: [Wish] = []
+    for it in items {
+        if l.els[it.id].tag == "#text" {
+            const (low, high) = layout_inline.widths(l, id, [it.id])
+            out.push(Wish(from: it.left, to: it.right, least: low, most: high, floor: low))
+            continue
+        }
+        const (low, high) = outer_widths(l, it.id)
+        const c = l.els[it.id].css
+        let floor = low
+        if scrolls(c) { floor = frame(c, 0.0).across() + margins(c, 0.0).across() }
+        // An automatic minimum is no more than the tracks' fixed maximum.
+        const most = cols[it.left:it.right].map(t => match t.high {
+            Size.Fixed(n) => n,
+            _ => 1e30,
+        })
+        floor = floor.min(most.sum(x => x))
+        out.push(Wish(from: it.left, to: it.right, least: low, most: high, floor: floor))
+    }
+    out
+}
+
+/// The content widths of a grid container, its own padding left out.
+pub fn grid_widths(inout l: Lay, id: Int) -> (Float, Float) {
+    const p = plan(l, id, none, none)
+    const gap = gap_of(l.els[id].css, "column-gap", 0.0)
+    const wishes = column_wishes(l, id, p.items, p.columns)
+    const gaps = gap * Float((p.columns.len() - 1).max(0))
+    const low = size_tracks(p.columns, wishes, none, gap, false, true).sum(.base) + gaps
+    const high = size_tracks(p.columns, wishes, none, gap, false, false).sum(.base) + gaps
+    (low, high.max(low))
+}
+
+/// Where each track starts and ends, the room left spread as `how` says.
+fn lined(ts: [Track], room: Float, gap: Float, how: String) -> [(Float, Float)] {
+    const shown = ts.count(t => not t.empty)
+    const spare = room - ts.sum(.base) - gap * Float((shown - 1).max(0))
+    const (before, more) = spread(how, spare, shown)
+    let at = before
+    let out: [(Float, Float)] = []
+    for t in ts {
+        out.push((at, at + t.base))
+        at += t.base + (if t.empty { 0.0 } else { gap + more })
+    }
+    out
+}
+
+/// Lays out a grid container's items. Gives the content's height.
+pub fn lay_grid(inout l: Lay, id: Int, w: Float, h: Float?, f: Edges) -> Float {
+    const c = l.els[id].css
+    let p = plan(l, id, w, h)
+    const gap_x = gap_of(c, "column-gap", w)
+    const gap_y = gap_of(c, "row-gap", h)
+    const across = keyword(c, "justify-content")
+    const down = keyword(c, "align-content")
+    const wishes = column_wishes(l, id, p.items, p.columns)
+    const stretch_x = across == "normal" or across == "stretch"
+    const columns = size_tracks(p.columns, wishes, w, gap_x, stretch_x, false)
+    const xs = lined(columns, w, gap_x, across)
+    // Rows, by how tall the items are in their columns.
+    let tall: [Wish] = []
+    for it in p.items {
+        const room = xs[it.right - 1].1 - xs[it.left].0
+        const high = height_in(l, id, it.id, room)
+        const scroller = l.els[it.id].tag != "#text" and scrolls(l.els[it.id].css)
+        const floor = if scroller and asked(l, it.id, "height", h, 0.0, 0.0) == none { 0.0 } else { high }
+        tall.push(Wish(from: it.top, to: it.bottom, least: high, most: high, floor: floor))
+    }
+    const stretch_y = down == "normal" or down == "stretch"
+    let rows = size_tracks(p.rows, tall, h, gap_y, stretch_y, false)
+    const gaps = gap_y * Float((rows.len() - 1).max(0))
+    let total = rows.sum(.base) + gaps
+    if h == none {
+        const least = limited(l, id, "height", total + f.down(), none, f.down(), 0.0) - f.down()
+        if least != total {
+            rows = size_tracks(p.rows, tall, least, gap_y, stretch_y, false)
+            total = least
+        }
+    }
+    const ys = lined(rows, h ?? total, gap_y, down)
+    const rtl = c.word("direction") == "rtl"
+    let first_base: Float? = none
+    const ups = row_baselines(l, id, p.items)
+    for it in p.items {
+        const left = xs[it.left].0
+        const right = xs[it.right - 1].1
+        const top = ys[it.top].0
+        const bottom = ys[it.bottom - 1].1
+        const x = if rtl { w - right } else { left }
+        place_item(l, id, it.id, Area(x: f.left + x, y: f.top + top, w: right - left, h: bottom - top), ups[it.top] ?? 0.0, rtl)
+        if it.top == 0 and first_base == none and l.els[it.id].tag != "#text" { if let b = l.els[it.id].first_base { first_base = l.els[it.id].y + b } }
+    }
+    if l.els[id].first_base == none { l.els[id].first_base = first_base }
+    if l.els[id].last_base == none { l.els[id].last_base = first_base }
+    p.lines.across = xs.map(a => (a.0 + f.left, a.1 + f.left))
+    p.lines.down = ys.map(a => (a.0 + f.top, a.1 + f.top))
+    l.grids[id] = p.lines
+    for k in box_kids(l, id).filter(k => out_of_flow(l.els[k].css)) { put(l, k, id, f.left, f.top) }
+    rows.sum(.base) + gaps
+}
+
+type Area {
+    x: Float
+    y: Float
+    w: Float
+    h: Float
+}
+
+/// An item's height, with its margins, in an area `room` wide.
+fn height_in(inout l: Lay, id: Int, k: Int, room: Float) -> Float {
+    if l.els[k].tag == "#text" { return layout_inline.lay_lines(l, id, [k], room, 0.0, 0.0) }
+    const c = l.els[k].css
+    const m = margins(c, room)
+    const wide = item_width(l, id, k, room)
+    const _ = lay_box(l, k, Space(w: room, fixed_w: wide))
+    l.els[k].h + m.down()
+}
+
+fn item_width(inout l: Lay, id: Int, k: Int, room: Float) -> Float {
+    const c = l.els[k].css
+    const extra = frame(c, room).across()
+    const avail = (room - margins(c, room).across()).max(0.0)
+    let wide = 0.0
+    if let n = asked(l, k, "width", room, extra, avail) { wide = n } else {
+        const how = across_of(c, l.els[id].css)
+        const auto = is_auto(c, "margin-left") or is_auto(c, "margin-right")
+        const (low, high) = content_widths(l, k)
+        const fills = (how == "stretch" or how == "normal") and not auto and ratio_of(c) == none and not is_field(l.els[k])
+        wide = if fills { avail } else { high.min(low.max(avail)) }
+        if let r = ratio_of(c) { if let t = c.px("height", none) { wide = t * r } else if how == "normal" or how == "stretch" { wide = avail } }
+    }
+    limited(l, k, "width", wide, room, extra, avail)
+}
+
+/// `justify-self`, or the container's `justify-items`.
+fn across_of(c: Computed, up: Computed) -> String {
+    const own = keyword(c, "justify-self")
+    const word = if own == "auto" { keyword(up, "justify-items") } else { own }
+    if word == "legacy" { "normal" } else { word }
+}
+
+/// The deepest baseline of each row's items that line up on it.
+fn row_baselines(l: Lay, id: Int, items: [Item]) -> {Int: Float} {
+    let out: {Int: Float} = {:}
+    for it in items {
+        const e = l.els[it.id]
+        if e.tag == "#text" or align_of(e.css, l.els[id].css) != "baseline" { continue }
+        const up = margins(e.css, 0.0).top + (e.first_base ?? e.h)
+        out[it.top] = (out[it.top] ?? 0.0).max(up)
+    }
+    out
+}
+
+fn place_item(inout l: Lay, id: Int, k: Int, a: Area, up: Float, rtl: Bool) {
+    if l.els[k].tag == "#text" {
+        const _ = layout_inline.lay_lines(l, id, [k], a.w, a.x, a.y)
+        return
+    }
+    const c = l.els[k].css
+    const m = margins(c, a.w)
+    const wide = item_width(l, id, k, a.w)
+    const how = align_of(c, l.els[id].css)
+    const (auto_top, auto_bottom) = (is_auto(c, "margin-top"), is_auto(c, "margin-bottom"))
+    const extra = frame(c, a.w).down()
+    let high = asked(l, k, "height", a.h, extra, 0.0)
+    if high == none and how == "stretch" and not auto_top and not auto_bottom and ratio_of(c) == none and not is_field(l.els[k]) { high = (a.h - m.down()).max(0.0) }
+    if let n = high { high = limited(l, k, "height", n, a.h, extra, 0.0) }
+    const _ = lay_box(l, k, Space(w: a.w, h: a.h, fixed_w: wide, fixed_h: high))
+    const e = l.els[k]
+    const spare_x = a.w - e.w - m.across()
+    const spare_y = a.h - e.h - m.down()
+    const (auto_left, auto_right) = (is_auto(c, "margin-left"), is_auto(c, "margin-right"))
+    let x = a.x + m.left
+    if auto_left and auto_right { x += spare_x.max(0.0) / 2.0 } else if auto_left { x += spare_x.max(0.0) } else if not auto_right {
+        const word = across_of(c, l.els[id].css)
+        const ends = if rtl { ["normal", "stretch", "start", "self-start", "right", "flex-start", "baseline"] } else { ["end", "self-end", "right", "flex-end"] }
+        if word == "center" { x += spare_x / 2.0 } else if ends.contains(word) { x += spare_x }
+    } else if rtl { x += 0.0 }
+    let y = a.y + m.top
+    if auto_top and auto_bottom { y += spare_y.max(0.0) / 2.0 } else if auto_top { y += spare_y.max(0.0) } else if not auto_bottom {
+        if how == "center" { y += spare_y / 2.0 } else if ["end", "self-end", "flex-end"].contains(how) { y += spare_y } else if how == "baseline" { y += up - m.top - (e.first_base ?? e.h) }
+    }
+    put(l, k, id, x, y)
+}
+
+/// The area a placed child of grid `by` is measured from, when its lines name
+/// one: x, y, width and height from the grid's corner.
+pub fn area_for(l: Lay, by: Int, id: Int) -> (Float, Float, Float, Float)? {
+    if l.els[id].parent != by { return none }
+    const g = l.grids[by] ?? return none
+    const c = l.els[id].css
+    if ["grid-row-start", "grid-row-end", "grid-column-start", "grid-column-end"].all(n => c.word(n) == "auto") { return none }
+    const e = l.els[by]
+    const b = borders(e.css)
+    const edge = (t: [(Float, Float)], at: Int?, end: Bool, whole: Float) => {
+        const i = at ?? return whole
+        if end { if i >= 1 and i <= t.len() { t[i - 1].1 } else { whole } } else if i >= 0 and i < t.len() { t[i].0 } else { whole }
+    }
+    const tall = g.down.len() - g.shift.0
+    const wide = g.across.len() - g.shift.1
+    const at = (name: String, t: Template, row: Bool, end: Bool, count: Int, shift: Int) => {
+        const line = line_at(read_end(c.get(name)), t, g.areas, row, end, count) ?? return none
+        line + shift
+    }
+    const x0 = edge(g.across, at("grid-column-start", g.columns, false, false, wide, g.shift.1), false, b.left)
+    const x1 = edge(g.across, at("grid-column-end", g.columns, false, true, wide, g.shift.1), true, e.w - b.right)
+    const y0 = edge(g.down, at("grid-row-start", g.rows, true, false, tall, g.shift.0), false, b.top)
+    const y1 = edge(g.down, at("grid-row-end", g.rows, true, true, tall, g.shift.0), true, e.h - b.bottom)
+    (x0, y0, x1 - x0, y1 - y0)
+}

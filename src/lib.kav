@@ -11,8 +11,14 @@ pub(out) use gen_inline.{span, a, b, strong, i, em, code, small, mark, sub, sup,
 pub(out) use gen_control.{button, input, textarea, select, option, progress, meter}
 pub(out) use gen_void.{br, hr}
 pub(out) use gen_roles.{Role}
-pub(out) use model.{Node, PointerKind, Pointer, Point, Wheel, KeyPress, Handled, Change, Dropped, Dir, ButtonKind, InputKind, text, fragment, nothing}
+pub(out) use model.{Node, PointerKind, Pointer, Point, Wheel, KeyPress, Click, From, Event, Change, Dropped, Dir, ButtonKind, InputKind, text, fragment, nothing}
 pub(out) use app.{App, Font, Rect, test_app}
 pub(out) use core.{Prefs}
 pub(out) use hooks.{State, Ref, Load, use_state, use_ref, use_memo, use_effect, use_task, use_interval}
 pub(out) use script.{Do, ReaderAction}
+pub(out) use css_tw.{tw}
+pub(out) use gen_style.{style, BorderStyle, BorderTopStyle, BorderRightStyle, BorderBottomStyle, BorderLeftStyle, BoxSizing, Overflow, OverflowX, OverflowY, Cursor, PointerEvents, UserSelect, ScrollbarWidth, FlexDirection, FlexWrap, GridAutoFlow, Display, Position, AlignItems, AlignSelf, AlignContent, JustifyContent, JustifyItems, JustifySelf, PlaceContent, PlaceItems, PlaceSelf, AnimationDirection, AnimationFillMode, AnimationPlayState, Visibility, ObjectFit, OutlineStyle, FontStyle, TextAlign, TextDecorationLine, TextDecorationStyle, TextTransform, TextOverflow, WhiteSpace, WordBreak, OverflowWrap, ListStyleType, Direction, UnicodeBidi}
+pub(out) use style_values.{Length, Time, Color, px, pct, ems, rem, vw, vh, auto, ms, s, rgb, rgba, hex, css_var}
+pub(out) use media.{Image, Video, Painter, img, canvas, video}
+pub(out) use desktop.{window, menu_bar, menu, menu_item, menu_separator, context_menu, tray, drag_source}
+pub(out) use calls.{focus, scroll_into_view, prefs}

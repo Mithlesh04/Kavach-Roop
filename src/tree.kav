@@ -156,6 +156,7 @@ pub fn flat(nodes: [Node]) -> [Node] {
 }
 
 const no_box = ["window", "menu_bar", "tray"]
+const see_through = ["context_menu", "drag_source"]
 
 fn add_kids(inout m: Maker, parent: Int, children: [Node], off: Bool) {
     const nodes = flat(children).filter(n => not no_box.contains(n.tag))
@@ -186,13 +187,14 @@ fn add(inout m: Maker, n: Node, parent: Int, name: String, nth: Int, of: Int, of
         m.els[parent].kids.push(id)
         return
     }
-    const path = if n.id == "" { `{up.path} > {n.tag}` } else { `{up.path} > {n.tag}#{n.id}` }
+    const path = if see_through.contains(n.tag) { up.path } else if n.id == "" { `{up.path} > {n.tag}` } else { `{up.path} > {n.tag}#{n.id}` }
     const disabled = (n.flag("disabled") or off) and (is_control(n.tag) or n.tag == "option" or n.tag == "fieldset")
     let el = El(id: id, parent: parent, tag: n.tag, node: n, key: key, path: path, css: up.css, display: "block", disabled: disabled, nth: nth, of: of)
     const kind = if n.tag == "input" { `input:{n.input_kind().name()}` } else { n.tag }
     let decls = (ua[kind] ?? []) + html_rules(n, up, m.env) + matched(m, el, "")
     decls += n.style.decls.filter(d => d.when == "" or when_ok(m, el, d.when)).map(d => d with { when: "" })
     if n.flag("hidden") { decls.push(Decl(name: "display", value: Value.Word(name: "none"))) }
+    if see_through.contains(n.tag) { decls = use_text("display: contents") }
     el.css = compute(up.css, decls)
     const out_of_flow = ["absolute", "fixed"].contains(el.css.word("position"))
     const item = ["flex", "inline-flex", "grid", "inline-grid"].contains(up.display)
@@ -244,6 +246,10 @@ fn html_rules(n: Node, up: El, env: View) -> [Decl] {
     if n.tag == "dialog" and n.flag("open") {
         text += "display: block; position: absolute; inset-inline-start: 0; inset-inline-end: 0; width: fit-content; height: fit-content; margin: auto; padding: 1em; border: solid; background-color: Canvas; color: CanvasText;"
         if n.flag("modal") { text += "position: fixed; top: 0; bottom: 0; max-width: calc(100% - 6px - 2em); max-height: calc(100% - 6px - 2em); overflow: auto;" }
+    }
+    if n.tag == "img" {
+        if let w = n.real_attr("width") { text += `width: {w}px;` }
+        if let h = n.real_attr("height") { text += `height: {h}px;` }
     }
     if n.tag == "input" and n.input_kind() == InputKind.Range { text += `width: {129.0 * env.text_scale}px;` }
     if (n.tag == "ul" or n.tag == "ol") and (up.tag == "li") and n.tag == "ul" { text += "list-style-type: circle;" }

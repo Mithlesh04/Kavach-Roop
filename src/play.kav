@@ -1,17 +1,84 @@
 // Playing one scripted event (API 9.2).
 
 use app.{finish_jobs, view_of}
+use clusters.{clusters}
 use core.{Core, contained}
 use edit
-use focus.{can_focus, focus}
+use focusing.{can_focus, focus}
 use keyboard.{press_key}
-use model.{Change, PointerKind}
-use pointer.{Mods, activate, change, click, context_menu, drop_on, find, focused, leave, move_to, plain, point_of, pointer, press, release, under}
+use model.{Change, From, PointerKind}
+use pointer.{Cause, Mods, activate, change, click, context_menu, drop_on, find, focused, leave, move_to, plain, point_of, pointer, press, release, tell_outside, under}
 use scroll.{bring_in, wheel}
 use script.{Do, ReaderAction}
-use tree.{Doing, El, build}
+use css_sheet.{target_selector}
+use tree.{Doing, El, build, matches}
+use windows.{blocked, close_window, drag_out, open_context, play_menu, play_tray, swapped, within_window}
 
+/// The app as the window that holds `target` sees it: the main one first.
+pub fn with_target(c: Core, target: String) -> Core {
+    if target == "" or target == "body" or has(c, target) { return c }
+    for (i, o) in c.others.enumerate() { if has(c with { els: o.els }, target) { return swapped(c, i) } }
+    c
+}
+
+fn has(c: Core, target: String) -> Bool {
+    const sels = target_selector(target.remove_suffix("::placeholder"))
+    c.els.any(e => e.tag != "#text" and sels.any(s => matches(s, e, c.els, c.doing)))
+}
+
+/// What an event is aimed at, `none` for one that isn't at an element.
+fn target_of(event: Do) -> String? {
+    match event {
+        Do.Click(target) => target,
+        Do.DoubleClick(target) => target,
+        Do.RightClick(target) => target,
+        Do.PointerDown(target) => target,
+        Do.PointerUp(target) => target,
+        Do.Hover(target) => target,
+        Do.Type(target, text: _) => target,
+        Do.Focus(target) => target,
+        Do.Compose(target, text: _) => target,
+        Do.Scroll(target, dx: _, dy: _) => target,
+        Do.Paste(target, text: _) => target,
+        Do.Select(target, value: _) => target,
+        Do.Reader(target, action: _) => target,
+        Do.DragOver(target, items: _) => target,
+        Do.Drop(target, items: _) => target,
+        Do.DragOut(target) => target,
+        _ => none,
+    }
+}
+
+/// Plays `event` in the window it is for.
 pub fn play(core: Shared<Core>, event: Do) {
+    match event {
+        Do.Menu(path) => return play_menu(core, path),
+        Do.Tray => return play_tray(core),
+        Do.CloseWindow(title) => return close_window(core, title),
+        _ => {},
+    }
+    const c = core.get()
+    const keys = match event {
+        Do.Tab => true,
+        Do.ShiftTab => true,
+        Do.Blur => true,
+        Do.Commit => true,
+        Do.CancelCompose => true,
+        Do.Key(key: _) => true,
+        Do.Shortcut(keys: _) => true,
+        _ => false,
+    }
+    let title = ""
+    if let t = target_of(event) {
+        const home = with_target(c, t).title
+        title = if home == c.title { "" } else { home }
+        if title != c.front { core.update(k => k with { front: title }) }
+    } else if keys { title = c.front }
+    if title == "" and blocked(c) and (keys or target_of(event) != none) { return }
+    within_window(core, title, () => play_here(core, event))
+}
+
+fn play_here(core: Shared<Core>, event: Do) {
     const before = core.get().doing
     match event {
         Do.Click(target) => click(core, point_of(core, target), plain, 1),
@@ -23,9 +90,11 @@ pub fn play(core: Shared<Core>, event: Do) {
         Do.RightClick(target) => {
             const at = point_of(core, target)
             move_to(core, at)
-            pointer(core, PointerKind.Down, at, 2)
-            pointer(core, PointerKind.Up, at, 2)
-            context_menu(core, under(core.get(), at), at)
+            const _ = pointer(core, PointerKind.Down, at, 2)
+            const _ = pointer(core, PointerKind.Up, at, 2)
+            tell_outside(core, core.get().doing.hover)
+            const key = under(core.get(), at)
+            if context_menu(core, key, at) { open_context(core, key) }
         },
         Do.PointerDown(target) => {
             const at = point_of(core, target)
@@ -43,7 +112,13 @@ pub fn play(core: Shared<Core>, event: Do) {
             const el = find(core.get(), target)
             if not edit.can(el) { return }
             if core.get().doing.focus != el.key { focus(core, el.key, false) }
-            edit.type_text(core, el, text)
+            for g in clusters(text) {
+                if g == `\n` {
+                    if el.tag == "textarea" { press_key(core, "Enter", plain) }
+                } else {
+                    press_key(core, g, plain)
+                }
+            }
         },
         Do.Key(key, ctrl, shift, alt, meta) => press_key(core, key, Mods(ctrl: ctrl, shift: shift, alt: alt, meta: meta)),
         Do.Shortcut(keys) => {
@@ -101,7 +176,8 @@ pub fn play(core: Shared<Core>, event: Do) {
             drop_on(core, at, items)
         },
         Do.FinishTasks => finish_jobs(core),
-        _ => panic(`{event} isn't built yet`),
+        Do.DragOut(target) => drag_out(core, under(core.get(), point_of(core, target))),
+        _ => {},
     }
     const after = core.get().doing
     if after.focus != before.focus or (after != before and shows_change(core.get(), before, after)) { core.update(c => c with { dirty: true }) }
@@ -140,7 +216,7 @@ fn reader(core: Shared<Core>, el: El, action: ReaderAction) {
     match action {
         ReaderAction.Click => {
             if can_focus(core.get(), el) { focus(core, el.key, false) }
-            activate(core, el.key, plain, 1)
+            activate(core, el.key, Cause(from: From.Reader))
         },
         ReaderAction.Focus => if can_focus(core.get(), el) { focus(core, el.key, true) },
         ReaderAction.SetValue(value) => edit.set_value(core, el, value),

@@ -18,7 +18,7 @@ columns = ["name", "css", "code", "same"]
 rows = [
   ["width-px",           "width: 4px",                     'width: roop.px(4)',                          "true"],
   ["width-percent",      "width: 50%",                     'width: roop.pct(50)',                        "true"],
-  ["width-em",           "width: 2em",                     'width: roop.em(2)',                          "true"],
+  ["width-em",           "width: 2em",                     'width: roop.ems(2)',                          "true"],
   ["width-rem",          "width: 2rem",                    'width: roop.rem(2)',                         "true"],
   ["width-vw",           "width: 10vw",                    'width: roop.vw(10)',                         "true"],
   ["width-vh",           "width: 10vh",                    'width: roop.vh(10)',                         "true"],
@@ -32,7 +32,7 @@ rows = [
   ["dashed-name",        "border-radius: 6px",             'border_radius: roop.px(6)',                  "true"],
   ["written-twice",      "width: 4px; width: 8px",         'width: roop.px(8)',                          "true"],
   ["other-value",        "width: 4px",                     'width: roop.px(5)',                          "false"],
-  ["other-unit",         "width: 4px",                     'width: roop.em(4)',                          "false"],
+  ["other-unit",         "width: 4px",                     'width: roop.ems(4)',                          "false"],
   ["other-property",     "width: 4px",                     'height: roop.px(4)',                         "false"],
   ["one-missing",        "width: 4px; height: 2px",        'width: roop.px(4)',                          "false"],
 ]

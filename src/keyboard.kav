@@ -2,10 +2,12 @@
 
 use core.{Core, contained}
 use edit
-use focus.{focus, natural, radios, step_focus}
-use model.{Handled, InputKind, KeyPress}
-use pointer.{Mods, activate, chain, context_menu, focused, plain, rect, submit}
+use focusing.{focus, natural, radios, step_focus}
+use model.{Event, From, InputKind, new_key, ready_before}
+use pointer.{Cause, Mods, activate, chain, context_menu, focused, rect, submit}
+use travel.{Way, travel}
 use tree.{types_text}
+use windows.{by_shortcut}
 
 fn code_of(key: String) -> String {
     if key == " " { return "Space" }
@@ -23,21 +25,15 @@ const names: {String: String} = {
 pub fn press_key(core: Shared<Core>, key: String, m: Mods) {
     const c = core.get()
     const on = chain(c, c.doing.focus)
-    const info = KeyPress(key: key, code: code_of(key), ctrl: m.ctrl, shift: m.shift, alt: m.alt, meta: m.meta, repeat: false)
-    const listeners = if on.is_empty() { c.els.filter(e => e.parent == 0 and e.tag != "#text") } else { on }
-    for e in listeners {
-        if let h = e.node.on.key {
-            const said = Shared(Handled.No)
-            contained(core, "on_key", e.path, () => ask_key(said, h, info))
-            if said.get() == Handled.Yes { return }
-        }
-    }
+    const path = if on.is_empty() { c.els.filter(e => e.parent == 0 and e.tag != "#text") } else { on }
+    const way = Way()
+    const info = new_key(key, code_of(key), m.ctrl, m.shift, m.alt, m.meta, way)
+    const goes_on = travel(core, path, "on_key", way, e => ready_before(e.node, Event.Key(key: info)), e => {
+        const h = e.node.on.key ?? return none
+        () => h(info)
+    })
+    if not goes_on or by_shortcut(core, key, m) { return }
     key_action(core, key, m)
-}
-
-fn ask_key(said: Shared<Handled>, h: fn(KeyPress) -> Handled, info: KeyPress) {
-    const answer = h(info)
-    said.update(_ => answer)
 }
 
 fn key_action(core: Shared<Core>, key: String, m: Mods) {
@@ -53,7 +49,7 @@ fn key_action(core: Shared<Core>, key: String, m: Mods) {
     const el = focused(c) ?? return
     if key == "ContextMenu" {
         const (x, y, w, h) = rect(c, el)
-        context_menu(core, el.key, (x + w / 2.0, y + h / 2.0))
+        const _ = context_menu(core, el.key, (x + w / 2.0, y + h / 2.0))
         return
     }
     const bare = not m.ctrl and not m.alt and not m.meta
@@ -70,17 +66,17 @@ fn key_action(core: Shared<Core>, key: String, m: Mods) {
         match el.node.input_kind() {
             InputKind.Range => edit.range_key(core, el, key),
             InputKind.Radio => {
-                if key == " " { activate(core, el.key, plain, 1) }
+                if key == " " { activate(core, el.key, Cause(from: From.Keyboard)) }
                 const by = if key == "ArrowDown" or key == "ArrowRight" { 1 } else if key == "ArrowUp" or key == "ArrowLeft" { -1 } else { 0 }
                 if by != 0 {
                     const group = radios(c, el)
                     const at = group.find_index(r => r.id == el.id) ?? 0
                     const next = group[(at + by + group.len()) % group.len()]
                     focus(core, next.key, true)
-                    activate(core, next.key, plain, 1)
+                    activate(core, next.key, Cause(from: From.Keyboard))
                 }
             },
-            InputKind.Checkbox => if key == " " and bare { activate(core, el.key, plain, 1) },
+            InputKind.Checkbox => if key == " " and bare { activate(core, el.key, Cause(from: From.Keyboard)) },
             _ => {},
         }
         return
@@ -90,6 +86,6 @@ fn key_action(core: Shared<Core>, key: String, m: Mods) {
         return
     }
     if key == "Enter" and bare or (key == " " and bare and el.tag != "a") {
-        if natural(c, el) { activate(core, el.key, plain, 1) }
+        if natural(c, el) { activate(core, el.key, Cause(from: From.Keyboard)) }
     }
 }

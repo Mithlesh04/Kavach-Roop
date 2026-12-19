@@ -6,6 +6,7 @@ use css_compute.{Computed, border, to_px}
 use css_value.{Value, parts_of, word_of}
 use layout_flex
 use layout_grid
+use layout_grid.{Lines}
 use layout_inline
 use layout_place
 use tree.{El, View}
@@ -15,6 +16,7 @@ pub type Lay {
     pub els: [El]
     pub view: View
     pub sizes: {Int: (Float, Float)} = {:}        // min- and max-content widths already worked out
+    pub grids: {Int: Lines} = {:}                 // each grid's lines
 }
 
 pub type Edges {
@@ -257,7 +259,10 @@ pub fn lay_box(inout l: Lay, id: Int, space: Space) -> Laid {
     if let given = space.fixed_w {
         w = given
     } else {
-        if let n = asked(l, id, "width", space.w, f.across(), avail) { w = n } else if field {
+        const own = layout_inline.own_ratio(el)
+        if let n = asked(l, id, "width", space.w, f.across(), avail) { w = n } else if own != none and asked_h != none {
+            w = ((asked_h ?? 0.0) - f.down()) * (own ?? 1.0) + f.across()
+        } else if field {
             w = layout_inline.field_size(el).0 + f.across()
         } else if ratio != none and asked_h != none {
             const inside = if c.word("box-sizing") == "border-box" { 0.0 } else { 1.0 }
@@ -282,7 +287,7 @@ pub fn lay_box(inout l: Lay, id: Int, space: Space) -> Laid {
     let content = 0.0
     let laid = Laid()
     if field {
-        content = layout_inline.field_size(el).1
+        content = if let r = layout_inline.own_ratio(el) { inner_w / r } else { layout_inline.field_size(el).1 }
         layout_inline.lay_field(l, id, inner_w, f)
     } else if el.display == "flex" or el.display == "inline-flex" {
         content = layout_flex.lay_flex(l, id, inner_w, inner_h, f)

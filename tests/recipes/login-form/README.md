@@ -2,7 +2,7 @@
 
 A sign-in form and its forgot-password form: fields named by `label(for_id:)`, controlled values (`value` and `on_input`), a check on submit with a message, Enter handled by the form's `on_key` (it bubbles up from the focused field), a disabled button, and a welcome view that replaces the form. API [4.3](../../../docs/api/04-state-and-hooks.md#43-use_state), [5.2](../../../docs/api/05-events-and-input.md#52-the-order-events-go-in), [5.3](../../../docs/api/05-events-and-input.md#53-form-controls), [8.2](../../../docs/api/08-accessibility.md#82-names).
 
-`app.text()` is `innerText`, so a field's value is never in it and each `p` has a blank line around it. A `button` in a `form` submits it by default (`ButtonKind.Submit`, as on the web), and Enter in a single-line field inside it calls the form's `on_submit`; the older cases handle Enter with `on_key` and `Handled.Yes`, which also stops the submit.
+`app.text()` is `innerText`, so a field's value is never in it and each `p` has a blank line around it. A `button` in a `form` submits it by default (`ButtonKind.Submit`, as on the web), and Enter in a single-line field inside it calls the form's `on_submit`; the older cases handle Enter with `on_key` and `prevent()`, which also stops the submit.
 
 | Case | Category | Check | About |
 |---|---|---|---|

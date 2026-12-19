@@ -5,7 +5,7 @@
 // Since: 0.1.0
 // Source: ai
 // Schema: 1
-// Uses: roop.use_state, roop.focus, roop.Handled, roop.Do.Click, roop.Do.Key, roop.App.a11y
+// Uses: roop.use_state, roop.focus, roop.Do.Click, roop.Do.Key, roop.App.a11y
 // expect output: window "Account"
 // expect output:   button "Profile" focused
 // expect output:   button "Billing"
@@ -29,9 +29,9 @@ fn account_tabs() -> roop.Node {
             const next = (active.get() + 1) % names.len()
             active.set(next)
             const _ = roop.focus(`tab-{next}`)
-            return roop.Handled.Yes
+            press.stop()
+            press.prevent()
         }
-        roop.Handled.No
     }
     div(children: [
         div(id: "tabs", on_key: on_key, children: tabs),

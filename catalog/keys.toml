@@ -6,7 +6,7 @@
 #                   same); the unshifted character for digits and marks
 #   code            the DOM's code value
 #   printable       true when pressing it types its key into a text field
-#   default_action  what happens when no on_key handler gives Handled.Yes
+#   default_action  what happens when no handler calls prevent()
 #                   (API 5.2, 5.4, 5.5); "none" when the API gives none
 # Shortcuts with Ctrl (Cmd on macOS): cut, copy, paste and undo in text
 # fields, as the platform does (API 5.5). A Do.Key sample writes its key

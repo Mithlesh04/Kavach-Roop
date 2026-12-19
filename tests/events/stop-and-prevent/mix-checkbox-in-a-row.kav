@@ -1,0 +1,22 @@
+// Item: roop.behaviour.stop-and-prevent
+// Category: mix
+// About: stop() and prevent() are two things: a checkbox that stops its click still ticks, and one that prevents it does not tick but its row hears the click.
+// Api: 5.1, 5.2, 5.3, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Click.stop, roop.Click.prevent, roop.handler.on_change
+// expect output: ticked true
+// expect output: row
+
+use roop.{div, input, test_app, Do, InputKind}
+
+fn main() {
+    const app = test_app(events: [Do.Click(target: "#first"), Do.Click(target: "#second")])
+    while app.wait() {
+        app.show(div(on_click: () => print("row"), children: [
+            input(kind: InputKind.Checkbox, id: "first", label: "First", on_click: e => e.stop(), on_change: c => print("ticked", c.checked)),
+            input(kind: InputKind.Checkbox, id: "second", label: "Second", on_click: e => e.prevent(), on_change: c => print("ticked", c.checked)),
+        ]))
+    }
+}

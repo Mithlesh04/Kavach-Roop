@@ -1,0 +1,19 @@
+// Item: roop.Click
+// Category: values
+// About: A Click says where it was in the element, how often, with which keys held, and what made it: the pointer or the keyboard.
+// Api: 5.1, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Click, roop.From, roop.Do.Click, roop.Do.Key
+// expect output: 32.0 8.0 1 Mouse
+// expect output: 32.0 8.0 1 Keyboard
+
+use roop.{button, css, test_app, text, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Click(target: "#go"), Do.Key(key: "Enter")])
+    while app.wait() {
+        app.show(button(id: "go", style: css"padding: 0; border: 0", on_click: e => print(e.x, e.y, e.count, e.from.name()), children: [text("Save")]))
+    }
+}

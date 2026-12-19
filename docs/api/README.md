@@ -24,7 +24,7 @@ The package is called `roop` in code. `use roop` lets a program write `roop.Node
 2. **Web names keep web meaning.** An element, attribute or CSS property with a web name behaves as the HTML and CSS standards say. What the framework can't match, it refuses when compiling. Nothing with a web name behaves differently.
 3. **State is a handle.** `use_state(0)` gives a `State<Int>`. A lambda keeps a copy of the handle, and writing through it reaches the same state, because a Kavach lambda can't change an outside variable (Kavach spec 3.3).
 4. **Hooks are Kavach hooks.** Every `use_` function is a `hook fn` (Kavach spec 3.11). The compiler gives each call place its own id and refuses hooks under `if`, in loops and in lambdas. A component that calls a hook is a hook, and React's `key` is Kavach's `key:` on a hook's call.
-5. **The program owns the loop.** `while app.wait() { app.show(App(key: "root")) }`. A hook can't be a function value (Kavach spec 3.11), so the framework can't be handed `App` to call.
+5. **The program owns the loop.** `while app.wait() { app.show(shop(key: "root")) }`, inside `provide App = app { … }` when a component uses a hook: a Kavach package can keep no state of its own, so hooks find the app there. A hook can't be a function value (Kavach spec 3.11), so the framework can't be handed `App` to call.
 6. **Tests run the same program.** `roop.test_app(events: [...])` gives an `App` whose `wait` plays scripted events with no window. The same loop renders it, and dumps print what a person or a screen reader would get.
 
 ## Choices a maintainer settled

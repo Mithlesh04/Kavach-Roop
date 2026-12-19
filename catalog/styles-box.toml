@@ -18,7 +18,7 @@ applies_to = "all elements except non-replaced inline boxes, table rows, and row
 animatable = true
 animation_type = "by computed value type, recursing into fit-content()"
 spec = "https://drafts.csswg.org/css-sizing-3/#preferred-size-properties"
-samples = [{ name = "auto", style_value = "roop.auto()" }, { name = "120px", style_value = "roop.px(120)" }, { name = "50%", style_value = "roop.pct(50)" }, { name = "10em", style_value = "roop.em(10)" }, { name = "max-content", style_value = "" }, { name = "fit-content", style_value = "" }, { name = "calc(100% - 16px)", style_value = "" }, { name = "clamp(100px, 50%, 300px)", style_value = "" }]
+samples = [{ name = "auto", style_value = "roop.auto()" }, { name = "120px", style_value = "roop.px(120)" }, { name = "50%", style_value = "roop.pct(50)" }, { name = "10em", style_value = "roop.ems(10)" }, { name = "max-content", style_value = "" }, { name = "fit-content", style_value = "" }, { name = "calc(100% - 16px)", style_value = "" }, { name = "clamp(100px, 50%, 300px)", style_value = "" }]
 bad = [{ value = "-10px", kind = "css-bad-value" }, { value = "120", kind = "css-bad-value" }, { value = "wide", kind = "css-bad-value" }, { value = "10pc", kind = "css-bad-unit" }]
 
 [[property]]
@@ -31,7 +31,7 @@ applies_to = "all elements except non-replaced inline boxes, table columns, and 
 animatable = true
 animation_type = "by computed value type, recursing into fit-content()"
 spec = "https://drafts.csswg.org/css-sizing-3/#preferred-size-properties"
-samples = [{ name = "auto", style_value = "roop.auto()" }, { name = "40px", style_value = "roop.px(40)" }, { name = "100%", style_value = "roop.pct(100)" }, { name = "2em", style_value = "roop.em(2)" }, { name = "min-content", style_value = "" }, { name = "50vh", style_value = "roop.vh(50)" }, { name = "calc(100vh - 48px)", style_value = "" }]
+samples = [{ name = "auto", style_value = "roop.auto()" }, { name = "40px", style_value = "roop.px(40)" }, { name = "100%", style_value = "roop.pct(100)" }, { name = "2em", style_value = "roop.ems(2)" }, { name = "min-content", style_value = "" }, { name = "50vh", style_value = "roop.vh(50)" }, { name = "calc(100vh - 48px)", style_value = "" }]
 bad = [{ value = "-1px", kind = "css-bad-value" }, { value = "40", kind = "css-bad-value" }, { value = "1in", kind = "css-bad-unit" }]
 
 [[property]]
@@ -70,7 +70,7 @@ applies_to = "all elements that accept width or height"
 animatable = true
 animation_type = "by computed value type, recursing into fit-content()"
 spec = "https://drafts.csswg.org/css-sizing-3/#max-size-properties"
-samples = [{ name = "none", style_value = "" }, { name = "320px", style_value = "roop.px(320)" }, { name = "100%", style_value = "roop.pct(100)" }, { name = "40em", style_value = "roop.em(40)" }, { name = "max-content", style_value = "" }, { name = "60ch", style_value = "" }]
+samples = [{ name = "none", style_value = "" }, { name = "320px", style_value = "roop.px(320)" }, { name = "100%", style_value = "roop.pct(100)" }, { name = "40em", style_value = "roop.ems(40)" }, { name = "max-content", style_value = "" }, { name = "60ch", style_value = "" }]
 bad = [{ value = "-320px", kind = "css-bad-value" }, { value = "auto", kind = "css-bad-value" }]
 
 [[property]]
@@ -135,7 +135,7 @@ applies_to = "all elements except internal table elements, ruby base containers,
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-box-4/#margin-physical"
-samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "16px", style_value = "roop.px(16)" }, { name = "-8px", style_value = "roop.px(-8)" }, { name = "1em", style_value = "roop.em(1)" }, { name = "auto", style_value = "roop.auto()" }, { name = "10%", style_value = "roop.pct(10)" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "16px", style_value = "roop.px(16)" }, { name = "-8px", style_value = "roop.px(-8)" }, { name = "1em", style_value = "roop.ems(1)" }, { name = "auto", style_value = "roop.auto()" }, { name = "10%", style_value = "roop.pct(10)" }]
 bad = [{ value = "16", kind = "css-bad-value" }, { value = "2pt", kind = "css-bad-unit" }]
 
 [[property]]
@@ -161,7 +161,7 @@ applies_to = "all elements except internal table elements, ruby base containers,
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-box-4/#margin-physical"
-samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "16px", style_value = "roop.px(16)" }, { name = "-8px", style_value = "roop.px(-8)" }, { name = "1em", style_value = "roop.em(1)" }, { name = "auto", style_value = "roop.auto()" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "16px", style_value = "roop.px(16)" }, { name = "-8px", style_value = "roop.px(-8)" }, { name = "1em", style_value = "roop.ems(1)" }, { name = "auto", style_value = "roop.auto()" }]
 bad = [{ value = "16", kind = "css-bad-value" }, { value = "1pc", kind = "css-bad-unit" }]
 
 [[property]]
@@ -187,7 +187,7 @@ applies_to = "all elements except: internal table elements other than table cell
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-box-4/#padding-shorthand"
-samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "8px", style_value = "roop.px(8)" }, { name = "6px 12px", style_value = "" }, { name = "4px 8px 12px", style_value = "" }, { name = "1px 2px 3px 4px", style_value = "" }, { name = "1em", style_value = "roop.em(1)" }, { name = "5%", style_value = "roop.pct(5)" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "8px", style_value = "roop.px(8)" }, { name = "6px 12px", style_value = "" }, { name = "4px 8px 12px", style_value = "" }, { name = "1px 2px 3px 4px", style_value = "" }, { name = "1em", style_value = "roop.ems(1)" }, { name = "5%", style_value = "roop.pct(5)" }]
 bad = [{ value = "-4px", kind = "css-bad-value" }, { value = "auto", kind = "css-bad-value" }, { value = "8", kind = "css-bad-value" }, { value = "1pc", kind = "css-bad-unit" }]
 
 [[property]]
@@ -200,7 +200,7 @@ applies_to = "all elements except: internal table elements other than table cell
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-box-4/#padding-physical"
-samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "4px", style_value = "roop.px(4)" }, { name = "1em", style_value = "roop.em(1)" }, { name = "10%", style_value = "roop.pct(10)" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "4px", style_value = "roop.px(4)" }, { name = "1em", style_value = "roop.ems(1)" }, { name = "10%", style_value = "roop.pct(10)" }]
 bad = [{ value = "-4px", kind = "css-bad-value" }, { value = "auto", kind = "css-bad-value" }]
 
 [[property]]
@@ -226,7 +226,7 @@ applies_to = "all elements except: internal table elements other than table cell
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-box-4/#padding-physical"
-samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "4px", style_value = "roop.px(4)" }, { name = "1em", style_value = "roop.em(1)" }, { name = "56.25%", style_value = "roop.pct(56.25)" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "4px", style_value = "roop.px(4)" }, { name = "1em", style_value = "roop.ems(1)" }, { name = "56.25%", style_value = "roop.pct(56.25)" }]
 bad = [{ value = "-1em", kind = "css-bad-value" }, { value = "4", kind = "css-bad-value" }]
 
 [[property]]

@@ -1,0 +1,42 @@
+// How an event travels: from the window in to its target, then out again, until
+// a handler stops it (docs/design/events.md, section 2).
+
+use core.{Core, contained}
+use tree.{El}
+
+/// What an event's handlers share: whether one stopped it, or kept the element
+/// from doing what it does by itself.
+pub type Way {
+    pub stopped: Shared<Bool> = Shared(false)
+    pub prevented: Shared<Bool> = Shared(false)
+    pub over: Shared<Bool> = Shared(false)
+}
+
+extend Way {
+    pub fn stop(self) { if not self.late("stop") { self.stopped.update(_ => true) } }
+
+    pub fn prevent(self) { if not self.late("prevent") { self.prevented.update(_ => true) } }
+
+    fn late(self, name: String) -> Bool {
+        if self.over.get() { debug(`roop: {name}() was called after its event had ended, so it does nothing`) }
+        self.over.get()
+    }
+}
+
+/// Takes an event along `path`, innermost first. `inward` and `outward` give an
+/// element's handler, ready to run, when it has one. Gives whether the
+/// element's own action may follow.
+pub fn travel(core: Shared<Core>, path: [El], name: String, way: Way, inward: fn(El) -> (fn())?, outward: fn(El) -> (fn())?) -> Bool {
+    for e in path[::-1] {
+        if let run = inward(e) { contained(core, "on_before", e.path, run) }
+        if way.stopped.get() { break }
+    }
+    if not way.stopped.get() {
+        for e in path {
+            if let run = outward(e) { contained(core, name, e.path, run) }
+            if way.stopped.get() { break }
+        }
+    }
+    way.over.update(_ => true)
+    not way.prevented.get()
+}

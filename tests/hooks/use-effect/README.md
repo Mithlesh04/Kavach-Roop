@@ -21,6 +21,7 @@
 | [state: effect-order](../../state/effect-order/README.md) | script | positive | children before parents |
 | [state: effect-cleanup](../../state/effect-cleanup/README.md) | script | positive | cleanup with the last run's inputs |
 | [perf: effect-runs](../../perf/effect-runs/README.md) | script | positive | no run when the inputs are equal |
+| [fails-never-ends](fails-never-ends.kav) | fails | panic | an effect that writes a state after every render |
 | n/a | stages | | nothing differs between stages |
 
 Cleanups still waiting when the script ends run then, children first: [state: leaving-the-tree](../../state/leaving-the-tree/README.md). The stderr line of a panic (`roop: panic in use_effect at <path>: …`) is not checked: the `<path>` of a hook is not defined.

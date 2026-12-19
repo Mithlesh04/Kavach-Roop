@@ -18,7 +18,7 @@ columns = ["id", "decl", "call", "helper"]
 rows = [
   ["px",       "width: 4px",                 "style(width: px(4))",                          "px"],
   ["percent",  "width: 50%",                 "style(width: pct(50))",                        "pct"],
-  ["em",       "font-size: 2em",             "style(font_size: em(2))",                      "em"],
+  ["em",       "font-size: 2em",             "style(font_size: ems(2))",                      "em"],
   ["rem",      "padding-top: 1.5rem",        "style(padding_top: rem(1.5))",                 "rem"],
   ["auto",     "margin-left: auto",          "style(margin_left: auto())",                   "auto"],
   ["rgb",      "color: rgb(30, 140, 60)",    "style(color: rgb(30, 140, 60))",               "rgb"],

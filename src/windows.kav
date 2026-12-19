@@ -1,0 +1,171 @@
+// More than one window, and the menus and tray around them (API 6).
+
+use core.{Core, Picture, contained}
+use model.{From, Node, fragment, new_click, ready}
+use pointer.{Mods, chain}
+use travel.{Way}
+use tree.{flat}
+
+/// Every node of kind `tag` under `n`, in order.
+pub fn all_of(n: Node, tag: String) -> [Node] {
+    let out: [Node] = []
+    if n.tag == tag { out.push(n) }
+    for k in n.children { out += all_of(k, tag) }
+    out
+}
+
+/// The app with window `at` of its others in the main one's place.
+pub fn swapped(c: Core, at: Int) -> Core {
+    const o = c.others[at]
+    let others = c.others
+    others[at] = Picture(title: c.title, view: c.view, els: c.els, corners: c.corners, doing: c.doing, pointer: c.pointer, scrolled: c.scrolled, edit: c.edit)
+    c with { others: others, title: o.title, view: o.view, els: o.els, corners: o.corners, doing: o.doing, pointer: o.pointer, scrolled: o.scrolled, edit: o.edit }
+}
+
+/// The app as window `title` sees it; `""` is the main one.
+pub fn seen(c: Core, title: String) -> Core {
+    if title == "" or title == c.title { return c }
+    const at = c.others.find_index(o => o.title == title) ?? panic(`no window "{title}" is open`)
+    swapped(c, at)
+}
+
+pub fn within_window(core: Shared<Core>, title: String, run: fn()) {
+    const at = core.get().others.find_index(o => o.title == title)
+    if let i = at {
+        core.update(c => swapped(c, i))
+        run()
+        core.update(c => swapped(c, i))
+    } else {
+        run()
+    }
+}
+
+/// Opens and closes windows so that they are those in the tree.
+pub fn match_windows(core: Shared<Core>, root: Node) -> [(String, Node)] {
+    const nodes = all_of(root, "window")
+    const main = core.get().view
+    const kept = [for n in nodes {
+        const title = n.text_attr("title")
+        const view = main with { width: n.real_attr("width") ?? 400.0, height: n.real_attr("height") ?? 300.0 }
+        if let old = core.get().others.find(o => o.title == title) { old with { view: view } } else { Picture(title: title, view: view) }
+    }]
+    core.update(c => c with { others: kept, front: if kept.any(o => o.title == c.front) { c.front } else { "" } })
+    nodes.map(n => (n.text_attr("title"), fragment(children: n.children)))
+}
+
+/// Whether a modal window keeps the main one from being used.
+pub fn blocked(c: Core) -> Bool {
+    if let n = c.node { all_of(n, "window").any(w => w.flag("modal")) } else { false }
+}
+
+pub fn close_window(core: Shared<Core>, title: String) {
+    const c = core.get()
+    if title == c.title {
+        core.update(k => k with { closed: true })
+        return
+    }
+    const node = c.node ?? return
+    const w = all_of(node, "window").find(n => n.text_attr("title") == title) ?? panic(`no window "{title}" is open`)
+    if let h = w.on.close { contained(core, "on_close", `window "{title}"`, h) }
+}
+
+// Menus -----------------------------------------------------------------------
+
+fn label_of(n: Node) -> String { n.text_attr("label") }
+
+fn pick(items: [Node], path: [String]) -> Node? {
+    const found = flat(items).find(n => label_of(n) == path[0] and (n.tag == "menu_item" or n.tag == "menu")) ?? return none
+    if path.len() == 1 { return if found.tag == "menu_item" { found } else { none } }
+    pick(found.children, path[1:])
+}
+
+fn bars(c: Core) -> [Node] {
+    const node = c.node ?? return []
+    let out: [Node] = []
+    for bar in all_of(node, "menu_bar") { out += flat(bar.children) }
+    out
+}
+
+pub fn play_menu(core: Shared<Core>, path: String) {
+    const c = core.get()
+    const parts = path.split("/")
+    const node = c.node ?? return
+    let item: Node? = none
+    if parts[0] == "tray" and parts.len() > 1 {
+        if let t = all_of(node, "tray").first() { item = pick(t.children, parts[1:]) }
+    } else {
+        item = pick(c.context, parts) ?? pick(bars(c), parts)
+    }
+    const found = item ?? panic(`no menu item "{path}"`)
+    core.update(k => k with { context: [] })
+    choose(core, found)
+}
+
+/// The click handler of a menu's item or the tray, which have no place.
+fn plain_click(n: Node) -> (fn())? { ready(n.on.click, new_click(0.0, 0.0, 1, false, false, false, false, From.Mouse, Way())) }
+
+fn choose(core: Shared<Core>, item: Node) {
+    if item.flag("disabled") { return }
+    if let h = plain_click(item) { contained(core, "on_click", `menu_item "{label_of(item)}"`, h) }
+}
+
+pub fn play_tray(core: Shared<Core>) {
+    const node = core.get().node ?? return
+    const t = all_of(node, "tray").first() ?? panic("there is no tray icon")
+    if let h = plain_click(t) { contained(core, "on_click", "tray", h) }
+}
+
+/// Picks the menu item whose shortcut this key is. Gives whether one was.
+pub fn by_shortcut(core: Shared<Core>, key: String, m: Mods) -> Bool {
+    const node = core.get().node ?? return false
+    for item in all_of(node, "menu_item") {
+        const keys = item.text_attr("shortcut")
+        if keys == "" { continue }
+        const parts = keys.lower().split("+")
+        const same = parts[#1] == key.lower() and parts.contains("ctrl") == (m.ctrl or m.meta) and parts.contains("shift") == m.shift and parts.contains("alt") == m.alt
+        if same {
+            choose(core, item)
+            return true
+        }
+    }
+    false
+}
+
+/// Drags what is at `key` out of the window.
+pub fn drag_out(core: Shared<Core>, key: String) {
+    const from = chain(core.get(), key).find(e => e.tag == "drag_source")
+    if let e = from { if let d = e.node.more.data { core.update(c => c with { out: c.out + [d] }) } }
+}
+
+/// The items of the context menu around `key`.
+pub fn open_context(core: Shared<Core>, key: String) {
+    const around = chain(core.get(), key).find(e => e.tag == "context_menu")
+    core.update(c => c with { context: if let e = around { e.node.more.items } else { [] } })
+}
+
+/// The menu bar as a reader is given it.
+pub fn menu_lines(c: Core) -> [String] {
+    const node = c.node ?? return []
+    let out: [String] = []
+    for bar in all_of(node, "menu_bar") {
+        out.push("  menubar")
+        for m in flat(bar.children) { item_lines(m, 2, out) }
+    }
+    out
+}
+
+fn item_lines(n: Node, depth: Int, inout out: [String]) {
+    const pad = "  ".repeat(depth)
+    match n.tag {
+        "menu" => {
+            out.push(`{pad}menu "{label_of(n)}"`)
+            for k in flat(n.children) { item_lines(k, depth + 1, out) }
+        },
+        "menu_item" => {
+            const role = if n.attr("checked") == none { "menuitem" } else { "menuitemcheckbox" }
+            out.push(`{pad}{role} "{label_of(n)}"` + (if n.flag("disabled") { " disabled" } else { "" }) + (if n.flag("checked") { " checked" } else { "" }))
+        },
+        "menu_separator" => out.push(`{pad}separator`),
+        _ => {},
+    }
+}

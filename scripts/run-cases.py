@@ -11,16 +11,19 @@ import concurrent.futures
 import json
 import os
 import pathlib
+import platform
 import re
 import subprocess
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+PACKAGE = ROOT.as_posix()
+SYSTEM = {"Windows": "windows", "Darwin": "macos"}.get(platform.system(), "linux")
 
 
 def read(path):
     text = path.read_text(encoding="utf-8")
-    case = {"path": path, "code": text, "output": None, "stderr": [], "panic": None, "compile_error": False, "errors": [], "tier": "core"}
+    case = {"path": path, "code": text, "output": None, "stderr": [], "panic": None, "compile_error": False, "errors": [], "tier": "core", "only": ""}
     for n, line in enumerate(text.split("\n"), 1):
         if m := re.match(r"// expect output:(.*)$", line):
             case["output"] = (case["output"] or []) + [m[1][1:] if m[1].startswith(" ") else m[1]]
@@ -30,6 +33,8 @@ def read(path):
             case["panic"] = m[1]
         elif line.startswith("// expect compile error"):
             case["compile_error"] = True
+        elif m := re.match(r"// Only: (.*)", line):
+            case["only"] = m[1]
         elif m := re.match(r"// Tier: (\w+)", line):
             case["tier"] = m[1]
         elif not line.startswith("//") and (m := re.search(r"// (?:error|warning): ([\w/ ,-]+)", line)):
@@ -41,7 +46,7 @@ def run(kavach, case, timeout):
     with tempfile.TemporaryDirectory(prefix="roop-case-") as tmp:
         os.makedirs(f"{tmp}/src")
         pathlib.Path(tmp, "kavach.toml").write_text(
-            f'[package]\nname = "case"\nversion = "0.1.0"\nedition = "2026"\n\n[dependencies]\nroop = {{ path = "{ROOT.as_posix()}" }}\n', encoding="utf-8", newline="\n")
+            f'[package]\nname = "case"\nversion = "0.1.0"\nedition = "2026"\n\n[dependencies]\nroop = {{ path = "{PACKAGE}" }}\n', encoding="utf-8", newline="\n")
         pathlib.Path(tmp, "src/main.kav").write_text(case["code"], encoding="utf-8", newline="\n")
         if case["compile_error"] or case["errors"]:
             r = subprocess.run([kavach, "check", "--format", "json"], cwd=tmp, capture_output=True, text=True, encoding="utf-8", timeout=timeout)
@@ -102,10 +107,13 @@ def main():
     p.add_argument("-v", action="store_true", help="say every failure's reason")
     p.add_argument("--timeout", type=int, default=60)
     p.add_argument("--out", help="write the failures here")
+    p.add_argument("--package", help="test this copy of the package instead")
     p.add_argument("pick", nargs="*")
     a = p.parse_args()
+    global PACKAGE
+    PACKAGE = pathlib.Path(a.package).resolve().as_posix() if a.package else PACKAGE
     paths = [f for f in sorted((ROOT / "tests").rglob("*.kav")) if not a.pick or any(k.replace("\\", "/") in f.as_posix() for k in a.pick)]
-    cases = [c for c in map(read, paths) if c["tier"] not in ("platform", "visual")]
+    cases = [c for c in map(read, paths) if c["tier"] not in ("platform", "visual") and (not c["only"] or SYSTEM in c["only"])]
     groups, bad = {}, []
 
     def one(case):

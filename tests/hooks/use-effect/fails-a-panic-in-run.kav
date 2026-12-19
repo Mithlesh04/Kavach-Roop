@@ -8,6 +8,8 @@
 // Uses: roop.use_state, roop.Do.Click, roop.App.text
 // expect output: printed 0
 // expect output: Paid 100
+// expect stderr: roop: panic in use_effect at body > button#pay: printer offline for 50
+// expect stderr: roop: panic in use_effect at body > button#pay: printer offline for 100
 
 use roop
 use roop.{button, text, test_app, use_effect, use_state, Do, App}

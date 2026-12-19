@@ -81,8 +81,8 @@ def refused():
     OUT["gen_refused"] = text + "}\n"
 
 
-HANDLERS = [("click", "fn()"), ("double_click", "fn()"), ("context_menu", "fn(Point)"), ("pointer", "fn(Pointer)"), ("wheel", "fn(Wheel)"),
-            ("key", "fn(KeyPress) -> Handled"), ("focus", "fn(Bool)"), ("drop", "fn([Dropped])")]
+HANDLERS = [("before", "fn(Event)"), ("click", "fn() | fn(Click)"), ("double_click", "fn() | fn(Click)"), ("context_menu", "fn(Point)"), ("outside", "fn()"), ("pointer", "fn(Pointer)"), ("wheel", "fn(Wheel)"),
+            ("key", "fn(KeyPress)"), ("focus", "fn(Bool)"), ("drop", "fn([Dropped])")]
 OWN_HANDLERS = {"input": [("input", "fn(String)"), ("change", "fn(Change)")], "textarea": [("input", "fn(String)"), ("change", "fn(Change)")],
                 "select": [("change", "fn(Change)")], "form": [("submit", "fn()")], "details": [("toggle", "fn(Bool)")], "dialog": [("close", "fn()")]}
 COMMON = [("title", "String", '""'), ("hidden", "Bool", "false"), ("tab_index", "Int?", "none"), ("label", "String", '""'), ("role", "Role?", "none"),
@@ -149,14 +149,69 @@ def elements():
     OUT["gen_facts"] = "".join(facts) + "}\n"
     for kind, made in used.items():
         text = "".join(b for _, b in made)
-        wanted = ["Attr", "Change", "ButtonKind", "Dir", "Dropped", "Handled", "Handlers", "InputKind", "KeyPress", "Node", "Point", "Pointer", "Val", "Wheel", "make"]
+        wanted = ["Attr", "Change", "ButtonKind", "Dir", "Dropped", "Click", "Event", "Handlers", "InputKind", "KeyPress", "Node", "Point", "Pointer", "Val", "Wheel", "make"]
         OUT[f"gen_{kind}"] = (HEAD + "use css_tags.{Style}\nuse gen_roles.{Role}\nuse model.{"
                              + ", ".join(w for w in wanted if re.search(rf"\b{w}\b", text)) + "}\n\n" + text.rstrip("\n") + "\n")
     print("elements:", {k: [n for n, _ in v] for k, v in used.items()})
 
 
+def camel(word):
+    return "".join(w.capitalize() for w in word.split("-"))
+
+
+def styles():
+    """`roop.style(...)`: one typed argument per property, and the keywords' unions."""
+    unions, params, items = [], [], []
+    words_of = {p["name"]: list(map(str, p["values"])) for p in entries("styles-*", "property")}
+    names = []
+    for p in entries("styles-*", "property"):
+        forms = [s["style_value"] for s in p["samples"] if s["style_value"]]
+        if not forms:
+            continue
+        arg = p["name"].replace("-", "_")
+        if p["name"] == "line-height":
+            kind, value = "Length | Float", "line_height_value(v)"
+        elif any(re.match(r"roop\.(hex|rgba?|colors)", f) for f in forms):
+            kind, value = "Color", "v.value()"
+        elif any(re.match(r"roop\.m?s\(", f) for f in forms):
+            kind, value = "Time", "v.value()"
+        elif any(re.match(r"roop\.[A-Z]", f) for f in forms):
+            kind = camel(p["name"])
+            values = [v for q_ in map(str, p["values"]) for v in (words_of[q_.strip("<>'")] if q_.startswith("<'") else [q_])]
+            words = [w for w in dict.fromkeys(values) if re.fullmatch(r"[a-z][a-z-]*", w) and w not in ("safe", "unsafe")]
+            unions.append(f"pub(out) type {kind} = " + " | ".join(f"{camel(w)} = {q(w)}" for w in words) + "\n")
+            names.append(kind)
+            value = "Value.Word(name: v.value())"
+        elif any(re.match(r"roop\.", f) for f in forms):
+            kind, value = "Length", "v.value()"
+        elif all("." in f for f in forms):
+            kind, value = "Float", "Value.Num(n: v)"
+        else:
+            kind, value = "Int", "Value.Num(n: Float(v))"
+        params.append(f"{arg}: ({kind})? = none" if "|" in kind else f"{arg}: {kind}? = none")
+        items.append(f"        if let v = {arg} {{ ({q(p['name'])}, {value}) }},\n")
+    OUT["gen_style"] = (HEAD + "use css_tags.{Style}\nuse css_value.{Value}\nuse style_values.{Color, Length, Time, line_height_value, made_style}\n\n"
+                        + "".join(unions) + "\n/// A style from values known only while running (API 2.2).\npub(out) fn style(" + ", ".join(params)
+                        + ") -> Style {\n    const given = [\n" + "".join(items) + "    ]\n    made_style(given)\n}\n")
+    OUT["colors"] = (HEAD + "use style_values.{Color}\n\n" + "".join(
+        f"pub(out) const {c['name'].lower()} = Color(r: {n[0]}, g: {n[1]}, b: {n[2]}, a: {float(n[3]) if len(n) > 3 else 1.0})\n"
+        for c in entries("colors", "color") if len(n := re.findall(r"[\d.]+", c["rgb"])) >= 3))
+    return names
+
+
+def utilities():
+    lines = [HEAD + "/// Each utility class and its declarations.\npub const utilities: {String: String} = {\n"]
+    for u in entries("utilities-*", "utility"):
+        lines.append(f"    {q(u['name'])}: {q(u['css'])},\n")
+    variants = [v["name"] for v in entries("utilities-*", "variant")]
+    half = len(lines) // 2
+    OUT["gen_tw_a"] = "".join(lines[:half]) + "}\n"
+    OUT["gen_tw_b"] = (HEAD + "/// The rest of the utility classes.\npub const utilities: {String: String} = {\n" + "".join(lines[half:])
+                       + "}\n\npub const variants = " + strings(variants) + "\n")
+
+
 def main():
-    for make in (properties, colors, refused, elements):
+    for make in (properties, colors, refused, elements, styles, utilities):
         make()
     stale = []
     for name, text in OUT.items():

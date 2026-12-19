@@ -1,16 +1,20 @@
 // The app and its render loop (API 4.1 and 9.1).
 
-use core.{Core, Prefs, flush, warn}
+use core.{Core, Prefs, contained, flush, warn}
 use a11y
 use css_sheet.{Sheet}
 use dumps
 use layout.{lay_out}
 use layout_place.{corners}
+use media.{new_painter}
 use model.{Dropped, Node}
 use play
+use play.{with_target}
+use pointer.{find}
 use script.{Do}
 use scroll
 use tree.{View, build}
+use windows.{match_windows, seen, within_window}
 
 /// An open app: its window, or a test app's script.
 pub(out) type App {
@@ -29,12 +33,13 @@ pub(out) type App {
             if core.get().settle { settle(core) }
             const changed = flush(core)
             if changed or core.get().dirty {
-                core.update(c => c with { rendering: true, shown: false, dirty: false, order: [], reached: Set.of(0), effects: [] })
+                if core.get().rounds >= most_rounds { panic(`an effect writes a state after every render, so the program never ends: {core.get().els.find(e => e.id > 0)?.path ?? "body"} rendered {most_rounds} times with no event between`) }
+                core.update(c => c with { rendering: true, shown: false, dirty: false, rounds: c.rounds + 1, order: [], reached: Set.of(0), effects: [] })
                 return true
             }
             const events = core.get().events
-            if events.is_empty() { break }
-            core.update(c => c with { events: c.events[1:] })
+            if events.is_empty() or core.get().closed { break }
+            core.update(c => c with { events: c.events[1:], rounds: 0 })
             play.play(core, events[0])
         }
         finish(core)
@@ -61,14 +66,16 @@ pub(out) type App {
     }
 
     pub fn text(self) -> String { dumps.text(self.core.get()) }
-    pub fn layout(self, window: String = "") -> String { dumps.layout(self.core.get(), window) }
+    pub fn layout(self, window: String = "") -> String { dumps.layout(seen(self.core.get(), window)) }
     pub fn tree(self) -> String { dumps.tree(self.core.get()) }
-    pub fn a11y(self, window: String = "") -> String { a11y.dump(self.core.get(), window) }
-    pub fn style(self, target: String, property: String) -> String { dumps.style(self.core.get(), target, property) }
-    pub fn box(self, target: String) -> Rect { dumps.box(self.core.get(), target) }
-    pub fn focused(self) -> String { dumps.focused(self.core.get()) }
+    pub fn a11y(self, window: String = "") -> String { a11y.dump(seen(self.core.get(), window), window) }
+    pub fn style(self, target: String, property: String) -> String { dumps.style(with_target(self.core.get(), target), target, property) }
+    pub fn box(self, target: String) -> Rect { dumps.box(with_target(self.core.get(), target), target) }
+    pub fn focused(self) -> String { dumps.focused(seen(self.core.get(), self.core.get().front)) }
     pub fn renders(self) -> Int { self.core.get().renders }
-    pub fn windows(self) -> [String] { [self.core.get().title] }
+    pub fn windows(self) -> [String] { [self.core.get().title] + self.core.get().others.map(.title) }
+    /// Which frame an animated `img` shows now.
+    pub fn frame_of(self, target: String) -> Int { find(self.core.get(), target).node.more.image?.frame_at(self.core.get().now) ?? 0 }
     pub fn warnings(self) -> [String] { self.core.get().warnings }
     pub fn links(self) -> [String] { self.core.get().links }
     pub fn dragged_out(self) -> [Dropped] { self.core.get().out }
@@ -102,6 +109,14 @@ pub fn view_of(width: Float, height: Float, p: Prefs) -> View {
 pub fn draw(core: Shared<Core>) {
     const c = core.get()
     const node = c.node ?? return
+    const more = match_windows(core, node)
+    draw_window(core, node)
+    for (title, inside) in more { within_window(core, title, () => draw_window(core, inside)) }
+}
+
+/// Builds and lays out what the window in the main one's place shows.
+fn draw_window(core: Shared<Core>, node: Node) {
+    const c = core.get()
     const tree = build(node, c.sheets, c.view, c.doing)
     const els = lay_out(tree.els, c.view)
     // What isn't there any more can't have focus.
@@ -112,6 +127,24 @@ pub fn draw(core: Shared<Core>) {
     core.update(k => k with { els: els, corners: corners(els, scrolled), doing: doing, scrolled: scrolled, edit: scroll.kept_edit(els, k.edit, doing) })
     for w in tree.warnings { warn(core, w) }
     for w in a11y.mistakes(core.get()) { warn(core, w) }
+    draw_media(core)
+}
+
+/// Pictures that failed are warned about; canvases are drawn.
+fn draw_media(core: Shared<Core>) {
+    for e in core.get().els {
+        if let picture = e.node.more.image { if picture.failed != "" { warn(core, `roop: image failed: {picture.failed}`) } }
+        const draw = e.node.more.draw ?? continue
+        if e.display == "none" { continue }
+        const painter = new_painter()
+        core.update(c => c with { rendering: true })
+        contained(core, "draw", e.path, () => draw(painter))
+        core.update(c => {
+            let drawn = c.drawn
+            drawn[e.key] = painter.shapes.get()
+            c with { drawn: drawn, rendering: false }
+        })
+    }
 }
 
 fn drop_slots(core: Shared<Core>, ids: [Int]) {
@@ -163,6 +196,7 @@ pub fn children_first(ids: [Int]) -> [Int] {
 }
 
 const step = 1_000_003
+const most_rounds = 100
 const most = 100_000                 // more call places than a program has
 
 fn near(a: Int, b: Int) -> Bool {
@@ -172,6 +206,9 @@ fn near(a: Int, b: Int) -> Bool {
 
 /// Whether a hook of id `inner` is in a component that `outer`'s holds.
 fn inside(outer: Int, inner: Int, root: Bool) -> Bool {
+    // Two hooks called side by side share their parent, so neither holds the other.
+    const apart = inner.wrapping_sub(outer)
+    if apart > -most * step and apart < most * step { return false }
     let scale = outer
     for _ in 0..3 {
         scale = scale.wrapping_mul(step)

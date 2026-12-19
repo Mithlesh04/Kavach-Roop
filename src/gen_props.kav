@@ -168,6 +168,7 @@ pub const props: [Prop] = [
     Prop(name: "overflow-wrap", words: ["normal", "break-word", "anywhere"], kinds: [], calls: [], initial: "normal", inherited: true, positive: false),
     Prop(name: "vertical-align", words: ["baseline", "sub", "super", "text-top", "text-bottom", "middle", "top", "bottom"], kinds: ["length", "percentage"], calls: [], initial: "baseline", inherited: false, positive: false),
     Prop(name: "list-style-type", words: ["disc", "circle", "square", "decimal", "decimal-leading-zero", "lower-roman", "upper-roman", "lower-alpha", "upper-alpha", "lower-latin", "upper-latin", "lower-greek", "disclosure-open", "disclosure-closed", "none"], kinds: ["string"], calls: [], initial: "disc", inherited: true, positive: false),
+    Prop(name: "list-style", words: [], kinds: [], calls: [], initial: "disc", inherited: true, positive: false),
     Prop(name: "direction", words: ["ltr", "rtl"], kinds: [], calls: [], initial: "ltr", inherited: true, positive: false),
     Prop(name: "unicode-bidi", words: ["normal", "embed", "isolate", "bidi-override", "isolate-override", "plaintext"], kinds: [], calls: [], initial: "normal", inherited: false, positive: false),
 ]

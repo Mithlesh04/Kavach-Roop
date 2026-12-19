@@ -28,13 +28,13 @@ schema = 1
 
 [[handler]]
 name = "on_click"
-type = "fn()"
+type = "fn() | fn(roop.Click)"
 on = "all"
 when = "The primary button is pressed and released on it, or Enter or Space on a focused button or checkbox, or Enter (not Space) on a focused link. Never on a disabled control or its parents."
 
 [[handler]]
 name = "on_double_click"
-type = "fn()"
+type = "fn() | fn(roop.Click)"
 on = "all"
 when = "A second click within the system's double-click time and distance; on_click runs twice first, as in the DOM"
 
@@ -58,9 +58,21 @@ when = "The wheel or touchpad scrolls over it"
 
 [[handler]]
 name = "on_key"
-type = "fn(roop.KeyPress) -> roop.Handled"
+type = "fn(roop.KeyPress)"
 on = "all"
-when = "A key is pressed while it or something inside it has focus; roop.Handled.Yes stops the event and the key's default action"
+when = "A key is pressed while it or something inside it has focus"
+
+[[handler]]
+name = "on_before"
+type = "fn(roop.Event)"
+on = "all"
+when = "Any event that travels, on its way in from the outside, before every other handler"
+
+[[handler]]
+name = "on_outside"
+type = "fn()"
+on = "all"
+when = "A press lands outside it, whatever other handlers stop"
 
 [[handler]]
 name = "on_focus"
@@ -118,7 +130,7 @@ when = "Its close button is pressed; the window stays open until a render leaves
 
 [[handler]]
 name = "on_click"
-type = "fn()"
+type = "fn() | fn(roop.Click)"
 on = ["menu_item", "tray"]
 when = "The menu item is picked, or the tray icon clicked. Required. A disabled menu item calls nothing."
 

@@ -9,6 +9,7 @@ use gen_roles.{role_names}
 use inline_items.{transformed}
 use model.{InputKind, Node, Val}
 use tree.{El, is_control, types_text}
+use windows.{menu_lines}
 
 /// Roles whose text only names them, so it isn't shown as their child.
 const whole = ["button", "checkbox", "radio", "switch", "img", "option", "progressbar", "meter", "slider", "separator", "scrollbar", "tab", "menuitemcheckbox", "menuitemradio", "textbox", "searchbox", "combobox", "spinbutton"]
@@ -112,8 +113,9 @@ fn content(c: Core, e: El, skip: Int) -> String {
     out
 }
 
-pub fn dump(c: Core, _window: String) -> String {
+pub fn dump(c: Core, window: String) -> String {
     let lines = [`window {quoted(c.title)}`]
+    if window == "" { lines += menu_lines(c) }
     kids(c, 0, 1, false, lines)
     lines.join(`\n`)
 }

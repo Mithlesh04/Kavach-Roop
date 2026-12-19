@@ -2,6 +2,7 @@
 // writes waiting to be made, and what a person is doing.
 
 use css_sheet.{Sheet}
+use media.{Shape}
 use model.{Dropped, Node}
 use script.{Do}
 use tree.{Doing, El, View}
@@ -57,6 +58,18 @@ pub(out) type Prefs {
     pub text_scale: Float = 1.0
 }
 
+/// What one window shows.
+pub type Picture {
+    pub title: String
+    pub view: View
+    pub els: [El] = []
+    pub corners: [(Float, Float)] = []
+    pub doing: Doing = Doing()
+    pub pointer: (Float, Float)? = none
+    pub scrolled: {String: (Float, Float)} = {:}
+    pub edit: Edit = Edit()
+}
+
 pub type Core {
     pub title: String = ""
     pub view: View = View()
@@ -70,6 +83,7 @@ pub type Core {
     pub over: Bool = false
     pub dirty: Bool = false          // something besides a state needs a render
     pub renders: Int = 0
+    pub rounds: Int = 0              // renders since the last event
     pub settle: Bool = false         // effects and tasks of the last render wait
     // The picture.
     pub node: Node? = none
@@ -96,6 +110,12 @@ pub type Core {
     pub on_link: (fn(String))? = none
     pub out: [Dropped] = []
     pub warnings: [String] = []
+    // The desktop.
+    pub others: [Picture] = []       // windows besides the main one
+    pub front: String = ""           // the one last clicked or focused
+    pub closed: Bool = false
+    pub context: [Node] = []         // the open context menu's items
+    pub drawn: {String: [Shape]} = {:}         // what each canvas drew, by key
 }
 
 pub fn warn(core: Shared<Core>, text: String) {
@@ -115,7 +135,7 @@ pub fn contained(core: Shared<Core>, name: String, path: String, run: fn()) {
     }
     if failed == "" { return }
     core.update(c => c with { queue: c.queue[:before] })
-    const of = if name.starts_with("use_") { "at" } else { "of" }
+    const of = if name.starts_with("use_") or name == "draw" { "at" } else { "of" }
     const line = `roop: panic in {name} {of} {path}: {panic_text(failed)}`
     core.update(c => c with { warnings: c.warnings + [line] })
     debug(line)

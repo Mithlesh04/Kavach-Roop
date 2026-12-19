@@ -2,6 +2,8 @@
 // and the values handlers get (API 1 and 5).
 
 use css_tags.{Style}
+use media.{Image, Painter, Video}
+use travel.{Way}
 
 /// An element, a text or a group of nodes. Making one draws nothing.
 pub(out) type Node {
@@ -13,6 +15,17 @@ pub(out) type Node {
     pub(read) attrs: [Attr] = []     // those that aren't their default, in the catalog's order
     pub(read) on: Handlers = Handlers()
     pub(read) children: [Node] = []
+    pub(read) more: More = More()
+}
+
+/// What only a few elements hold.
+pub type More {
+    pub image: Image? = none
+    pub video: Video? = none
+    pub draw: (fn(Painter))? = none
+    pub items: [Node] = []           // a context menu's
+    pub data: Dropped? = none        // what a drag_source gives
+    pub icon: [Bytes] = []
 }
 
 /// One attribute as it was given.
@@ -24,12 +37,14 @@ pub type Attr {
 pub type Val = Word(name: String) | Text(s: String) | Flag(on: Bool) | Whole(n: Int) | Real(n: Float) | Other
 
 pub type Handlers {
-    pub click: (fn())? = none
-    pub double_click: (fn())? = none
+    pub before: (fn(Event))? = none
+    pub click: (fn() | fn(Click))? = none
+    pub double_click: (fn() | fn(Click))? = none
     pub context_menu: (fn(Point))? = none
+    pub outside: (fn())? = none
     pub pointer: (fn(Pointer))? = none
     pub wheel: (fn(Wheel))? = none
-    pub key: (fn(KeyPress) -> Handled)? = none
+    pub key: (fn(KeyPress))? = none
     pub focus: (fn(Bool))? = none
     pub drop: (fn([Dropped]))? = none
     pub input: (fn(String))? = none
@@ -37,6 +52,8 @@ pub type Handlers {
     pub submit: (fn())? = none
     pub toggle: (fn(Bool))? = none
     pub close: (fn())? = none
+    pub time: (fn(Float))? = none
+    pub ended: (fn())? = none
 }
 
 pub(out) type PointerKind = Down | Up | Move | Enter | Leave
@@ -49,10 +66,24 @@ pub(out) type Pointer {
     pub shift: Bool
     pub alt: Bool
     pub meta: Bool
+    way: Way
+
+    /// No element further out gets this event.
+    pub fn stop(self) { self.way.stop() }
+
+    /// The element doesn't do what it does by itself.
+    pub fn prevent(self) { self.way.prevent() }
 }
 pub(out) type Point {
     pub x: Float
     pub y: Float
+    way: Way
+
+    /// No element further out gets this event.
+    pub fn stop(self) { self.way.stop() }
+
+    /// The element doesn't do what it does by itself.
+    pub fn prevent(self) { self.way.prevent() }
 }
 pub(out) type Wheel {
     pub dx: Float
@@ -61,6 +92,13 @@ pub(out) type Wheel {
     pub shift: Bool
     pub alt: Bool
     pub meta: Bool
+    way: Way
+
+    /// No element further out gets this event.
+    pub fn stop(self) { self.way.stop() }
+
+    /// The element doesn't do what it does by itself.
+    pub fn prevent(self) { self.way.prevent() }
 }
 pub(out) type KeyPress {
     pub key: String
@@ -70,8 +108,39 @@ pub(out) type KeyPress {
     pub alt: Bool
     pub meta: Bool
     pub repeat: Bool
+    way: Way
+
+    /// No element further out gets this event.
+    pub fn stop(self) { self.way.stop() }
+
+    /// The element doesn't do what it does by itself.
+    pub fn prevent(self) { self.way.prevent() }
 }
-pub(out) type Handled = Yes | No
+
+/// What made a click (API 5.1): all four go the same way.
+pub(out) type From = Mouse | Touch | Keyboard | Reader
+
+/// A click, at `x` and `y` in the element's own pixels.
+pub(out) type Click {
+    pub x: Float
+    pub y: Float
+    pub count: Int
+    pub ctrl: Bool
+    pub shift: Bool
+    pub alt: Bool
+    pub meta: Bool
+    pub from: From
+    way: Way
+
+    /// No element further out gets this event.
+    pub fn stop(self) { self.way.stop() }
+
+    /// The element doesn't do what it does by itself.
+    pub fn prevent(self) { self.way.prevent() }
+}
+
+/// Any event that travels, as `on_before` gets it on the way in.
+pub(out) type Event = Click(click: Click) | Pointer(pointer: Pointer) | Wheel(wheel: Wheel) | Key(key: KeyPress) | Menu(at: Point)
 pub(out) type Change {
     pub value: String
     pub checked: Bool
@@ -83,6 +152,10 @@ pub(out) type InputKind = Text | Search | Email | Password | Url | Tel | Number 
 
 pub fn make(tag: String, id: String, class: String, style: Style, attrs: [Attr], on: Handlers, children: [Node]) -> Node {
     Node(tag: tag, id: id, classes: class.words().unique(), style: style, attrs: attrs, on: on, children: children)
+}
+
+pub fn make_more(tag: String, id: String, class: String, style: Style, attrs: [Attr], on: Handlers, children: [Node], more: More) -> Node {
+    make(tag, id, class, style, attrs, on, children) with { more: more }
 }
 
 /// A run of text, shown exactly as given (API 1.2).
@@ -123,4 +196,51 @@ extend Node {
     pub fn all_text(self) -> String {
         if self.tag == "#text" { self.text } else { self.children.map(c => c.all_text()).join("") }
     }
+}
+
+extend Event {
+    fn way(self) -> Way {
+        match self {
+            Event.Click(click) => click.way,
+            Event.Pointer(pointer) => pointer.way,
+            Event.Wheel(wheel) => wheel.way,
+            Event.Key(key) => key.way,
+            Event.Menu(at) => at.way,
+        }
+    }
+
+    pub fn stop(self) { self.way().stop() }
+
+    pub fn prevent(self) { self.way().prevent() }
+}
+
+/// A click's handler, ready to run, in either of its forms.
+pub fn ready(h: (fn() | fn(Click))?, e: Click) -> (fn())? {
+    const given = h ?? return none
+    match given {
+        f: fn() => f,
+        f: fn(Click) => () => f(e),
+    }
+}
+
+/// `on_before`, ready to run.
+pub fn ready_before(n: Node, e: Event) -> (fn())? {
+    const h = n.on.before ?? return none
+    () => h(e)
+}
+
+pub fn new_click(x: Float, y: Float, count: Int, ctrl: Bool, shift: Bool, alt: Bool, meta: Bool, from: From, way: Way) -> Click {
+    Click(x: x, y: y, count: count, ctrl: ctrl, shift: shift, alt: alt, meta: meta, from: from, way: way)
+}
+
+pub fn new_pointer(kind: PointerKind, button: Int, x: Float, y: Float, way: Way) -> Pointer {
+    Pointer(kind: kind, button: button, x: x, y: y, ctrl: false, shift: false, alt: false, meta: false, way: way)
+}
+
+pub fn new_point(x: Float, y: Float, way: Way) -> Point { Point(x: x, y: y, way: way) }
+
+pub fn new_wheel(dx: Float, dy: Float, way: Way) -> Wheel { Wheel(dx: dx, dy: dy, ctrl: false, shift: false, alt: false, meta: false, way: way) }
+
+pub fn new_key(key: String, code: String, ctrl: Bool, shift: Bool, alt: Bool, meta: Bool, way: Way) -> KeyPress {
+    KeyPress(key: key, code: code, ctrl: ctrl, shift: shift, alt: alt, meta: meta, repeat: false, way: way)
 }

@@ -1,0 +1,23 @@
+// Item: roop.behaviour.stop-and-prevent
+// Category: recipes
+// About: A Submit button whose click is prevented does not submit its form.
+// Api: 5.1, 5.3, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Click.prevent, roop.handler.on_submit
+// expect output: not yet
+
+use roop.{button, form, test_app, text, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Click(target: "#send")])
+    while app.wait() {
+        app.show(form(on_submit: () => print("sent"), children: [
+            button(id: "send", on_click: e => {
+                print("not yet")
+                e.prevent()
+            }, children: [text("Send")]),
+        ]))
+    }
+}

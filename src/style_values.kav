@@ -1,0 +1,107 @@
+// The typed values of `roop.style(...)` (API 2.2).
+
+use app.{App}
+use core.{warn}
+use css_decls.{expand}
+use css_tags.{Style, last_wins}
+use css_value.{Decl, Value, hex_color}
+use dumps.{shown}
+
+/// A length or percentage, or `auto`.
+pub(out) type Length {
+    n: Float
+    unit: String                     // "" for auto
+}
+
+extend Length {
+    pub fn value(self) -> Value { if self.unit == "" { Value.Word(name: "auto") } else { Value.Dim(n: self.n, unit: self.unit) } }
+}
+
+pub(out) type Time {
+    n: Float
+    unit: String
+}
+
+extend Time {
+    pub fn value(self) -> Value { Value.Dim(n: self.n, unit: self.unit) }
+}
+
+/// A colour: red, green and blue from 0 to 255, and alpha from 0.0 to 1.0.
+pub(out) type Color {
+    pub r: Int
+    pub g: Int
+    pub b: Int
+    pub a: Float = 1.0
+}
+
+extend Color {
+    pub fn value(self) -> Value { Value.Rgba(r: Float(self.r.clamp(0, 255)), g: Float(self.g.clamp(0, 255)), b: Float(self.b.clamp(0, 255)), a: self.a.clamp(0.0, 1.0)) }
+}
+
+fn real(n: Int | Float) -> Float {
+    match n {
+        i: Int => Float(i),
+        f: Float => f,
+    }
+}
+
+pub(out) fn px(n: Int | Float) -> Length { Length(n: real(n), unit: "px") }
+pub(out) fn pct(n: Int | Float) -> Length { Length(n: real(n), unit: "%") }
+/// `1.5em`. `em` itself is the element.
+pub(out) fn ems(n: Int | Float) -> Length { Length(n: real(n), unit: "em") }
+pub(out) fn rem(n: Int | Float) -> Length { Length(n: real(n), unit: "rem") }
+pub(out) fn vw(n: Int | Float) -> Length { Length(n: real(n), unit: "vw") }
+pub(out) fn vh(n: Int | Float) -> Length { Length(n: real(n), unit: "vh") }
+pub(out) fn auto() -> Length { Length(n: 0.0, unit: "") }
+pub(out) fn ms(n: Int | Float) -> Time { Time(n: real(n), unit: "ms") }
+pub(out) fn s(n: Int | Float) -> Time { Time(n: real(n), unit: "s") }
+pub(out) fn rgb(r: Int, g: Int, b: Int) -> Color { Color(r: r, g: g, b: b) }
+pub(out) fn rgba(r: Int, g: Int, b: Int, a: Float) -> Color { Color(r: r, g: g, b: b, a: a) }
+
+/// The colour `#1e8c3c`, `#fff` or one with alpha. Panics on other text.
+pub(out) fn hex(text: String) -> Color {
+    if text.starts_with("#") {
+        if let v = hex_color(text[1:]) {
+            match v {
+                Value.Rgba(r, g, b, a) => return Color(r: Int(r), g: Int(g), b: Int(b), a: a),
+                _ => {},
+            }
+        }
+    }
+    panic(`"{text}" is not a colour: write # and 3, 4, 6 or 8 hexadecimal digits`)
+}
+
+/// A style that sets the custom property `name`, as `--accent`, for this
+/// element and everything in it (API 2.2).
+pub(out) fn css_var(name: String, value: Color | Length | Time | Int | Float) -> Style {
+    if not name.starts_with("--") or name.len() < 3 { panic(`css_var sets a custom property, whose name starts with --: "{name}" doesn't`) }
+    const made = match value {
+        c: Color => c.value(),
+        l: Length => l.value(),
+        t: Time => t.value(),
+        i: Int => Value.Num(n: Float(i)),
+        f: Float => Value.Num(n: f),
+    }
+    Style(decls: [Decl(name: name, value: made)])
+}
+
+pub fn line_height_value(v: Length | Float) -> Value {
+    match v {
+        n: Float => Value.Num(n: n),
+        l: Length => l.value(),
+    }
+}
+
+/// The style of the values given. One its property can't take is left out,
+/// with a warning.
+pub fn made_style(given: [(String, Value)]) -> Style {
+    let decls: [Decl] = []
+    for (name, value) in given {
+        decls += expand(name, value) catch _ => {
+            const line = `roop: {name} can't be {shown(value)}; ignored`
+            if let app = App.current() { warn(app.core, line) } else { debug(line) }
+            []
+        }
+    }
+    Style(decls: last_wins(decls))
+}

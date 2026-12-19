@@ -1,11 +1,12 @@
 // Scrolling: by the wheel, and by code (API 3.1 and 5.7).
 
-use core.{Core, Edit, contained}
+use core.{Core, Edit}
 use edit
 use layout.{borders, scrolls}
 use layout_place.{corners}
-use model.{Wheel}
+use model.{Event, new_wheel, ready_before}
 use pointer.{by_key, chain, find, rect}
+use travel.{Way, travel}
 use tree.{Doing, El, holds}
 
 /// How far `e` can scroll across and down.
@@ -30,10 +31,13 @@ pub fn wheel(core: Shared<Core>, target: String, dx: Float, dy: Float) {
     const c = core.get()
     const el = if target == "body" { c.els[0] } else { find(c, target) }
     const on = chain(c, el.key)
-    for e in on {
-        const w = Wheel(dx: dx, dy: dy, ctrl: false, shift: false, alt: false, meta: false)
-        if let h = e.node.on.wheel { contained(core, "on_wheel", e.path, () => h(w)) }
-    }
+    const way = Way()
+    const w = new_wheel(dx, dy, way)
+    const goes_on = travel(core, on, "on_wheel", way, e => ready_before(e.node, Event.Wheel(wheel: w)), e => {
+        const h = e.node.on.wheel ?? return none
+        () => h(w)
+    })
+    if not goes_on { return }
     for e in on + [c.els[0]] {
         if e.id != 0 and (not scrolls(e.css) or e.css.word("overflow-y") == "hidden") { continue }
         if scroll_by(core, e, dx, dy) { return }

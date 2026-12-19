@@ -1,0 +1,188 @@
+// Made by scripts/generate.py from the catalog: change catalog/ and run it again.
+
+use css_tags.{Style}
+use css_value.{Value}
+use style_values.{Color, Length, Time, line_height_value, made_style}
+
+pub(out) type BorderStyle = None = "none" | Hidden = "hidden" | Dotted = "dotted" | Dashed = "dashed" | Solid = "solid" | Double = "double" | Groove = "groove" | Ridge = "ridge" | Inset = "inset" | Outset = "outset"
+pub(out) type BorderTopStyle = None = "none" | Hidden = "hidden" | Dotted = "dotted" | Dashed = "dashed" | Solid = "solid" | Double = "double" | Groove = "groove" | Ridge = "ridge" | Inset = "inset" | Outset = "outset"
+pub(out) type BorderRightStyle = None = "none" | Hidden = "hidden" | Dotted = "dotted" | Dashed = "dashed" | Solid = "solid" | Double = "double" | Groove = "groove" | Ridge = "ridge" | Inset = "inset" | Outset = "outset"
+pub(out) type BorderBottomStyle = None = "none" | Hidden = "hidden" | Dotted = "dotted" | Dashed = "dashed" | Solid = "solid" | Double = "double" | Groove = "groove" | Ridge = "ridge" | Inset = "inset" | Outset = "outset"
+pub(out) type BorderLeftStyle = None = "none" | Hidden = "hidden" | Dotted = "dotted" | Dashed = "dashed" | Solid = "solid" | Double = "double" | Groove = "groove" | Ridge = "ridge" | Inset = "inset" | Outset = "outset"
+pub(out) type BoxSizing = ContentBox = "content-box" | BorderBox = "border-box"
+pub(out) type Overflow = Visible = "visible" | Hidden = "hidden" | Clip = "clip" | Scroll = "scroll" | Auto = "auto"
+pub(out) type OverflowX = Visible = "visible" | Hidden = "hidden" | Clip = "clip" | Scroll = "scroll" | Auto = "auto"
+pub(out) type OverflowY = Visible = "visible" | Hidden = "hidden" | Clip = "clip" | Scroll = "scroll" | Auto = "auto"
+pub(out) type Cursor = Auto = "auto" | Default = "default" | None = "none" | ContextMenu = "context-menu" | Help = "help" | Pointer = "pointer" | Progress = "progress" | Wait = "wait" | Cell = "cell" | Crosshair = "crosshair" | Text = "text" | VerticalText = "vertical-text" | Alias = "alias" | Copy = "copy" | Move = "move" | NoDrop = "no-drop" | NotAllowed = "not-allowed" | Grab = "grab" | Grabbing = "grabbing" | EResize = "e-resize" | NResize = "n-resize" | NeResize = "ne-resize" | NwResize = "nw-resize" | SResize = "s-resize" | SeResize = "se-resize" | SwResize = "sw-resize" | WResize = "w-resize" | EwResize = "ew-resize" | NsResize = "ns-resize" | NeswResize = "nesw-resize" | NwseResize = "nwse-resize" | ColResize = "col-resize" | RowResize = "row-resize" | AllScroll = "all-scroll" | ZoomIn = "zoom-in" | ZoomOut = "zoom-out"
+pub(out) type PointerEvents = Auto = "auto" | None = "none"
+pub(out) type UserSelect = Auto = "auto" | Text = "text" | None = "none" | Contain = "contain" | All = "all"
+pub(out) type ScrollbarWidth = Auto = "auto" | Thin = "thin" | None = "none"
+pub(out) type FlexDirection = Row = "row" | RowReverse = "row-reverse" | Column = "column" | ColumnReverse = "column-reverse"
+pub(out) type FlexWrap = Nowrap = "nowrap" | Wrap = "wrap" | WrapReverse = "wrap-reverse"
+pub(out) type GridAutoFlow = Row = "row" | Column = "column" | Dense = "dense"
+pub(out) type Display = Block = "block" | Inline = "inline" | InlineBlock = "inline-block" | Flex = "flex" | InlineFlex = "inline-flex" | Grid = "grid" | InlineGrid = "inline-grid" | None = "none" | Contents = "contents" | ListItem = "list-item"
+pub(out) type Position = Static = "static" | Relative = "relative" | Absolute = "absolute" | Fixed = "fixed" | Sticky = "sticky"
+pub(out) type AlignItems = Normal = "normal" | Stretch = "stretch" | Center = "center" | Start = "start" | End = "end" | FlexStart = "flex-start" | FlexEnd = "flex-end" | SelfStart = "self-start" | SelfEnd = "self-end" | Baseline = "baseline"
+pub(out) type AlignSelf = Auto = "auto" | Normal = "normal" | Stretch = "stretch" | Center = "center" | Start = "start" | End = "end" | FlexStart = "flex-start" | FlexEnd = "flex-end" | SelfStart = "self-start" | SelfEnd = "self-end" | Baseline = "baseline"
+pub(out) type AlignContent = Normal = "normal" | Start = "start" | End = "end" | Center = "center" | FlexStart = "flex-start" | FlexEnd = "flex-end" | SpaceBetween = "space-between" | SpaceAround = "space-around" | SpaceEvenly = "space-evenly" | Stretch = "stretch" | Baseline = "baseline"
+pub(out) type JustifyContent = Normal = "normal" | Start = "start" | End = "end" | Center = "center" | FlexStart = "flex-start" | FlexEnd = "flex-end" | Left = "left" | Right = "right" | SpaceBetween = "space-between" | SpaceAround = "space-around" | SpaceEvenly = "space-evenly" | Stretch = "stretch"
+pub(out) type JustifyItems = Normal = "normal" | Stretch = "stretch" | Center = "center" | Start = "start" | End = "end" | SelfStart = "self-start" | SelfEnd = "self-end" | Left = "left" | Right = "right" | Baseline = "baseline" | Legacy = "legacy"
+pub(out) type JustifySelf = Auto = "auto" | Normal = "normal" | Stretch = "stretch" | Center = "center" | Start = "start" | End = "end" | SelfStart = "self-start" | SelfEnd = "self-end" | Left = "left" | Right = "right" | Baseline = "baseline"
+pub(out) type PlaceContent = Normal = "normal" | Start = "start" | End = "end" | Center = "center" | FlexStart = "flex-start" | FlexEnd = "flex-end" | SpaceBetween = "space-between" | SpaceAround = "space-around" | SpaceEvenly = "space-evenly" | Stretch = "stretch" | Baseline = "baseline" | Left = "left" | Right = "right"
+pub(out) type PlaceItems = Normal = "normal" | Stretch = "stretch" | Center = "center" | Start = "start" | End = "end" | FlexStart = "flex-start" | FlexEnd = "flex-end" | SelfStart = "self-start" | SelfEnd = "self-end" | Baseline = "baseline" | Left = "left" | Right = "right" | Legacy = "legacy"
+pub(out) type PlaceSelf = Auto = "auto" | Normal = "normal" | Stretch = "stretch" | Center = "center" | Start = "start" | End = "end" | FlexStart = "flex-start" | FlexEnd = "flex-end" | SelfStart = "self-start" | SelfEnd = "self-end" | Baseline = "baseline" | Left = "left" | Right = "right"
+pub(out) type AnimationDirection = Normal = "normal" | Reverse = "reverse" | Alternate = "alternate" | AlternateReverse = "alternate-reverse"
+pub(out) type AnimationFillMode = None = "none" | Forwards = "forwards" | Backwards = "backwards" | Both = "both"
+pub(out) type AnimationPlayState = Running = "running" | Paused = "paused"
+pub(out) type Visibility = Visible = "visible" | Hidden = "hidden" | Collapse = "collapse"
+pub(out) type ObjectFit = Fill = "fill" | Contain = "contain" | Cover = "cover" | None = "none" | ScaleDown = "scale-down"
+pub(out) type OutlineStyle = Auto = "auto" | None = "none" | Dotted = "dotted" | Dashed = "dashed" | Solid = "solid" | Double = "double" | Groove = "groove" | Ridge = "ridge" | Inset = "inset" | Outset = "outset"
+pub(out) type FontStyle = Normal = "normal" | Italic = "italic" | Oblique = "oblique"
+pub(out) type TextAlign = Start = "start" | End = "end" | Left = "left" | Right = "right" | Center = "center" | Justify = "justify" | MatchParent = "match-parent" | JustifyAll = "justify-all"
+pub(out) type TextDecorationLine = None = "none" | Underline = "underline" | Overline = "overline" | LineThrough = "line-through" | Blink = "blink"
+pub(out) type TextDecorationStyle = Solid = "solid" | Double = "double" | Dotted = "dotted" | Dashed = "dashed" | Wavy = "wavy"
+pub(out) type TextTransform = None = "none" | Capitalize = "capitalize" | Uppercase = "uppercase" | Lowercase = "lowercase" | FullWidth = "full-width" | FullSizeKana = "full-size-kana"
+pub(out) type TextOverflow = Clip = "clip" | Ellipsis = "ellipsis"
+pub(out) type WhiteSpace = Normal = "normal" | Pre = "pre" | Nowrap = "nowrap" | PreWrap = "pre-wrap" | BreakSpaces = "break-spaces" | PreLine = "pre-line"
+pub(out) type WordBreak = Normal = "normal" | KeepAll = "keep-all" | BreakAll = "break-all" | BreakWord = "break-word"
+pub(out) type OverflowWrap = Normal = "normal" | BreakWord = "break-word" | Anywhere = "anywhere"
+pub(out) type ListStyleType = Disc = "disc" | Circle = "circle" | Square = "square" | Decimal = "decimal" | DecimalLeadingZero = "decimal-leading-zero" | LowerRoman = "lower-roman" | UpperRoman = "upper-roman" | LowerAlpha = "lower-alpha" | UpperAlpha = "upper-alpha" | LowerLatin = "lower-latin" | UpperLatin = "upper-latin" | LowerGreek = "lower-greek" | DisclosureOpen = "disclosure-open" | DisclosureClosed = "disclosure-closed" | None = "none"
+pub(out) type Direction = Ltr = "ltr" | Rtl = "rtl"
+pub(out) type UnicodeBidi = Normal = "normal" | Embed = "embed" | Isolate = "isolate" | BidiOverride = "bidi-override" | IsolateOverride = "isolate-override" | Plaintext = "plaintext"
+
+/// A style from values known only while running (API 2.2).
+pub(out) fn style(border_width: Length? = none, border_style: BorderStyle? = none, border_color: Color? = none, border_top_width: Length? = none, border_right_width: Length? = none, border_bottom_width: Length? = none, border_left_width: Length? = none, border_top_style: BorderTopStyle? = none, border_right_style: BorderRightStyle? = none, border_bottom_style: BorderBottomStyle? = none, border_left_style: BorderLeftStyle? = none, border_top_color: Color? = none, border_right_color: Color? = none, border_bottom_color: Color? = none, border_left_color: Color? = none, border_radius: Length? = none, border_top_left_radius: Length? = none, border_top_right_radius: Length? = none, border_bottom_right_radius: Length? = none, border_bottom_left_radius: Length? = none, width: Length? = none, height: Length? = none, min_width: Length? = none, min_height: Length? = none, max_width: Length? = none, max_height: Length? = none, box_sizing: BoxSizing? = none, margin: Length? = none, margin_top: Length? = none, margin_right: Length? = none, margin_bottom: Length? = none, margin_left: Length? = none, padding: Length? = none, padding_top: Length? = none, padding_right: Length? = none, padding_bottom: Length? = none, padding_left: Length? = none, overflow: Overflow? = none, overflow_x: OverflowX? = none, overflow_y: OverflowY? = none, cursor: Cursor? = none, pointer_events: PointerEvents? = none, user_select: UserSelect? = none, scrollbar_width: ScrollbarWidth? = none, accent_color: Color? = none, caret_color: Color? = none, flex_direction: FlexDirection? = none, flex_wrap: FlexWrap? = none, flex_grow: Float? = none, flex_shrink: Float? = none, flex_basis: Length? = none, order: Int? = none, grid_auto_flow: GridAutoFlow? = none, display: Display? = none, position: Position? = none, inset: Length? = none, top: Length? = none, right: Length? = none, bottom: Length? = none, left: Length? = none, z_index: Int? = none, align_items: AlignItems? = none, align_self: AlignSelf? = none, align_content: AlignContent? = none, justify_content: JustifyContent? = none, justify_items: JustifyItems? = none, justify_self: JustifySelf? = none, place_content: PlaceContent? = none, place_items: PlaceItems? = none, place_self: PlaceSelf? = none, gap: Length? = none, row_gap: Length? = none, column_gap: Length? = none, block_size: Length? = none, inline_size: Length? = none, margin_block: Length? = none, margin_block_start: Length? = none, margin_block_end: Length? = none, margin_inline: Length? = none, margin_inline_start: Length? = none, margin_inline_end: Length? = none, padding_block: Length? = none, padding_block_start: Length? = none, padding_block_end: Length? = none, padding_inline: Length? = none, padding_inline_start: Length? = none, padding_inline_end: Length? = none, inset_block: Length? = none, inset_block_start: Length? = none, inset_block_end: Length? = none, inset_inline: Length? = none, inset_inline_start: Length? = none, inset_inline_end: Length? = none, transition_duration: Time? = none, transition_delay: Time? = none, animation_duration: Time? = none, animation_delay: Time? = none, animation_direction: AnimationDirection? = none, animation_fill_mode: AnimationFillMode? = none, animation_play_state: AnimationPlayState? = none, color: Color? = none, background_color: Color? = none, background: Color? = none, opacity: Float? = none, visibility: Visibility? = none, object_fit: ObjectFit? = none, outline_width: Length? = none, outline_style: OutlineStyle? = none, outline_color: Color? = none, outline_offset: Length? = none, font_size: Length? = none, font_style: FontStyle? = none, line_height: (Length | Float)? = none, letter_spacing: Length? = none, word_spacing: Length? = none, text_align: TextAlign? = none, text_decoration_line: TextDecorationLine? = none, text_decoration_style: TextDecorationStyle? = none, text_decoration_color: Color? = none, text_decoration_thickness: Length? = none, text_transform: TextTransform? = none, text_indent: Length? = none, text_overflow: TextOverflow? = none, white_space: WhiteSpace? = none, word_break: WordBreak? = none, overflow_wrap: OverflowWrap? = none, vertical_align: Length? = none, list_style_type: ListStyleType? = none, direction: Direction? = none, unicode_bidi: UnicodeBidi? = none) -> Style {
+    const given = [
+        if let v = border_width { ("border-width", v.value()) },
+        if let v = border_style { ("border-style", Value.Word(name: v.value())) },
+        if let v = border_color { ("border-color", v.value()) },
+        if let v = border_top_width { ("border-top-width", v.value()) },
+        if let v = border_right_width { ("border-right-width", v.value()) },
+        if let v = border_bottom_width { ("border-bottom-width", v.value()) },
+        if let v = border_left_width { ("border-left-width", v.value()) },
+        if let v = border_top_style { ("border-top-style", Value.Word(name: v.value())) },
+        if let v = border_right_style { ("border-right-style", Value.Word(name: v.value())) },
+        if let v = border_bottom_style { ("border-bottom-style", Value.Word(name: v.value())) },
+        if let v = border_left_style { ("border-left-style", Value.Word(name: v.value())) },
+        if let v = border_top_color { ("border-top-color", v.value()) },
+        if let v = border_right_color { ("border-right-color", v.value()) },
+        if let v = border_bottom_color { ("border-bottom-color", v.value()) },
+        if let v = border_left_color { ("border-left-color", v.value()) },
+        if let v = border_radius { ("border-radius", v.value()) },
+        if let v = border_top_left_radius { ("border-top-left-radius", v.value()) },
+        if let v = border_top_right_radius { ("border-top-right-radius", v.value()) },
+        if let v = border_bottom_right_radius { ("border-bottom-right-radius", v.value()) },
+        if let v = border_bottom_left_radius { ("border-bottom-left-radius", v.value()) },
+        if let v = width { ("width", v.value()) },
+        if let v = height { ("height", v.value()) },
+        if let v = min_width { ("min-width", v.value()) },
+        if let v = min_height { ("min-height", v.value()) },
+        if let v = max_width { ("max-width", v.value()) },
+        if let v = max_height { ("max-height", v.value()) },
+        if let v = box_sizing { ("box-sizing", Value.Word(name: v.value())) },
+        if let v = margin { ("margin", v.value()) },
+        if let v = margin_top { ("margin-top", v.value()) },
+        if let v = margin_right { ("margin-right", v.value()) },
+        if let v = margin_bottom { ("margin-bottom", v.value()) },
+        if let v = margin_left { ("margin-left", v.value()) },
+        if let v = padding { ("padding", v.value()) },
+        if let v = padding_top { ("padding-top", v.value()) },
+        if let v = padding_right { ("padding-right", v.value()) },
+        if let v = padding_bottom { ("padding-bottom", v.value()) },
+        if let v = padding_left { ("padding-left", v.value()) },
+        if let v = overflow { ("overflow", Value.Word(name: v.value())) },
+        if let v = overflow_x { ("overflow-x", Value.Word(name: v.value())) },
+        if let v = overflow_y { ("overflow-y", Value.Word(name: v.value())) },
+        if let v = cursor { ("cursor", Value.Word(name: v.value())) },
+        if let v = pointer_events { ("pointer-events", Value.Word(name: v.value())) },
+        if let v = user_select { ("user-select", Value.Word(name: v.value())) },
+        if let v = scrollbar_width { ("scrollbar-width", Value.Word(name: v.value())) },
+        if let v = accent_color { ("accent-color", v.value()) },
+        if let v = caret_color { ("caret-color", v.value()) },
+        if let v = flex_direction { ("flex-direction", Value.Word(name: v.value())) },
+        if let v = flex_wrap { ("flex-wrap", Value.Word(name: v.value())) },
+        if let v = flex_grow { ("flex-grow", Value.Num(n: v)) },
+        if let v = flex_shrink { ("flex-shrink", Value.Num(n: v)) },
+        if let v = flex_basis { ("flex-basis", v.value()) },
+        if let v = order { ("order", Value.Num(n: Float(v))) },
+        if let v = grid_auto_flow { ("grid-auto-flow", Value.Word(name: v.value())) },
+        if let v = display { ("display", Value.Word(name: v.value())) },
+        if let v = position { ("position", Value.Word(name: v.value())) },
+        if let v = inset { ("inset", v.value()) },
+        if let v = top { ("top", v.value()) },
+        if let v = right { ("right", v.value()) },
+        if let v = bottom { ("bottom", v.value()) },
+        if let v = left { ("left", v.value()) },
+        if let v = z_index { ("z-index", Value.Num(n: Float(v))) },
+        if let v = align_items { ("align-items", Value.Word(name: v.value())) },
+        if let v = align_self { ("align-self", Value.Word(name: v.value())) },
+        if let v = align_content { ("align-content", Value.Word(name: v.value())) },
+        if let v = justify_content { ("justify-content", Value.Word(name: v.value())) },
+        if let v = justify_items { ("justify-items", Value.Word(name: v.value())) },
+        if let v = justify_self { ("justify-self", Value.Word(name: v.value())) },
+        if let v = place_content { ("place-content", Value.Word(name: v.value())) },
+        if let v = place_items { ("place-items", Value.Word(name: v.value())) },
+        if let v = place_self { ("place-self", Value.Word(name: v.value())) },
+        if let v = gap { ("gap", v.value()) },
+        if let v = row_gap { ("row-gap", v.value()) },
+        if let v = column_gap { ("column-gap", v.value()) },
+        if let v = block_size { ("block-size", v.value()) },
+        if let v = inline_size { ("inline-size", v.value()) },
+        if let v = margin_block { ("margin-block", v.value()) },
+        if let v = margin_block_start { ("margin-block-start", v.value()) },
+        if let v = margin_block_end { ("margin-block-end", v.value()) },
+        if let v = margin_inline { ("margin-inline", v.value()) },
+        if let v = margin_inline_start { ("margin-inline-start", v.value()) },
+        if let v = margin_inline_end { ("margin-inline-end", v.value()) },
+        if let v = padding_block { ("padding-block", v.value()) },
+        if let v = padding_block_start { ("padding-block-start", v.value()) },
+        if let v = padding_block_end { ("padding-block-end", v.value()) },
+        if let v = padding_inline { ("padding-inline", v.value()) },
+        if let v = padding_inline_start { ("padding-inline-start", v.value()) },
+        if let v = padding_inline_end { ("padding-inline-end", v.value()) },
+        if let v = inset_block { ("inset-block", v.value()) },
+        if let v = inset_block_start { ("inset-block-start", v.value()) },
+        if let v = inset_block_end { ("inset-block-end", v.value()) },
+        if let v = inset_inline { ("inset-inline", v.value()) },
+        if let v = inset_inline_start { ("inset-inline-start", v.value()) },
+        if let v = inset_inline_end { ("inset-inline-end", v.value()) },
+        if let v = transition_duration { ("transition-duration", v.value()) },
+        if let v = transition_delay { ("transition-delay", v.value()) },
+        if let v = animation_duration { ("animation-duration", v.value()) },
+        if let v = animation_delay { ("animation-delay", v.value()) },
+        if let v = animation_direction { ("animation-direction", Value.Word(name: v.value())) },
+        if let v = animation_fill_mode { ("animation-fill-mode", Value.Word(name: v.value())) },
+        if let v = animation_play_state { ("animation-play-state", Value.Word(name: v.value())) },
+        if let v = color { ("color", v.value()) },
+        if let v = background_color { ("background-color", v.value()) },
+        if let v = background { ("background", v.value()) },
+        if let v = opacity { ("opacity", Value.Num(n: v)) },
+        if let v = visibility { ("visibility", Value.Word(name: v.value())) },
+        if let v = object_fit { ("object-fit", Value.Word(name: v.value())) },
+        if let v = outline_width { ("outline-width", v.value()) },
+        if let v = outline_style { ("outline-style", Value.Word(name: v.value())) },
+        if let v = outline_color { ("outline-color", v.value()) },
+        if let v = outline_offset { ("outline-offset", v.value()) },
+        if let v = font_size { ("font-size", v.value()) },
+        if let v = font_style { ("font-style", Value.Word(name: v.value())) },
+        if let v = line_height { ("line-height", line_height_value(v)) },
+        if let v = letter_spacing { ("letter-spacing", v.value()) },
+        if let v = word_spacing { ("word-spacing", v.value()) },
+        if let v = text_align { ("text-align", Value.Word(name: v.value())) },
+        if let v = text_decoration_line { ("text-decoration-line", Value.Word(name: v.value())) },
+        if let v = text_decoration_style { ("text-decoration-style", Value.Word(name: v.value())) },
+        if let v = text_decoration_color { ("text-decoration-color", v.value()) },
+        if let v = text_decoration_thickness { ("text-decoration-thickness", v.value()) },
+        if let v = text_transform { ("text-transform", Value.Word(name: v.value())) },
+        if let v = text_indent { ("text-indent", v.value()) },
+        if let v = text_overflow { ("text-overflow", Value.Word(name: v.value())) },
+        if let v = white_space { ("white-space", Value.Word(name: v.value())) },
+        if let v = word_break { ("word-break", Value.Word(name: v.value())) },
+        if let v = overflow_wrap { ("overflow-wrap", Value.Word(name: v.value())) },
+        if let v = vertical_align { ("vertical-align", v.value()) },
+        if let v = list_style_type { ("list-style-type", Value.Word(name: v.value())) },
+        if let v = direction { ("direction", Value.Word(name: v.value())) },
+        if let v = unicode_bidi { ("unicode-bidi", Value.Word(name: v.value())) },
+    ]
+    made_style(given)
+}

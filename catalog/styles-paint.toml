@@ -228,5 +228,5 @@ applies_to = "all elements"
 animatable = true
 animation_type = "by computed value"
 spec = "https://drafts.csswg.org/css-ui-4/#outline-offset"
-samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "2px", style_value = "roop.px(2)" }, { name = "-2px", style_value = "roop.px(-2)" }, { name = "0.25em", style_value = "roop.em(0.25)" }]
+samples = [{ name = "0", style_value = "roop.px(0)" }, { name = "2px", style_value = "roop.px(2)" }, { name = "-2px", style_value = "roop.px(-2)" }, { name = "0.25em", style_value = "roop.ems(0.25)" }]
 bad = [{ value = "2", kind = "css-bad-value" }, { value = "10%", kind = "css-bad-value" }]

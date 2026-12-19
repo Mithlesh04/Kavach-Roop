@@ -1,0 +1,30 @@
+// Item: roop.handler.on_before
+// Category: mix
+// About: A parent that stops and prevents a key on its way in keeps it from the field: neither its on_key nor typing happens.
+// Api: 5.1, 5.2, 5.4, 9.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Event.stop, roop.Event.prevent, roop.handler.on_key, roop.handler.on_input
+// expect output: field b
+// expect output: typed b
+
+use roop
+use roop.{div, input, test_app, Do}
+
+fn main() {
+    const app = test_app(events: [Do.Focus(target: "#note"), Do.Key(key: "a"), Do.Key(key: "b")])
+    while app.wait() {
+        app.show(div(on_before: e => {
+            match e {
+                roop.Event.Key(key) => if key.key == "a" {
+                    e.stop()
+                    e.prevent()
+                },
+                _ => {},
+            }
+        }, children: [
+            input(id: "note", label: "Note", on_key: k => print("field", k.key), on_input: v => print("typed", v)),
+        ]))
+    }
+}

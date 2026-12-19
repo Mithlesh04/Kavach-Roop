@@ -21,7 +21,8 @@ for path in sorted(glob.glob("catalog/utilities-*.toml")):
 src = os.path.abspath("src")
 with tempfile.TemporaryDirectory() as tmp:
     os.makedirs(f"{tmp}/src")
-    for f in glob.glob(f"{src}/css_*.kav") + glob.glob(f"{src}/gen_*.kav"):
+    for name in ("css_value", "css_props", "css_check", "css_color", "css_grammar", "css_shorthand", "css_decls", "gen_props", "gen_colors", "gen_refused"):
+        f = f"{src}/{name}.kav"
         text = open(f, encoding="utf-8").read().replace("pub(out)", "pub")      # an application offers nothing
         open(f"{tmp}/src/{os.path.basename(f)}", "w", encoding="utf-8", newline="\n").write(text)
     open(f"{tmp}/kavach.toml", "w").write('[package]\nname = "styles_check"\nversion = "0.1.0"\nedition = "2026"\n')

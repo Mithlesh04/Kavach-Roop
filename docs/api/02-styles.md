@@ -47,7 +47,7 @@ fn bar(done: Float) -> roop.Node {
 
 | Values | Type | Written |
 |---|---|---|
-| Lengths and percentages | `roop.Length` | `px(4)`, `pct(50)`, `em(1.5)`, `rem(2)`, `vw(10)`, `vh(10)`, `auto()` |
+| Lengths and percentages | `roop.Length` | `px(4)`, `pct(50)`, `ems(1.5)`, `rem(2)`, `vw(10)`, `vh(10)`, `auto()` |
 | Colours | `roop.Color` | `rgb(30, 140, 60)`, `rgba(30, 140, 60, 0.5)` (alpha a `Float` from 0 to 1), `hex("#1e8c3c")`, and each CSS colour name as a constant of module `roop.colors`: `colors.rebeccapurple` |
 | A keyword property's keywords | one union per property, named after it in UpperCamelCase | each keyword in UpperCamelCase: `roop.Display.InlineBlock`, `roop.FlexDirection.RowReverse`, `roop.Cursor.Pointer` |
 | Plain numbers (`opacity`, `flex-grow`, `line-height` without a unit) | `Float` | `opacity: 0.5` |
@@ -56,8 +56,9 @@ fn bar(done: Float) -> roop.Node {
 
 - A value the property can't take, worked out while running (a negative `px` for `padding`), is ignored, as CSS ignores an invalid declaration, and prints a warning on standard error once per property: `roop: padding can't be -4px; ignored`.
 - A shorthand sets each of its longhands, so in `a.merge(b)` a shorthand in `b` replaces the longhands `a` set, and a longhand in `b` replaces that part of a shorthand in `a`.
-- A `Float` parameter takes a number literal (`px(4)`), but an `Int` variable needs converting: `px(Float(width))` (Kavach spec 1.7).
+- `px`, `pct` and the other lengths take an `Int` or a `Float`: `px(4)`, `px(width)`, `pct(done * 100.0)`.
 - `a.merge(b)` gives a style with both; where both set a property, `b`'s wins: `card.merge(style(width: px(w)))`.
+- **A variable with a value of the program:** `css_var("--accent", hex(picked))` gives a style that sets one custom property, as `css"--accent: #2563eb"` does for a fixed value. The value is a `Color`, `Length`, `Time`, `Int` or `Float`. It takes no text, so nothing a person typed can become CSS. A name that doesn't start with `--` is a panic.
 - A `css` literal and the same declarations through `style` give equal values: `css"width: 4px" == style(width: px(4))` is `true`.
 
 ## 2.3 Style sheets and classes: the `sheet` tag

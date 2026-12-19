@@ -1,13 +1,13 @@
-// Item: roop.Handled
+// Item: roop.behaviour.stop-and-prevent
 // Category: misuse
-// About: on_key gives a roop.Handled, not a Bool: returning true, as some toolkits do, is refused.
+// About: A handler gives nothing: returning true to say that the key was used, as some toolkits do, is refused. prevent() says it.
 // Api: 5.1, 5.2
 // Since: 0.1.0
 // Source: ai
 // Schema: 1
 // Uses: roop.handler.on_key
 // Fix:
-//     app.show(div(id: "board", tab_index: 0, on_key: _ => roop.Handled.Yes, children: [text("Board")]))
+//     app.show(div(id: "board", tab_index: 0, on_key: k => k.prevent(), children: [text("Board")]))
 // expect compile error
 
 use roop.{div, text, test_app}

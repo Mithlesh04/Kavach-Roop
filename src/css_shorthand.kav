@@ -44,6 +44,10 @@ pub fn split(name: String, parts: [String], value: Value) -> [(String, Value)] !
             pair(parts, [width, style, color])
         },
         "outline" => try outline(parts, items),
+        "list-style" => {
+            if items.len() > 1 { fail bad("list-style takes a marker alone, as disc, decimal or none") }
+            pair(parts, items)
+        },
         _ if ["margin-block", "margin-inline", "padding-block", "padding-inline", "inset-block", "inset-inline", "overflow", "gap"].contains(name) => {
             if items.len() > 2 { fail bad(`{name} takes 1 or 2 values`) }
             pair(parts, [items[0], items[#1]])

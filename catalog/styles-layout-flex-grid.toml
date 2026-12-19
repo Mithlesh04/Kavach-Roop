@@ -84,7 +84,7 @@ applies_to = "flex items"
 animatable = true
 animation_type = "by computed value type"
 spec = "https://drafts.csswg.org/css-flexbox-1/#flex-basis-property"
-samples = [{ name = "auto", style_value = "roop.auto()" }, { name = "content", style_value = "" }, { name = "0", style_value = "roop.px(0)" }, { name = "120px", style_value = "roop.px(120)" }, { name = "50%", style_value = "roop.pct(50)" }, { name = "10em", style_value = "roop.em(10)" }, { name = "max-content", style_value = "" }]
+samples = [{ name = "auto", style_value = "roop.auto()" }, { name = "content", style_value = "" }, { name = "0", style_value = "roop.px(0)" }, { name = "120px", style_value = "roop.px(120)" }, { name = "50%", style_value = "roop.pct(50)" }, { name = "10em", style_value = "roop.ems(10)" }, { name = "max-content", style_value = "" }]
 bad = [{ value = "-10px", kind = "css-bad-value" }, { value = "100", kind = "css-bad-value" }, { value = "2in", kind = "css-bad-unit" }]
 
 # flex: 1 is 1 1 0%; flex: auto is 1 1 auto; flex: none is 0 0 auto.

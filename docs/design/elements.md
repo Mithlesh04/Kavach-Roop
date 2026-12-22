@@ -1,6 +1,6 @@
 # Holding an element: refs, added events and direct changes
 
-**Status: proposed, for a maintainer's approval.** How a program reaches one element and does what people do in JavaScript with `document.querySelector`, `addEventListener`, `el.classList` and `el.style`.
+**Status: approved by a maintainer (2026-12-22), with every answer proposed at its end. Not built yet.** How a program reaches one element and does what people do in JavaScript with `document.querySelector`, `addEventListener`, `el.classList` and `el.style`.
 
 ## The idea
 
@@ -128,9 +128,9 @@ Two owners of the same children is how React pages break when other code changes
 | A handle used from another window | It knows its window | Two windows with the same ids |
 | A `change` of `disabled` during a press | The press ends with `Cancel` | Disable from `on_pointer` |
 
-## For a maintainer to decide
+## Settled by a maintainer (2026-12-22)
 
-| # | Question | Proposed |
+| # | Question | Answer |
 |---|---|---|
 | 1 | `listen`, `replace` and `change` take the same names as attributes | Yes: checked while compiling, and nothing new to learn |
 | 2 | Changes are a layer over the component's attributes | Yes |

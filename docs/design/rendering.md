@@ -256,4 +256,6 @@ Not yet: the commands `Shape` and `Picture` (images, canvas, SVG), the curve tha
 
 **2026-12-22: `roop.open`** (step 3, first part): a real window. `src/live.kav` takes the window's events (mouse, wheel, keys, typed text, size, scale, the desktop's settings, closing) through the same code as a test app's script, and draws each new scene with the CPU surface, shown with Kavach's `win.present`. Tested with Kavach's fake window.
 
-Not yet: the GPU surface (every window draws on the CPU, and on X11 `present` shows nothing); the worker of section 2, so timers, animations and `use_task` don't run in a real window yet; drawing only the part that changed; typed text from input methods; menus, files dropped, the tray and screen readers in a real window; the pointer's shape.
+**2026-12-22: the worker** of section 2: `app.work()` runs each `use_task` and wakes the window when a timer or an animation is due; the window's clock is the real one. Tried in a real window, interpreted and built. Drawing a 480 × 300 window on the CPU takes about 1.5 s interpreted (10 s before a table for sRGB and a quick way for plain boxes), so `kavach run` is slow to answer; a built program is fast.
+
+Not yet: the GPU surface (every window draws on the CPU, and on X11 `present` shows nothing); drawing only the part that changed; `use_task` in a built program (Kavach's native compiler doesn't take generic functions as values yet); typed text from input methods; menus, files dropped, the tray and screen readers in a real window; the pointer's shape.

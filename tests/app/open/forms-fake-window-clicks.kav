@@ -20,7 +20,7 @@ fn counter() -> roop.Node {
     ])
 }
 
-test "two clicks in a window make 2" uses Window, Input with Window = fake(events: [
+test "two clicks in a window make 2" uses Window, Input, Clock with Window = fake(events: [
     window.Event.MouseMoved(x: 50.0, y: 20.0),
     window.Event.MouseButton(button: 0, down: true),
     window.Event.MouseButton(button: 0, down: false),

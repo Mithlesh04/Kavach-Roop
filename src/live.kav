@@ -7,10 +7,12 @@ use clusters.{clusters}
 use core.{Core, Live, Prefs}
 use keyboard.{press_key}
 use model.{PointerKind}
+use play.{pass}
 use pointer.{Mods, context_menu, leave, move_to, plain, pointer, press, release, tell_outside, under}
 use scene.{scene_of}
 use scroll.{wheel_on}
 use std.math
+use std.time
 use std.window
 use std.window.desktop
 use surface
@@ -23,16 +25,57 @@ const line_px = 40.0
 /// One turn: draw if the window must be, then take its next events. Gives
 /// `false` once the window closed.
 pub fn turn(core: Shared<Core>, live: Live) -> Bool {
-    if not core.get().shown_drawn { draw(core, live) }
+    tick(core, live)
+    const c = core.get()
+    if c.dirty or not c.queue.is_empty() or not c.events.is_empty() { return true }
+    // The worker starts a moment after `spawn`, so it is looked for only once
+    // the loop has waited for the window.
+    if not c.jobs.is_empty() and not c.working and c.waited {
+        panic("use_task needs the app's worker: start it in main, after roop.open, with `const _work = spawn app.work()` (API 4.5)")
+    }
+    if not c.shown_drawn { draw(core, live) }
     const events = live.events
     const came = events()
+    core.update(k => k with { waited: true })
     // A window gives no events only once it closed.
-    if came.is_empty() { core.update(c => c with { closed: true, over: true }) }
+    if came.is_empty() { core.update(k => k with { closed: true, over: true }) }
     for e in came {
         take(core, live, e)
         if core.get().closed { return false }
     }
     not core.get().closed
+}
+
+/// Moves the app's clock to the real one, running the timers that came due.
+fn tick(core: Shared<Core>, live: Live) {
+    const now = time.monotonic_ms() - live.born
+    if now > core.get().now { pass(core, now - core.get().now) }
+}
+
+/// The worker: runs each job `use_task` started, and wakes the window when a
+/// timer or an animation is due, until the app is over.
+pub fn work(core: Shared<Core>, live: Live) {
+    core.update(c => c with { working: true })
+    const (wake, sleep) = (live.wake, live.sleep)
+    while not core.get().over {
+        const jobs = core.get().jobs
+        if not jobs.is_empty() {
+            const ids = jobs.map(.id)
+            core.update(c => c with { jobs: c.jobs.filter(j => not ids.contains(j.id)) })
+            for j in jobs {
+                j.finish()
+                core.update(c => c with { dirty: true })
+                wake()
+            }
+            continue
+        }
+        const c = core.get()
+        const now = time.monotonic_ms() - live.born
+        const moving = c.motion.runs()
+        const due = c.timers.any(t => t.every > 0 and t.next <= now)
+        if moving or due { wake() }
+        sleep(if moving or not c.timers.is_empty() { 16 } else { 50 })
+    }
 }
 
 /// Draws the latest scene on the CPU and shows it.

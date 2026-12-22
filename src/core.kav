@@ -112,6 +112,8 @@ pub type Core {
     pub context: [Node] = []         // the open context menu's items
     pub drawn: {String: [Shape]} = {:}         // what each canvas drew, by key
     pub shown_drawn: Bool = true     // a real window shows the latest scene
+    pub working: Bool = false        // `app.work()` runs
+    pub waited: Bool = false         // the loop has waited for the window once
 }
 
 /// What a real window does for the app (API 6.1). `roop.open` makes these
@@ -123,6 +125,9 @@ pub type Live {
     pub present: fn([UInt8], Int, Int) -> Bool       // shows pixels; false when it can't
     pub prefs: fn() -> Prefs                         // the desktop's settings
     pub close: fn()
+    pub wake: fn()                                   // makes a waiting `events` give `Woken`
+    pub sleep: fn(Int)                               // waits this many ms
+    pub born: Int                                    // the monotonic clock when it opened, in ms
 }
 
 pub fn warn(core: Shared<Core>, text: String) {

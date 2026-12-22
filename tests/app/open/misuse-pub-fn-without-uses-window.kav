@@ -1,13 +1,13 @@
 // Item: roop.open
 // Category: misuse
-// About: roop.open needs the Window and Input capabilities, so a pub function that calls it must say `uses Window, Input`.
+// About: roop.open needs the Window, Input and Clock capabilities, so a pub function that calls it must say `uses Window, Input, Clock`.
 // Api: 6.1, 6.7
 // Since: 0.1.0
 // Source: ai
 // Schema: 1
 // Spec: 8.1, 13.6
 // Fix:
-//     pub fn start_notes() -> roop.App ! roop.UiError uses Window, Input {
+//     pub fn start_notes() -> roop.App ! roop.UiError uses Window, Input, Clock {
 // expect compile error
 
 use roop

@@ -17,10 +17,10 @@ Add Roop to the end of its `kavach.toml`:
 
 ```toml
 [dependencies]
-roop = { git = "https://github.com/Mithlesh04/Kavach-Roop", can = ["Window", "Input", "Clipboard"] }
+roop = { git = "https://github.com/Mithlesh04/Kavach-Roop", can = ["Window", "Input", "Clock", "Clipboard"] }
 ```
 
-`can` lists what Roop may do on your machine: open windows, read their keys and mouse, and use the clipboard. Nothing else: no files, no network.
+`can` lists what Roop may do on your machine: open windows, read their keys and mouse, wait for timers, and use the clipboard. Nothing else: no files, no network.
 
 Then put this in `src/main.kav`, in place of what is there:
 

@@ -19,6 +19,7 @@ use scene.{scene_of}
 use script.{Do}
 use std.image
 use std.math
+use std.time
 use std.window
 use store.{Slot}
 use surface
@@ -58,6 +59,14 @@ pub(out) type App {
         }
         finish(core)
         false
+    }
+
+    /// Runs a real window's background work: every `use_task`, and waking the
+    /// window when a timer or an animation is due (API 4.5). Start it in `main`,
+    /// `const _work = spawn app.work()`, so it lives as long as the program. In a
+    /// test app it returns at once, as a test app finishes tasks itself.
+    pub fn work(self) {
+        if let w = self.live { live.work(self.core, w) }
     }
 
     /// Lays `node` out and shows it.
@@ -126,7 +135,7 @@ pub(out) fn test_app(title: String = "Test", width: Int = 400, height: Int = 300
 pub(out) type UiError = NoDisplay(reason: String)
 
 /// Opens the main window, and gives the app the render loop runs on (API 6.1).
-pub(out) fn open(title: String, width: Int = 800, height: Int = 600, min_width: Int = 0, min_height: Int = 0, resizable: Bool = true, styles: [Sheet] = [], fonts: [Font] = [], on_link: (fn(String))? = none) -> App ! UiError uses Window, Input {
+pub(out) fn open(title: String, width: Int = 800, height: Int = 600, min_width: Int = 0, min_height: Int = 0, resizable: Bool = true, styles: [Sheet] = [], fonts: [Font] = [], on_link: (fn(String))? = none) -> App ! UiError uses Window, Input, Clock {
     const _ = fonts.len()            // fonts come with real text (API 7.4)
     const win = window.open(title, width, height, resizable: resizable) catch e => match e {
         window.WindowError.Unavailable(reason) => fail UiError.NoDisplay(reason: reason),
@@ -148,9 +157,12 @@ pub(out) fn open(title: String, width: Int = 800, height: Int = 600, min_width: 
         },
         prefs: () => prefs_of(window.preferences()),
         close: () => win.close(),
+        wake: () => win.wake(),
+        sleep: (ms: Int) => time.sleep_ms(ms),
+        born: time.monotonic_ms(),
     )
     const view = view_of(Float(width), Float(height), prefs)
-    App(core: Shared(Core(title: title, view: view, sheets: styles, prefs: prefs, scale: scale, on_link: on_link)), live: live)
+    App(core: Shared(Core(title: title, view: view, sheets: styles, prefs: prefs, scale: scale, on_link: on_link, finish_tasks: false)), live: live)
 }
 
 pub fn view_of(width: Float, height: Float, p: Prefs) -> View {

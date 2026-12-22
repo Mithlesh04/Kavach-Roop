@@ -4,7 +4,7 @@
 // multiplied by its opacity, and turned into sRGB only at the end.
 
 use cover.{area_cover, pattern, shadow_cover, side_of}
-use light.{Lab, Lit, clear, faded, lab, lab_lit, lab_mix, lit, over, to_srgb}
+use light.{Lab, Lit, clear, faded, lab, lab_lit, lab_mix, lit, over, srgb_byte}
 use matrix.{Matrix, apply, area_scale, identity, times, undo}
 use scene.{Area, Cmd, Look}
 use scene_fill.{Fill, Stop}
@@ -30,9 +30,16 @@ pub fn pixels(cmds: [Cmd], w: Int, h: Int, scale: Float) -> image.Image {
     let px = [for _ in 0..w * h * 4 { 1.0 }]
     draw(px, w, h, cmds, (scale, 0.0, 0.0, scale, 0.0, 0.0), [])
     let out: [UInt8] = []
+    let last = (-1.0, -1.0, -1.0)
+    let bytes = [UInt8(0), UInt8(0), UInt8(0)]
     for i in 0..w * h {
         const k = i * 4
-        out += [UInt8(to_srgb(px[k])), UInt8(to_srgb(px[k + 1])), UInt8(to_srgb(px[k + 2])), UInt8(255)]
+        const here = (px[k], px[k + 1], px[k + 2])
+        if here != last {                   // most pixels repeat the one before
+            bytes = [srgb_byte(here.0), srgb_byte(here.1), srgb_byte(here.2)]
+            last = here
+        }
+        out += [bytes[0], bytes[1], bytes[2], UInt8(255)]
     }
     image.new(w, h, out)
 }
@@ -86,6 +93,7 @@ fn clip_cover(clips: [Clip], x: Float, y: Float) -> Float {
 }
 
 fn draw_box(inout px: [Float], w: Int, h: Int, at: Area, look: Look, m: Matrix, clips: [Clip]) {
+    if plain_fill(px, w, h, at, look, m, clips) { return }
     if let back = undo(m) {
         const s = 1.0 / math.sqrt(area_scale(m))
         const (x0, y0, x1, y1) = pixel_bounds(reach(at, look), m, w, h)
@@ -108,6 +116,44 @@ fn draw_box(inout px: [Float], w: Int, h: Int, at: Area, look: Look, m: Matrix, 
             }
         }
     }
+}
+
+/// Draws a box of one colour with square corners, neither turned nor clipped,
+/// the most common box, without working out each pixel's place: its coverage
+/// is that of its column times that of its row. Gives `false` for other boxes.
+fn plain_fill(inout px: [Float], w: Int, h: Int, at: Area, look: Look, m: Matrix, clips: [Clip]) -> Bool {
+    const (a, b, c, d, e, f) = m
+    if not clips.is_empty() or not at.radii.is_empty() or b != 0.0 or c != 0.0 or a <= 0.0 or d <= 0.0 { return false }
+    const color = match look {
+        Look.Paint(fill) => match fill {
+            Fill.Solid(color) => lit(color),
+            _ => return false,
+        },
+        _ => return false,
+    }
+    if color.3 <= 0.0 { return true }
+    const (x0, x1) = (a * at.x + e, a * (at.x + at.w) + e)
+    const (y0, y1) = (d * at.y + f, d * (at.y + at.h) + f)
+    const (i0, i1) = (Int(math.floor(x0)).clamp(0, w), Int(math.ceil(x1)).clamp(0, w))
+    const (j0, j1) = (Int(math.floor(y0)).clamp(0, h), Int(math.ceil(y1)).clamp(0, h))
+    const across = [for i in i0..i1 { (x1.min(Float(i + 1)) - x0.max(Float(i))).clamp(0.0, 1.0) }]
+    for j in j0..j1 {
+        const down = (y1.min(Float(j + 1)) - y0.max(Float(j))).clamp(0.0, 1.0)
+        for i in i0..i1 {
+            const cover = across[i - i0] * down
+            if cover <= 0.0 { continue }
+            const k = (j * w + i) * 4
+            if cover >= 1.0 and color.3 >= 1.0 {
+                px[k] = color.0
+                px[k + 1] = color.1
+                px[k + 2] = color.2
+                px[k + 3] = 1.0
+            } else {
+                put(px, k, faded(color, cover))
+            }
+        }
+    }
+    true
 }
 
 /// How much of the pixel at (x, y) a box's look covers.

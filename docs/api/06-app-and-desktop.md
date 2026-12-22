@@ -4,10 +4,10 @@
 
 ```kavach
 fn open(title: String, width: Int = 800, height: Int = 600, min_width: Int = 0, min_height: Int = 0,
-        resizable: Bool = true, styles: [Sheet] = [], fonts: [Font] = [], on_link: (fn(String))? = none) -> App ! UiError uses Window, Input
+        resizable: Bool = true, styles: [Sheet] = [], fonts: [Font] = [], on_link: (fn(String))? = none) -> App ! UiError uses Window, Input, Clock
 ```
 
-- It opens the main window, centred on the main monitor, and gives the `App` the render loop runs on (4.1).
+- It opens the main window, centred on the main monitor, and gives the `App` the render loop runs on (4.1). `Clock` is for the app's worker, which waits between timers (4.5).
 - `UiError` is `NoDisplay` (no window system, as on a server), `NoGpu` never: drawing falls back to the CPU (Kavach's `KAVACH_GPU=software`).
 - When the main window closes, `app.wait()` gives `false`, every other window closes, and every effect's cleanup runs.
 - `a(href: …)` calls `on_link` with the link when clicked. With no `on_link`, a link does nothing. The framework never opens a browser or a file on its own.
@@ -78,4 +78,4 @@ A platform case (tier `platform`) runs a real window; its runner closes the main
 
 ## 6.7 What the package may do
 
-The `roop` package asks for `Window`, `Input` (a window's keys and mouse) and `Clipboard`, and nothing else. It never reads or writes files, opens network connections, runs programs, or turns text into code. A program grants these in its `kavach.toml`, `roop = { …, can = ["Window", "Input", "Clipboard"] }`, and `kavach audit` shows them.
+The `roop` package asks for `Window`, `Input` (a window's keys and mouse), `Clock` (waiting for timers) and `Clipboard`, and nothing else. It never reads or writes files, opens network connections, runs programs, or turns text into code. A program grants these in its `kavach.toml`, `roop = { …, can = ["Window", "Input", "Clock", "Clipboard"] }`, and `kavach audit` shows them.

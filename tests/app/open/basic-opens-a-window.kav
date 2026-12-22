@@ -14,7 +14,7 @@
 use roop.{p, text}
 use roop
 
-fn main() ! Error uses Window, Input {
+fn main() ! Error uses Window, Input, Clock {
     const app = try roop.open(title: "Notes", width: 400, height: 300)
     print(app.windows().join(", "))
     while app.wait() {

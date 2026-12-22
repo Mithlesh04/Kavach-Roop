@@ -27,6 +27,29 @@ pub fn to_srgb(light: Float) -> Int {
     Int(math.round(c * 255.0))
 }
 
+/// Where light passes from each sRGB number to the next: `steps[n]` is the
+/// least light that is written as `n + 1`. A pixel's number is found by search
+/// here, with no `pow` for each pixel, and is always the one `to_srgb` gives.
+const steps: [Float] = [for n in 0..255 { from_srgb_edge(Float(n) + 0.5) }]
+
+fn from_srgb_edge(number: Float) -> Float {
+    const c = number / 255.0
+    if c <= 0.04045 { c / 12.92 } else { math.pow((c + 0.055) / 1.055, 2.4) }
+}
+
+/// For each 4,096th of the light, the sRGB number where it starts: `srgb_byte`
+/// starts there and steps up at most a few times.
+const starts: [Int] = [for i in 0..4097 { to_srgb(Float(i) / 4096.0) }]
+
+/// As `to_srgb`, quickly.
+pub fn srgb_byte(light: Float) -> UInt8 {
+    const l = light.clamp(0.0, 1.0)
+    let n = starts[Int(l * 4096.0)].min(255)
+    while n > 0 and l < steps[n - 1] { n -= 1 }
+    while n < 255 and l >= steps[n] { n += 1 }
+    UInt8(n)
+}
+
 pub fn lit(c: Rgba) -> Lit {
     const (r, g, b, a) = c
     const o = a.clamp(0.0, 1.0)

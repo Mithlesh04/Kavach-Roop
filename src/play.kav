@@ -202,7 +202,7 @@ fn shows_change(c: Core, before: Doing, after: Doing) -> Bool {
 
 /// Moves the clock on, to the next moment an interval is due or to the end.
 /// All that are due then run, and the rest of the wait follows their render.
-fn pass(core: Shared<Core>, ms: Int) {
+pub fn pass(core: Shared<Core>, ms: Int) {
     const now = core.get().now
     const end = now + ms
     const moment = core.get().timers.filter(t => t.every > 0 and t.next <= end).map(.next).min() ?? end

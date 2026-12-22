@@ -2,6 +2,8 @@
 
 A UI framework for [Kavach](https://github.com/Mithlesh04/kavach): desktop apps for Windows, Linux and macOS, written the way the web is written (HTML-shaped elements, CSS, React-style hooks) and compiled to native code. No browser and no JavaScript.
 
+**Site:** https://mithlesh04.github.io/Kavach-Roop/ — learning pages, examples and the API, built from [docs/](docs/README.md).
+
 **Status: early.** Elements, hooks, CSS, layout, events and the test app work, with no window yet: programs run in the test app, which prints what a person would see. The test corpus came first. It is the definition of done for the code, and the dataset that teaches AI models to write apps with the framework. Run its single cases with `python scripts/run-cases.py <path to kavach>`; its tables and matrices have not been run yet.
 
 *Roop* means "form, look". The package is `roop`. Kavach has no `std.ui`: UI frameworks are packages ([Kavach decision 0191](https://github.com/Mithlesh04/kavach/blob/main/docs/decisions/0191-ui-frameworks-as-packages.md)).

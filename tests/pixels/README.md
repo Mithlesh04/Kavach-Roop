@@ -1,0 +1,13 @@
+# pixels
+
+Exact pixels from the CPU surface, read with `app.pixels()` and printed, so they run with every change, unlike the `visual` tier's whole pictures. Colours mix as light ([API 2.7](../../docs/api/02-styles.md#27-how-colours-are-drawn)), so a browser can't give these values: each was worked out apart, in Python.
+
+| Item | Category | Cases | About |
+|---|---|---|---|
+| [opacity/](opacity/README.md) | area | 4 cases | `opacity` mixed as light, alone, over a colour and on a group |
+| [gradients/](gradients/README.md) | area | 2 cases | `linear-gradient` through OKLab, and a hard stop |
+| [shadows/](shadows/README.md) | area | 2 cases | `box-shadow` blurred and sharp |
+| [transforms/](transforms/README.md) | area | 2 cases | `transform`: part-pixel moves and a turn |
+| [text/](text/README.md) | area | 2 cases | the test font's letters on whole and half pixels |
+| [clipping/](clipping/README.md) | area | 1 case | `overflow: hidden` cutting a child |
+| [scale/](scale/README.md) | area | 1 case | a window drawn at a scale of 2 |

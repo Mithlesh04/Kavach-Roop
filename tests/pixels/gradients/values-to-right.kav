@@ -1,0 +1,32 @@
+// Item: css.background-image
+// Category: values
+// About: linear-gradient(to right) mixes blue to red through OKLab, read at each pixel's centre: the first, middle and last pixels.
+// Api: 2.7, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.css, roop.test_app, roop.App.pixels
+// expect output: 38 99 234
+// expect output: 146 96 150
+// expect output: 220 39 39
+
+use roop.{div, css, test_app, text}
+use std.image
+
+const frame = css"width: 200px; height: 120px; padding: 20px; box-sizing: border-box; background-color: #ffffff"
+
+fn at(img: image.Image, x: Int, y: Int) -> String {
+    const k = (y * img.width + x) * 4
+    `{img.pixels[k]} {img.pixels[k + 1]} {img.pixels[k + 2]}`
+}
+
+fn main() {
+    const app = test_app(width: 200, height: 120)
+    while app.wait() {
+        app.show(div(style: frame, children: [div(style: css"width: 160px; height: 80px; background-image: linear-gradient(to right, #2563eb, #dc2626)")]))
+    }
+    const img = app.pixels()
+    print(at(img, 20, 40))
+    print(at(img, 99, 40))
+    print(at(img, 179, 40))
+}

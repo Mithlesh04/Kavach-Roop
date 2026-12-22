@@ -1,0 +1,30 @@
+// Item: css.color
+// Category: values
+// About: Text moved half a pixel right: the first letter's left edge covers half a pixel, mixed half as light.
+// Api: 2.7, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.css, roop.test_app, roop.App.pixels
+// expect output: 188 188 189
+// expect output: 15 23 42
+
+use roop.{div, css, test_app, text}
+use std.image
+
+const frame = css"width: 200px; height: 120px; padding: 20px; box-sizing: border-box; background-color: #ffffff"
+
+fn at(img: image.Image, x: Int, y: Int) -> String {
+    const k = (y * img.width + x) * 4
+    `{img.pixels[k]} {img.pixels[k + 1]} {img.pixels[k + 2]}`
+}
+
+fn main() {
+    const app = test_app(width: 200, height: 120)
+    while app.wait() {
+        app.show(div(style: frame, children: [div(style: css"color: #0f172a; padding-left: 0.5px", children: [text("A")])]))
+    }
+    const img = app.pixels()
+    print(at(img, 20, 30))
+    print(at(img, 21, 30))
+}

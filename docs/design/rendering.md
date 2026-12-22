@@ -1,6 +1,6 @@
 # Rendering and execution
 
-**Status: approved by a maintainer (2026-12-19), with every answer proposed at its end. Not built yet.** It says how Roop goes from a person's click to pixels, what may happen when, and how the parts stay separate so that one can change without breaking the rest. Pictures, canvas, SVG, video and other elements are in [media.md](media.md).
+**Status: approved by a maintainer (2026-12-19), with every answer proposed at its end. Partly built: see [Built so far](#built-so-far).** It says how Roop goes from a person's click to pixels, what may happen when, and how the parts stay separate so that one can change without breaking the rest. Pictures, canvas, SVG, video and other elements are in [media.md](media.md).
 
 No design can promise zero bugs. This one does three things instead: it makes whole kinds of bug impossible by its structure, it names every loophole found so far with the rule that closes it, and it gives each rule a test.
 
@@ -243,3 +243,13 @@ Style, layout, the scheduler and the surfaces know only `Content`. None of them 
 **Settled by a maintainer (2026-12-19):** colours mix as real light, and browser faults are not copied.
 
 **Asked of Kavach:** a value that owns tasks, so that they outlive the call that started them; how to tell that a window is hidden on Wayland; pixels without a GPU on X11. The first decides whether programs need the worker's line.
+
+## Built so far
+
+**2026-12-22: the scene and the CPU surface** (step 2 of section 9), with `app.pixels()`.
+
+- `src/scene.kav` makes the scene from boxes and styles: backgrounds, gradients, borders (solid, dashed, dotted), shadows, the test font's letters, opacity and transforms as layers, and the clips of `overflow`. `src/paint.kav` gives each stacking context's steps, so drawing and clicking keep one order.
+- `src/surface.kav` draws it on the CPU, mixing as light; `src/cover.kav` holds the shapes' coverage, to be shared with the GPU surface.
+- Cases: `tests/pixels/`, with values worked out apart, in Python.
+
+Not yet: the commands `Shape` and `Picture` (images, canvas, SVG), the curve that evens out text, outlines, `background-repeat` and `background-size`, borders `double`, `groove`, `ridge`, `inset` and `outset` (drawn solid for now), an inline box split over lines (each part gets all four borders), boxes placed outside a clipping parent (they are clipped by it), whole-pixel edges at scales such as 1.25, and the second round clip as a `Layer`.

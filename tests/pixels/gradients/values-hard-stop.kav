@@ -1,0 +1,30 @@
+// Item: css.background-image
+// Category: values
+// About: Two stops at 50% give a hard edge: the pixel before the middle is all red, the one after all blue.
+// Api: 2.7, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.css, roop.test_app, roop.App.pixels
+// expect output: 220 38 38
+// expect output: 37 99 235
+
+use roop.{div, css, test_app, text}
+use std.image
+
+const frame = css"width: 200px; height: 120px; padding: 20px; box-sizing: border-box; background-color: #ffffff"
+
+fn at(img: image.Image, x: Int, y: Int) -> String {
+    const k = (y * img.width + x) * 4
+    `{img.pixels[k]} {img.pixels[k + 1]} {img.pixels[k + 2]}`
+}
+
+fn main() {
+    const app = test_app(width: 200, height: 120)
+    while app.wait() {
+        app.show(div(style: frame, children: [div(style: css"width: 160px; height: 80px; background-image: linear-gradient(to right, #dc2626 50%, #2563eb 50%)")]))
+    }
+    const img = app.pixels()
+    print(at(img, 99, 40))
+    print(at(img, 100, 40))
+}

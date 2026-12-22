@@ -1,0 +1,34 @@
+// Item: css.box-shadow
+// Category: values
+// About: A shadow with no blur is a sharp copy of the box, 6px right and down, drawn only outside the box.
+// Api: 2.7, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.css, roop.test_app, roop.App.pixels
+// expect output: 15 23 42
+// expect output: 15 23 42
+// expect output: 191 219 254
+// expect output: 255 255 255
+
+use roop.{div, css, test_app, text}
+use std.image
+
+const frame = css"width: 200px; height: 120px; padding: 20px; box-sizing: border-box; background-color: #ffffff"
+
+fn at(img: image.Image, x: Int, y: Int) -> String {
+    const k = (y * img.width + x) * 4
+    `{img.pixels[k]} {img.pixels[k + 1]} {img.pixels[k + 2]}`
+}
+
+fn main() {
+    const app = test_app(width: 200, height: 120)
+    while app.wait() {
+        app.show(div(style: frame, children: [div(style: css"width: 100px; height: 50px; background-color: #bfdbfe; box-shadow: 6px 6px 0 #0f172a")]))
+    }
+    const img = app.pixels()
+    print(at(img, 122, 40))
+    print(at(img, 60, 72))
+    print(at(img, 60, 40))
+    print(at(img, 22, 72))
+}

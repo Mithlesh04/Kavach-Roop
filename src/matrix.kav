@@ -15,7 +15,7 @@ fn number(v: Value) -> Float {
 }
 
 /// First `n`, then `m`.
-fn times(m: Matrix, n: Matrix) -> Matrix {
+pub fn times(m: Matrix, n: Matrix) -> Matrix {
     const (a, b, c, d, e, f) = m
     const (g, h, i, j, k, l) = n
     (a * g + c * h, b * g + d * h, a * i + c * j, b * i + d * j, a * k + c * l + e, b * k + d * l + f)
@@ -52,4 +52,28 @@ fn one(name: String, args: [Value], w: Float, h: Float) -> Matrix {
         "matrix" => (number(args[0]), number(args[1]), number(args[2]), number(args[3]), number(args[4]), number(args[5])),
         _ => (1.0, 0.0, 0.0, 1.0, 0.0, 0.0),
     }
+}
+
+pub const identity: Matrix = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
+
+pub fn moved_by(x: Float, y: Float) -> Matrix { (1.0, 0.0, 0.0, 1.0, x, y) }
+
+/// Where `m` takes the point (x, y).
+pub fn apply(m: Matrix, x: Float, y: Float) -> (Float, Float) {
+    const (a, b, c, d, e, f) = m
+    (a * x + c * y + e, b * x + d * y + f)
+}
+
+/// The matrix that undoes `m`, or `none` when `m` flattens everything to a line.
+pub fn undo(m: Matrix) -> Matrix? {
+    const (a, b, c, d, e, f) = m
+    const det = a * d - b * c
+    if det.abs() < 1e-12 { return none }
+    (d / det, -b / det, -c / det, a / det, (c * f - d * e) / det, (b * e - a * f) / det)
+}
+
+/// How much `m` grows an area.
+pub fn area_scale(m: Matrix) -> Float {
+    const (a, b, c, d, _, _) = m
+    (a * d - b * c).abs()
 }

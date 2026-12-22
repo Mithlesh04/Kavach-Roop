@@ -35,5 +35,6 @@ Every way to use every part of the framework, written as small Kavach programs w
 | `recipes/` | Small real apps written as a developer would: forms, lists, settings, editors, dashboards | one per topic |
 | `habits/` | What people used to React, HTML, CSS, Vue, Flutter or SwiftUI write, refused with the fix | one per framework |
 | `visual/` | Pixels from the CPU renderer against the web oracle's screenshots | one per area |
+| `pixels/` | Exact pixels from the CPU surface, worked out apart | one per area |
 
 Each group has a `README.md` with one row per item folder. Each item folder has a `README.md` with one row per source file, as Kavach's corpus has.

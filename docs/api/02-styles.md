@@ -110,3 +110,16 @@ Inherited properties pass to children as CSS says. `inherit`, `initial` and `uns
 ## 2.6 Transitions and animations
 
 `transition` and `@keyframes` with `animation` work as CSS says, timed by the window's clock. Under `prefers-reduced-motion: reduce`, they run only as a sheet's `@media` rules say: the framework adds nothing of its own. In tests the clock is frozen and moves only by `Do.Wait` (9.2), so a value halfway through a transition is exact.
+
+## 2.7 How colours are drawn
+
+Solid colours look as in a browser. **Half-transparent colours mix as light,** not by their numbers as browsers mix them ([rendering.md](../design/rendering.md#4-pixels)). A fade, a shadow or a smooth edge is therefore lighter than in a browser, and right.
+
+| On white | Browser | Roop |
+|---|---|---|
+| `#000000` at `opacity: 0.5` | 128 128 128 | 188 188 188 |
+| `#2563eb` at `opacity: 0.5` | 146 177 245 | 189 198 245 |
+
+- **Gradients** mix through OKLab, so each step looks equally large: the middle of `linear-gradient(to right, #2563eb, #dc2626)` is `146 96 150`.
+- **A shadow or a tint copied from a web page** or a design tool looks lighter, as its opacity was chosen by eye for the other way of mixing. Give it a higher opacity.
+- `app.style(...)` gives the values written; only pixels differ.

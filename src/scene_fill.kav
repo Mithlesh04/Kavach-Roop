@@ -1,0 +1,163 @@
+// What fills a box in the scene: one colour or a gradient, worked out from CSS
+// values into plain geometry, so the surfaces never read CSS.
+
+use css_color.{read_color}
+use css_compute.{degrees_of, to_px}
+use css_value.{Value, parts_of, word_of}
+use light.{Rgba}
+use std.math
+
+/// A colour of a gradient, `at` from 0 to 1 along it.
+pub type Stop {
+    pub color: Rgba
+    pub at: Float
+}
+
+pub type Fill =
+    | Solid(color: Rgba)
+    | Linear(x0: Float, y0: Float, x1: Float, y1: Float, stops: [Stop], repeat: Bool)   // 0 at (x0, y0), 1 at (x1, y1)
+    | Radial(cx: Float, cy: Float, rx: Float, ry: Float, stops: [Stop], repeat: Bool)   // 0 at the centre, 1 on the ellipse
+
+/// A colour value as `Rgba`; clear for anything that isn't a colour.
+pub fn rgba_of(v: Value) -> Rgba {
+    match read_color(v) ?? v {
+        Value.Rgba(r, g, b, a) => (r, g, b, a),
+        _ => (0.0, 0.0, 0.0, 0.0),
+    }
+}
+
+/// A place written as in `transform-origin` or `at center`, in a box `w` by `h`.
+pub fn place_in(parts: [Value], w: Float, h: Float) -> (Float, Float) {
+    let x: Float? = none
+    let y: Float? = none
+    for (i, p) in parts.enumerate() {
+        const word = word_of(p)
+        if word == "left" { x = 0.0 } else if word == "right" { x = w } else if word == "top" { y = 0.0 } else if word == "bottom" { y = h } else {
+            const across = i == 0 and not (parts.len() > 1 and ["left", "right"].contains(word_of(parts[1])))
+            const n = if word == "center" { none } else { to_px(p, if across { w } else { h }) }
+            if across { x = n ?? w / 2.0 } else { y = n ?? h / 2.0 }
+        }
+    }
+    (x ?? w / 2.0, y ?? h / 2.0)
+}
+
+/// A gradient of `background-image` on a box at `x`, `y`, `w` by `h`.
+pub fn gradient_of(v: Value, x: Float, y: Float, w: Float, h: Float) -> Fill? {
+    match v {
+        Value.Call(name, args) => {
+            const repeat = name.starts_with("repeating-")
+            const colored = args.filter(a => read_color(parts_of(a)[0]) != none)
+            const shape = if args.is_empty() or read_color(parts_of(args[0])[0]) != none { [] } else { parts_of(args[0]) }
+            if name.ends_with("linear-gradient") { return linear(shape, colored, x, y, w, h, repeat) }
+            radial(shape, colored, x, y, w, h, repeat)
+        },
+        _ => none,
+    }
+}
+
+fn linear(shape: [Value], args: [Value], x: Float, y: Float, w: Float, h: Float, repeat: Bool) -> Fill {
+    const turn = direction(shape, w, h) * math.pi / 180.0
+    const (dx, dy) = (math.sin(turn), -math.cos(turn))
+    const length = (w * dx).abs() + (h * dy).abs()
+    const (cx, cy) = (x + w / 2.0, y + h / 2.0)
+    const half = length / 2.0
+    Fill.Linear(x0: cx - dx * half, y0: cy - dy * half, x1: cx + dx * half, y1: cy + dy * half, stops: stops_of(args, length), repeat: repeat)
+}
+
+/// The angle of a linear gradient in degrees, 0 pointing up: `to bottom` when
+/// none is given. A corner's angle makes the middle line join the other two.
+fn direction(shape: [Value], w: Float, h: Float) -> Float {
+    if shape.is_empty() { return 180.0 }
+    if word_of(shape[0]) != "to" { return degrees_of(shape[0]) }
+    let sx = 0.0
+    let sy = 0.0
+    for p in shape[1:] {
+        match word_of(p) {
+            "left" => sx = -1.0,
+            "right" => sx = 1.0,
+            "top" => sy = -1.0,
+            "bottom" => sy = 1.0,
+            _ => {},
+        }
+    }
+    if sx != 0.0 and sy != 0.0 { return math.atan2(sx * h, -sy * w) * 180.0 / math.pi }
+    if sx != 0.0 { if sx > 0.0 { 90.0 } else { 270.0 } } else if sy < 0.0 { 0.0 } else { 180.0 }
+}
+
+fn radial(shape: [Value], args: [Value], x: Float, y: Float, w: Float, h: Float, repeat: Bool) -> Fill {
+    const at = shape.index_of(Value.Word(name: "at")) ?? shape.len()
+    const size = shape[:at]
+    const (px, py) = place_in(if at < shape.len() { shape[at + 1:] } else { [] }, w, h)
+    const words = size.map(word_of)
+    const lengths = size.filter(p => word_of(p) == "").map(p => to_px(p, w) ?? 0.0)
+    const circle = words.contains("circle") or (lengths.len() == 1 and not words.contains("ellipse"))
+    const (near_x, far_x) = (px.min(w - px).abs(), px.max(w - px).abs())
+    const (near_y, far_y) = (py.min(h - py).abs(), py.max(h - py).abs())
+    const kind = words.find(k => k.contains("-")) ?? "farthest-corner"
+    let (rx, ry) = match kind {
+        "closest-side" => if circle { (near_x.min(near_y), near_x.min(near_y)) } else { (near_x, near_y) },
+        "farthest-side" => if circle { (far_x.max(far_y), far_x.max(far_y)) } else { (far_x, far_y) },
+        "closest-corner" => corner(near_x, near_y, circle),
+        _ => corner(far_x, far_y, circle),
+    }
+    if lengths.len() == 1 { (rx, ry) = (lengths[0], lengths[0]) }
+    if lengths.len() == 2 { (rx, ry) = (lengths[0], to_px(size.filter(p => word_of(p) == "")[1], h) ?? 0.0) }
+    Fill.Radial(cx: x + px, cy: y + py, rx: rx, ry: ry, stops: stops_of(args, rx), repeat: repeat)
+}
+
+/// The radii that reach a corner `dx`, `dy` away: a circle, or an ellipse with
+/// the shape the sides give it.
+fn corner(dx: Float, dy: Float, circle: Bool) -> (Float, Float) {
+    if circle or dx <= 0.0 or dy <= 0.0 {
+        const r = math.hypot(dx, dy)
+        return (r, r)
+    }
+    (dx * math.sqrt(2.0), dy * math.sqrt(2.0))
+}
+
+/// Colour stops with their places from 0 to 1, by the CSS standard's fix-up:
+/// the first at 0, the last at 1, none before the one before it, and those
+/// without a place spread evenly between those with one.
+fn stops_of(args: [Value], length: Float) -> [Stop] {
+    let colors: [Rgba] = []
+    let places: [Float?] = []
+    for a in args {
+        const parts = parts_of(a)
+        const c = rgba_of(parts[0])
+        if parts.len() == 1 {
+            colors.push(c)
+            places.push(none)
+        }
+        for p in parts[1:] {
+            colors.push(c)
+            places.push(if let n = to_px(p, length) { if length > 0.0 { n / length } else { 0.0 } } else { none })
+        }
+    }
+    if places.is_empty() { return [] }
+    if places[0] == none { places[0] = 0.0 }
+    const last = places.len() - 1
+    if places[last] == none { places[last] = 1.0 }
+    let most = places[0] ?? 0.0
+    for i in 0..places.len() {
+        if let p = places[i] {
+            most = most.max(p)
+            places[i] = most
+        }
+    }
+    let out: [Stop] = []
+    let i = 0
+    while i < places.len() {
+        if let p = places[i] {
+            out.push(Stop(color: colors[i], at: p))
+            i += 1
+            continue
+        }
+        const from = places[i - 1] ?? 0.0
+        let j = i
+        while places[j] == none { j += 1 }
+        const to = places[j] ?? 1.0
+        for k in i..j { out.push(Stop(color: colors[k], at: from + (to - from) * Float(k - i + 1) / Float(j - i + 1))) }
+        i = j
+    }
+    out
+}

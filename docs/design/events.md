@@ -96,6 +96,7 @@ The rule (a maintainer, 2026-12-19): **where browsers do something badly, Roop d
 | In browsers | In Roop |
 |---|---|
 | Half-transparent colours mix by their numbers, so edges and fades are too dark | They mix as light ([rendering.md](rendering.md#4-pixels)) |
+| Gradients mix the numbers too, so the middle of blue to red is a dull purple | Through OKLab, so each step looks equally large |
 | `stopPropagation` on a button keeps an open menu from noticing a click outside it | `on_outside` always notices |
 | Dragging over a child gives leave and enter again and again, so the target flickers | An element counts with its inside |
 | A disabled button gives no hover, so no tooltip can say why it is disabled | Hover works; clicks, keys and changes don't |

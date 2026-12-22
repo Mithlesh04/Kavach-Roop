@@ -1,0 +1,192 @@
+// The CPU surface (docs/design/rendering.md, section 4): draws a scene into
+// pixels without a GPU, for tests (`app.pixels()`) and for windows that have
+// none. Colours are mixed as light, each pixel held as linear parts already
+// multiplied by its opacity, and turned into sRGB only at the end.
+
+use cover.{area_cover, pattern, shadow_cover, side_of}
+use light.{Lab, Lit, clear, faded, lab, lab_lit, lab_mix, lit, over, to_srgb}
+use matrix.{Matrix, apply, area_scale, identity, times, undo}
+use scene.{Area, Cmd, Look}
+use scene_fill.{Fill, Stop}
+use std.image
+use std.math
+
+/// A clip, with the matrix that takes a pixel back into the clip's own space.
+type Clip {
+    area: Area
+    back: Matrix
+    s: Float
+}
+
+/// A fill made ready to read at many pixels.
+type Shade =
+    | Flat(c: Lit)
+    | Line(x0: Float, y0: Float, dx: Float, dy: Float, stops: [(Float, Lab)], repeat: Bool)
+    | Round(cx: Float, cy: Float, rx: Float, ry: Float, stops: [(Float, Lab)], repeat: Bool)
+
+/// The window drawn by the CPU over white: `w` by `h` device pixels, `scale`
+/// of them to a CSS pixel.
+pub fn pixels(cmds: [Cmd], w: Int, h: Int, scale: Float) -> image.Image {
+    let px = [for _ in 0..w * h * 4 { 1.0 }]
+    draw(px, w, h, cmds, (scale, 0.0, 0.0, scale, 0.0, 0.0), [])
+    let out: [UInt8] = []
+    for i in 0..w * h {
+        const k = i * 4
+        out += [UInt8(to_srgb(px[k])), UInt8(to_srgb(px[k + 1])), UInt8(to_srgb(px[k + 2])), UInt8(255)]
+    }
+    image.new(w, h, out)
+}
+
+fn draw(inout px: [Float], w: Int, h: Int, cmds: [Cmd], m: Matrix, clips: [Clip]) {
+    for cmd in cmds {
+        match cmd {
+            Cmd.Box(at, look, clips: own) => draw_box(px, w, h, at, look, m, clips + own.map(a => clip_of(a, m))),
+            Cmd.Glyphs(at, size, color, clips: own) => {
+                const all = clips + own.map(a => clip_of(a, m))
+                for (x, y) in at { draw_box(px, w, h, Area(x: x, y: y, w: size, h: size), Look.Paint(fill: Fill.Solid(color: color)), m, all) }
+            },
+            Cmd.Layer(opacity, matrix, clips: own, cmds: inner) => {
+                const all = clips + own.map(a => clip_of(a, m))
+                if opacity >= 1.0 {
+                    draw(px, w, h, inner, times(m, matrix), all)
+                    continue
+                }
+                let sub = [for _ in 0..w * h * 4 { 0.0 }]
+                draw(sub, w, h, inner, times(m, matrix), [])
+                for i in 0..w * h {
+                    const k = i * 4
+                    if sub[k + 3] <= 0.0 { continue }
+                    const f = opacity * clip_cover(all, Float(i % w) + 0.5, Float(i.div_floor(w)) + 0.5)
+                    put(px, k, faded((sub[k], sub[k + 1], sub[k + 2], sub[k + 3]), f))
+                }
+            },
+        }
+    }
+}
+
+/// Puts `c` over the pixel whose first part is at `k`.
+fn put(inout px: [Float], k: Int, c: Lit) {
+    if c.3 <= 0.0 { return }
+    const (r, g, b, a) = over(c, (px[k], px[k + 1], px[k + 2], px[k + 3]))
+    px[k] = r
+    px[k + 1] = g
+    px[k + 2] = b
+    px[k + 3] = a
+}
+
+fn clip_of(a: Area, m: Matrix) -> Clip { Clip(area: a, back: undo(m) ?? identity, s: 1.0 / math.sqrt(area_scale(m).max(1e-12))) }
+
+fn clip_cover(clips: [Clip], x: Float, y: Float) -> Float {
+    let out = 1.0
+    for c in clips {
+        const (cx, cy) = apply(c.back, x, y)
+        out *= area_cover(c.area, cx, cy, c.s)
+    }
+    out
+}
+
+fn draw_box(inout px: [Float], w: Int, h: Int, at: Area, look: Look, m: Matrix, clips: [Clip]) {
+    if let back = undo(m) {
+        const s = 1.0 / math.sqrt(area_scale(m))
+        const (x0, y0, x1, y1) = pixel_bounds(reach(at, look), m, w, h)
+        const shade = match look {
+            Look.Paint(fill) => shade_of(fill),
+            Look.Shadow(color) => Shade.Flat(c: lit(color)),
+            Look.Edge(inner: _) => Shade.Flat(c: clear),
+        }
+        for j in y0..y1 {
+            for i in x0..x1 {
+                const (x, y) = apply(back, Float(i) + 0.5, Float(j) + 0.5)
+                let a = cover(look, at, x, y, s)
+                if a <= 0.0 { continue }
+                if not clips.is_empty() { a *= clip_cover(clips, Float(i) + 0.5, Float(j) + 0.5) }
+                const c = match look {
+                    Look.Edge(inner, colors) => lit(colors[side_of(at, inner, x, y)]),
+                    _ => shade_at(shade, x, y),
+                }
+                put(px, (j * w + i) * 4, faded(c, a))
+            }
+        }
+    }
+}
+
+/// How much of the pixel at (x, y) a box's look covers.
+fn cover(look: Look, at: Area, x: Float, y: Float, s: Float) -> Float {
+    match look {
+        Look.Paint(fill: _) => area_cover(at, x, y, s),
+        Look.Edge(inner, styles) => {
+            const outside = area_cover(at, x, y, s) * (1.0 - area_cover(inner, x, y, s))
+            if outside <= 0.0 { return 0.0 }
+            const side = side_of(at, inner, x, y)
+            outside * pattern(at, inner, side, styles[side], x, y, s)
+        },
+        Look.Shadow(shape, blur, inset) => {
+            if inset { (1.0 - shadow_cover(shape, blur, x, y, s)) * area_cover(at, x, y, s) } else { shadow_cover(shape, blur, x, y, s) * (1.0 - area_cover(at, x, y, s)) }
+        },
+    }
+}
+
+/// The part of the box's own space a look may draw in.
+fn reach(at: Area, look: Look) -> Area {
+    match look {
+        Look.Shadow(shape, blur, inset) if not inset => {
+            const g = 1.5 * blur + 1.0
+            Area(x: shape.x - g, y: shape.y - g, w: shape.w + 2.0 * g, h: shape.h + 2.0 * g)
+        },
+        _ => at,
+    }
+}
+
+/// The device pixels that `a`, taken by `m`, may touch: from (x0, y0) up to, not
+/// with, (x1, y1).
+fn pixel_bounds(a: Area, m: Matrix, w: Int, h: Int) -> (Int, Int, Int, Int) {
+    const points = [apply(m, a.x, a.y), apply(m, a.x + a.w, a.y), apply(m, a.x, a.y + a.h), apply(m, a.x + a.w, a.y + a.h)]
+    const xs = points.map(p => p.0)
+    const ys = points.map(p => p.1)
+    const x0 = Int(math.floor((xs.min() ?? 0.0) - 1.0)).clamp(0, w)
+    const y0 = Int(math.floor((ys.min() ?? 0.0) - 1.0)).clamp(0, h)
+    const x1 = Int(math.ceil((xs.max() ?? 0.0) + 1.0)).clamp(x0, w)
+    const y1 = Int(math.ceil((ys.max() ?? 0.0) + 1.0)).clamp(y0, h)
+    (x0, y0, x1, y1)
+}
+
+fn shade_of(f: Fill) -> Shade {
+    match f {
+        Fill.Solid(color) => Shade.Flat(c: lit(color)),
+        Fill.Linear(x0, y0, x1, y1, stops, repeat) => {
+            const (dx, dy) = (x1 - x0, y1 - y0)
+            const len2 = (dx * dx + dy * dy).max(1e-12)
+            Shade.Line(x0: x0, y0: y0, dx: dx / len2, dy: dy / len2, stops: labs(stops), repeat: repeat)
+        },
+        Fill.Radial(cx, cy, rx, ry, stops, repeat) => Shade.Round(cx: cx, cy: cy, rx: rx, ry: ry, stops: labs(stops), repeat: repeat),
+    }
+}
+
+fn labs(stops: [Stop]) -> [(Float, Lab)] { stops.map(s => (s.at, lab(s.color))) }
+
+fn shade_at(shade: Shade, x: Float, y: Float) -> Lit {
+    match shade {
+        Shade.Flat(c) => c,
+        Shade.Line(x0, y0, dx, dy, stops, repeat) => stop_at(stops, (x - x0) * dx + (y - y0) * dy, repeat),
+        Shade.Round(cx, cy, rx, ry, stops, repeat) => {
+            const t = if rx <= 0.0 or ry <= 0.0 { 1.0 } else { math.hypot((x - cx) / rx, (y - cy) / ry) }
+            stop_at(stops, t, repeat)
+        },
+    }
+}
+
+/// The colour `t` along a gradient's stops, mixed in OKLab.
+fn stop_at(stops: [(Float, Lab)], at: Float, repeat: Bool) -> Lit {
+    if stops.is_empty() { return clear }
+    const first = stops[0].0
+    const last = stops[stops.len() - 1].0
+    let t = at
+    if repeat and last - first > 0.0 { t = first + (t - first) - math.floor((t - first) / (last - first)) * (last - first) }
+    if t <= first { return lab_lit(stops[0].1) }
+    if t >= last { return lab_lit(stops[stops.len() - 1].1) }
+    let i = stops.len() - 2
+    while stops[i].0 > t { i -= 1 }
+    const (a, b) = (stops[i], stops[i + 1])
+    const f = if b.0 > a.0 { (t - a.0) / (b.0 - a.0) } else { 1.0 }
+    lab_lit(lab_mix(a.1, b.1, f))
+}

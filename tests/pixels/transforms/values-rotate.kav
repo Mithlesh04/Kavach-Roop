@@ -1,0 +1,34 @@
+// Item: css.transform
+// Category: values
+// About: rotate(45deg) turns a square about its centre: its centre stays, its corners' old places are empty.
+// Api: 2.7, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.css, roop.test_app, roop.App.pixels
+// expect output: 22 163 74
+// expect output: 255 255 255
+// expect output: 255 255 255
+// expect output: 22 163 74
+
+use roop.{div, css, test_app, text}
+use std.image
+
+const frame = css"width: 200px; height: 120px; padding: 20px; box-sizing: border-box; background-color: #ffffff"
+
+fn at(img: image.Image, x: Int, y: Int) -> String {
+    const k = (y * img.width + x) * 4
+    `{img.pixels[k]} {img.pixels[k + 1]} {img.pixels[k + 2]}`
+}
+
+fn main() {
+    const app = test_app(width: 200, height: 120)
+    while app.wait() {
+        app.show(div(style: frame, children: [div(style: css"width: 40px; height: 40px; background-color: #16a34a; transform: rotate(45deg)")]))
+    }
+    const img = app.pixels()
+    print(at(img, 40, 40))
+    print(at(img, 20, 20))
+    print(at(img, 58, 58))
+    print(at(img, 40, 14))
+}

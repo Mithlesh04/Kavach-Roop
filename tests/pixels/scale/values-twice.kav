@@ -1,0 +1,34 @@
+// Item: roop.App.pixels
+// Category: values
+// About: At a scale of 2 the picture has twice the pixels each way, and a box's edges stay sharp.
+// Api: 2.7, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.css, roop.test_app, roop.App.pixels
+// expect output: 37 99 235
+// expect output: 255 255 255
+// expect output: 37 99 235
+// expect output: 255 255 255
+
+use roop.{div, css, test_app, text}
+use std.image
+
+const frame = css"width: 200px; height: 120px; padding: 20px; box-sizing: border-box; background-color: #ffffff"
+
+fn at(img: image.Image, x: Int, y: Int) -> String {
+    const k = (y * img.width + x) * 4
+    `{img.pixels[k]} {img.pixels[k + 1]} {img.pixels[k + 2]}`
+}
+
+fn main() {
+    const app = test_app(width: 200, height: 120, scale: 2.0)
+    while app.wait() {
+        app.show(div(style: frame, children: [div(style: css"width: 100px; height: 60px; background-color: #2563eb")]))
+    }
+    const img = app.pixels()
+    print(at(img, 40, 40))
+    print(at(img, 39, 40))
+    print(at(img, 239, 159))
+    print(at(img, 240, 160))
+}

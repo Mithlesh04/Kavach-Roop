@@ -28,8 +28,12 @@ fn is_context(els: [El], e: El) -> Bool {
     position == "fixed" or position == "sticky" or (z and (position != "static" or item)) or clear
 }
 
+/// One step of painting a stacking context: an element painted there, or a
+/// stacking context inside it, painted as a whole.
+pub type Step = Own(id: Int) | Inner(id: Int)
+
 /// Every element's id, the first painted first.
-pub fn paint_order(els: [El]) -> [Int] { context(els, 0) }
+pub fn paint_order(els: [El]) -> [Int] { flat(els, 0) }
 
 /// Each element's place in that order, by its id.
 pub fn ranks(els: [El]) -> [Int] {
@@ -38,19 +42,34 @@ pub fn ranks(els: [El]) -> [Int] {
     out
 }
 
-fn context(els: [El], id: Int) -> [Int] {
+fn flat(els: [El], id: Int) -> [Int] {
+    let out: [Int] = []
+    for s in steps(els, id) {
+        match s {
+            Step.Own(id: k) => out.push(k),
+            Step.Inner(id: k) => out += flat(els, k),
+        }
+    }
+    out
+}
+
+/// The stacking context of `id`, one level deep: `id` itself comes first.
+pub fn steps(els: [El], id: Int) -> [Step] {
     let layers = [Layer(id: id, z: 0, whole: false)]
     collect(els, id, 0, layers)
     const first = layers[0]
     const rest = layers[1:].sort_by(.z)         // equal ones stay in tree order
-    let out = [id]
-    for l in rest { if l.z < 0 { out += painted(els, l) } }
-    out += first.blocks + first.inlines
-    for l in rest { if l.z >= 0 { out += painted(els, l) } }
+    let out = [Step.Own(id: id)]
+    for l in rest { if l.z < 0 { out += painted(l) } }
+    for k in first.blocks + first.inlines { out.push(Step.Own(id: k)) }
+    for l in rest { if l.z >= 0 { out += painted(l) } }
     out
 }
 
-fn painted(els: [El], l: Layer) -> [Int] { if l.whole { context(els, l.id) } else { [l.id] + l.blocks + l.inlines } }
+fn painted(l: Layer) -> [Step] {
+    if l.whole { return [Step.Inner(id: l.id)] }
+    ([l.id] + l.blocks + l.inlines).map(k => Step.Own(id: k))
+}
 
 /// Puts what is inside `id` into layer `at`, or into layers of its own.
 fn collect(els: [El], id: Int, at: Int, inout layers: [Layer]) {

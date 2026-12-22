@@ -1,0 +1,127 @@
+// How much of a pixel each shape covers, 0 to 1, at a point in the shape's own
+// CSS pixels, a pixel being `s` of them wide. Both surfaces use these, so their
+// edges are the same (docs/design/rendering.md, section 4).
+
+use scene.{Area}
+use std.math
+
+const root2 = 1.4142135623730951
+
+/// How much of a pixel at (x, y) lies inside `a`. Straight edges are exact for
+/// a box filter; round corners use the distance to the ellipse.
+pub fn area_cover(a: Area, x: Float, y: Float, s: Float) -> Float {
+    if let d = corner_distance(a, x, y) { return (0.5 - d / s).clamp(0.0, 1.0) }
+    const cx = (0.5 - (a.x - x).max(x - a.x - a.w) / s).clamp(0.0, 1.0)
+    const cy = (0.5 - (a.y - y).max(y - a.y - a.h) / s).clamp(0.0, 1.0)
+    cx * cy
+}
+
+/// The distance from (x, y) to a round corner's edge, below 0 inside; `none`
+/// away from round corners.
+fn corner_distance(a: Area, x: Float, y: Float) -> Float? {
+    if a.radii.is_empty() { return none }
+    const r = a.radii
+    const (x1, y1) = (a.x + a.w, a.y + a.h)
+    if r[0].0 > 0.0 and x < a.x + r[0].0 and y < a.y + r[0].1 { return ellipse(x - a.x - r[0].0, y - a.y - r[0].1, r[0]) }
+    if r[1].0 > 0.0 and x > x1 - r[1].0 and y < a.y + r[1].1 { return ellipse(x - x1 + r[1].0, y - a.y - r[1].1, r[1]) }
+    if r[2].0 > 0.0 and x > x1 - r[2].0 and y > y1 - r[2].1 { return ellipse(x - x1 + r[2].0, y - y1 + r[2].1, r[2]) }
+    if r[3].0 > 0.0 and x < a.x + r[3].0 and y > y1 - r[3].1 { return ellipse(x - a.x - r[3].0, y - y1 + r[3].1, r[3]) }
+    none
+}
+
+/// The distance from a point (qx, qy) from an ellipse's centre to its edge:
+/// exact for a circle, and close for an ellipse.
+fn ellipse(qx: Float, qy: Float, r: (Float, Float)) -> Float {
+    const (rx, ry) = r
+    const k = math.hypot(qx / rx, qy / ry)
+    const g = math.hypot(qx / (rx * rx), qy / (ry * ry))
+    if g < 1e-9 { return -rx.min(ry) }
+    k * (k - 1.0) / g
+}
+
+/// Which side of a border (x, y) is on: 0 top, 1 right, 2 bottom, 3 left. Two
+/// sides meet on the line from the outer corner to the inner one.
+pub fn side_of(outer: Area, inner: Area, x: Float, y: Float) -> Int {
+    const widths = edge_widths(outer, inner)
+    const away = [y - outer.y, outer.x + outer.w - x, outer.y + outer.h - y, x - outer.x]
+    let best = 0
+    let least = math.inf
+    for i in 0..4 {
+        if widths[i] <= 0.0 { continue }
+        const d = away[i] / widths[i]
+        if d < least {
+            least = d
+            best = i
+        }
+    }
+    best
+}
+
+fn edge_widths(outer: Area, inner: Area) -> [Float] {
+    [inner.y - outer.y, outer.x + outer.w - inner.x - inner.w, outer.y + outer.h - inner.y - inner.h, inner.x - outer.x]
+}
+
+/// How much of side `side` a dashed or dotted border draws at (x, y): dashes
+/// and gaps of equal length, about three widths each, and round dots one width
+/// across, spread so that a side starts and ends with one.
+pub fn pattern(outer: Area, inner: Area, side: Int, style: String, x: Float, y: Float, s: Float) -> Float {
+    if style != "dashed" and style != "dotted" { return 1.0 }
+    const width = edge_widths(outer, inner)[side]
+    if width <= 0.0 { return 0.0 }
+    const across = side == 0 or side == 2
+    const length = if across { outer.w } else { outer.h }
+    const along = if across { x - outer.x } else { y - outer.y }
+    if style == "dashed" {
+        const n = math.round((length / width + 3.0) / 6.0).max(1.0)
+        const d = length / (2.0 * n - 1.0)
+        return if Int(math.floor(along / d)) % 2 == 0 { 1.0 } else { 0.0 }
+    }
+    const n = math.round((length / width + 1.0) / 2.0).max(1.0)
+    const d = length / (2.0 * n - 1.0)
+    const k = math.round((along - d / 2.0) / (2.0 * d)).clamp(0.0, n - 1.0)
+    const centre = k * 2.0 * d + d / 2.0
+    const middle = match side {
+        0 => outer.y + width / 2.0,
+        1 => outer.x + outer.w - width / 2.0,
+        2 => outer.y + outer.h - width / 2.0,
+        _ => outer.x + width / 2.0,
+    }
+    const off = if across { y - middle } else { x - middle }
+    (0.5 - (math.hypot(along - centre, off) - width / 2.0) / s).clamp(0.0, 1.0)
+}
+
+/// How much of a shadow of `shape`, blurred by `blur` as CSS says (a Gaussian
+/// of half the blur), falls on (x, y).
+pub fn shadow_cover(shape: Area, blur: Float, x: Float, y: Float, s: Float) -> Float {
+    if blur <= 0.0 { return area_cover(shape, x, y, s) }
+    const sigma = blur / 2.0
+    const corner = if shape.radii.is_empty() { 0.0 } else { shape.radii.sum(p => p.0.min(p.1)) / 4.0 }
+    if corner <= 0.0 { return line(x, shape.x, shape.x + shape.w, sigma) * line(y, shape.y, shape.y + shape.h, sigma) }
+    rounded(shape, x, y, sigma, corner)
+}
+
+/// A blurred line from `lo` to `hi` at `p`.
+fn line(p: Float, lo: Float, hi: Float, sigma: Float) -> Float {
+    0.5 * (math.erf((hi - p) / (sigma * root2)) - math.erf((lo - p) / (sigma * root2)))
+}
+
+/// A blurred rectangle with round corners: exact across, and added up from
+/// samples down (after Evan Wallace's way of drawing such shadows).
+fn rounded(a: Area, x: Float, y: Float, sigma: Float, corner: Float) -> Float {
+    const (hx, hy) = (a.w / 2.0, a.h / 2.0)
+    const r = corner.min(hx).min(hy)
+    const (px, py) = (x - a.x - hx, y - a.y - hy)
+    const start = (-3.0 * sigma).clamp(py - hy, py + hy)
+    const end = (3.0 * sigma).clamp(py - hy, py + hy)
+    const step = (end - start) / 8.0
+    let v = 0.0
+    let t = start + step / 2.0
+    for _ in 0..8 {
+        const delta = (hy - r - (py - t).abs()).min(0.0)
+        const curved = hx - r + math.sqrt((r * r - delta * delta).max(0.0))
+        const across = 0.5 * (math.erf((px + curved) / (sigma * root2)) - math.erf((px - curved) / (sigma * root2)))
+        v += across * math.exp(-t * t / (2.0 * sigma * sigma)) / (sigma * 2.5066282746310002) * step
+        t += step
+    }
+    v
+}

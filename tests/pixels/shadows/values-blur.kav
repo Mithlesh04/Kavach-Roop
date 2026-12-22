@@ -1,0 +1,34 @@
+// Item: css.box-shadow
+// Category: values
+// About: A 12px blur is a Gaussian of 6px, here exact for a square box, and its rgba(15, 23, 42, 0.4) mixes with white as light.
+// Api: 2.7, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.css, roop.test_app, roop.App.pixels
+// expect output: 233 233 233
+// expect output: 249 249 249
+// expect output: 247 247 247
+// expect output: 191 219 254
+
+use roop.{div, css, test_app, text}
+use std.image
+
+const frame = css"width: 200px; height: 120px; padding: 30px; box-sizing: border-box; background-color: #ffffff"
+
+fn at(img: image.Image, x: Int, y: Int) -> String {
+    const k = (y * img.width + x) * 4
+    `{img.pixels[k]} {img.pixels[k + 1]} {img.pixels[k + 2]}`
+}
+
+fn main() {
+    const app = test_app(width: 200, height: 120)
+    while app.wait() {
+        app.show(div(style: frame, children: [div(style: css"width: 100px; height: 50px; background-color: #bfdbfe; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.4)")]))
+    }
+    const img = app.pixels()
+    print(at(img, 80, 84))
+    print(at(img, 80, 90))
+    print(at(img, 135, 60))
+    print(at(img, 80, 60))
+}

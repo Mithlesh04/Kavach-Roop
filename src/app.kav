@@ -13,8 +13,12 @@ use model.{Dropped, Node}
 use play
 use play.{with_target}
 use pointer.{find}
+use scene.{scene_of}
 use script.{Do}
+use std.image
+use std.math
 use store.{Slot}
+use surface
 use scroll
 use tree.{View, build}
 use windows.{match_windows, seen, within_window}
@@ -83,6 +87,12 @@ pub(out) type App {
     pub fn warnings(self) -> [String] { self.core.get().warnings }
     pub fn links(self) -> [String] { self.core.get().links }
     pub fn dragged_out(self) -> [Dropped] { self.core.get().out }
+    /// The window drawn by the CPU surface (API 9.3), in device pixels.
+    pub fn pixels(self) -> image.Image {
+        const c = self.core.get()
+        const cmds = scene_of(c.els, c.corners, c.view.width, c.view.height)
+        surface.pixels(cmds, Int(math.round(c.view.width * c.scale)).max(1), Int(math.round(c.view.height * c.scale)).max(1), c.scale)
+    }
 }
 
 pub(out) type Rect {

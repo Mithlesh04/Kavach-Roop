@@ -1,0 +1,84 @@
+// Colours as amounts of light. Roop mixes colours as light (docs/design/
+// rendering.md, section 4): a CSS colour's sRGB numbers are turned into light
+// first, and back only when a pixel is written. Gradients go through OKLab, so
+// each step looks equally large.
+
+use std.math
+
+/// A colour as CSS writes it: sRGB parts from 0 to 255, and opacity from 0 to 1.
+pub type Rgba = (Float, Float, Float, Float)
+
+/// A colour as light: linear parts from 0 to 1, each already multiplied by the
+/// opacity, and the opacity.
+pub type Lit = (Float, Float, Float, Float)
+
+pub const clear: Lit = (0.0, 0.0, 0.0, 0.0)
+
+/// One sRGB part, 0 to 255, as light.
+pub fn to_light(part: Float) -> Float {
+    const c = (part / 255.0).clamp(0.0, 1.0)
+    if c <= 0.04045 { c / 12.92 } else { math.pow((c + 0.055) / 1.055, 2.4) }
+}
+
+/// One part of light as an sRGB number, 0 to 255.
+pub fn to_srgb(light: Float) -> Int {
+    const l = light.clamp(0.0, 1.0)
+    const c = if l <= 0.0031308 { l * 12.92 } else { 1.055 * math.pow(l, 1.0 / 2.4) - 0.055 }
+    Int(math.round(c * 255.0))
+}
+
+pub fn lit(c: Rgba) -> Lit {
+    const (r, g, b, a) = c
+    const o = a.clamp(0.0, 1.0)
+    (to_light(r) * o, to_light(g) * o, to_light(b) * o, o)
+}
+
+/// `c` with its opacity multiplied by `by`.
+pub fn faded(c: Lit, by: Float) -> Lit {
+    const (r, g, b, a) = c
+    (r * by, g * by, b * by, a * by)
+}
+
+/// `top` put over `under`.
+pub fn over(top: Lit, under: Lit) -> Lit {
+    const (r, g, b, a) = top
+    const (s, t, u, v) = under
+    const k = 1.0 - a
+    (r + s * k, g + t * k, b + u * k, a + v * k)
+}
+
+/// A colour in OKLab, its three parts multiplied by its opacity, so that a
+/// gradient towards a clear colour doesn't darken.
+pub type Lab = (Float, Float, Float, Float)
+
+pub fn lab(c: Rgba) -> Lab {
+    const (r0, g0, b0, a) = c
+    const (r, g, b) = (to_light(r0), to_light(g0), to_light(b0))
+    const l = math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
+    const m = math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
+    const s = math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
+    const o = a.clamp(0.0, 1.0)
+    (o * (0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s), o * (1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s), o * (0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s), o)
+}
+
+/// A colour between `a` and `b`, `t` of the way.
+pub fn lab_mix(a: Lab, b: Lab, t: Float) -> Lab {
+    const (p, q, r, s) = a
+    const (u, v, w, x) = b
+    (p + (u - p) * t, q + (v - q) * t, r + (w - r) * t, s + (x - s) * t)
+}
+
+/// An OKLab colour as light.
+pub fn lab_lit(c: Lab) -> Lit {
+    const (pl, pa, pb, o) = c
+    if o <= 0.0 { return clear }
+    const (ll, aa, bb) = (pl / o, pa / o, pb / o)
+    const l = ll + 0.3963377774 * aa + 0.2158037573 * bb
+    const m = ll - 0.1055613458 * aa - 0.0638541728 * bb
+    const s = ll - 0.0894841775 * aa - 1.2914855480 * bb
+    const (l3, m3, s3) = (l * l * l, m * m * m, s * s * s)
+    const r = (4.0767416621 * l3 - 3.3077115913 * m3 + 0.2309699292 * s3).clamp(0.0, 1.0)
+    const g = (-1.2684380046 * l3 + 2.6097574011 * m3 - 0.3413193965 * s3).clamp(0.0, 1.0)
+    const b = (-0.0041960863 * l3 - 0.7034186147 * m3 + 1.7076147010 * s3).clamp(0.0, 1.0)
+    (r * o, g * o, b * o, o)
+}

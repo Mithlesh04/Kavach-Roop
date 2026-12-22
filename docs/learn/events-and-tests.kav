@@ -1,0 +1,39 @@
+// Item: roop.learn.events-and-tests
+// Category: learn
+// About: A click bubbles to the card unless a handler stops it; half-transparent black is drawn as light.
+// Api: 2.7, 5.1, 5.2, 9.1, 9.3
+// Since: 0.1.0
+// Source: docs
+// Schema: 1
+// Uses: roop.handler.on_click, roop.Click.stop, roop.App.pixels
+// expect output: saved
+// expect output: the card heard a click
+// expect output: deleted
+// expect output: 188 188 188
+
+use roop
+use roop.{button, css, div, test_app, text, Click, Do}
+use std.image
+
+fn pixel(img: image.Image, x: Int, y: Int) -> String {
+    const k = (y * img.width + x) * 4
+    `{img.pixels[k]} {img.pixels[k + 1]} {img.pixels[k + 2]}`
+}
+
+fn main() {
+    // A test app plays these events, as a person would, with no window.
+    const app = test_app(width: 200, height: 100, events: [Do.Click(target: "#save"), Do.Click(target: "#delete")])
+    while app.wait() {
+        app.show(div(on_click: () => print("the card heard a click"), children: [
+            button(id: "save", on_click: () => print("saved"), children: [text("Save")]),
+            button(id: "delete", on_click: (e: Click) => {
+                print("deleted")
+                e.stop()             // the card above doesn't hear this one
+            }, children: [text("Delete")]),
+            div(id: "shade", style: css"width: 40px; height: 20px; background-color: #000000; opacity: 0.5"),
+        ]))
+    }
+    // Half-transparent black on white mixes as light: 188, where a browser gives 128.
+    const shade = app.box("#shade")
+    print(pixel(app.pixels(), Int(shade.x) + 5, Int(shade.y) + 5))
+}

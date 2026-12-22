@@ -1,0 +1,62 @@
+# The site at https://mithlesh04.github.io/Kavach-Roop/, built by GitHub Pages
+# from this folder. Pages under learn/ and examples/ are filled by
+# scripts/make-site.py from programs the test runner checks.
+title: Roop
+description: Desktop apps for Kavach, written as the web is written, compiled to native code.
+url: https://mithlesh04.github.io
+baseurl: /Kavach-Roop
+remote_theme: just-the-docs/just-the-docs@v0.10.1
+plugins:
+  - jekyll-remote-theme
+  - jekyll-optional-front-matter
+  - jekyll-readme-index
+  - jekyll-titles-from-headings
+  - jekyll-relative-links
+relative_links:
+  enabled: true
+optional_front_matter:
+  remove_originals: true
+readme_index:
+  enabled: true
+  remove_originals: true
+aux_links:
+  GitHub: https://github.com/Mithlesh04/Kavach-Roop
+  Kavach: https://kavachlang.com/
+exclude:
+  - README.md
+  - "learn/*.kav"
+defaults:
+  - scope: { path: "" }
+    values: { layout: default, nav_exclude: true }
+  # Pages start with a small letter or a digit, so README.md, each section's
+  # own page, isn't put under itself.
+  - scope: { path: "learn/[a-z]*.md" }
+    values: { parent: Learn, nav_exclude: false }
+  - scope: { path: "learn/README.md" }
+    values: { title: Learn, nav_order: 2, nav_exclude: false, has_children: true }
+  - scope: { path: "examples/[a-z]*.md" }
+    values: { parent: Examples, nav_exclude: false }
+  - scope: { path: "examples/README.md" }
+    values: { title: Examples, nav_order: 3, nav_exclude: false, has_children: true }
+  - scope: { path: "api/[0-9]*.md" }
+    values: { parent: API, nav_exclude: false }
+  - scope: { path: "api/README.md" }
+    values: { title: API, nav_order: 4, nav_exclude: false, has_children: true }
+  - scope: { path: "api/01-*.md" }
+    values: { nav_order: 1 }
+  - scope: { path: "api/02-*.md" }
+    values: { nav_order: 2 }
+  - scope: { path: "api/03-*.md" }
+    values: { nav_order: 3 }
+  - scope: { path: "api/04-*.md" }
+    values: { nav_order: 4 }
+  - scope: { path: "api/05-*.md" }
+    values: { nav_order: 5 }
+  - scope: { path: "api/06-*.md" }
+    values: { nav_order: 6 }
+  - scope: { path: "api/07-*.md" }
+    values: { nav_order: 7 }
+  - scope: { path: "api/08-*.md" }
+    values: { nav_order: 8 }
+  - scope: { path: "api/09-*.md" }
+    values: { nav_order: 9 }

@@ -21,11 +21,11 @@ The window is `body`: the node given to `app.show` is its only child, and the wi
 - **The window scrolls** when its content overflows it, as a browser's viewport does. `Do.Scroll(target: "body", dx: 0.0, dy: 100.0)` scrolls it (9.2).
 - **Controls** get the catalog's `ua_style` as their default style, ending in `font: inherit`, so a control's text is its parent's font. The oracle page holds the same rules, so a browser's own control styles never decide a result.
 
-This page is also the **web oracle**: the test corpus gets expected layouts from a browser that renders it ([tests/format.md](../../tests/format.md#expected-results-from-the-web)).
+This page is also the **web oracle**: the test corpus gets expected layouts from a browser that renders it ([tests/format.md](https://github.com/Mithlesh04/Kavach-Roop/blob/main/tests/format.md#expected-results-from-the-web)).
 
 ## 3.2 What is supported
 
-The display types, properties and values are in the catalog's `styles-*.toml` files ([catalog/README.md](../../catalog/README.md)). In short:
+The display types, properties and values are in the catalog's `styles-*.toml` files ([catalog/README.md](https://github.com/Mithlesh04/Kavach-Roop/blob/main/catalog/README.md)). In short:
 
 | Area | Supported | Refused (compile error) |
 |---|---|---|
@@ -66,7 +66,7 @@ In a test app (9.1), every font family on every element, controls and `monospace
 // With padding 4px 8px: the button is 80 × 24 px.
 ```
 
-Real fonts are checked only in the visual tier of the corpus, with tolerances ([tests/format.md](../../tests/format.md#tiers)).
+Real fonts are checked only in the visual tier of the corpus, with tolerances ([tests/format.md](https://github.com/Mithlesh04/Kavach-Roop/blob/main/tests/format.md#tiers)).
 
 ## 3.5 Pixels and scale
 

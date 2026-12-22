@@ -1,4 +1,4 @@
-"""Runs the single cases (.kav) of tests/ against this package.
+"""Runs the single cases (.kav) of tests/, and the programs of docs/, against this package.
 
     python scripts/run-cases.py <kavach> [-j N] [-v] [path or text ...]
 
@@ -114,7 +114,7 @@ def main():
     a = p.parse_args()
     global PACKAGE
     PACKAGE = pathlib.Path(a.package).resolve().as_posix() if a.package else PACKAGE
-    paths = [f for f in sorted((ROOT / "tests").rglob("*.kav")) if not a.pick or any(k.replace("\\", "/") in f.as_posix() for k in a.pick)]
+    paths = [f for f in sorted([*(ROOT / "tests").rglob("*.kav"), *(ROOT / "docs").rglob("*.kav")]) if not a.pick or any(k.replace("\\", "/") in f.as_posix() for k in a.pick)]
     cases = [c for c in map(read, paths) if c["tier"] not in ("platform", "visual") and (not c["only"] or SYSTEM in c["only"])]
     groups, bad = {}, []
 
@@ -126,7 +126,7 @@ def main():
 
     with concurrent.futures.ThreadPoolExecutor(a.j) as pool:
         for case, why in zip(cases, pool.map(one, cases)):
-            rel = case["path"].relative_to(ROOT / "tests").as_posix()
+            rel = case["path"].relative_to(ROOT).as_posix().removeprefix("tests/")
             g = groups.setdefault(rel.split("/")[0], [0, 0])
             g[0] += not why
             g[1] += 1

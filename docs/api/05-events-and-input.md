@@ -2,7 +2,7 @@
 
 ## 5.1 Handlers
 
-A handler is a named argument holding a function. Every element takes these; form controls take more (catalog [events.toml](../../catalog/events.toml)):
+A handler is a named argument holding a function. Every element takes these; form controls take more (catalog [events.toml](https://github.com/Mithlesh04/Kavach-Roop/blob/main/catalog/events.toml)):
 
 | Handler | Type | Called when |
 |---|---|---|
@@ -122,7 +122,7 @@ details(open: shown.get(), on_toggle: o => shown.set(o), children: [
 - Each window has its own focus, and Tab stays within its window. `app.focused()` (9.3) looks in the window last focused: the main one, unless a `window` element was clicked or opened since.
 - `:focus-visible` matches when focus came from the keyboard, as browsers decide it.
 - `roop.focus(id: String) -> Bool` moves focus by code, from a handler or an effect. An `id` no element has, or an element that can't take focus, does nothing and gives `false`.
-- Keys are named as in the DOM's `KeyboardEvent.key` (`"a"`, `"Enter"`, `"ArrowLeft"`) and `code` (`"KeyA"`): `KeyPress(key: String, code: String, ctrl: Bool, shift: Bool, alt: Bool, meta: Bool, repeat: Bool)`. The list is [catalog/keys.toml](../../catalog/keys.toml).
+- Keys are named as in the DOM's `KeyboardEvent.key` (`"a"`, `"Enter"`, `"ArrowLeft"`) and `code` (`"KeyA"`): `KeyPress(key: String, code: String, ctrl: Bool, shift: Bool, alt: Bool, meta: Bool, repeat: Bool)`. The list is [catalog/keys.toml](https://github.com/Mithlesh04/Kavach-Roop/blob/main/catalog/keys.toml).
 
 ## 5.5 Text editing
 

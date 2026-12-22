@@ -29,7 +29,7 @@ The package is called `roop` in code. `use roop` lets a program write `roop.Node
 
 ## Choices a maintainer settled
 
-A maintainer kept every choice in the "Taken here" column on 2026-12-09. Each is still cheap to change: names live in [catalog/](../../catalog/README.md), and a rename rewrites every case mechanically.
+A maintainer kept every choice in the "Taken here" column on 2026-12-09. Each is still cheap to change: names live in [catalog/](https://github.com/Mithlesh04/Kavach-Roop/blob/main/catalog/README.md), and a rename rewrites every case mechanically.
 
 | # | Choice | Taken here | Other options |
 |---|---|---|---|

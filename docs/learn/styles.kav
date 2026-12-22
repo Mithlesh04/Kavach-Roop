@@ -1,0 +1,33 @@
+// Item: roop.learn.styles
+// Category: learn
+// About: A sheet with a class and a variable, a tw style and a css style, read back with app.style.
+// Api: 2.1, 2.3, 2.5, 9.3
+// Since: 0.1.0
+// Source: docs
+// Schema: 1
+// Uses: roop.sheet, roop.css_var, roop.tw, roop.css, roop.App.style
+// expect output: rgb(22, 163, 74)
+// expect output: 16px
+// expect output: 6px
+// expect output: 14px
+
+use roop.{button, css, css_var, div, hex, sheet, test_app, text, tw}
+
+// A style sheet, written as CSS. `var(--accent)` is filled in by the page.
+const look = sheet".buy { background-color: var(--accent); color: white; padding: 8px 16px }"
+
+fn main() {
+    const picked = "#16a34a"
+    const app = test_app(styles: [look])
+    while app.wait() {
+        app.show(div(style: css_var("--accent", hex(picked)), children: [
+            button(id: "buy", class: "buy", children: [text("Buy")]),
+            button(id: "later", style: tw"rounded-md px-4 py-2", children: [text("Later")]),
+            div(id: "note", style: css"margin-top: 12px; font-size: 14px", children: [text("Free delivery in Berlin")]),
+        ]))
+    }
+    print(app.style("#buy", "background-color"))
+    print(app.style("#buy", "padding-left"))
+    print(app.style("#later", "border-top-left-radius"))
+    print(app.style("#note", "font-size"))
+}

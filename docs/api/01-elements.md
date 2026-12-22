@@ -18,7 +18,7 @@ fn card(title: String, body: String) -> roop.Node {
 - `roop.Node` is a value like any other: it can be kept in a `const`, put in a list, compared with `==` and returned. Making one draws nothing; `app.show` (4.1) draws.
 - Every argument is passed by name, except `text`'s one value: `text("Hi")`.
 - An attribute the element doesn't have is a compile error, `arguments` (Kavach spec 13.6): `img(children: [...])` is refused, as `img` is a void element with no `children` parameter.
-- The list of elements, with each one's attributes, default style and role, is the catalog's `elements-*.toml` files, one per kind ([catalog/README.md](../../catalog/README.md#the-elements)). It is the only list: the code and the cases are made from it.
+- The list of elements, with each one's attributes, default style and role, is the catalog's `elements-*.toml` files, one per kind ([catalog/README.md](https://github.com/Mithlesh04/Kavach-Roop/blob/main/catalog/README.md#the-elements)). It is the only list: the code and the cases are made from it.
 
 ## 1.2 Text
 
@@ -107,4 +107,4 @@ const danger = base with { kind: "danger" }
 
 ## 1.6 The HTML-shaped form (later)
 
-When Kavach has tag expressions, `<div class="card"><p>{name}</p></div>` is the same call as `div(class: "card", children: [p(children: [text(name)])])`. Lowercase tags are elements and capitalised tags are components. The corpus writes the call form, and makes the tag form of each case mechanically once tags exist ([tests/format.md](../../tests/format.md#forms-of-the-same-case)).
+When Kavach has tag expressions, `<div class="card"><p>{name}</p></div>` is the same call as `div(class: "card", children: [p(children: [text(name)])])`. Lowercase tags are elements and capitalised tags are components. The corpus writes the call form, and makes the tag form of each case mechanically once tags exist ([tests/format.md](https://github.com/Mithlesh04/Kavach-Roop/blob/main/tests/format.md#forms-of-the-same-case)).

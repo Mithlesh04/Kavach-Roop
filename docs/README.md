@@ -2,5 +2,9 @@
 
 | Folder | Holds |
 |---|---|
+| [learn/](learn/README.md) | The learning pages of the site, each with a program the test runner checks |
+| [examples/](examples/README.md) | Example pages, made from `tests/recipes/` by `scripts/make-site.py` |
 | [api/](api/README.md) | The draft API, chapter by chapter, and the choices left for a maintainer |
 | [design/](design/README.md) | Proposals that wait for a decision |
+
+This folder is also the site at https://mithlesh04.github.io/Kavach-Roop/ (`_config.yml`; `index.md` is its home page).

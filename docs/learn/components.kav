@@ -1,0 +1,41 @@
+// Item: roop.learn.components
+// Category: learn
+// About: Components are functions: a basket keeps its items in a state, and each row removes itself.
+// Api: 1.5, 4.3, 4.6, 9.1
+// Since: 0.1.0
+// Source: docs
+// Schema: 1
+// Uses: roop.use_state, roop.State.update, roop.li, roop.App.text
+// expect output: Basket: 2
+// expect output: Soda Remove
+// expect output: Tea Remove
+
+use roop
+use roop.{button, h2, li, text, ul, div, use_state, test_app, Do, App}
+
+/// One row of the basket. A component is a function that gives a `Node`.
+fn row(name: String, remove: fn()) -> roop.Node {
+    li(children: [
+        text(`{name} `),
+        button(id: `remove-{name.lower()}`, on_click: remove, children: [text("Remove")]),
+    ])
+}
+
+/// The basket keeps its items in a state, and gives each row a way to remove itself.
+fn basket(title: String) -> roop.Node {
+    const items = use_state(["Soda", "Muffin", "Tea"])
+    div(children: [
+        h2(children: [text(`{title}: {items.get().len()}`)]),
+        ul(children: [for name in items.get() { row(name, () => items.update(all => all.filter(x => x != name))) }]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click(target: "#remove-muffin")])
+    provide App = app {
+        while app.wait() {
+            app.show(basket(title: "Basket", key: "root"))
+        }
+    }
+    print(app.text())
+}

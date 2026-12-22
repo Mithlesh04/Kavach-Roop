@@ -1,19 +1,19 @@
 // Item: roop.open
 // Category: misuse
-// About: roop.open needs the Window capability, so a pub function that calls it must say `uses Window`.
+// About: roop.open needs the Window and Input capabilities, so a pub function that calls it must say `uses Window, Input`.
 // Api: 6.1, 6.7
 // Since: 0.1.0
 // Source: ai
 // Schema: 1
 // Spec: 8.1, 13.6
 // Fix:
-//     pub fn start_notes() -> roop.App ! roop.UiError uses Window {
+//     pub fn start_notes() -> roop.App ! roop.UiError uses Window, Input {
 // expect compile error
 
 use roop
 
-pub fn start_notes() -> roop.App ! roop.UiError {
-    try roop.open(title: "Notes")          // error: capability
+pub fn start_notes() -> roop.App ! roop.UiError {          // error: capability
+    try roop.open(title: "Notes")
 }
 
 fn main() {

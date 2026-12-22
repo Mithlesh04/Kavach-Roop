@@ -12,7 +12,7 @@ pub(out) use gen_control.{button, input, textarea, select, option, progress, met
 pub(out) use gen_void.{br, hr}
 pub(out) use gen_roles.{Role}
 pub(out) use model.{Node, PointerKind, Pointer, Point, Wheel, KeyPress, Click, From, Event, Change, Dropped, Dir, ButtonKind, InputKind, text, fragment, nothing}
-pub(out) use app.{App, Font, Rect, test_app}
+pub(out) use app.{App, Font, Rect, UiError, open, test_app}
 pub(out) use core.{Prefs}
 pub(out) use hooks.{State, Ref, Load, use_state, use_ref, use_memo, use_effect, use_task, use_interval}
 pub(out) use script.{Do, ReaderAction}

@@ -253,3 +253,7 @@ Style, layout, the scheduler and the surfaces know only `Content`. None of them 
 - Cases: `tests/pixels/`, with values worked out apart, in Python.
 
 Not yet: the commands `Shape` and `Picture` (images, canvas, SVG), the curve that evens out text, outlines, `background-repeat` and `background-size`, borders `double`, `groove`, `ridge`, `inset` and `outset` (drawn solid for now), an inline box split over lines (each part gets all four borders), boxes placed outside a clipping parent (they are clipped by it), whole-pixel edges at scales such as 1.25, and the second round clip as a `Layer`.
+
+**2026-12-22: `roop.open`** (step 3, first part): a real window. `src/live.kav` takes the window's events (mouse, wheel, keys, typed text, size, scale, the desktop's settings, closing) through the same code as a test app's script, and draws each new scene with the CPU surface, shown with Kavach's `win.present`. Tested with Kavach's fake window.
+
+Not yet: the GPU surface (every window draws on the CPU, and on X11 `present` shows nothing); the worker of section 2, so timers, animations and `use_task` don't run in a real window yet; drawing only the part that changed; typed text from input methods; menus, files dropped, the tray and screen readers in a real window; the pointer's shape.

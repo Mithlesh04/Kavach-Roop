@@ -30,7 +30,13 @@ pub fn reach(els: [El], at: [(Float, Float)], e: El, moved: (Float, Float)) -> (
 pub fn wheel(core: Shared<Core>, target: String, dx: Float, dy: Float) {
     const c = core.get()
     const el = if target == "body" { c.els[0] } else { find(c, target) }
-    const on = chain(c, el.key)
+    wheel_on(core, el.key, dx, dy)
+}
+
+/// A wheel turned over the element with key `key`: `""` for the window.
+pub fn wheel_on(core: Shared<Core>, key: String, dx: Float, dy: Float) {
+    const c = core.get()
+    const on = chain(c, if key == "" { c.els[0].key } else { key })
     const way = Way()
     const w = new_wheel(dx, dy, way)
     const goes_on = travel(core, on, "on_wheel", way, e => ready_before(on_of(core, e), Event.Wheel(wheel: w)), e => {

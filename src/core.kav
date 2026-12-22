@@ -6,6 +6,7 @@ use media.{Shape}
 use model.{Dropped, Handlers, Node}
 use motion.{Motion}
 use script.{Do}
+use std.window
 use store.{Store, new_store}
 use tree.{Doing, El, View}
 
@@ -110,6 +111,18 @@ pub type Core {
     pub closed: Bool = false
     pub context: [Node] = []         // the open context menu's items
     pub drawn: {String: [Shape]} = {:}         // what each canvas drew, by key
+    pub shown_drawn: Bool = true     // a real window shows the latest scene
+}
+
+/// What a real window does for the app (API 6.1). `roop.open` makes these
+/// functions, so they carry its `Window` and `Input`, and `wait` calls them with
+/// neither (Kavach spec 8.1). The `App` holds them, not `Core`, which stays data.
+pub type Live {
+    pub events: fn() -> [window.Event]               // waits for the next ones
+    pub size: fn() -> (Int, Int, Float)              // its inside in pixels, and its scale
+    pub present: fn([UInt8], Int, Int) -> Bool       // shows pixels; false when it can't
+    pub prefs: fn() -> Prefs                         // the desktop's settings
+    pub close: fn()
 }
 
 pub fn warn(core: Shared<Core>, text: String) {

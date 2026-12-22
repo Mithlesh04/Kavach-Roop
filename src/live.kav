@@ -1,0 +1,114 @@
+// A real window (API 6.1): each turn of `app.wait()` with nothing left to do
+// draws the window if it must, then waits for what a person does next and takes
+// it the way a test app takes its script, so both run the same code.
+
+use app.{view_of}
+use clusters.{clusters}
+use core.{Core, Live, Prefs}
+use keyboard.{press_key}
+use model.{PointerKind}
+use pointer.{Mods, context_menu, leave, move_to, plain, pointer, press, release, tell_outside, under}
+use scene.{scene_of}
+use scroll.{wheel_on}
+use std.math
+use std.window
+use std.window.desktop
+use surface
+use windows.{open_context}
+
+/// The CSS pixels one line of a wheel scrolls (API 5.7). Kavach counts a wheel in
+/// lines, as many to a notch as the desktop says (3 where it doesn't).
+const line_px = 40.0
+
+/// One turn: draw if the window must be, then take its next events. Gives
+/// `false` once the window closed.
+pub fn turn(core: Shared<Core>, live: Live) -> Bool {
+    if not core.get().shown_drawn { draw(core, live) }
+    const events = live.events
+    const came = events()
+    // A window gives no events only once it closed.
+    if came.is_empty() { core.update(c => c with { closed: true, over: true }) }
+    for e in came {
+        take(core, live, e)
+        if core.get().closed { return false }
+    }
+    not core.get().closed
+}
+
+/// Draws the latest scene on the CPU and shows it.
+fn draw(core: Shared<Core>, live: Live) {
+    const size = live.size
+    const (w, h, scale) = size()
+    core.update(c => c with { shown_drawn: true })
+    if w <= 0 or h <= 0 { return }                    // minimised: nothing to see
+    const c = core.get()
+    const img = surface.pixels(scene_of(c.els, c.corners, c.view.width, c.view.height), w, h, scale)
+    const present = live.present
+    const _ = present(img.pixels, w, h)
+}
+
+fn mods(m: window.Modifiers) -> Mods { Mods(ctrl: m.ctrl, shift: m.shift, alt: m.alt, meta: m.meta) }
+
+fn take(core: Shared<Core>, live: Live, e: window.Event) {
+    const s = core.get().scale
+    match e {
+        window.Event.Closed => {
+            core.update(c => c with { closed: true, over: true })
+            const close = live.close
+            close()
+        },
+        window.Event.Redraw => core.update(c => c with { shown_drawn: false }),
+        window.Event.Resized(width, height) => core.update(c => c with { view: c.view with { width: Float(width) / s, height: Float(height) / s }, dirty: true, shown_drawn: false }),
+        window.Event.Scaled(factor) => {
+            const size = live.size
+            const (w, h, _) = size()
+            core.update(c => c with { scale: factor, view: c.view with { width: Float(w) / factor, height: Float(h) / factor }, dirty: true, shown_drawn: false })
+        },
+        window.Event.PreferencesChanged => {
+            const read = live.prefs
+            const p = read()
+            if p != core.get().prefs { core.update(c => c with { prefs: p, view: view_of(c.view.width, c.view.height, p), dirty: true }) }
+        },
+        window.Event.MouseMoved(x, y) => move_to(core, (x / s, y / s)),
+        window.Event.MouseLeft => leave(core),
+        window.Event.MouseButton(button, down, clicks, modifiers) => button_of(core, button, down, clicks, mods(modifiers)),
+        window.Event.Wheel(x, y, pixels) => {
+            const step = if pixels { 1.0 / s } else { line_px }
+            wheel_on(core, core.get().doing.hover, -x * step, -y * step)
+        },
+        window.Event.Key(key: _, down, name, modifiers) => {
+            const m = mods(modifiers)
+            // A letter comes again as `Text`, after the keyboard's layout and
+            // input methods; only keys with a meaning of their own, or held
+            // with Ctrl, Alt or Meta, are taken here.
+            const letter = clusters(name).len() == 1 and not (m.ctrl or m.alt or m.meta)
+            if down and not letter { press_key(core, name, m) }
+        },
+        window.Event.Text(text) => {
+            for g in clusters(text) { if g.chars().all(ch => Int(ch) >= 32 and Int(ch) != 127) { press_key(core, g, plain) } }
+        },
+        _ => {},
+    }
+}
+
+fn button_of(core: Shared<Core>, button: Int, down: Bool, clicks: Int, m: Mods) {
+    const at = core.get().pointer ?? (0.0, 0.0)
+    if button == 0 {
+        if down { press(core, at) } else { release(core, at, m, clicks) }
+        return
+    }
+    if button != 1 { return }
+    const _ = pointer(core, if down { PointerKind.Down } else { PointerKind.Up }, at, 2)
+    if down { return }
+    tell_outside(core, core.get().doing.hover)
+    const key = under(core.get(), at)
+    if context_menu(core, key, at) { open_context(core, key) }
+}
+
+/// The desktop's settings as Roop's.
+pub fn prefs_of(p: desktop.Preferences) -> Prefs {
+    Prefs(dark: p.theme == desktop.Theme.Dark, high_contrast: p.high_contrast, reduced_motion: p.reduced_motion, text_scale: p.text_scale)
+}
+
+/// A size in CSS pixels as the window's pixels at `scale`.
+pub fn device(n: Int, scale: Float) -> Int { Int(math.round(Float(n) * scale)).max(1) }

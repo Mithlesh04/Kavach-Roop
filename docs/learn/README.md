@@ -2,7 +2,7 @@
 
 Four short pages take you from an empty folder to a tested app. Each page is built around one whole program, and each program is a test case: it runs against Roop on every change, and the page shows what it prints.
 
-**Roop is early.** Programs run in the *test app*, which plays clicks and keys with no window and prints what a person would see. Real windows come next ([the order of work](../design/rendering.md#9-order-of-work)).
+**Roop is early.** These programs run in the *test app*, which plays clicks and keys with no window and prints what a person would see. `roop.open` opens a real window, but timers and animations don't run there yet ([what is built](../design/rendering.md#built-so-far)).
 
 | Page | You learn |
 |---|---|

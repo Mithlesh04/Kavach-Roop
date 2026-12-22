@@ -1,11 +1,13 @@
 // The app and its render loop (API 4.1 and 9.1).
 
-use core.{Core, Prefs, contained, flush, warn}
+use core.{Core, Live, Prefs, contained, flush, warn}
 use a11y
 use css_sheet.{Sheet}
 use dumps
 use layout.{lay_out}
 use layout_place.{corners}
+use live
+use live.{device, prefs_of}
 use media.{new_painter}
 use paint.{ranks}
 use motion.{advance}
@@ -17,6 +19,7 @@ use scene.{scene_of}
 use script.{Do}
 use std.image
 use std.math
+use std.window
 use store.{Slot}
 use surface
 use scroll
@@ -26,6 +29,7 @@ use windows.{match_windows, seen, within_window}
 /// An open app: its window, or a test app's script.
 pub(out) type App {
     pub core: Shared<Core>
+    pub(read) live: Live? = none     // a real window's functions; none in a test app
 
     /// Whether to render again: `false` when the app is over.
     pub fn wait(self) -> Bool {
@@ -45,6 +49,9 @@ pub(out) type App {
                 return true
             }
             const events = core.get().events
+            if events.is_empty() and not core.get().closed {
+                if let w = self.live { if live.turn(core, w) { continue } }
+            }
             if events.is_empty() or core.get().closed { break }
             core.update(c => c with { events: c.events[1:], rounds: 0 })
             play.play(core, events[0])
@@ -115,6 +122,37 @@ pub(out) fn test_app(title: String = "Test", width: Int = 400, height: Int = 300
     App(core: Shared(Core(title: title, view: view, sheets: styles, prefs: prefs, scale: scale, events: events, finish_tasks: finish_tasks, on_link: on_link)))
 }
 
+/// Why `roop.open` failed (API 6.1).
+pub(out) type UiError = NoDisplay(reason: String)
+
+/// Opens the main window, and gives the app the render loop runs on (API 6.1).
+pub(out) fn open(title: String, width: Int = 800, height: Int = 600, min_width: Int = 0, min_height: Int = 0, resizable: Bool = true, styles: [Sheet] = [], fonts: [Font] = [], on_link: (fn(String))? = none) -> App ! UiError uses Window, Input {
+    const _ = fonts.len()            // fonts come with real text (API 7.4)
+    const win = window.open(title, width, height, resizable: resizable) catch e => match e {
+        window.WindowError.Unavailable(reason) => fail UiError.NoDisplay(reason: reason),
+    }
+    win.listen_input()
+    const scale = win.scale()
+    if scale != 1.0 { win.set_size(device(width, scale), device(height, scale)) }
+    if min_width > 0 or min_height > 0 { win.set_min_size(device(min_width, scale), device(min_height, scale)) }
+    const prefs = prefs_of(window.preferences())
+    const live = Live(
+        events: () => win.events(),
+        size: () => {
+            const inside = win.size()
+            (inside.width, inside.height, win.scale())
+        },
+        present: (pixels: [UInt8], w: Int, h: Int) => {
+            win.present(pixels, w, h) catch _ => return false
+            true
+        },
+        prefs: () => prefs_of(window.preferences()),
+        close: () => win.close(),
+    )
+    const view = view_of(Float(width), Float(height), prefs)
+    App(core: Shared(Core(title: title, view: view, sheets: styles, prefs: prefs, scale: scale, on_link: on_link)), live: live)
+}
+
 pub fn view_of(width: Float, height: Float, p: Prefs) -> View {
     View(width: width, height: height, dark: p.dark, contrast: p.high_contrast, still: p.reduced_motion, text_scale: p.text_scale)
 }
@@ -140,7 +178,7 @@ fn draw_window(core: Shared<Core>, node: Node) {
     const held = els.find(e => e.key == doing.focus)
     if doing.focus != "" and (held == none or (held?.disabled ?? false)) { doing = doing with { focus: "", by_keys: false } }
     const scrolled = scroll.kept_scroll(els, c.scrolled)
-    core.update(k => k with { els: els, nodes: tree.nodes, ranks: ranks(els), corners: corners(els, scrolled), doing: doing, motion: motion, scrolled: scrolled, edit: scroll.kept_edit(els, k.edit, doing) })
+    core.update(k => k with { els: els, nodes: tree.nodes, ranks: ranks(els), corners: corners(els, scrolled), shown_drawn: false, doing: doing, motion: motion, scrolled: scrolled, edit: scroll.kept_edit(els, k.edit, doing) })
     for w in tree.warnings { warn(core, w) }
     for w in a11y.mistakes(core.get()) { warn(core, w) }
     draw_media(core)

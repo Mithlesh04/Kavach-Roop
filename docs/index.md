@@ -23,7 +23,7 @@ fn counter() -> roop.Node {
 - **Better than browsers where they are wrong.** Half-transparent colours mix as real light, so fades and shadows aren't muddy. More such fixes are designed: a disabled button that still shows its tooltip, Enter held down that submits once ([the list](design/events.md#6-where-roop-is-better-than-browsers-on-purpose)).
 - **Tested the way it runs.** A test app plays clicks and keys with no window, and prints the text, the layout, the screen reader's view or the pixels.
 
-**Status: early.** Elements, styles, layout, events, hooks, drawing and the test app work. Programs run in the test app; real windows come next.
+**Status: early.** Elements, styles, layout, events, hooks, drawing and the test app work, and `roop.open` opens a real window, drawn on the CPU for now. Timers, animations and background tasks run only in the test app so far.
 
 | Start here | |
 |---|---|

@@ -124,12 +124,12 @@ Layout, margins, the cascade and names stay the web's, since there the two agree
 
 **Asked of Kavach, and this one blocks:** `FileHovered` and `FileDropped` say which file, but not where. So Roop can't tell which element a file was dropped on. Kavach 1.1.0 adds x and y to both events, in window pixels as `MouseMoved` gives them; Roop divides by the scale, as it does for the mouse. Windows and X11 give them; Wayland gives no drops at all (2026-12-23).
 
-**Not known yet,** so nothing here may rely on it; Kavach will test both on Windows and Linux:
+**Answered by Kavach** (spec 14.22.3, 2026-12-23):
 
-| Question | If yes | If no |
+| Question | Answer | So Roop |
 |---|---|---|
-| Does `MouseMoved` go on outside the window while a button is held? | A slider follows the hand there | It stays at its last place, and goes on when the pointer comes back. If the button was let go outside, the press ends with `Cancel` |
-| Does `Key` come while an input method composes? | Roop drops it while there is composed text, the Enter that ends it too | Nothing to do |
+| Does `MouseMoved` go on outside the window while a button is held? | Yes, on Windows and X11 | A slider follows the hand there |
+| Does `Key` come while an input method composes? | On Windows, as `"Process"`; not on X11 | Drops it while there is composed text, the Enter that ends it too |
 
 ## 8. What changes in the API
 

@@ -122,7 +122,7 @@ Layout, margins, the cascade and names stay the web's, since there the two agree
 | A press on a control inside a `label` clicks twice | The label acts only for a press outside its control | Click the checkbox, then the text |
 | A drop on a window with no place given | See below | — |
 
-**Asked of Kavach, and this one blocks:** `FileHovered` and `FileDropped` say which file, but not where. So Roop can't tell which element a file was dropped on. Kavach adds x and y, in CSS pixels, to both events in 1.1.0 (2026-12-23).
+**Asked of Kavach, and this one blocks:** `FileHovered` and `FileDropped` say which file, but not where. So Roop can't tell which element a file was dropped on. Kavach 1.1.0 adds x and y to both events, in window pixels as `MouseMoved` gives them; Roop divides by the scale, as it does for the mouse. Windows and X11 give them; Wayland gives no drops at all (2026-12-23).
 
 **Not known yet,** so nothing here may rely on it; Kavach will test both on Windows and Linux:
 

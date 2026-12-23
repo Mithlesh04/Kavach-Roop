@@ -1,6 +1,6 @@
 # Tags: HTML-shaped calls in Kavach
 
-**Status: approved by a maintainer (2026-12-19), with every answer proposed at its end. Not built yet.** Reviewed by the Kavach session on 2026-12-19, whose points are worked in; it found no need for a new edition, and a maintainer chose Kavach 2.0.0 for it. It is a change to the Kavach language, so it becomes a decision record and a spec section in the Kavach repository. Both start from this page.
+**Status: approved by a maintainer (2026-12-19), with every answer proposed at its end. Not built yet.** Reviewed by the Kavach session on 2026-12-19, whose points are worked in; it found no need for a new edition, and a maintainer chose Kavach 2.0.0 for it, then moved it to 1.1.0 (2026-12-23). It is a change to the Kavach language, so it becomes a decision record and a spec section in the Kavach repository. Both start from this page.
 
 ## Why
 

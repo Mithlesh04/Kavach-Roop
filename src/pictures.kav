@@ -31,7 +31,23 @@ pub type Entry {
     pub ready: Bool = false
     pub frames: [Frame] = []
     pub failed: String = ""
+    pub want: Int = 0                // a JPEG's longest side on screen, in device pixels
+    pub have: Int = 0                // the longest side it was decoded at
+    pub near: Bool = true            // shown in the window, or within one window's size of it
+    pub used: Int = 0                // the last render it was near
 }
+
+/// The most a picture's pixels may take when decoded: 64 million pixels.
+const most_bytes = 256_000_000
+
+/// Whether `e` must be decoded, or decoded again larger: a JPEG is decoded at
+/// about its size on screen, and again when that grows past what it has.
+pub fn wanted(e: Entry) -> Bool { e.near and (not e.ready or (e.failed == "" and is_jpeg(e.data) and e.want > e.have)) }
+
+fn is_jpeg(data: Bytes) -> Bool { data.len() > 2 and data[0] == UInt8(255) and data[1] == UInt8(216) }
+
+/// The bytes a decoded picture's copies take.
+pub fn bytes_of(e: Entry) -> Int { e.frames.sum(f => f.levels.sum(l => l.px.len() * 2)) }
 
 /// The most a side may have on the GPU: larger pictures are halved to fit.
 const most_side = 8192
@@ -42,11 +58,16 @@ pub fn key_of(data: Bytes, made: image.Image?) -> String {
     base64.encode(crypto.sha256(data))
 }
 
-/// The entry decoded: its frames, or why it failed.
+/// The entry decoded: its frames, or why it failed. A JPEG is decoded at
+/// 1/2, 1/4 or 1/8 of its size when its longest side on screen allows.
 pub fn decoded(e: Entry) -> Entry {
-    if let m = e.made { return e with { ready: true, frames: [Frame(levels: levels_of(m), ms: 0)] } }
-    const frames = image.decode_frames(e.data) catch problem => return e with { ready: true, failed: `{problem}` }
-    e with { ready: true, frames: frames.map(f => Frame(levels: levels_of(f.image), ms: f.duration_ms)) }
+    if let m = e.made { return e with { ready: true, frames: [Frame(levels: levels_of(m), ms: 0)], have: m.width.max(m.height) } }
+    if is_jpeg(e.data) {
+        const img = image.decode(e.data, most: most_bytes, max_side: if e.want > 0 { e.want } else { 65535 }) catch problem => return e with { ready: true, failed: `{problem}` }
+        return e with { ready: true, frames: [Frame(levels: levels_of(img), ms: 0)], have: img.width.max(img.height) }
+    }
+    const frames = image.decode_frames(e.data, most: most_bytes) catch problem => return e with { ready: true, failed: `{problem}` }
+    e with { ready: true, frames: frames.map(f => Frame(levels: levels_of(f.image), ms: f.duration_ms)), have: frames.first()?.image.width.max(frames.first()?.image.height ?? 0) ?? 0 }
 }
 
 /// Which frame shows at `now` ms; browsers show a frame of 0 ms for 100.

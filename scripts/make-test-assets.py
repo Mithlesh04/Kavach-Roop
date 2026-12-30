@@ -32,6 +32,14 @@ def spinner():
     return frames
 
 
+def photo():
+    img = Image.new("RGB", (800, 600))
+    for x in range(800):
+        for y in range(600):
+            img.putpixel((x, y), (x * 255 // 799, y * 255 // 599, 128))
+    return img
+
+
 def tray():
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     for x in range(3, 13):
@@ -49,6 +57,7 @@ def main():
     first, *rest = spinner()
     first.save(media / "spinner-3-frames-100ms.gif", save_all=True, append_images=rest, duration=100, loop=0)
     tray().save(menus / "tray-16x16.png")
+    photo().save(media / "photo-800x600.jpg", quality=85)
 
 
 main()

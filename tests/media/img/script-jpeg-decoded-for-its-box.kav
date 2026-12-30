@@ -1,0 +1,36 @@
+// Item: roop.img
+// Category: script
+// About: A JPEG is decoded at about its size on screen: an 800 x 600 photo shown 100 wide is decoded once, again when its box grows past what was decoded, and not again when it shrinks.
+// Api: 7.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 10.16, 14.29
+// Uses: roop.Image.bytes, roop.App.decoded, roop.Do.Click, roop.use_state
+// expect output: 1
+// expect output: 2
+// expect output: 2
+
+use roop.{button, div, img, text, test_app, use_state, App, Do}
+use roop
+
+const photo = embed("assets/photo-800x600.jpg")
+
+fn album() -> roop.Node {
+    const wide = use_state(100)
+    div(children: [
+        img(src: roop.Image.bytes(photo), alt: "Lisbon", width: wide.get()),
+        button(id: "grow", on_click: () => wide.set(400), children: [text("Grow")]),
+        button(id: "shrink", on_click: () => wide.set(100), children: [text("Shrink")]),
+    ])
+}
+
+fn main() {
+    const app = test_app(width: 800, height: 600, events: [Do.Click(target: "#grow"), Do.Click(target: "#shrink")])
+    provide App = app {
+        while app.wait() {
+            app.show(album(key: "root"))
+            print(app.decoded())
+        }
+    }
+}

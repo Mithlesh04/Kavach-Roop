@@ -123,6 +123,7 @@ pub type Core {
     pub picture_keys: {String: String} = {:} // each `img`'s picture, by the element's key
     pub shown_frames: {String: Shown} = {:}  // the animated pictures' frames last drawn
     pub decodes: Int = 0                     // pictures the store decoded
+    pub store_limit: Int = 256_000_000       // bytes the store's pictures may take before far ones go
 }
 
 /// What a real window does for the app (API 6.1). `roop.open` makes these

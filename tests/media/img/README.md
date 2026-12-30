@@ -17,3 +17,5 @@ Core cases make their pictures in code with `std.image`'s `image.new` ([Kavach s
 | [misuse-missing-alt](misuse-missing-alt.kav) | misuse | negative | no `alt` |
 | [script-animated-gif-frames](script-animated-gif-frames.kav) | script | positive | `app.frame_of` after 0 ms and 150 ms of a three-frame GIF |
 | [script-decoded-once](script-decoded-once.kav) | script | positive | 100 renders and two `img`s of one file decode it once (`app.decoded()`) |
+| [script-jpeg-decoded-for-its-box](script-jpeg-decoded-for-its-box.kav) | script | positive | a JPEG decoded at its size on screen, again when it grows, not when it shrinks |
+| [script-store-keeps-what-is-near](script-store-keeps-what-is-near.kav) | script | positive | only pictures near the window are decoded; over the limit the far ones go |

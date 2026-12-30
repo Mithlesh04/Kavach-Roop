@@ -7,7 +7,7 @@ use clusters.{clusters}
 use core.{Core, Live, Prefs}
 use keyboard.{press_key}
 use model.{Dropped, PointerKind}
-use pictures.{Entry, decoded}
+use pictures.{Entry, decoded, wanted}
 use play.{pass}
 use pointer.{Mods, context_menu, drop_on, leave, move_to, plain, pointer, press, release, tell_outside, under}
 use scene.{scene_of}
@@ -99,7 +99,7 @@ pub fn work(core: Shared<Core>, live: Live) {
 }
 
 fn waiting(all: {String: Entry}) -> (String, Entry)? {
-    for (key, e) in all { if not e.ready { return (key, e) } }
+    for (key, e) in all { if wanted(e) { return (key, e) } }
     none
 }
 

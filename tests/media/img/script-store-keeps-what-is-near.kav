@@ -1,0 +1,35 @@
+// Item: roop.img
+// Category: script
+// About: Only pictures in the window, or within one window's size of it, are decoded; over the store's limit the far ones are let go, the longest unused first, and decoded again when they come near.
+// Api: 7.1, 9.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Image.pixels, roop.App.decoded, roop.Do.Scroll, roop.test_app
+// expect output: 2
+// expect output: 4
+// expect output: 5
+
+use std.image
+use roop.{div, img, css, test_app, App, Do}
+use roop
+
+fn tile(n: Int) -> roop.Image { roop.Image.pixels(image.new(100, 100, [for k in 0..40_000 { UInt8((k * (n + 3)) % 251) }])) }
+
+fn wall() -> roop.Node {
+    div(id: "wall", style: css"height: 200px; overflow-y: scroll", children: [for n in 0..6 {
+        img(src: tile(n), alt: "", style: css"display: block; margin-bottom: 200px")
+    }])
+}
+
+fn main() {
+    // Each tile's copies take about 106 KB: the store holds three. Down, four are
+    // decoded, so the first, the longest unused, goes; back up, only it is decoded again.
+    const app = test_app(width: 200, height: 200, store_limit: 330_000, events: [Do.Scroll(target: "#wall", dx: 0.0, dy: 1400.0), Do.Scroll(target: "#wall", dx: 0.0, dy: -1400.0)])
+    provide App = app {
+        while app.wait() {
+            app.show(wall())
+            print(app.decoded())
+        }
+    }
+}

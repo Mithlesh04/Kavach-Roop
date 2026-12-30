@@ -6,7 +6,8 @@ A test runs the program's own render loop against a **test app**: no window, no 
 
 ```kavach
 fn test_app(title: String = "Test", width: Int = 400, height: Int = 300, events: [Do] = [], styles: [Sheet] = [], fonts: [Font] = [],
-            prefs: Prefs = Prefs(), scale: Float = 1.0, finish_tasks: Bool = true, on_link: (fn(String))? = none) -> App
+            prefs: Prefs = Prefs(), scale: Float = 1.0, finish_tasks: Bool = true, on_link: (fn(String))? = none,
+            store_limit: Int = 256_000_000) -> App
 ```
 
 It is `roop.test_app`. It gives an `App`, the same type `roop.open` gives, so the loop is the program's own:
@@ -31,6 +32,8 @@ fn main() {
 2. applies the queued writes; if a render is needed, gives `true`;
 3. otherwise takes the next scripted event, plays it (calling handlers, which may queue writes), and goes back to step 1;
 4. when no event is left and nothing is pending, gives `false`.
+
+`store_limit` is how many bytes the pictures' store may take before far pictures are let go (7.1), as in a window; a test makes it small to see that happen.
 
 With `finish_tasks: false`, step 1 finishes no task: tasks end only on `Do.FinishTasks`, in the order they started, so a script can change a task's inputs while it runs.
 

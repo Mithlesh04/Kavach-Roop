@@ -22,4 +22,4 @@ pub(out) use gen_style.{style, BorderStyle, BorderTopStyle, BorderRightStyle, Bo
 pub(out) use style_values.{Length, Time, Color, px, pct, ems, rem, vw, vh, auto, ms, s, rgb, rgba, hex, css_var}
 pub(out) use media.{Image, Video, Painter, img, canvas, video}
 pub(out) use desktop.{window, menu_bar, menu, menu_item, menu_separator, context_menu, tray, drag_source}
-pub(out) use calls.{focus, scroll_into_view, prefs}
+pub(out) use calls.{focus, scroll_into_view, prefs, seek, take_seek}

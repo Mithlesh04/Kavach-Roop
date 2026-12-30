@@ -28,7 +28,44 @@ fn header() -> roop.Node {
 
 ## 7.3 Sound
 
-Sound isn't an element. A handler or an effect calls Kavach's `std.audio` (MP3, AAC, FLAC, WAV and Ogg, with seeking).
+Sound and video are the package `roop_media`, in the folder `media/` of Roop's repository, so only a program that plays something gives `Audio` (Kavach spec 8.1):
+
+```toml
+[dependencies]
+roop = { git = "https://github.com/Mithlesh04/Kavach-Roop", can = ["Window", "Input", "Clock", "Clipboard"] }
+roop_media = { git = "https://github.com/Mithlesh04/Kavach-Roop", dir = "media", can = ["Audio", "Window", "Input", "Clock", "Clipboard"] }
+```
+
+```kavach
+use roop_media.{audio, Track}
+
+const song = embed("assets/song.ogg")
+
+fn player() -> roop.Node uses Audio {
+    const on = use_state(false)
+    div(children: [
+        audio(id: "song", source: Track.bytes(song), playing: on.get(), on_end: () => on.set(false)),
+        button(on_click: () => on.set(not on.get()), children: [text(if on.get() { "Pause" } else { "Play" })]),
+        button(on_click: () => roop.seek("song", 0.0), children: [text("From the start")]),
+    ])
+}
+```
+
+`audio(id, source, playing = false, muted = false, looped = false, start = 0.0, on_end, on_error, on_time)` plays `source` while `playing` is `true`, and shows nothing. It is a hook that `uses Audio`, so a component that calls it says `uses Audio` too, and in an `if` it takes a key, as a component does (4.2). `Track.bytes(b)` takes a WAV, Ogg, MP3, AAC or FLAC file, as Kavach's `std.audio` reads them.
+
+| In state | `playing: true` | `playing: false` | `roop.seek(id, t)` | The end | Bytes that don't decode |
+|---|---|---|---|---|---|
+| Loading | Plays when ready | Waits when ready | Kept, done when ready | — | Failed |
+| Ready | Playing | — | Goes to `t` | — | — |
+| Playing | — | Ready, keeping its place | Goes on from `t` | `looped`: from `start`. Else Ended | — |
+| Ended | Stays at the end | Stays | Playing or Ready, at `t` | — | — |
+| Failed | — | — | Nothing | — | — |
+
+- `roop.seek(id, seconds)` moves the player of the `audio` or `video` whose `id` is `id`, as `roop.focus` moves focus (5.4); a seek during a seek replaces it. `start` is where it begins, so a render doesn't move it again. Turning `playing` off and on at the end starts it over.
+- `on_end` is called each time the end is reached, before a loop starts again; `on_error` once, with the reason; `on_time` about four times a second while it plays, with the time.
+- **Its clock.** While sound plays, the player follows it. With no speaker, as under `kavach test`, or when the sound ends first, it goes on by the window's clock, so it still reaches its end. `muted` stops the sound, not the clock.
+- A new `source` starts again from Loading; an equal one changes nothing. A component that leaves the tree stops its player at once.
+- Roop draws no play button: a program makes its own from buttons, which screen readers then know.
 
 ## 7.4 Fonts
 

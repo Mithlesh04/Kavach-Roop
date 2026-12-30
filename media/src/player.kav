@@ -1,0 +1,114 @@
+// The player of `audio` (API 7.3, docs/design/media.md, section 4): its states,
+// its own clock, and seeking by `roop.seek`. While sound plays the clock follows
+// it; with no speaker, or past the sound's end, it follows the window's clock,
+// so a player always reaches its end.
+
+use roop
+use roop.{Load, take_seek, use_effect, use_interval, use_ref, use_task}
+use std.audio as speaker
+
+/// A sound file for `audio`: WAV, Ogg, MP3, AAC or FLAC, as `std.audio` reads them.
+pub(out) type Track {
+    pub(read) data: Bytes
+
+    pub fn bytes(data: Bytes) -> Track { Track(data: data) }
+}
+
+type State = Loading | Ready | Playing | Ended | Failed
+
+type Player {
+    state: State = State.Loading
+    source: Bytes = Bytes([])
+    sound: speaker.Sound? = none
+    voice: speaker.Voice? = none
+    place: Int = 0               // ms from the sound's start
+    length: Int = 0              // ms
+    since_time: Int = 0          // ms since `on_time` was last called
+    started: Bool = false        // `start` was taken
+    why: String = ""             // why it failed
+}
+
+/// How often the clock moves, in ms of the window's clock.
+const tick_ms = 50
+
+/// Plays `source` while `playing` is true, and shows nothing (API 7.3).
+pub(out) hook fn audio(id: String, source: Track, playing: Bool = false, muted: Bool = false, looped: Bool = false, start: Float = 0.0, on_end: (fn())? = none, on_error: (fn(String))? = none, on_time: (fn(Float))? = none) -> roop.Node uses Audio {
+    const loaded = use_task(source.data, decode)
+    const ref = use_ref(Player())
+    let p = ref.get()
+    // A new source starts again; an equal one changes nothing.
+    if p.source != source.data {
+        stop(p)
+        p = Player(source: source.data)
+    }
+    match loaded {
+        Load.Done(value) if p.state == State.Loading => {
+            p = p with { state: State.Ready, sound: value, length: Int(value.seconds() * 1000.0) }
+        },
+        Load.Failed(error) if p.state == State.Loading => { p = p with { state: State.Failed, why: `{error}` } },
+        Load.Panicked(message) if p.state == State.Loading => { p = p with { state: State.Failed, why: message } },
+        _ => {},
+    }
+    if not p.started and p.state != State.Loading and p.state != State.Failed {
+        p = p with { place: Int(start * 1000.0).clamp(0, p.length), started: true }
+    }
+    // A seek waits until the sound is ready.
+    if p.state != State.Loading and p.state != State.Failed {
+        if let t = take_seek(id) {
+            p = p with { place: Int(t * 1000.0).clamp(0, p.length) }
+            if p.state == State.Ended { p = p with { state: State.Ready } }
+            if let v = p.voice { v.seek(p.place) }
+        }
+    }
+    // Playing follows `playing`; at the end it stays until `playing` goes off.
+    if playing and p.state == State.Ready { p = p with { state: State.Playing } }
+    if not playing and p.state == State.Playing {
+        stop(p)
+        p = p with { state: State.Ready, voice: none }
+    }
+    if not playing and p.state == State.Ended { p = p with { state: State.Ready, place: Int(start * 1000.0).clamp(0, p.length) } }
+    if p.state == State.Playing and p.voice == none { p = p with { voice: sounded(p, muted) } }
+    if let v = p.voice { v.set_volume(if muted { 0.0 } else { 1.0 }) }
+    ref.set(p)
+    use_interval(if p.state == State.Playing { tick_ms } else { 0 }, () => tick(ref, looped, start, on_end, on_time))
+    use_effect(0, _ => {}, cleanup: _ => stop(ref.get()))
+    // `on_error` is called once, after the render, as a handler is.
+    use_effect(p.why, why => if why != "" { if let f = on_error { f(why) } })
+    roop.nothing()
+}
+
+fn decode(data: Bytes) -> speaker.Sound ! speaker.AudioError { try speaker.decode(data) }
+
+/// Starts the sound at the player's place; none where there is no speaker.
+fn sounded(p: Player, muted: Bool) -> speaker.Voice? uses Audio {
+    const sound = p.sound ?? return none
+    const v = speaker.play(sound, volume: if muted { 0.0 } else { 1.0 }) catch _ => return none
+    v.seek(p.place)
+    v
+}
+
+fn stop(p: Player) uses Audio { if let v = p.voice { v.stop() } }
+
+/// One step of the clock: from the sound while it plays, else from the window.
+fn tick(ref: roop.Ref<Player>, looped: Bool, start: Float, on_end: (fn())?, on_time: (fn(Float))?) uses Audio {
+    let p = ref.get()
+    if p.state != State.Playing { return }
+    const heard = if let v = p.voice { if v.is_playing() { v.position_ms() } else { -1 } } else { -1 }
+    p = p with { place: if heard >= 0 and heard > p.place { heard } else { p.place + tick_ms }, since_time: p.since_time + tick_ms }
+    if p.since_time >= 250 {
+        p = p with { since_time: 0 }
+        if let f = on_time { f(Float(p.place.min(p.length)) / 1000.0) }
+    }
+    if p.place >= p.length {
+        if let f = on_end { f() }
+        if looped {
+            const from = Int(start * 1000.0).clamp(0, p.length)
+            p = p with { place: from }
+            if let v = p.voice { if v.is_playing() { v.seek(from) } else { p = p with { voice: none } } }
+        } else {
+            stop(p)
+            p = p with { state: State.Ended, place: p.length, voice: none }
+        }
+    }
+    ref.set(p)
+}

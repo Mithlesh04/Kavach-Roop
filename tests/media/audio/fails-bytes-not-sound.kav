@@ -1,0 +1,31 @@
+// Item: roop_media.audio
+// Category: fails
+// About: Bytes that aren't a sound file fail the player: on_error is called once with the reason, and on_end never.
+// Api: 7.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 14.27
+// Uses: roop_media.audio, roop_media.Track
+// expect test pass
+
+use roop
+use roop.{button, div, p, text, test_app, use_state, App, Do}
+use roop_media.{audio, Track}
+
+fn player() -> roop.Node uses Audio {
+    const errors = use_state(0)
+    const ends = use_state(0)
+    div(children: [
+        audio(id: "junk", source: Track.bytes(Bytes([1, 2, 3])), playing: true, on_end: () => ends.update(n => n + 1), on_error: _ => errors.update(n => n + 1)),
+        p(children: [text(`errors {errors.get()}, ends {ends.get()}`)]),
+    ])
+}
+
+test "bytes that are no sound fail once" uses Audio {
+    const app = test_app(events: [Do.Wait(ms: 1500)])
+    provide App = app {
+        while app.wait() { app.show(player(key: "root")) }
+    }
+    assert app.text().contains("errors 1, ends 0")
+}

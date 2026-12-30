@@ -1,0 +1,32 @@
+// Item: roop_media.audio
+// Category: attrs
+// About: A player with playing false waits: two seconds of the window's clock never reach the end of a one-second tone.
+// Api: 7.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 10.16, 14.27
+// Uses: roop_media.audio, roop.Do.Wait
+// expect test pass
+
+use roop
+use roop.{button, div, p, text, test_app, use_state, App, Do}
+use roop_media.{audio, Track}
+
+const tone = embed("assets/tone-1s.wav")
+
+fn player() -> roop.Node uses Audio {
+    const ends = use_state(0)
+    div(children: [
+        audio(id: "tone", source: Track.bytes(tone), playing: false, on_end: () => ends.update(n => n + 1)),
+        p(children: [text(`ends {ends.get()}`)]),
+    ])
+}
+
+test "a paused tone never ends" uses Audio {
+    const app = test_app(events: [Do.Wait(ms: 2000)])
+    provide App = app {
+        while app.wait() { app.show(player(key: "root")) }
+    }
+    assert app.text().contains("ends 0")
+}

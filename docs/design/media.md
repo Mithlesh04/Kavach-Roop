@@ -1,6 +1,6 @@
 # Pictures, canvas, SVG, video and other elements
 
-**Status: approved by a maintainer (2026-12-19), with every answer proposed at its end. Built so far: images (section 1), canvas (section 2) and SVG (section 3), see the end.** How each works inside the design of [rendering.md](rendering.md). The API today is [07-media.md](../api/07-media.md); changes to it are marked **changes the API**.
+**Status: approved by a maintainer (2026-12-19), with every answer proposed at its end. Built so far: images (section 1), canvas (section 2), SVG (section 3) and sound (section 4), see the end.** How each works inside the design of [rendering.md](rendering.md). The API today is [07-media.md](../api/07-media.md); changes to it are marked **changes the API**.
 
 All of them are *content*: a box whose inside Roop draws itself. Each has a natural size, paints into the scene, and says when it needs another picture. Everything else (margins, borders, round corners, clicks, transforms, opacity) works on them as on a `div`, because the box is one.
 
@@ -177,4 +177,8 @@ Not yet: 3D and games in a Kavach `gpu.canvas` (`Image.canvas`), later as planne
 **2026-12-30: SVG written in the program** (`src/svg.kav`, `roop.svg`). Its parts are elements, written out as an SVG file numbered by part, and drawn by the same code; each mask knows its part, so a press is given to the part under it (`pointer.under`) and goes up from there. Case: `tests/media/svg/events-click-a-part.kav`.
 
 Not yet: CSS style sheets on a part (a part takes its paint as attributes, not from `fill` or `stroke` in a sheet, which Roop's CSS doesn't have); a path literal checked while compiling; gradients and clip paths written in the program; a radial gradient's focal point.
+
+**2026-12-30: sound** (section 4). The package `roop_media`, in the folder `media/`, its name written with `_` as Kavach's names are. `audio` is a hook built on Roop's hooks; the player's states and clock are as the table says, and `roop.seek` keeps a request that the player takes (`roop.take_seek`), so Roop's core knows nothing of players. Its source is `Track.bytes`, not `Audio.bytes`: `Audio` is Kavach's capability. Cases: `tests/media/audio/`, as `test` blocks, so no case plays a sound.
+
+Not yet: the shared player for `video`, and `PacketReader` with `kavach-mp4`; sound and the window's clock kept together after the computer slept.
 

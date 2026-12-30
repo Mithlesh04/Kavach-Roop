@@ -1,0 +1,32 @@
+// Item: roop_media.audio
+// Category: attrs
+// About: A looped player calls on_end each time it reaches the end, before it starts again: 2.1 seconds of a one-second tone end twice.
+// Api: 7.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 10.16, 14.27
+// Uses: roop_media.audio, roop.Do.Wait
+// expect test pass
+
+use roop
+use roop.{button, div, p, text, test_app, use_state, App, Do}
+use roop_media.{audio, Track}
+
+const tone = embed("assets/tone-1s.wav")
+
+fn player() -> roop.Node uses Audio {
+    const ends = use_state(0)
+    div(children: [
+        audio(id: "tone", source: Track.bytes(tone), playing: true, looped: true, on_end: () => ends.update(n => n + 1)),
+        p(children: [text(`ends {ends.get()}`)]),
+    ])
+}
+
+test "a looped tone ends twice in 2.1 s" uses Audio {
+    const app = test_app(events: [Do.Wait(ms: 2100)])
+    provide App = app {
+        while app.wait() { app.show(player(key: "root")) }
+    }
+    assert app.text().contains("ends 2")
+}

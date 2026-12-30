@@ -11,6 +11,7 @@ A UI framework for [Kavach](https://github.com/Mithlesh04/kavach): desktop apps 
 | Folder | Holds |
 |---|---|
 | [src/](src/lib.kav) | The package. `gen_*.kav` are made from the catalog by `scripts/generate.py` |
+| [media/](media/README.md) | `roop_media`, a package of its own: sound and video, so only programs that play something give `Audio` |
 | [docs/design/](docs/design/README.md) | Approved designs for what comes next |
 | [docs/api/](docs/api/README.md) | The draft API: the source of truth every expected result comes from |
 | [catalog/](catalog/README.md) | Facts written once, as data: every element, style property, value, event, key and role. Test matrices read their axes from here |

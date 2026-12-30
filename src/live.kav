@@ -95,7 +95,7 @@ pub fn work(core: Shared<Core>, live: Live) {
         // An animated picture whose frame changed must be drawn again.
         const playing = c.shown_frames.len() > 0 and playing_of(c with { now: now }) != c.shown_frames
         if moving or due or playing { wake() }
-        sleep(if moving or not c.timers.is_empty() or c.shown_frames.len() > 0 { 16 } else { 50 })
+        sleep(if moving or c.timers.any(t => t.every > 0) or c.shown_frames.len() > 0 { 16 } else { 50 })
     }
 }
 

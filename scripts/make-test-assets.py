@@ -5,7 +5,10 @@
 The runner copies a case's `assets/` folder into its project. Each file is made
 here, the same every time, so none is edited by hand.
 """
+import math
 import pathlib
+import struct
+import wave
 
 from PIL import Image
 
@@ -40,6 +43,15 @@ def photo():
     return img
 
 
+def tone(path):
+    """One second of a 440 Hz tone, 8,000 frames a second, mono, 16 bits."""
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(8000)
+        w.writeframes(b"".join(struct.pack("<h", int(8000 * math.sin(2 * math.pi * 440 * i / 8000))) for i in range(8000)))
+
+
 def tray():
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     for x in range(3, 13):
@@ -58,6 +70,9 @@ def main():
     first.save(media / "spinner-3-frames-100ms.gif", save_all=True, append_images=rest, duration=100, loop=0)
     tray().save(menus / "tray-16x16.png")
     photo().save(media / "photo-800x600.jpg", quality=85)
+    sound = ROOT / "tests/media/audio/assets"
+    sound.mkdir(parents=True, exist_ok=True)
+    tone(sound / "tone-1s.wav")
 
 
 main()

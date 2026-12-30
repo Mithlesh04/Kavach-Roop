@@ -49,7 +49,7 @@ def run(kavach, case, timeout):
     with tempfile.TemporaryDirectory(prefix="roop-case-") as tmp:
         os.makedirs(f"{tmp}/src")
         pathlib.Path(tmp, "kavach.toml").write_text(
-            f'[package]\nname = "case"\nversion = "0.1.0"\nedition = "2026"\n\n[dependencies]\nroop = {{ path = "{PACKAGE}", can = ["Window", "Input", "Clock", "Clipboard"] }}\n', encoding="utf-8", newline="\n")
+            f'[package]\nname = "case"\nversion = "0.1.0"\nedition = "2026"\n\n[dependencies]\nroop = {{ path = "{PACKAGE}", can = ["Window", "Input", "Clock", "Clipboard"] }}\nroop_media = {{ path = "{PACKAGE}/media", can = ["Audio", "Window", "Input", "Clock", "Clipboard"] }}\n', encoding="utf-8", newline="\n")
         pathlib.Path(tmp, "src/main.kav").write_text(case["code"], encoding="utf-8", newline="\n")
         assets = case["path"].parent / "assets"
         if assets.is_dir():

@@ -1,0 +1,38 @@
+// Item: roop_media.audio
+// Category: edges
+// About: A player whose component leaves the tree stops at once: taken away after 0.5 s, it never reaches its end.
+// Api: 7.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 10.16, 14.27
+// Uses: roop_media.audio, roop.Do.Click, roop.Do.Wait
+// expect test pass
+
+use roop
+use roop.{button, div, p, text, test_app, use_state, App, Do}
+use roop_media.{audio, Track}
+
+const tone = embed("assets/tone-1s.wav")
+
+fn sounding(on_end: fn()) -> roop.Node uses Audio {
+    audio(id: "tone", source: Track.bytes(tone), playing: true, on_end: on_end)
+}
+
+fn player() -> roop.Node uses Audio {
+    const ends = use_state(0)
+    const shown = use_state(true)
+    div(children: [
+        if shown.get() { sounding(on_end: () => ends.update(n => n + 1), key: "tone") } else { roop.nothing() },
+        button(id: "hide", on_click: () => shown.set(false), children: [text("Hide")]),
+        p(children: [text(`ends {ends.get()}`)]),
+    ])
+}
+
+test "a player taken away never ends" uses Audio {
+    const app = test_app(events: [Do.Wait(ms: 500), Do.Click(target: "#hide"), Do.Wait(ms: 1500)])
+    provide App = app {
+        while app.wait() { app.show(player(key: "root")) }
+    }
+    assert app.text().contains("ends 0")
+}

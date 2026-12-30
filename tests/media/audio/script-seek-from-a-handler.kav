@@ -1,0 +1,35 @@
+// Item: roop_media.audio
+// Category: script
+// About: roop.seek moves the player from a handler, as roop.focus moves focus: a seek to 0.9 s, 30 ms in, reaches the end of a one-second tone 70 ms later; start says where a player begins.
+// Api: 7.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 10.16, 14.27
+// Uses: roop_media.audio, roop.seek, roop.Do.Click, roop.Do.Wait
+// expect test pass
+
+use roop
+use roop.{button, div, p, text, test_app, use_state, App, Do}
+use roop_media.{audio, Track}
+
+const tone = embed("assets/tone-1s.wav")
+
+fn player() -> roop.Node uses Audio {
+    const ends = use_state(0)
+    const late = use_state(0)
+    div(children: [
+        audio(id: "tone", source: Track.bytes(tone), playing: true, on_end: () => ends.update(n => n + 1)),
+        audio(id: "late", source: Track.bytes(tone), playing: true, start: 0.95, on_end: () => late.update(n => n + 1)),
+        button(id: "skip", on_click: () => roop.seek("tone", 0.9), children: [text("Skip")]),
+        p(children: [text(`tone {ends.get()}, late {late.get()}`)]),
+    ])
+}
+
+test "a seek reaches the end sooner" uses Audio {
+    const app = test_app(events: [Do.Wait(ms: 30), Do.Click(target: "#skip"), Do.Wait(ms: 90)])
+    provide App = app {
+        while app.wait() { app.show(player(key: "root")) }
+    }
+    assert app.text().contains("tone 1, late 1")
+}

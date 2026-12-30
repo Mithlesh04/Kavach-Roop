@@ -31,6 +31,30 @@ fn focus_here(core: Shared<Core>, id: String, could: Shared<Bool>) {
     could.update(_ => true)
 }
 
+/// Moves the player of the `audio` or `video` whose `id` is `id` to `seconds`
+/// (API 7.3). A seek before the player takes the last one replaces it.
+pub(out) fn seek(id: String, seconds: Float) {
+    const core = here("seek")
+    core.update(c => {
+        let all = c.seeks
+        all[id] = seconds.max(0.0)
+        c with { seeks: all, dirty: true }
+    })
+}
+
+/// The seek asked for the player `id`, taken, so it is done once: for the
+/// package that plays sound and video (API 7.3).
+pub(out) fn take_seek(id: String) -> Float? {
+    const core = here("take_seek")
+    const t = core.get().seeks.get(id) ?? return none
+    core.update(c => {
+        let all = c.seeks
+        all.remove(id)
+        c with { seeks: all }
+    })
+    t
+}
+
 /// Scrolls what is around the element `id` so that it is in view.
 pub(out) fn scroll_into_view(id: String) -> Bool {
     const core = here("scroll_into_view")

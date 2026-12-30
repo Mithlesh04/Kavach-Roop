@@ -8,6 +8,8 @@ use motion.{Motion}
 use script.{Do}
 use std.window
 use scene.{Cmd}
+use surface.{Drawn}
+use gpu_surface.{Painted}
 use store.{Store, new_store}
 use tree.{Doing, El, View}
 
@@ -114,6 +116,8 @@ pub type Core {
     pub drawn: {String: [Shape]} = {:}         // what each canvas drew, by key
     pub shown_drawn: Bool = true     // a real window shows the latest scene
     pub covered: Bool = false        // the system doesn't show the window now
+    pub drawn_cpu: Drawn? = none     // `app.pixels()`'s last picture
+    pub drawn_gpu: Painted? = none   // `app.gpu_pixels()`'s
 }
 
 /// What a real window does for the app (API 6.1). `roop.open` makes these

@@ -12,7 +12,7 @@ use scene_fill.{Fill, Stop}
 use std.gpu
 use std.image
 use std.math
-use surface.{pixel_bounds, reach}
+use damage.{Part, changed, pixel_bounds, reach, whole}
 
 /// One box: the matrix back into its own space, what it draws, and its clips.
 pub type GBox {
@@ -157,34 +157,71 @@ pub fn pipes() -> Pipes uses Window { Pipes(boxes: gpu.pipeline(place, shade), l
 
 const quad = [Corner(u: 0.0, v: 0.0), Corner(u: 1.0, v: 0.0), Corner(u: 0.0, v: 1.0), Corner(u: 1.0, v: 0.0), Corner(u: 1.0, v: 1.0), Corner(u: 0.0, v: 1.0)]
 
-/// Draws `cmds` over white into `frame`, `w` by `h` device pixels, `scale` of
-/// them to a CSS pixel. The caller shows the frame.
-pub fn paint(g: Pipes, frame: gpu.Frame, cmds: [Cmd], w: Int, h: Int, scale: Float) ! gpu.GpuError uses Window {
-    let lists = Lists()
-    const steps = walk(lists, cmds, (scale, 0.0, 0.0, scale, 0.0, 0.0), [], w, h)
-    const world = World(width: Float32(w), height: Float32(h), areas: lists.areas, boxes: lists.boxes, paints: lists.paints, stops: lists.stops, clips: lists.clips)
-    // Drawn into floats first, as the CPU surface keeps its picture: a picture
-    // of bytes would round each draw's opacity to 1 / 255, which shows at the
-    // edges of dark shapes. It goes into the window's bytes once, at the end.
-    const canvas = try gpu.canvas(w, h, format: gpu.PixelFormat.Float16)
-    const sub = try canvas.frame()
-    sub.set_premultiplied(true)
-    sub.clear(1.0, 1.0, 1.0)
-    try run(g, sub, steps, world, w, h)
-    sub.show()
-    const whole = record(lists, GBox(a: 1.0, b: 0.0, c: 0.0, d: 1.0, e: 0.0, f: 0.0, s: 1.0, kind: 4, at: 0, other: 0, paint: 0, clip0: 0, clips: 0, blur: 1.0), [])
-    const last = World(width: Float32(w), height: Float32(h), areas: lists.areas, boxes: lists.boxes, paints: lists.paints, stops: lists.stops, clips: lists.clips)
-    frame.set_premultiplied(true)
-    frame.draw(g.layers, quad, instances: [Item(k: whole, x0: 0.0, y0: 0.0, x1: Float32(w), y1: Float32(h))], shared: last, textures: [canvas.texture()])
+/// A window's picture on the GPU, in floats, kept so that the next one draws
+/// only the part that changed (`damage.kav`).
+pub type Painted {
+    cmds: [Cmd]
+    w: Int
+    h: Int
+    scale: Float
+    canvas: gpu.Canvas
 }
 
-/// The scene drawn by the GPU into a canvas, as `surface.pixels` draws it.
-pub fn canvas_pixels(cmds: [Cmd], w: Int, h: Int, scale: Float) -> image.Image ! gpu.GpuError uses Window {
+/// Draws `cmds` over white into `frame`, `w` by `h` device pixels, `scale` of
+/// them to a CSS pixel, from `last` where it can. The caller shows the frame.
+pub fn paint(g: Pipes, frame: gpu.Frame, last: Painted?, cmds: [Cmd], w: Int, h: Int, scale: Float) -> Painted ! gpu.GpuError uses Window {
+    // Drawn into floats first, as the CPU surface keeps its picture: a picture
+    // of bytes would round each draw's opacity to 1 / 255, which shows at the
+    // edges of dark shapes. It goes into the window's bytes at the end.
+    let canvas: gpu.Canvas? = none
+    let part: Part? = whole(w, h)
+    if let p = last {
+        if p.w == w and p.h == h and p.scale.near(scale) {
+            canvas = p.canvas
+            part = changed(p.cmds, cmds, w, h, scale)
+        }
+    }
+    const picture = canvas ?? try gpu.canvas(w, h, format: gpu.PixelFormat.Float16)
+    if let d = part { try redraw(g, picture, cmds, d, w, h, scale) }
+    const one = World(width: Float32(w), height: Float32(h), areas: [nothing], boxes: [GBox(a: 1.0, b: 0.0, c: 0.0, d: 1.0, e: 0.0, f: 0.0, s: 1.0, kind: 4, at: 0, other: 0, paint: 0, clip0: 0, clips: 0, blur: 1.0)], paints: [solid((0.0, 0.0, 0.0, 0.0), 0)], stops: [GStop(at: 0.0, l: 0.0, a: 0.0, b: 0.0, o: 0.0)], clips: [GClip(a: 1.0, b: 0.0, c: 0.0, d: 1.0, e: 0.0, f: 0.0, s: 1.0, area: 0)])
+    frame.set_premultiplied(true)
+    frame.draw(g.layers, quad, instances: [Item(k: 0, x0: 0.0, y0: 0.0, x1: Float32(w), y1: Float32(h))], shared: one, textures: [picture.texture()])
+    Painted(cmds: cmds, w: w, h: h, scale: scale, canvas: picture)
+}
+
+const nothing = GArea(x: 0.0, y: 0.0, w: 0.0, h: 0.0, r0x: 0.0, r0y: 0.0, r1x: 0.0, r1y: 0.0, r2x: 0.0, r2y: 0.0, r3x: 0.0, r3y: 0.0)
+
+/// Draws `part` of the picture again: white, then the boxes that touch it.
+fn redraw(g: Pipes, picture: gpu.Canvas, cmds: [Cmd], part: Part, w: Int, h: Int, scale: Float) ! gpu.GpuError uses Window {
+    let lists = Lists()
+    const m = (scale, 0.0, 0.0, scale, 0.0, 0.0)
+    const white = Area(x: Float(part.x0) / scale, y: Float(part.y0) / scale, w: Float(part.x1 - part.x0) / scale, h: Float(part.y1 - part.y0) / scale)
+    const first = box_item(lists, white, Look.Paint(fill: Fill.Solid(color: (255.0, 255.0, 255.0, 1.0))), m, [], w, h) ?? return
+    const steps = [Step.Boxes(items: [first])] + walk(lists, cmds, m, [], w, h).map(s => touching(s, part))
+    const world = World(width: Float32(w), height: Float32(h), areas: lists.areas, boxes: lists.boxes, paints: lists.paints, stops: lists.stops, clips: lists.clips)
+    const sub = try picture.frame()
+    sub.set_clip(part.x0, part.y0, part.x1 - part.x0, part.y1 - part.y0)
+    sub.set_premultiplied(true)
+    try run(g, sub, steps, world, w, h)
+    sub.show()
+}
+
+/// A step with only the boxes that may touch `part`.
+fn touching(s: Step, part: Part) -> Step {
+    match s {
+        Step.Boxes(items) => Step.Boxes(items: items.filter(it => it.x0 < Float32(part.x1) and it.x1 > Float32(part.x0) and it.y0 < Float32(part.y1) and it.y1 > Float32(part.y0))),
+        _ => s,
+    }
+}
+
+/// The scene drawn by the GPU into a canvas, as `surface.pixels` draws it, from
+/// `last` where it can; with the picture to keep for the next one.
+pub fn canvas_pixels(last: Painted?, cmds: [Cmd], w: Int, h: Int, scale: Float) -> (image.Image, Painted) ! gpu.GpuError uses Window {
     const canvas = try gpu.canvas(w, h)
     const frame = try canvas.frame()
-    try paint(pipes(), frame, cmds, w, h, scale)
+    const kept = try paint(pipes(), frame, last, cmds, w, h, scale)
     frame.show()
-    image.new(w, h, canvas.pixels())
+    (image.new(w, h, canvas.pixels()), kept)
 }
 
 /// What is drawn, in order: runs of boxes, and layers drawn apart first.
@@ -193,7 +230,7 @@ type Step = Boxes(items: [Item]) | Layer(steps: [Step], item: Item)
 fn run(g: Pipes, frame: gpu.Frame, steps: [Step], world: World, w: Int, h: Int) ! gpu.GpuError uses Window {
     for step in steps {
         match step {
-            Step.Boxes(items) => frame.draw(g.boxes, quad, instances: items, shared: world),
+            Step.Boxes(items) => if not items.is_empty() { frame.draw(g.boxes, quad, instances: items, shared: world) },
             Step.Layer(steps: inner, item) => {
                 const canvas = try gpu.canvas(w, h, format: gpu.PixelFormat.Float16)
                 const sub = try canvas.frame()

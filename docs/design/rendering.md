@@ -133,6 +133,8 @@ A window keeps the surface it opened with, since Kavach allows no change. On Lin
 - **Text** needs care: mixed as light, dark letters look thinner and light ones bolder. One small curve evens this out, as other text engines have. It is chosen by looking, on both light and dark.
 - `app.style(...)` gives the same values as before. Only pixels change.
 
+**Only the changed part is drawn again.** Each surface keeps its last picture and scene. The commands before the first difference and after the last one are the same in both scenes, in the same order, so a pixel outside every command between them, old and new, can't change. The box around those commands is drawn again, clipped to it, and the rest of the picture is kept. A new size or scale draws it whole.
+
 **Paths** (SVG, canvas, dashed curves) are turned into coverage masks on the CPU, kept by shape and scale, and drawn as pictures. Both surfaces then have the same smooth edges. A path that changes every frame costs more; that must be measured.
 
 **Text** uses glyph pictures for each font and size, in pages of at most 4,096 pixels, as a bigger one is a panic in Kavach. Letters stand on whole pixels.
@@ -261,4 +263,6 @@ Not yet: the commands `Shape` and `Picture` (images, canvas, SVG), the curve tha
 
 **2026-12-30: the GPU surface** (step 3). `src/gpu_shapes.kav` holds the shapes, gradients and clips as `gpu fn`s, rule for rule as `cover.kav` and `light.kav`; `src/gpu_surface.kav` turns a scene into lists every pixel reads and draws each box as one rectangle, a faded layer into a canvas first. `roop.open` draws with it, and with the CPU where there is no GPU at all. `app.gpu_pixels()` gives its picture, and `tests/pixels/surfaces/` holds test 2 of section 8: no part more than 2 of 255 from the CPU's. In a real window under `kavach run`, a window of a gradient, a shadow and round corners now takes about 40 pictures a second, held back by the timer, against under one on the CPU.
 
-Not yet: the two surfaces still have two copies of the shapes (the CPU's could call the `gpu fn`s, which run on the CPU too); a lost GPU (section 4) isn't opened again yet, so the window stops drawing; a canvas made for each picture, which could be kept; drawing only the part that changed; Wayland and X11 untried; typed text from input methods; menus, text dropped, the tray and screen readers in a real window; the pointer's shape.
+**2026-12-30: only the changed part** is drawn again (section 4), by `src/damage.kav`. Both surfaces keep their last picture: the CPU its pixels, the GPU its canvas of floats. `tests/pixels/surfaces/values-changed-part.kav` is test 4 of section 8: pictures drawn from the last one equal pictures drawn whole, on both surfaces, and it fails when the part is worked out wrong. Under `kavach run`, a click that picks one row of 100 in an 800 × 600 window took 0.9 s on the CPU instead of 7.3 s, and a scene that didn't change draws nothing again: the kept picture is shown.
+
+Not yet: the two surfaces still have two copies of the shapes (the CPU's could call the `gpu fn`s, which run on the CPU too); a lost GPU (section 4) isn't opened again yet, so the window stops drawing; Wayland and X11 untried; typed text from input methods; menus, text dropped, the tray and screen readers in a real window; the pointer's shape.

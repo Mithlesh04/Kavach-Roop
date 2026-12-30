@@ -102,7 +102,11 @@ pub(out) type App {
     pub fn pixels(self) -> image.Image {
         const c = self.core.get()
         const cmds = scene_of(c.els, c.corners, c.view.width, c.view.height)
-        surface.pixels(cmds, Int(math.round(c.view.width * c.scale)).max(1), Int(math.round(c.view.height * c.scale)).max(1), c.scale)
+        const (w, h) = (Int(math.round(c.view.width * c.scale)).max(1), Int(math.round(c.view.height * c.scale)).max(1))
+        // Drawn from the last picture: only what changed is drawn again.
+        const p = surface.picture(c.drawn_cpu, cmds, w, h, c.scale)
+        self.core.update(k => k with { drawn_cpu: p })
+        image.new(w, h, p.bytes)
     }
 
     /// The window drawn by the GPU surface (API 9.3), into a canvas: the same
@@ -110,7 +114,10 @@ pub(out) type App {
     pub fn gpu_pixels(self) -> image.Image ! UiError uses Window {
         const c = self.core.get()
         const cmds = scene_of(c.els, c.corners, c.view.width, c.view.height)
-        gpu_surface.canvas_pixels(cmds, Int(math.round(c.view.width * c.scale)).max(1), Int(math.round(c.view.height * c.scale)).max(1), c.scale) catch e => fail UiError.NoDisplay(reason: `{e}`)
+        const (w, h) = (Int(math.round(c.view.width * c.scale)).max(1), Int(math.round(c.view.height * c.scale)).max(1))
+        const (img, kept) = gpu_surface.canvas_pixels(c.drawn_gpu, cmds, w, h, c.scale) catch e => fail UiError.NoDisplay(reason: `{e}`)
+        self.core.update(k => k with { drawn_gpu: kept })
+        img
     }
 }
 
@@ -170,19 +177,31 @@ pub(out) fn open(title: String, width: Int = 800, height: Int = 600, min_width: 
     App(core: core, live: w, tasks: tasks)
 }
 
+type Kept {
+    gpu: gpu_surface.Painted? = none
+    cpu: surface.Drawn? = none
+}
+
 /// How a window shows its scenes: with the GPU where there is one, real or the
 /// system's software one, else on the CPU (docs/design/rendering.md, section 4).
 /// A window keeps the surface it opened with.
 fn shower(win: window.AppWindow) -> fn([Cmd], Int, Int, Float) -> Bool uses Window {
+    // The last picture, so that the next one draws only what changed.
+    const kept = Shared(Kept())
     const screen = gpu.screen(win) catch _ => return (cmds: [Cmd], w: Int, h: Int, scale: Float) => {
-        const img = surface.pixels(cmds, w, h, scale)
-        win.present(img.pixels, w, h) catch _ => return false
+        const d = surface.picture(kept.get().cpu, cmds, w, h, scale)
+        kept.update(k => k with { cpu: d })
+        win.present(d.bytes, w, h) catch _ => return false
         true
     }
     const pipes = gpu_surface.pipes()
     (cmds: [Cmd], w: Int, h: Int, scale: Float) => {
         const frame = screen.frame() catch _ => return false
-        gpu_surface.paint(pipes, frame, cmds, w, h, scale) catch _ => return false
+        const p = gpu_surface.paint(pipes, frame, kept.get().gpu, cmds, w, h, scale) catch _ => {
+            kept.update(k => k with { gpu: none })        // drawn whole next time
+            return false
+        }
+        kept.update(k => k with { gpu: p })
         frame.show()
         true
     }

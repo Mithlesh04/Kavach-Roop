@@ -11,4 +11,4 @@ Exact pixels from the CPU surface, and the GPU surface's against them, read with
 | [text/](text/README.md) | area | 2 cases | the test font's letters on whole and half pixels |
 | [clipping/](clipping/README.md) | area | 1 case | `overflow: hidden` cutting a child |
 | [scale/](scale/README.md) | area | 1 case | a window drawn at a scale of 2 |
-| [surfaces/](surfaces/README.md) | area | 1 case | the GPU surface draws what the CPU surface draws |
+| [surfaces/](surfaces/README.md) | area | 2 cases | the GPU surface draws what the CPU surface draws, and only the changed part is drawn again |

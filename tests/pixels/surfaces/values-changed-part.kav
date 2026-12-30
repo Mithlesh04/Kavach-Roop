@@ -1,0 +1,63 @@
+// Item: roop.App.pixels
+// Category: values
+// About: Each picture after the first draws again only the part the new scene changes, and gives the same pixels as a picture drawn whole, on both surfaces: a picked row with a shadow under its neighbours, a pick moving far away, and a faded, turned group.
+// Api: 9.3, 2.7
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.App.pixels, roop.App.gpu_pixels, roop.test_app, roop.Do.Click, roop.use_state
+// expect output: cpu: 0 parts differ
+// expect output: gpu: 0 parts differ
+
+use roop
+use roop.{button, div, p, text, css, test_app, use_state, App, Do}
+
+fn rows() -> roop.Node {
+    const picked = use_state(-1)
+    const faded = use_state(false)
+    div(style: css"padding: 6px; background-image: linear-gradient(#f8fafc, #e2e8f0)", children: [for i in 0..6 {
+        div(id: `r{i}`, on_click: () => picked.set(i), style: if picked.get() == i { css"height: 18px; margin-bottom: 4px; border: 1px dashed #2563eb; border-radius: 6px; background-color: #dbeafe; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5)" } else { css"height: 18px; margin-bottom: 4px; border: 1px solid #cbd5e1; border-radius: 6px; background-color: #ffffff" }, children: [p(style: css"margin: 0", children: [text(`Row {i}`)])])
+    }] + [
+        div(style: if faded.get() { css"opacity: 0.5; transform: rotate(8deg)" } else { css"" }, children: [button(id: "fade", on_click: () => faded.set(not faded.get()), children: [text("Fade")])]),
+    ])
+}
+
+const script = [Do.Click(target: "#r1"), Do.Click(target: "#r4"), Do.Click(target: "#fade")]
+
+/// Every picture of the script, each drawn from the last one.
+fn kept(gpu: Bool) -> [UInt8] uses Window {
+    const app = test_app(width: 240, height: 220, events: script)
+    let last: [UInt8] = []
+    provide App = app {
+        while app.wait() {
+            app.show(rows(key: "root"))
+            last = picture(app, gpu)
+        }
+    }
+    last
+}
+
+/// The last picture of the script, drawn whole.
+fn whole(gpu: Bool) -> [UInt8] uses Window {
+    const app = test_app(width: 240, height: 220, events: script)
+    provide App = app {
+        while app.wait() { app.show(rows(key: "root")) }
+    }
+    picture(app, gpu)
+}
+
+fn picture(app: App, gpu: Bool) -> [UInt8] uses Window {
+    if gpu { return (app.gpu_pixels() catch e => panic(`no GPU: {e}`)).pixels }
+    app.pixels().pixels
+}
+
+fn apart(a: [UInt8], b: [UInt8]) -> Int {
+    let n = 0
+    for k in 0..a.len() { if a[k] != b[k] { n += 1 } }
+    n
+}
+
+fn main() uses Window {
+    print(`cpu: {apart(kept(false), whole(false))} parts differ`)
+    print(`gpu: {apart(kept(true), whole(true))} parts differ`)
+}

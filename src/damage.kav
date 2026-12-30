@@ -1,0 +1,88 @@
+// Which part of a window a new scene changes (docs/design/rendering.md,
+// section 4), so both surfaces draw only that part again.
+//
+// The commands before the first difference and after the last one are the same
+// in both scenes, in the same order. A pixel outside every command between them,
+// old and new, is covered by the same commands in the same order, so it is the
+// same. The part to draw again is the box around those commands.
+
+use matrix.{Matrix, apply, times}
+use scene.{Area, Cmd, Look}
+use std.math
+
+/// The window's pixels from (x0, y0) up to, not with, (x1, y1).
+pub type Part {
+    pub x0: Int
+    pub y0: Int
+    pub x1: Int
+    pub y1: Int
+}
+
+/// The part of a `w` by `h` window that differs from `old` to `new`, at
+/// `scale`; none when nothing does.
+pub fn changed(old: [Cmd], new: [Cmd], w: Int, h: Int, scale: Float) -> Part? {
+    let first = 0
+    while first < old.len() and first < new.len() and old[first] == new[first] { first += 1 }
+    let same = 0
+    while same < old.len() - first and same < new.len() - first and old[old.len() - 1 - same] == new[new.len() - 1 - same] { same += 1 }
+    const m = (scale, 0.0, 0.0, scale, 0.0, 0.0)
+    let part: Part? = none
+    for cmd in old[first:old.len() - same] + new[first:new.len() - same] { part = joined(part, bounds(cmd, m, w, h)) }
+    part
+}
+
+/// Every pixel of the window.
+pub fn whole(w: Int, h: Int) -> Part { Part(x0: 0, y0: 0, x1: w, y1: h) }
+
+/// The part of the box's own space a look may draw in.
+pub fn reach(at: Area, look: Look) -> Area {
+    match look {
+        Look.Shadow(shape, blur, inset) if not inset => {
+            const g = 1.5 * blur + 1.0
+            Area(x: shape.x - g, y: shape.y - g, w: shape.w + 2.0 * g, h: shape.h + 2.0 * g)
+        },
+        _ => at,
+    }
+}
+
+/// The device pixels that `a`, taken by `m`, may touch: from (x0, y0) up to, not
+/// with, (x1, y1).
+pub fn pixel_bounds(a: Area, m: Matrix, w: Int, h: Int) -> (Int, Int, Int, Int) {
+    const points = [apply(m, a.x, a.y), apply(m, a.x + a.w, a.y), apply(m, a.x, a.y + a.h), apply(m, a.x + a.w, a.y + a.h)]
+    const xs = points.map(p => p.0)
+    const ys = points.map(p => p.1)
+    const x0 = Int(math.floor((xs.min() ?? 0.0) - 1.0)).clamp(0, w)
+    const y0 = Int(math.floor((ys.min() ?? 0.0) - 1.0)).clamp(0, h)
+    const x1 = Int(math.ceil((xs.max() ?? 0.0) + 1.0)).clamp(x0, w)
+    const y1 = Int(math.ceil((ys.max() ?? 0.0) + 1.0)).clamp(y0, h)
+    (x0, y0, x1, y1)
+}
+
+/// The pixels a command may touch.
+fn bounds(cmd: Cmd, m: Matrix, w: Int, h: Int) -> Part? {
+    match cmd {
+        Cmd.Box(at, look, clips: _) => part_of(pixel_bounds(reach(at, look), m, w, h)),
+        Cmd.Glyphs(at, size, color: _, clips: _) => {
+            let part: Part? = none
+            for (x, y) in at { part = joined(part, part_of(pixel_bounds(Area(x: x, y: y, w: size, h: size), m, w, h))) }
+            part
+        },
+        Cmd.Layer(opacity: _, matrix, clips: _, cmds) => {
+            let part: Part? = none
+            for c in cmds { part = joined(part, bounds(c, times(m, matrix), w, h)) }
+            part
+        },
+    }
+}
+
+fn part_of(b: (Int, Int, Int, Int)) -> Part? {
+    const (x0, y0, x1, y1) = b
+    if x1 <= x0 or y1 <= y0 { return none }
+    Part(x0: x0, y0: y0, x1: x1, y1: y1)
+}
+
+fn joined(a: Part?, b: Part?) -> Part? {
+    const p = a ?? return b
+    const q = b ?? return a
+    Part(x0: p.x0.min(q.x0), y0: p.y0.min(q.y0), x1: p.x1.max(q.x1), y1: p.y1.max(q.y1))
+}

@@ -4,6 +4,7 @@
 // multiplied by its opacity, and turned into sRGB only at the end.
 
 use cover.{area_cover, pattern, shadow_cover, side_of}
+use damage.{Part, changed, pixel_bounds, reach, whole}
 use light.{Lab, Lit, clear, faded, lab, lab_lit, lab_mix, lit, over, srgb_byte}
 use matrix.{Matrix, apply, area_scale, identity, times, undo}
 use scene.{Area, Cmd, Look}
@@ -24,47 +25,86 @@ type Shade =
     | Line(x0: Float, y0: Float, dx: Float, dy: Float, stops: [(Float, Lab)], repeat: Bool)
     | Round(cx: Float, cy: Float, rx: Float, ry: Float, stops: [(Float, Lab)], repeat: Bool)
 
+/// A window's picture on the CPU, kept so that the next one draws only the
+/// part that changed: its scene, its size, its pixels as light and as bytes.
+pub type Drawn {
+    pub cmds: [Cmd]
+    pub w: Int
+    pub h: Int
+    pub scale: Float
+    px: [Float]
+    pub bytes: [UInt8]
+}
+
 /// The window drawn by the CPU over white: `w` by `h` device pixels, `scale`
 /// of them to a CSS pixel.
 pub fn pixels(cmds: [Cmd], w: Int, h: Int, scale: Float) -> image.Image {
-    let px = [for _ in 0..w * h * 4 { 1.0 }]
-    draw(px, w, h, cmds, (scale, 0.0, 0.0, scale, 0.0, 0.0), [])
-    let out: [UInt8] = []
-    let last = (-1.0, -1.0, -1.0)
-    let bytes = [UInt8(0), UInt8(0), UInt8(0)]
-    for i in 0..w * h {
-        const k = i * 4
-        const here = (px[k], px[k + 1], px[k + 2])
-        if here != last {                   // most pixels repeat the one before
-            bytes = [srgb_byte(here.0), srgb_byte(here.1), srgb_byte(here.2)]
-            last = here
-        }
-        out += [bytes[0], bytes[1], bytes[2], UInt8(255)]
-    }
-    image.new(w, h, out)
+    image.new(w, h, picture(none, cmds, w, h, scale).bytes)
 }
 
-fn draw(inout px: [Float], w: Int, h: Int, cmds: [Cmd], m: Matrix, clips: [Clip]) {
+/// The window's picture, drawn from `last` where it can be: only the part the
+/// new scene changes is drawn again.
+pub fn picture(last: Drawn?, cmds: [Cmd], w: Int, h: Int, scale: Float) -> Drawn {
+    if let p = last {
+        if p.w == w and p.h == h and p.scale.near(scale) {
+            const part = changed(p.cmds, cmds, w, h, scale) ?? return p with { cmds: cmds }
+            return redrawn(p with { cmds: cmds }, part)
+        }
+    }
+    const fresh = Drawn(cmds: cmds, w: w, h: h, scale: scale, px: [for _ in 0..w * h * 4 { 1.0 }], bytes: [for _ in 0..w * h * 4 { UInt8(255) }])
+    redrawn(fresh, whole(w, h))
+}
+
+/// `p` with `part` drawn again from its scene.
+fn redrawn(p: Drawn, part: Part) -> Drawn {
+    let px = p.px
+    const w = p.w
+    for j in part.y0..part.y1 {
+        for k in (j * w + part.x0) * 4..(j * w + part.x1) * 4 { px[k] = 1.0 }
+    }
+    draw(px, w, p.h, p.cmds, (p.scale, 0.0, 0.0, p.scale, 0.0, 0.0), [], part)
+    let bytes = p.bytes
+    let last = (-1.0, -1.0, -1.0)
+    let made = [UInt8(0), UInt8(0), UInt8(0)]
+    for j in part.y0..part.y1 {
+        for i in part.x0..part.x1 {
+            const k = (j * w + i) * 4
+            const here = (px[k], px[k + 1], px[k + 2])
+            if here != last {                   // most pixels repeat the one before
+                made = [srgb_byte(here.0), srgb_byte(here.1), srgb_byte(here.2)]
+                last = here
+            }
+            bytes[k] = made[0]
+            bytes[k + 1] = made[1]
+            bytes[k + 2] = made[2]
+        }
+    }
+    p with { px: px, bytes: bytes }
+}
+
+fn draw(inout px: [Float], w: Int, h: Int, cmds: [Cmd], m: Matrix, clips: [Clip], part: Part) {
     for cmd in cmds {
         match cmd {
-            Cmd.Box(at, look, clips: own) => draw_box(px, w, h, at, look, m, clips + own.map(a => clip_of(a, m))),
+            Cmd.Box(at, look, clips: own) => draw_box(px, w, h, at, look, m, clips + own.map(a => clip_of(a, m)), part),
             Cmd.Glyphs(at, size, color, clips: own) => {
                 const all = clips + own.map(a => clip_of(a, m))
-                for (x, y) in at { draw_box(px, w, h, Area(x: x, y: y, w: size, h: size), Look.Paint(fill: Fill.Solid(color: color)), m, all) }
+                for (x, y) in at { draw_box(px, w, h, Area(x: x, y: y, w: size, h: size), Look.Paint(fill: Fill.Solid(color: color)), m, all, part) }
             },
             Cmd.Layer(opacity, matrix, clips: own, cmds: inner) => {
                 const all = clips + own.map(a => clip_of(a, m))
                 if opacity >= 1.0 {
-                    draw(px, w, h, inner, times(m, matrix), all)
+                    draw(px, w, h, inner, times(m, matrix), all, part)
                     continue
                 }
                 let sub = [for _ in 0..w * h * 4 { 0.0 }]
-                draw(sub, w, h, inner, times(m, matrix), [])
-                for i in 0..w * h {
-                    const k = i * 4
-                    if sub[k + 3] <= 0.0 { continue }
-                    const f = opacity * clip_cover(all, Float(i % w) + 0.5, Float(i.div_floor(w)) + 0.5)
-                    put(px, k, faded((sub[k], sub[k + 1], sub[k + 2], sub[k + 3]), f))
+                draw(sub, w, h, inner, times(m, matrix), [], part)
+                for j in part.y0..part.y1 {
+                    for i in part.x0..part.x1 {
+                        const k = (j * w + i) * 4
+                        if sub[k + 3] <= 0.0 { continue }
+                        const f = opacity * clip_cover(all, Float(i) + 0.5, Float(j) + 0.5)
+                        put(px, k, faded((sub[k], sub[k + 1], sub[k + 2], sub[k + 3]), f))
+                    }
                 }
             },
         }
@@ -92,11 +132,12 @@ fn clip_cover(clips: [Clip], x: Float, y: Float) -> Float {
     out
 }
 
-fn draw_box(inout px: [Float], w: Int, h: Int, at: Area, look: Look, m: Matrix, clips: [Clip]) {
-    if plain_fill(px, w, h, at, look, m, clips) { return }
+fn draw_box(inout px: [Float], w: Int, h: Int, at: Area, look: Look, m: Matrix, clips: [Clip], part: Part) {
+    if plain_fill(px, w, at, look, m, clips, part) { return }
     if let back = undo(m) {
         const s = 1.0 / math.sqrt(area_scale(m))
-        const (x0, y0, x1, y1) = pixel_bounds(reach(at, look), m, w, h)
+        const (bx0, by0, bx1, by1) = pixel_bounds(reach(at, look), m, w, h)
+        const (x0, y0, x1, y1) = (bx0.max(part.x0), by0.max(part.y0), bx1.min(part.x1), by1.min(part.y1))
         const shade = match look {
             Look.Paint(fill) => shade_of(fill),
             Look.Shadow(color) => Shade.Flat(c: lit(color)),
@@ -121,7 +162,7 @@ fn draw_box(inout px: [Float], w: Int, h: Int, at: Area, look: Look, m: Matrix, 
 /// Draws a box of one colour with square corners, neither turned nor clipped,
 /// the most common box, without working out each pixel's place: its coverage
 /// is that of its column times that of its row. Gives `false` for other boxes.
-fn plain_fill(inout px: [Float], w: Int, h: Int, at: Area, look: Look, m: Matrix, clips: [Clip]) -> Bool {
+fn plain_fill(inout px: [Float], w: Int, at: Area, look: Look, m: Matrix, clips: [Clip], part: Part) -> Bool {
     const (a, b, c, d, e, f) = m
     if not clips.is_empty() or not at.radii.is_empty() or b != 0.0 or c != 0.0 or a <= 0.0 or d <= 0.0 { return false }
     const color = match look {
@@ -134,8 +175,8 @@ fn plain_fill(inout px: [Float], w: Int, h: Int, at: Area, look: Look, m: Matrix
     if color.3 <= 0.0 { return true }
     const (x0, x1) = (a * at.x + e, a * (at.x + at.w) + e)
     const (y0, y1) = (d * at.y + f, d * (at.y + at.h) + f)
-    const (i0, i1) = (Int(math.floor(x0)).clamp(0, w), Int(math.ceil(x1)).clamp(0, w))
-    const (j0, j1) = (Int(math.floor(y0)).clamp(0, h), Int(math.ceil(y1)).clamp(0, h))
+    const (i0, i1) = (Int(math.floor(x0)).clamp(part.x0, part.x1), Int(math.ceil(x1)).clamp(part.x0, part.x1))
+    const (j0, j1) = (Int(math.floor(y0)).clamp(part.y0, part.y1), Int(math.ceil(y1)).clamp(part.y0, part.y1))
     const across = [for i in i0..i1 { (x1.min(Float(i + 1)) - x0.max(Float(i))).clamp(0.0, 1.0) }]
     for j in j0..j1 {
         const down = (y1.min(Float(j + 1)) - y0.max(Float(j))).clamp(0.0, 1.0)
@@ -170,30 +211,6 @@ fn cover(look: Look, at: Area, x: Float, y: Float, s: Float) -> Float {
             if inset { (1.0 - shadow_cover(shape, blur, x, y, s)) * area_cover(at, x, y, s) } else { shadow_cover(shape, blur, x, y, s) * (1.0 - area_cover(at, x, y, s)) }
         },
     }
-}
-
-/// The part of the box's own space a look may draw in.
-pub fn reach(at: Area, look: Look) -> Area {
-    match look {
-        Look.Shadow(shape, blur, inset) if not inset => {
-            const g = 1.5 * blur + 1.0
-            Area(x: shape.x - g, y: shape.y - g, w: shape.w + 2.0 * g, h: shape.h + 2.0 * g)
-        },
-        _ => at,
-    }
-}
-
-/// The device pixels that `a`, taken by `m`, may touch: from (x0, y0) up to, not
-/// with, (x1, y1).
-pub fn pixel_bounds(a: Area, m: Matrix, w: Int, h: Int) -> (Int, Int, Int, Int) {
-    const points = [apply(m, a.x, a.y), apply(m, a.x + a.w, a.y), apply(m, a.x, a.y + a.h), apply(m, a.x + a.w, a.y + a.h)]
-    const xs = points.map(p => p.0)
-    const ys = points.map(p => p.1)
-    const x0 = Int(math.floor((xs.min() ?? 0.0) - 1.0)).clamp(0, w)
-    const y0 = Int(math.floor((ys.min() ?? 0.0) - 1.0)).clamp(0, h)
-    const x1 = Int(math.ceil((xs.max() ?? 0.0) + 1.0)).clamp(x0, w)
-    const y1 = Int(math.ceil((ys.max() ?? 0.0) + 1.0)).clamp(y0, h)
-    (x0, y0, x1, y1)
 }
 
 fn shade_of(f: Fill) -> Shade {

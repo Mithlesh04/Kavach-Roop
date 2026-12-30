@@ -11,10 +11,10 @@ Desktop apps for [Kavach](https://kavachlang.com/), written the way the web is w
 ```kavach
 fn counter() -> roop.Node {
     const count = use_state(0)
-    div(children: [
-        p(children: [text(`Count: {count.get()}`)]),
-        button(on_click: () => count.update(n => n + 1), children: [text("+1")]),
-    ])
+    <div>
+        <p>Count: {count.get()}</p>
+        <button on_click={() => count.update(n => n + 1)}>+1</button>
+    </div>
 }
 ```
 

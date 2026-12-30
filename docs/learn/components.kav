@@ -11,23 +11,22 @@
 // expect output: Tea Remove
 
 use roop
-use roop.{button, h2, li, text, ul, div, use_state, test_app, Do, App}
+use roop.{button, h2, li, ul, div, use_state, test_app, Do, App}
 
 /// One row of the basket. A component is a function that gives a `Node`.
 fn row(name: String, remove: fn()) -> roop.Node {
-    li(children: [
-        text(`{name} `),
-        button(id: `remove-{name.lower()}`, on_click: remove, children: [text("Remove")]),
-    ])
+    <li>{name} <button id={`remove-{name.lower()}`} on_click={remove}>Remove</button></li>
 }
 
 /// The basket keeps its items in a state, and gives each row a way to remove itself.
 fn basket(title: String) -> roop.Node {
     const items = use_state(["Soda", "Muffin", "Tea"])
-    div(children: [
-        h2(children: [text(`{title}: {items.get().len()}`)]),
-        ul(children: [for name in items.get() { row(name, () => items.update(all => all.filter(x => x != name))) }]),
-    ])
+    <div>
+        <h2>{title}: {items.get().len()}</h2>
+        <ul>
+            {for name in items.get() { <row name={name} remove={() => items.update(all => all.filter(x => x != name))} /> }}
+        </ul>
+    </div>
 }
 
 fn main() {

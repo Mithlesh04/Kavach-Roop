@@ -27,14 +27,14 @@ Then put this in `src/main.kav`, in place of what is there:
 <!-- program: first-app.kav -->
 ```kavach
 use roop
-use roop.{div, p, button, text, use_state, test_app, Do, App}
+use roop.{div, p, button, use_state, test_app, Do, App}
 
 fn counter() -> roop.Node {
     const count = use_state(0)
-    div(children: [
-        p(children: [text(`Count: {count.get()}`)]),
-        button(id: "plus", on_click: () => count.update(n => n + 1), children: [text("+1")]),
-    ])
+    <div>
+        <p>Count: {count.get()}</p>
+        <button id="plus" on_click={() => count.update(n => n + 1)}>+1</button>
+    </div>
 }
 
 fn main() {
@@ -61,7 +61,8 @@ Run it with `kavach run`.
 
 What happens:
 
-- **`counter` is a component:** a function that gives a `roop.Node`. Elements are functions too: `div`, `p`, `button`, `text`.
+- **`counter` is a component:** a function that gives a `roop.Node`. Elements are functions too: `div`, `p`, `button`.
+- **A tag is a call.** `<p>Count: {count.get()}</p>` is ``p(children: [text(`Count: {count.get()}`)])``; both forms work, and mix ([API 1.6](../api/01-elements.md#16-the-html-shaped-form)). `{…}` holds any expression, and text around it becomes text on the screen. Kavach still calls tags experimental.
 - **`use_state(0)` keeps a number between renders.** `count.get()` reads it; `count.update(n => n + 1)` changes it, and the app renders again.
 - **The program owns the loop.** `app.wait()` gives `true` whenever something must be shown again, and `app.show(...)` shows it. `key: "root"` names the component, so its state stays its own.
 - **`provide App = app { … }`** lets the hooks inside find the app.

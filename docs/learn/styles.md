@@ -8,7 +8,7 @@ Styles are CSS, with CSS's names and meanings. Roop checks them while compiling:
 
 <!-- program: styles.kav -->
 ```kavach
-use roop.{button, css, css_var, div, hex, sheet, test_app, text, tw}
+use roop.{button, css, css_var, div, hex, sheet, test_app, tw}
 
 // A style sheet, written as CSS. `var(--accent)` is filled in by the page.
 const look = sheet".buy { background-color: var(--accent); color: white; padding: 8px 16px }"
@@ -17,11 +17,13 @@ fn main() {
     const picked = "#16a34a"
     const app = test_app(styles: [look])
     while app.wait() {
-        app.show(div(style: css_var("--accent", hex(picked)), children: [
-            button(id: "buy", class: "buy", children: [text("Buy")]),
-            button(id: "later", style: tw"rounded-md px-4 py-2", children: [text("Later")]),
-            div(id: "note", style: css"margin-top: 12px; font-size: 14px", children: [text("Free delivery in Berlin")]),
-        ]))
+        app.show(
+            <div style={css_var("--accent", hex(picked))}>
+                <button id="buy" class="buy">Buy</button>
+                <button id="later" style={tw"rounded-md px-4 py-2"}>Later</button>
+                <div id="note" style={css"margin-top: 12px; font-size: 14px"}>Free delivery in Berlin</div>
+            </div>
+        )
     }
     print(app.style("#buy", "background-color"))
     print(app.style("#buy", "padding-left"))

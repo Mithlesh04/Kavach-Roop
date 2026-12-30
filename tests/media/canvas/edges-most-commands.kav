@@ -1,0 +1,22 @@
+// Item: roop.canvas
+// Category: edges
+// About: A canvas draws at most 100,000 commands: past that, the rest is left out, with a warning that says how many it drew.
+// Api: 7.5, 9.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.canvas, roop.Painter, roop.App.warnings
+// expect output: roop: canvas at body > canvas drew 100001 commands; only the first 100000 are drawn
+
+use roop
+use roop.{canvas, test_app, Color, Painter}
+
+fn many(p: Painter) {
+    for i in 0..100_001 { p.rect(Float(i % 300), 0.0, 1.0, 1.0, color: Color(r: 0, g: 0, b: 0)) }
+}
+
+fn main() {
+    const app = test_app()
+    while app.wait() { app.show(canvas(width: 300, height: 10, label: "Dots", draw: many)) }
+    for w in app.warnings() { print(w) }
+}

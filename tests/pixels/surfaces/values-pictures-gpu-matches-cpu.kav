@@ -1,6 +1,6 @@
-// Item: roop.img
+// Item: roop.img, roop.canvas
 // Category: values
-// About: Pictures are drawn alike by both surfaces: at their own size, smaller (from a halved copy), larger, cut by object-fit: cover in a round box, placed by object-fit: contain and object-position, turned, and in a faded group, with see-through parts, no part of a colour more than 2 of 255 apart.
+// About: Pictures are drawn alike by both surfaces: at their own size, smaller (from a halved copy), larger, cut by object-fit: cover in a round box, placed by object-fit: contain and object-position, turned, in a faded group, with see-through parts, and a canvas's round path, turned line, scaled block and picture, no part of a colour more than 2 of 255 apart.
 // Api: 7.1, 9.3, 2.7
 // Since: 0.1.0
 // Source: ai
@@ -9,8 +9,9 @@
 // expect output: 0 parts differ by more than 2
 
 use std.image
+use std.math
 use roop
-use roop.{div, img, css, test_app}
+use roop.{canvas, div, img, css, test_app, Color, Painter}
 
 /// 48 by 32 pixels: colours across and down, the right third half see-through.
 fn picture() -> image.Image {
@@ -26,6 +27,13 @@ fn picture() -> image.Image {
     }])
 }
 
+fn sketch(p: Painter) {
+    p.path([for i in 0..48 { (30.0 + 25.0 * math.cos(Float(i) * 0.1309), 30.0 + 25.0 * math.sin(Float(i) * 0.1309)) }], color: Color(r: 220, g: 38, b: 38, a: 0.8))
+    p.within(move: (60.0, 10.0), rotate: 30.0, run: q => q.line(0.0, 0.0, 40.0, 0.0, color: Color(r: 17, g: 24, b: 39), width: 3.0))
+    p.within(move: (60.0, 30.0), scale: 2.5, run: q => q.rect(0.0, 0.0, 8.0, 6.0, color: Color(r: 37, g: 99, b: 235), radius: 2.0))
+    p.image(roop.Image.pixels(picture()), 0.0, 60.0, 24.0, 16.0)
+}
+
 fn scene() -> roop.Node {
     const p = roop.Image.pixels(picture())
     div(style: css"width: 320px; height: 220px; padding: 10px; box-sizing: border-box; background-color: #fef3c7; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start", children: [
@@ -36,6 +44,7 @@ fn scene() -> roop.Node {
         img(src: p, alt: "Contain", width: 70, height: 50, style: css"object-fit: contain; object-position: right bottom; background-color: #ffffff"),
         img(src: p, alt: "Turned", style: css"transform: rotate(25deg)"),
         div(style: css"opacity: 0.6", children: [img(src: p, alt: "Faded")]),
+        canvas(width: 100, height: 80, draw: sketch, style: css"width: 110px; height: 88px"),
     ])
 }
 

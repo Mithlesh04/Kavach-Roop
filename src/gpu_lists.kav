@@ -134,7 +134,7 @@ fn picture_step(inout l: Lists, at: Area, key: String, frame: Int, e: Entry, m: 
     l.wanted[texture] = level
     const (a, b, c, d, ee, f) = back
     const place = area_of(l, at)
-    const k = record(l, GBox(a: Float32(a), b: Float32(b), c: Float32(c), d: Float32(d), e: Float32(ee), f: Float32(f), s: Float32(s), kind: 5, at: place, other: 0, paint: 0, clip0: 0, clips: 0, blur: 0.0), clips)
+    const k = record(l, GBox(a: Float32(a), b: Float32(b), c: Float32(c), d: Float32(d), e: Float32(ee), f: Float32(f), s: Float32(s), kind: 5, at: place, other: Int32(level.h), paint: Int32(level.w), clip0: 0, clips: 0, blur: 0.0), clips)
     Step.Picture(item: Item(k: k, x0: Float32(x0), y0: Float32(y0), x1: Float32(x1), y1: Float32(y1)), texture: texture)
 }
 

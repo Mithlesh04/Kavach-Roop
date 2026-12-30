@@ -36,6 +36,13 @@ pub type Cmd =
     | Layer(opacity: Float, matrix: Matrix, clips: [Area], cmds: [Cmd])
     | Picture(at: Area, key: String, frame: Int, clips: [Area])                 // frame `frame` of the store's picture `key`, filling `at`
 
+/// What media elements show: each `img`'s picture, and what each canvas drew
+/// in its own pixels, by the element's key.
+pub type Media {
+    pub shown: {String: Shown} = {:}
+    pub drawn: {String: [Cmd]} = {:}
+}
+
 /// A picture an `img` shows: the store's key, and the frame showing now.
 pub type Shown {
     pub key: String
@@ -43,32 +50,32 @@ pub type Shown {
 }
 
 /// The scene of a window `w` by `h`, from its laid-out elements and their corners.
-pub fn scene_of(els: [El], at: [(Float, Float)], w: Float, h: Float, shown: {String: Shown} = {:}) -> [Cmd] {
+pub fn scene_of(els: [El], at: [(Float, Float)], w: Float, h: Float, media: Media = Media()) -> [Cmd] {
     if els.is_empty() { return [] }
     // The root's background fills the whole window, as a browser's canvas does.
     const page = Area(x: 0.0, y: 0.0, w: w, h: h)
     const back = rgba_of(color_of(els[0].css, "background-color"))
     const under = if back.3 > 0.0 { [Cmd.Box(at: page, look: Look.Paint(fill: Fill.Solid(color: back)), clips: [])] } else { [] }
-    under + context(els, at, 0, shown)
+    under + context(els, at, 0, media)
 }
 
-fn context(els: [El], at: [(Float, Float)], root: Int, shown: {String: Shown}) -> [Cmd] {
+fn context(els: [El], at: [(Float, Float)], root: Int, media: Media) -> [Cmd] {
     let out: [Cmd] = []
     for s in steps(els, root) {
         match s {
-            Step.Own(id) => out += own(els, at, id, clips_of(els, at, id, root), shown),
-            Step.Inner(id) => if let l = layer(els, at, id, root, shown) { out.push(l) },
+            Step.Own(id) => out += own(els, at, id, clips_of(els, at, id, root), media),
+            Step.Inner(id) => if let l = layer(els, at, id, root, media) { out.push(l) },
         }
     }
     out
 }
 
-fn layer(els: [El], at: [(Float, Float)], id: Int, root: Int, shown: {String: Shown}) -> Cmd? {
+fn layer(els: [El], at: [(Float, Float)], id: Int, root: Int, media: Media) -> Cmd? {
     const e = els[id]
     const opacity = e.css.number("opacity").min(1.0)
     if opacity <= 0.0 { return none }
     const (x, y) = at[id]
-    Cmd.Layer(opacity: opacity, matrix: transform_of(e, x, y), clips: clips_of(els, at, id, root), cmds: context(els, at, id, shown))
+    Cmd.Layer(opacity: opacity, matrix: transform_of(e, x, y), clips: clips_of(els, at, id, root), cmds: context(els, at, id, media))
 }
 
 /// The matrix of an element's `transform`, about its `transform-origin`.
@@ -100,7 +107,7 @@ fn clips_of(els: [El], at: [(Float, Float)], id: Int, root: Int) -> [Area] {
 }
 
 /// What element `id` paints of its own, in the order a browser paints it.
-fn own(els: [El], at: [(Float, Float)], id: Int, clips: [Area], shown: {String: Shown}) -> [Cmd] {
+fn own(els: [El], at: [(Float, Float)], id: Int, clips: [Area], media: Media) -> [Cmd] {
     const e = els[id]
     if e.css.word("visibility") != "visible" { return [] }
     const (x, y) = at[id]
@@ -109,7 +116,8 @@ fn own(els: [El], at: [(Float, Float)], id: Int, clips: [Area], shown: {String: 
     let out: [Cmd] = []
     if e.frags.is_empty() {
         if e.laid and id != 0 { out += box_cmds(e.css, x, y, e.w, e.h, clips) }
-        if e.tag == "img" { if let s = shown.get(e.key) { if let p = picture(e, els[e.parent].w, x, y, s, clips) { out.push(p) } } }
+        if e.tag == "img" { if let s = media.shown.get(e.key) { if let p = picture(e, els[e.parent].w, x, y, s, clips) { out.push(p) } } }
+        if e.tag == "canvas" { if let cmds = media.drawn.get(e.key) { if let l = canvas(e, els[e.parent].w, x, y, cmds, clips) { out.push(l) } } }
         if id == 0 { out += box_cmds(e.css.set("background-color", Value.Word(name: "transparent")), x, y, e.w, e.h, clips) }
     } else {
         for q in e.frags { out += box_cmds(e.css, x + q.x, y + q.y, q.w, q.h, clips) }
@@ -158,13 +166,7 @@ fn box_cmds(c: Computed, x: Float, y: Float, w: Float, h: Float, clips: [Area]) 
 fn picture(e: El, base: Float, x: Float, y: Float, s: Shown, clips: [Area]) -> Cmd? {
     const (nw, nh) = e.node.picture ?? return none
     if nw <= 0.0 or nh <= 0.0 { return none }
-    const pad = inside(Area(x: x, y: y, w: e.w, h: e.h, radii: radii_of(e.css, e.w, e.h)), e.css)
-    const p = padding(e.css, base)
-    const r = pad.radii
-    const content = Area(x: pad.x + p.left, y: pad.y + p.top, w: (pad.w - p.across()).max(0.0), h: (pad.h - p.down()).max(0.0), radii: if r.is_empty() { r } else {
-        [((r[0].0 - p.left).max(0.0), (r[0].1 - p.top).max(0.0)), ((r[1].0 - p.right).max(0.0), (r[1].1 - p.top).max(0.0)),
-         ((r[2].0 - p.right).max(0.0), (r[2].1 - p.bottom).max(0.0)), ((r[3].0 - p.left).max(0.0), (r[3].1 - p.bottom).max(0.0))]
-    })
+    const content = content_of(e, base, x, y)
     if content.w <= 0.0 or content.h <= 0.0 { return none }
     const (cw, ch) = (content.w, content.h)
     const contain = (cw / nw).min(ch / nh)
@@ -178,6 +180,27 @@ fn picture(e: El, base: Float, x: Float, y: Float, s: Shown, clips: [Area]) -> C
     const (dw, dh) = if k < 0.0 { (cw, ch) } else { (nw * k, nh * k) }
     const (ox, oy) = place_in(parts_of(e.css.get("object-position")), cw - dw, ch - dh)
     Cmd.Picture(at: Area(x: content.x + ox, y: content.y + oy, w: dw, h: dh), key: s.key, frame: s.frame, clips: clips + [content])
+}
+
+/// What a canvas drew, in its content box: its own pixels stretched to the box.
+fn canvas(e: El, base: Float, x: Float, y: Float, cmds: [Cmd], clips: [Area]) -> Cmd? {
+    const content = content_of(e, base, x, y)
+    if content.w <= 0.0 or content.h <= 0.0 or cmds.is_empty() { return none }
+    const sx = content.w / (e.node.real_attr("width") ?? 300.0).max(1.0)
+    const sy = content.h / (e.node.real_attr("height") ?? 150.0).max(1.0)
+    Cmd.Layer(opacity: 1.0, matrix: (sx, 0.0, 0.0, sy, content.x, content.y), clips: clips + [content], cmds: cmds)
+}
+
+/// An element's content box, its corners rounded as its border and padding
+/// leave them.
+fn content_of(e: El, base: Float, x: Float, y: Float) -> Area {
+    const pad = inside(Area(x: x, y: y, w: e.w, h: e.h, radii: radii_of(e.css, e.w, e.h)), e.css)
+    const p = padding(e.css, base)
+    const r = pad.radii
+    Area(x: pad.x + p.left, y: pad.y + p.top, w: (pad.w - p.across()).max(0.0), h: (pad.h - p.down()).max(0.0), radii: if r.is_empty() { r } else {
+        [((r[0].0 - p.left).max(0.0), (r[0].1 - p.top).max(0.0)), ((r[1].0 - p.right).max(0.0), (r[1].1 - p.top).max(0.0)),
+         ((r[2].0 - p.right).max(0.0), (r[2].1 - p.bottom).max(0.0)), ((r[3].0 - p.left).max(0.0), (r[3].1 - p.bottom).max(0.0))]
+    })
 }
 
 /// The padding box inside `outer`, its corners rounded as the border leaves them.

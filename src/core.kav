@@ -2,7 +2,6 @@
 // writes waiting to be made, and what a person is doing.
 
 use css_sheet.{Sheet}
-use media.{Shape}
 use model.{Dropped, Handlers, Node}
 use motion.{Motion}
 use script.{Do}
@@ -114,7 +113,7 @@ pub type Core {
     pub front: String = ""           // the one last clicked or focused
     pub closed: Bool = false
     pub context: [Node] = []         // the open context menu's items
-    pub drawn: {String: [Shape]} = {:}         // what each canvas drew, by key
+    pub drawn: {String: [Cmd]} = {:}           // what each canvas drew, in its own pixels, by key
     pub shown_drawn: Bool = true     // a real window shows the latest scene
     pub covered: Bool = false        // the system doesn't show the window now
     pub drawn_cpu: Drawn? = none     // `app.pixels()`'s last picture

@@ -303,3 +303,10 @@ pub fn new_wheel(dx: Float, dy: Float, way: Way) -> Wheel { Wheel(dx: dx, dy: dy
 pub fn new_key(key: String, code: String, ctrl: Bool, shift: Bool, alt: Bool, meta: Bool, way: Way) -> KeyPress {
     KeyPress(key: key, code: code, ctrl: ctrl, shift: shift, alt: alt, meta: meta, repeat: false, way: way)
 }
+
+pub(out) type Rect {
+    pub x: Float
+    pub y: Float
+    pub width: Float
+    pub height: Float
+}

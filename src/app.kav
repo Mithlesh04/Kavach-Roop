@@ -8,14 +8,15 @@ use layout.{lay_out}
 use layout_place.{corners}
 use live
 use live.{device, prefs_of}
-use media.{Image, new_painter}
+use media.{Image, most_shapes, new_painter}
+use canvas_scene.{drawing}
 use paint.{ranks}
 use motion.{advance}
-use model.{Dropped, Node}
+use model.{Dropped, Node, Rect}
 use play
 use play.{with_target}
 use pointer.{find}
-use scene.{Cmd, Shown, scene_of}
+use scene.{Cmd, Media, Shown, scene_of}
 use pictures.{Entry, bytes_of, decoded, frame_at, wanted}
 use script.{Do}
 use std.gpu
@@ -104,7 +105,7 @@ pub(out) type App {
     /// The window drawn by the CPU surface (API 9.3), in device pixels.
     pub fn pixels(self) -> image.Image {
         const c = self.core.get()
-        const cmds = scene_of(c.els, c.corners, c.view.width, c.view.height, shown_of(c))
+        const cmds = scene_of(c.els, c.corners, c.view.width, c.view.height, Media(shown: shown_of(c), drawn: c.drawn))
         const (w, h) = (Int(math.round(c.view.width * c.scale)).max(1), Int(math.round(c.view.height * c.scale)).max(1))
         // Drawn from the last picture: only what changed is drawn again.
         const p = surface.picture(c.drawn_cpu, cmds, c.pictures, w, h, c.scale)
@@ -116,19 +117,12 @@ pub(out) type App {
     /// picture as `pixels`, up to rounding. Fails where there is no GPU.
     pub fn gpu_pixels(self) -> image.Image ! UiError uses Window {
         const c = self.core.get()
-        const cmds = scene_of(c.els, c.corners, c.view.width, c.view.height, shown_of(c))
+        const cmds = scene_of(c.els, c.corners, c.view.width, c.view.height, Media(shown: shown_of(c), drawn: c.drawn))
         const (w, h) = (Int(math.round(c.view.width * c.scale)).max(1), Int(math.round(c.view.height * c.scale)).max(1))
         const (img, kept) = gpu_surface.canvas_pixels(c.drawn_gpu, cmds, c.pictures, w, h, c.scale) catch e => fail UiError.NoDisplay(reason: `{e}`)
         self.core.update(k => k with { drawn_gpu: kept })
         img
     }
-}
-
-pub(out) type Rect {
-    pub x: Float
-    pub y: Float
-    pub width: Float
-    pub height: Float
 }
 
 /// A font of the program's own (API 7.4).
@@ -259,9 +253,16 @@ fn draw_media(core: Shared<Core>) {
         const painter = new_painter()
         core.update(c => c with { rendering: true })
         contained(core, "draw", e.path, () => draw(painter))
+        if painter.count.get() > most_shapes { warn(core, `roop: canvas at {e.path} drew {painter.count.get()} commands; only the first {most_shapes} are drawn`) }
+        // Its own pixels to device pixels: the window's scale, and its box over its size.
+        const k = core.get().scale * (e.w / (e.node.real_attr("width") ?? 300.0).max(1.0)).max(e.h / (e.node.real_attr("height") ?? 150.0).max(1.0))
+        const d = drawing(painter.shapes.get(), k)
+        const (x, y) = core.get().corners[e.id]
+        const near = near_window(core.get(), x, y, e.w, e.h)
+        for (key, entry) in d.pictures { take_entry(core, key, entry, near, Int(math.ceil(e.w.max(e.h) * core.get().scale))) }
         core.update(c => {
             let drawn = c.drawn
-            drawn[e.key] = painter.shapes.get()
+            drawn[e.key] = d.cmds
             c with { drawn: drawn, rendering: false }
         })
     }
@@ -287,9 +288,15 @@ fn take_picture(core: Shared<Core>, el: El, picture: Image, near: Bool) {
         keys[el.key] = key
         c with { picture_keys: keys }
     })
+    take_entry(core, key, Entry(data: picture.data, made: picture.made), near, Int(math.ceil(el.w.max(el.h) * core.get().scale)))
+}
+
+/// Puts a picture in the store, or marks the one there as used: near the
+/// window or not, and wanted `longest` device pixels long.
+fn take_entry(core: Shared<Core>, key: String, fresh: Entry, near: Bool, longest: Int) {
     const c = core.get()
-    const longest = Int(math.ceil(el.w.max(el.h) * c.scale))
-    const was = c.pictures.get(key) ?? Entry(data: picture.data, made: picture.made, near: false)
+    let was = c.pictures.get(key) ?? fresh with { near: false }
+    if not was.ready and fresh.ready { was = fresh with { near: false } }
     let entry = was with { want: was.want.max(longest), near: was.near or near, used: if near { c.renders } else { was.used } }
     if c.finish_tasks and wanted(entry) { entry = decoded(entry) }
     if entry != was or c.pictures.get(key) == none { keep_picture(core, key, entry) }
@@ -305,12 +312,18 @@ fn near_window(c: Core, x: Float, y: Float, w: Float, h: Float) -> Bool {
 /// are let go, the longest unused first; they are decoded again when they come near.
 fn tidy_store(core: Shared<Core>) {
     const c = core.get()
-    let total = 0
-    for (_, e) in c.pictures { total += bytes_of(e) }
-    if total <= c.store_limit { return }
-    let far: [(Int, String)] = []
-    for (key, e) in c.pictures { if not e.near and e.ready and e.failed == "" { far.push((e.used, key)) } }
     let all = c.pictures
+    let total = 0
+    let far: [(Int, String)] = []
+    for (key, e) in c.pictures {
+        // A canvas's mask not used for 60 renders goes (rendering.md, section 5).
+        if key.starts_with("mask:") {
+            if e.used < c.renders - 60 { all.remove(key) } else { total += bytes_of(e) }
+            continue
+        }
+        total += bytes_of(e)
+        if not e.near and e.ready and e.failed == "" { far.push((e.used, key)) }
+    }
     for (_, key) in far.sort() {
         if total <= c.store_limit { break }
         const e = all[key] ?? continue

@@ -10,7 +10,7 @@ use model.{Dropped, PointerKind}
 use pictures.{Entry, decoded, wanted}
 use play.{pass}
 use pointer.{Mods, context_menu, drop_on, leave, move_to, plain, pointer, press, release, tell_outside, under}
-use scene.{scene_of}
+use scene.{Media, scene_of}
 use scroll.{wheel_on}
 use std.math
 use std.time
@@ -113,7 +113,7 @@ fn draw(core: Shared<Core>, live: Live) {
     const show = live.show
     const shown = shown_of(c)
     core.update(k => k with { shown_frames: playing_of(c) })
-    const _ = show(scene_of(c.els, c.corners, c.view.width, c.view.height, shown), c.pictures, w, h, scale)
+    const _ = show(scene_of(c.els, c.corners, c.view.width, c.view.height, Media(shown: shown, drawn: c.drawn)), c.pictures, w, h, scale)
 }
 
 fn mods(m: window.Modifiers) -> Mods { Mods(ctrl: m.ctrl, shift: m.shift, alt: m.alt, meta: m.meta) }

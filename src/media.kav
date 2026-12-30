@@ -2,7 +2,7 @@
 
 use css_tags.{Style}
 use gen_roles.{Role}
-use model.{Attr, Handlers, Click, KeyPress, More, Node, Point, Pointer, Val, Wheel, make_more}
+use model.{Attr, Handlers, Click, KeyPress, More, Node, Point, Pointer, Rect, Val, Wheel, make_more}
 use pictures.{key_of}
 use std.image
 use style_values.{Color}
@@ -52,31 +52,52 @@ pub type Shape =
     | Path(points: [(Float, Float)], color: Color)
     | Words(text: String, x: Float, y: Float, size: Float, color: Color)
     | Picture(source: Image, x: Float, y: Float, w: Float, h: Float)
-    | Clip(x: Float, y: Float, w: Float, h: Float)
-    | Unclip
+    | Within(x: Float, y: Float, scale: Float, turn: Float, clip: Rect?, shapes: [Shape])   // moved, turned (degrees), scaled, then clipped in its own space
 
-/// What a canvas's `draw` draws with, in CSS pixels from its corner.
+/// The most commands one canvas draws; past it, the rest is left out, with a
+/// warning (docs/design/media.md, section 2).
+pub const most_shapes = 100_000
+
+/// What a canvas's `draw` draws with, in CSS pixels from its corner. Each
+/// `draw` starts empty: nothing stays from the last one.
 pub(out) type Painter {
     pub(read) shapes: Shared<[Shape]>
+    pub(read) count: Shared<Int>             // shared by the painters of `within`, so the limit counts them all
 
     pub fn rect(self, x: Float, y: Float, width: Float, height: Float, color: Color, radius: Float = 0.0) { self.add(Shape.Box(x: x, y: y, w: width, h: height, radius: radius, color: color)) }
+    /// A line `width` wide from (x1, y1) to (x2, y2), its ends cut square.
     pub fn line(self, x1: Float, y1: Float, x2: Float, y2: Float, color: Color, width: Float = 1.0) { self.add(Shape.Line(x1: x1, y1: y1, x2: x2, y2: y2, width: width, color: color)) }
     /// A filled shape with these corners.
     pub fn path(self, points: [(Float, Float)], color: Color) { self.add(Shape.Path(points: points, color: color)) }
     /// Text whose baseline starts at `x`, `y`.
     pub fn text(self, value: String, x: Float, y: Float, color: Color, size: Float = 16.0) { self.add(Shape.Words(text: value, x: x, y: y, size: size, color: color)) }
     pub fn image(self, source: Image, x: Float, y: Float, width: Float, height: Float) { self.add(Shape.Picture(source: source, x: x, y: y, w: width, h: height)) }
-    /// Draws what follows only inside a rectangle, until `unclip`.
-    pub fn clip(self, x: Float, y: Float, width: Float, height: Float) { self.add(Shape.Clip(x: x, y: y, w: width, h: height)) }
-    pub fn unclip(self) { self.add(Shape.Unclip) }
+    /// Draws what `run` draws moved by `move`, turned by `rotate` degrees
+    /// clockwise, scaled by `scale`, then cut to `clip` in that new space. A
+    /// block, so nothing has to be undone after it.
+    pub fn within(self, run: fn(Painter), move: (Float, Float) = (0.0, 0.0), scale: Float = 1.0, rotate: Float = 0.0, clip: Rect? = none) {
+        const inner = Painter(shapes: Shared(empty), count: self.count)
+        run(inner)
+        self.add(Shape.Within(x: move.0, y: move.1, scale: scale, turn: rotate, clip: clip, shapes: inner.shapes.get()))
+    }
 
-    fn add(self, s: Shape) { self.shapes.update(all => all + [s]) }
+    fn add(self, s: Shape) {
+        if self.count.get() >= most_shapes {
+            self.count.update(n => n + 1)
+            return
+        }
+        self.count.update(n => n + 1)
+        self.shapes.update(all => {
+            let more = all
+            more.push(s)
+            more
+        })
+    }
 }
 
-pub fn new_painter() -> Painter {
-    const none_yet: [Shape] = []
-    Painter(shapes: Shared(none_yet))
-}
+const empty: [Shape] = []
+
+pub fn new_painter() -> Painter { Painter(shapes: Shared(empty), count: Shared(0)) }
 
 fn common(title: String, label: String, hidden: Bool, role: Role?, tab_index: Int?) -> [Attr] {
     [

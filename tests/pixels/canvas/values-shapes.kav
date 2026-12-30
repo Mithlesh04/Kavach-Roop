@@ -1,0 +1,46 @@
+// Item: roop.canvas
+// Category: values
+// About: A canvas's shapes on both surfaces: a red square, a triangle whose edge cuts one pixel in half (black over white as light, 188), a line 2 pixels thick, a block turned 90 degrees, a block cut by its clip, and a letter of the test font.
+// Api: 7.5, 9.3, 2.7
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.canvas, roop.Painter, roop.App.pixels, roop.App.gpu_pixels
+// expect output: cpu: 255 0 0 / 0 0 0 / 188 188 188 / 0 0 0 / 255 255 255 / 0 128 0 / 255 255 255 / 0 0 255 / 255 255 255 / 0 0 0
+// expect output: gpu: 255 0 0 / 0 0 0 / 188 188 188 / 0 0 0 / 255 255 255 / 0 128 0 / 255 255 255 / 0 0 255 / 255 255 255 / 0 0 0
+
+use std.image
+use roop
+use roop.{canvas, css, div, test_app, Color, Painter, Rect}
+
+const red = Color(r: 255, g: 0, b: 0)
+const black = Color(r: 0, g: 0, b: 0)
+const green = Color(r: 0, g: 128, b: 0)
+const blue = Color(r: 0, g: 0, b: 255)
+
+fn draw(p: Painter) {
+    p.rect(0.0, 0.0, 20.0, 20.0, color: red)
+    p.path([(20.0, 0.0), (40.0, 0.0), (40.0, 20.0)], color: black)
+    p.line(0.0, 30.0, 40.0, 30.0, color: black, width: 2.0)
+    p.within(move: (10.0, 20.0), rotate: 90.0, run: q => q.rect(0.0, 0.0, 10.0, 5.0, color: green))
+    p.within(move: (25.0, 25.0), clip: Rect(x: 0.0, y: 0.0, width: 5.0, height: 5.0), run: q => q.rect(0.0, 0.0, 20.0, 20.0, color: blue))
+    p.text("A", 0.0, 40.0, color: black, size: 4.0)
+}
+
+fn at(img: image.Image, x: Int, y: Int) -> String {
+    const k = (y * img.width + x) * 4
+    `{img.pixels[k]} {img.pixels[k + 1]} {img.pixels[k + 2]}`
+}
+
+fn spots(p: image.Image) -> String {
+    [(5, 5), (35, 3), (30, 10), (10, 29), (10, 31), (7, 25), (12, 25), (27, 27), (32, 32), (2, 38)].map(s => at(p, s.0, s.1)).join(" / ")
+}
+
+fn main() uses Window {
+    const app = test_app(width: 40, height: 40)
+    while app.wait() {
+        app.show(div(style: css"background-color: #ffffff", children: [canvas(width: 40, height: 40, draw: draw, style: css"display: block")]))
+    }
+    print(`cpu: {spots(app.pixels())}`)
+    print(`gpu: {spots(app.gpu_pixels() catch e => panic(`no GPU: {e}`))}`)
+}

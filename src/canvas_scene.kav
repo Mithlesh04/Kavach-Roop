@@ -1,0 +1,157 @@
+// What a canvas draws, as scene commands (docs/design/media.md, section 2).
+// Boxes, text and pictures are the scene's own commands; a moved, turned or
+// scaled block is a layer. Paths and lines are filled on the CPU into coverage
+// masks, kept in the pictures' store by their shape and scale, and drawn as
+// pictures, so both surfaces give them the same smooth edges.
+
+use light.{lit}
+use matrix.{Matrix, identity, moved_by, times}
+use media.{Image, Shape}
+use pictures.{Entry, Frame, Level}
+use scene.{Area, Cmd, Look}
+use scene_fill.{Fill, rgba_of}
+use std.base64
+use std.crypto
+use std.math
+use style_values.{Color}
+
+/// A canvas's commands in its own pixels, and the pictures they need in the store.
+pub type Drawing {
+    pub cmds: [Cmd] = []
+    pub pictures: [(String, Entry)] = []
+}
+
+/// The drawing of `shapes`, `k` device pixels to a canvas pixel.
+pub fn drawing(shapes: [Shape], k: Float) -> Drawing {
+    let d = Drawing()
+    for s in shapes { add(d, s, k) }
+    d
+}
+
+fn add(inout d: Drawing, s: Shape, k: Float) {
+    match s {
+        Shape.Box(x, y, w, h, radius, color) => {
+            const r = radius.clamp(0.0, w.min(h) / 2.0)
+            const radii = if r > 0.0 { [(r, r), (r, r), (r, r), (r, r)] } else { [] }
+            d.cmds.push(Cmd.Box(at: Area(x: x, y: y, w: w, h: h, radii: radii), look: Look.Paint(fill: Fill.Solid(color: rgba(color))), clips: []))
+        },
+        Shape.Line(x1, y1, x2, y2, width, color) => fill(d, stroke(x1, y1, x2, y2, width), color, k),
+        Shape.Path(points, color) => fill(d, points, color, k),
+        Shape.Words(text, x, y, size, color) => {
+            // The test font: a square of 1em for each letter, standing on the baseline.
+            let squares: [(Float, Float)] = []
+            let left = x
+            for ch in text.chars() {
+                if not ch.is_whitespace() { squares.push((left, y - size)) }
+                left += size
+            }
+            if not squares.is_empty() { d.cmds.push(Cmd.Glyphs(at: squares, size: size, color: rgba(color), clips: [])) }
+        },
+        Shape.Picture(source, x, y, w, h) => picture(d, source, Area(x: x, y: y, w: w, h: h)),
+        Shape.Within(x, y, scale, turn, clip, shapes) => {
+            const inner = drawing(shapes, k * scale.abs().max(1e-6))
+            d.pictures = d.pictures + inner.pictures
+            const a = math.to_radians(turn)
+            const m = times(moved_by(x, y), (math.cos(a) * scale, math.sin(a) * scale, -math.sin(a) * scale, math.cos(a) * scale, 0.0, 0.0))
+            const cmds = if let c = clip { [Cmd.Layer(opacity: 1.0, matrix: identity, clips: [Area(x: c.x, y: c.y, w: c.width, h: c.height)], cmds: inner.cmds)] } else { inner.cmds }
+            d.cmds.push(Cmd.Layer(opacity: 1.0, matrix: m, clips: [], cmds: cmds))
+        },
+    }
+}
+
+fn rgba(c: Color) -> (Float, Float, Float, Float) { rgba_of(c.value()) }
+
+/// A picture drawn by the canvas: kept in the store as an `img`'s is.
+fn picture(inout d: Drawing, source: Image, at: Area) {
+    if source.failed != "" or at.w <= 0.0 or at.h <= 0.0 { return }
+    const key = source.key()
+    d.pictures.push((key, Entry(data: source.data, made: source.made)))
+    d.cmds.push(Cmd.Picture(at: at, key: key, frame: 0, clips: []))
+}
+
+/// The corners of a line `width` wide, its ends cut square.
+fn stroke(x1: Float, y1: Float, x2: Float, y2: Float, width: Float) -> [(Float, Float)] {
+    const (dx, dy) = (x2 - x1, y2 - y1)
+    const len = math.sqrt(dx * dx + dy * dy)
+    if len <= 0.0 or width <= 0.0 { return [] }
+    const (nx, ny) = (-dy / len * width / 2.0, dx / len * width / 2.0)
+    [(x1 + nx, y1 + ny), (x2 + nx, y2 + ny), (x2 - nx, y2 - ny), (x1 - nx, y1 - ny)]
+}
+
+/// A shape filled in `color` as a mask `k` pixels to a canvas pixel, kept in
+/// the store by its shape, colour and scale.
+fn fill(inout d: Drawing, points: [(Float, Float)], color: Color, k: Float) {
+    if points.len() < 3 { return }
+    const xs = points.map(p => p.0)
+    const ys = points.map(p => p.1)
+    const (x0, y0) = (math.floor((xs.min() ?? 0.0) * k), math.floor((ys.min() ?? 0.0) * k))
+    const (x1, y1) = (math.ceil((xs.max() ?? 0.0) * k), math.ceil((ys.max() ?? 0.0) * k))
+    const (w, h) = (Int(x1 - x0).max(1), Int(y1 - y0).max(1))
+    if w * h > 16_777_216 { return }                  // larger than any window's mask needs
+    const key = `mask:{base64.encode(crypto.sha256(`{points} {color.r} {color.g} {color.b} {color.a} {k}`.bytes()))}`
+    const level = mask(points.map(p => (p.0 * k - x0, p.1 * k - y0)), w, h, lit(rgba(color)))
+    d.pictures.push((key, Entry(data: Bytes([]), ready: true, frames: [Frame(levels: [level], ms: 0)], have: w.max(h))))
+    d.cmds.push(Cmd.Picture(at: Area(x: x0 / k, y: y0 / k, w: Float(w) / k, h: Float(h) / k), key: key, frame: 0, clips: []))
+}
+
+/// The coverage of a shape with these corners, in pixels from (0, 0), `w` by
+/// `h`, as `c` multiplied by it: each edge adds the area it leaves to its right
+/// to the pixels it crosses, and a sum along each row gives how much of each
+/// pixel is inside (after Raph Levien's font-rs).
+fn mask(points: [(Float, Float)], w: Int, h: Int, c: (Float, Float, Float, Float)) -> Level {
+    let acc = [for _ in 0..w * h + 2 { 0.0 }]
+    for i in 0..points.len() { edge(acc, w, h, points[i], points[(i + 1) % points.len()]) }
+    let sum = 0.0
+    let px: [UInt16] = []
+    for i in 0..w * h {
+        sum += acc[i]
+        const a = sum.abs().min(1.0)
+        px += [UInt16(math.round(c.0 * a * 65535.0)), UInt16(math.round(c.1 * a * 65535.0)), UInt16(math.round(c.2 * a * 65535.0)), UInt16(math.round(c.3 * a * 65535.0))]
+    }
+    Level(w: w, h: h, px: px)
+}
+
+fn edge(inout acc: [Float], w: Int, h: Int, from: (Float, Float), to: (Float, Float)) {
+    if from.1 == to.1 { return }
+    const (dir, p0, p1) = if from.1 < to.1 { (1.0, from, to) } else { (-1.0, to, from) }
+    const dxdy = (p1.0 - p0.0) / (p1.1 - p0.1)
+    let x = p0.0
+    if p0.1 < 0.0 { x -= p0.1 * dxdy }
+    for y in Int(math.floor(p0.1)).max(0)..Int(math.ceil(p1.1)).min(h) {
+        const start = y * w
+        const dy = (Float(y + 1)).min(p1.1) - Float(y).max(p0.1)
+        const next = x + dxdy * dy
+        const d = dy * dir
+        const (lo, hi) = if x < next { (x, next) } else { (next, x) }
+        const lo_floor = math.floor(lo)
+        const i0 = Int(lo_floor)
+        const i1 = Int(math.ceil(hi))
+        if i0 < 0 or i1 > w + 1 {
+            x = next
+            continue
+        }
+        if i1 <= i0 + 1 {
+            const mid = 0.5 * (x + next) - lo_floor
+            acc[start + i0] += d - d * mid
+            acc[start + i0 + 1] += d * mid
+        } else {
+            const s = 1.0 / (hi - lo)
+            const f0 = lo - lo_floor
+            const a0 = 0.5 * s * (1.0 - f0) * (1.0 - f0)
+            const f1 = hi - math.ceil(hi) + 1.0
+            const am = 0.5 * s * f1 * f1
+            acc[start + i0] += d * a0
+            if i1 == i0 + 2 {
+                acc[start + i0 + 1] += d * (1.0 - a0 - am)
+            } else {
+                const a1 = s * (1.5 - f0)
+                acc[start + i0 + 1] += d * (a1 - a0)
+                for xi in i0 + 2..i1 - 1 { acc[start + xi] += d * s }
+                const a2 = a1 + Float(i1 - i0 - 3) * s
+                acc[start + i1 - 1] += d * (1.0 - a2 - am)
+            }
+            acc[start + i1] += d * am
+        }
+        x = next
+    }
+}

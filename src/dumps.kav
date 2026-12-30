@@ -1,6 +1,6 @@
 // What a test prints: the picture as text (API 9.3).
 
-use app.{Rect}
+use model.{Rect}
 use core.{Core}
 use css_compute.{Computed, border, color_of, physical}
 use css_props.{find_prop, parts_set}

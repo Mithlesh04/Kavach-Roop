@@ -99,8 +99,29 @@ gpu fragment fn picture(sp: Spot, w: World, copy: Texture) -> (Float32, Float32,
         const c = w.clips[bx.clip0 + i]
         cover *= area_cover(w.areas[c.area], c.a * px + c.c * py + c.e, c.b * px + c.d * py + c.f, c.s)
     }
-    const col = copy.sample((x - at.x) / at.w, (y - at.y) / at.h)
-    (col.0 * cover, col.1 * cover, col.2 * cover, col.3 * cover)
+    // The four nearest pixels, each read exactly, blended as the CPU blends
+    // them: a GPU's own blending rounds its weights to about 1 / 256.
+    const tw = Float32(bx.paint)
+    const th = Float32(bx.other)
+    const sx = (x - at.x) / at.w * tw - 0.5
+    const sy = (y - at.y) / at.h * th - 0.5
+    const x0 = math.floor(sx)
+    const y0 = math.floor(sy)
+    const fx = sx - x0
+    const fy = sy - y0
+    const u0 = (x0.clamp(0.0, tw - 1.0) + 0.5) / tw
+    const u1 = ((x0 + 1.0).clamp(0.0, tw - 1.0) + 0.5) / tw
+    const v0 = (y0.clamp(0.0, th - 1.0) + 0.5) / th
+    const v1 = ((y0 + 1.0).clamp(0.0, th - 1.0) + 0.5) / th
+    const a = copy.sample(u0, v0)
+    const b = copy.sample(u1, v0)
+    const c = copy.sample(u0, v1)
+    const d = copy.sample(u1, v1)
+    const r = (a.0 + (b.0 - a.0) * fx) + ((c.0 + (d.0 - c.0) * fx) - (a.0 + (b.0 - a.0) * fx)) * fy
+    const g = (a.1 + (b.1 - a.1) * fx) + ((c.1 + (d.1 - c.1) * fx) - (a.1 + (b.1 - a.1) * fx)) * fy
+    const bl = (a.2 + (b.2 - a.2) * fx) + ((c.2 + (d.2 - c.2) * fx) - (a.2 + (b.2 - a.2) * fx)) * fy
+    const o = (a.3 + (b.3 - a.3) * fx) + ((c.3 + (d.3 - c.3) * fx) - (a.3 + (b.3 - a.3) * fx)) * fy
+    (r * cover, g * cover, bl * cover, o * cover)
 }
 
 /// The pipelines a window draws with.
@@ -161,7 +182,7 @@ fn redraw(g: Pipes, picture: gpu.Canvas, cmds: [Cmd], pics: {String: Entry}, par
     const steps = [Step.Boxes(items: [first])] + walk(lists, cmds, m, [], w, h, pics).map(s => touching(s, part))
     let textures: {String: gpu.Texture} = {:}
     for (name, level) in lists.wanted {
-        if let t = had.get(name) { textures[name] = t } else { textures[name] = try gpu.texture16(level.w, level.h, level.px, channels: 4) }
+        if let t = had.get(name) { textures[name] = t } else { textures[name] = try gpu.texture16(level.w, level.h, level.px, channels: 4, nearest: true) }
     }
     const world = World(width: Float32(w), height: Float32(h), areas: lists.areas, boxes: lists.boxes, paints: lists.paints, stops: lists.stops, clips: lists.clips)
     const sub = try picture.frame()

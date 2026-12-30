@@ -36,4 +36,28 @@ A program's own fonts are given when the app opens: `roop.open(..., fonts: [roop
 
 ## 7.5 Canvas
 
-`canvas(width: Int, height: Int, draw: fn(roop.Painter))` calls `draw` after each render that shows it, with a `Painter` for that frame: rectangles, rounded rectangles, paths, lines, text, images, clips and transforms, in CSS pixels. `draw` may not write state (a panic, as in 4.3). A panic in `draw` is caught and printed as `roop: panic in draw at <path>: <message>`, and the program goes on (4.5). A canvas has no accessible content of its own: give it a `label` (8.2), and it is then an `img` with that name. A test app calls `draw` too, with a `Painter` that draws into the CPU renderer's picture (9.3, `app.pixels()`).
+`canvas(width: Int, height: Int, draw: fn(roop.Painter))` calls `draw` after each render that shows it, with a `Painter` for that frame, in the canvas's own pixels: `width` by `height`, stretched to its content box. Nothing stays from the last `draw`: each starts empty, so a canvas is sharp at every scale and can be tested as data.
+
+```kavach
+fn chart(p: roop.Painter) {
+    p.rect(0.0, 0.0, 50.0, 80.0, color: roop.hex("#16a34a"), radius: 4.0)
+    p.line(0.0, 90.0, 200.0, 90.0, color: roop.hex("#111827"), width: 2.0)
+    p.within(move: (120.0, 40.0), rotate: 30.0, clip: roop.Rect(x: 0.0, y: 0.0, width: 40.0, height: 40.0), run: q => {
+        q.path([(0.0, 0.0), (40.0, 0.0), (20.0, 30.0)], color: roop.hex("#dc2626"))
+    })
+}
+```
+
+| `Painter` method | Draws |
+|---|---|
+| `rect(x, y, width, height, color, radius = 0.0)` | A rectangle, its corners rounded by `radius` |
+| `line(x1, y1, x2, y2, color, width = 1.0)` | A line `width` thick, its ends cut square |
+| `path(points, color)` | The shape with these corners, filled (nonzero) |
+| `text(value, x, y, color, size = 16.0)` | Text whose baseline starts at `x`, `y` |
+| `image(source, x, y, width, height)` | A picture, as `img` draws it (7.1) |
+| `within(run, move = (0, 0), scale = 1.0, rotate = 0.0, clip: Rect? = none)` | What `run` draws, moved, turned by `rotate` degrees clockwise, scaled, then cut to `clip` in that new space. A block, so nothing is left to undo after it |
+
+- Paths and lines are filled into masks of their coverage, kept in the pictures' store by their shape and scale, so both surfaces draw the same smooth edges. A mask not used for 60 renders goes.
+- At most 100,000 commands a canvas: past that, the rest is left out, with the warning `roop: canvas at <path> drew <n> commands; only the first 100000 are drawn`.
+- Reading pixels back isn't offered: a program that makes its own pixels gives them to `img` with `Image.pixels`.
+- `draw` may not write state (a panic, as in 4.3). A panic in `draw` is caught and printed as `roop: panic in draw at <path>: <message>`, and the program goes on (4.5). A canvas has no accessible content of its own: give it a `label` (8.2), and it is then an `img` with that name. A test app calls `draw` too, with a `Painter` that draws into the CPU renderer's picture (9.3, `app.pixels()`).

@@ -4,7 +4,7 @@ nav_order: 1
 
 # 1. Your first app
 
-You need Kavach 1.0.3 or later: see [Install](https://github.com/Mithlesh04/kavach#install).
+You need Kavach 1.1.0 or later: see [Install](https://github.com/Mithlesh04/kavach#install).
 
 Make a project:
 

@@ -84,17 +84,7 @@ fn clock() -> roop.Node {
 - A panic in an effect's `run` or `cleanup`, in a `use_interval` run, or in a canvas's `draw` (7.5) is caught as a handler's is (5.1): `roop: panic in use_effect at <path>: <message>`, with the hook's name (`use_interval`) or `draw` in place of `use_effect`, and the program goes on.
 - Handlers and effects run from `app.wait`, outside any `provide` block of the render, so `Name.current()` inside them sees what is provided around the loop (Kavach spec 3.12: a lambda reads the value where it is called). To use a provided value in a handler, read it in the component and let the lambda keep a copy.
 - `type Load<T, E> = Loading | Done(value: T) | Failed(error: E) | Panicked(message: String)`.
-- **In a real window, the app's worker runs the tasks.** A Kavach task ends when the function that started it returns, so `main` starts one worker that lives as long as the program, after `roop.open`. It runs every `use_task`, and wakes the window when a timer or an animation is due. A real window with a `use_task` and no worker is a panic that shows the line to add. A test app needs no worker, as it finishes tasks itself, and `app.work()` returns at once there. Kavach 1.1.0 adds `Tasks`, a value that owns tasks; then `roop.open` starts the worker itself, it stops when `app` drops, and this line goes.
-
-```kavach
-fn main() ! Error uses Window, Input, Clock {
-    const app = try roop.open(title: "Shop")
-    const _work = spawn app.work()
-    provide App = app {
-        while app.wait() { app.show(shop(key: "root")) }
-    }
-}
-```
+- **In a real window, the app's worker runs the tasks.** `roop.open` starts one worker that lives as long as the app, in a Kavach `Tasks` (Kavach 9.2) the app holds. It runs every `use_task`, and wakes the window when a timer or an animation is due. When the app drops, at the end of `main`, the worker is cancelled. A test app has no worker, as it finishes tasks itself.
 - A panic inside `work` is contained by its task (Kavach spec 5.6) and becomes `Load.Panicked` with the panic's message, whatever `E` is.
 
 ## 4.6 Lists and keys

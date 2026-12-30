@@ -28,15 +28,9 @@ pub fn turn(core: Shared<Core>, live: Live) -> Bool {
     tick(core, live)
     const c = core.get()
     if c.dirty or not c.queue.is_empty() or not c.events.is_empty() { return true }
-    // The worker starts a moment after `spawn`, so it is looked for only once
-    // the loop has waited for the window.
-    if not c.jobs.is_empty() and not c.working and c.waited {
-        panic("use_task needs the app's worker: start it in main, after roop.open, with `const _work = spawn app.work()` (API 4.5)")
-    }
     if not c.shown_drawn { draw(core, live) }
     const events = live.events
     const came = events()
-    core.update(k => k with { waited: true })
     // A window gives no events only once it closed.
     if came.is_empty() { core.update(k => k with { closed: true, over: true }) }
     for e in came {
@@ -55,7 +49,6 @@ fn tick(core: Shared<Core>, live: Live) {
 /// The worker: runs each job `use_task` started, and wakes the window when a
 /// timer or an animation is due, until the app is over.
 pub fn work(core: Shared<Core>, live: Live) {
-    core.update(c => c with { working: true })
     const (wake, sleep) = (live.wake, live.sleep)
     while not core.get().over {
         const jobs = core.get().jobs

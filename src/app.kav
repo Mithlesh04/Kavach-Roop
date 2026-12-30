@@ -31,6 +31,7 @@ use windows.{match_windows, seen, within_window}
 pub(out) type App {
     pub core: Shared<Core>
     pub(read) live: Live? = none     // a real window's functions; none in a test app
+    tasks: Tasks = Tasks()           // a real window's worker
 
     /// Whether to render again: `false` when the app is over.
     pub fn wait(self) -> Bool {
@@ -59,14 +60,6 @@ pub(out) type App {
         }
         finish(core)
         false
-    }
-
-    /// Runs a real window's background work: every `use_task`, and waking the
-    /// window when a timer or an animation is due (API 4.5). Start it in `main`,
-    /// `const _work = spawn app.work()`, so it lives as long as the program. In a
-    /// test app it returns at once, as a test app finishes tasks itself.
-    pub fn work(self) {
-        if let w = self.live { live.work(self.core, w) }
     }
 
     /// Lays `node` out and shows it.
@@ -145,7 +138,7 @@ pub(out) fn open(title: String, width: Int = 800, height: Int = 600, min_width: 
     if scale != 1.0 { win.set_size(device(width, scale), device(height, scale)) }
     if min_width > 0 or min_height > 0 { win.set_min_size(device(min_width, scale), device(min_height, scale)) }
     const prefs = prefs_of(window.preferences())
-    const live = Live(
+    const w = Live(
         events: () => win.events(),
         size: () => {
             const inside = win.size()
@@ -162,7 +155,12 @@ pub(out) fn open(title: String, width: Int = 800, height: Int = 600, min_width: 
         born: time.monotonic_ms(),
     )
     const view = view_of(Float(width), Float(height), prefs)
-    App(core: Shared(Core(title: title, view: view, sheets: styles, prefs: prefs, scale: scale, on_link: on_link, finish_tasks: false)), live: live)
+    const core = Shared(Core(title: title, view: view, sheets: styles, prefs: prefs, scale: scale, on_link: on_link, finish_tasks: false))
+    // The worker runs every `use_task` and wakes the window for timers (API 4.5).
+    // It belongs to the app: when the app drops, it is cancelled (Kavach 9.2).
+    const tasks = Tasks()
+    const _ = tasks.spawn(live.work(core, w))
+    App(core: core, live: w, tasks: tasks)
 }
 
 pub fn view_of(width: Float, height: Float, p: Prefs) -> View {

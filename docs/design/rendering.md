@@ -55,12 +55,11 @@ Beside them stand the **scheduler** (when each part runs), the **hook store** (s
 
 Kavach ends a task when the function that started it returns (spec 9.2). A task started inside `app.wait()` would therefore be lost at the next render. I tested this: such a task never finished. The test app hides it, because it finishes tasks at once.
 
-So one worker, started in `main`, lives as long as the program and runs every `use_task`, decoder and player:
+So one worker lives as long as the app and runs every `use_task`, decoder and player. Since Kavach 1.1.0 the app owns it in a `Tasks` (Kavach 9.2): `roop.open` starts it, and it is cancelled when the app drops, so `main` has no line for it:
 
 ```kavach
-fn main() ! Error uses Window {
+fn main() ! Error uses Window, Input, Clock {
     const app = try roop.open(title: "Shop")
-    const _work = spawn app.work()
     provide App = app {
         while app.wait() { app.show(<shop key="root" />) }
     }
@@ -236,13 +235,13 @@ Style, layout, the scheduler and the surfaces know only `Content`. None of them 
 | # | Question | Answer |
 |---|---|---|
 | 1 | What calls the program's components | Only state. Hover, scrolling, size and animation restyle without them. API 4.1 changes |
-| 2 | The line `spawn app.work()` in `main` | Yes, until a Kavach value can own tasks |
+| 2 | The line `spawn app.work()` in `main` | Yes, until a Kavach value can own tasks. Gone since Kavach 1.1.0 (2026-12-30) |
 | 3 | `use_frame` as a new hook | Yes |
 | 4 | Rounds of effects before a panic | 100 |
 
 **Settled by a maintainer (2026-12-19):** colours mix as real light, and browser faults are not copied.
 
-**Asked of Kavach:** a value that owns tasks, so that they outlive the call that started them; how to tell that a window is hidden on Wayland; pixels without a GPU on X11. The first decides whether programs need the worker's line.
+**Asked of Kavach, and given in 1.1.0:** a value that owns tasks (`Tasks`), so the worker's line went; how to tell that a window is hidden (`Event.Covered`); pixels without a GPU on X11.
 
 ## Built so far
 
@@ -256,6 +255,6 @@ Not yet: the commands `Shape` and `Picture` (images, canvas, SVG), the curve tha
 
 **2026-12-22: `roop.open`** (step 3, first part): a real window. `src/live.kav` takes the window's events (mouse, wheel, keys, typed text, size, scale, the desktop's settings, closing) through the same code as a test app's script, and draws each new scene with the CPU surface, shown with Kavach's `win.present`. Tested with Kavach's fake window.
 
-**2026-12-22: the worker** of section 2: `app.work()` runs each `use_task` and wakes the window when a timer or an animation is due; the window's clock is the real one. Tried in a real window, interpreted and built. Drawing a 480 × 300 window on the CPU takes about 1.5 s interpreted (10 s before a table for sRGB and a quick way for plain boxes), so `kavach run` is slow to answer; a built program is fast.
+**2026-12-22: the worker** of section 2 runs each `use_task` and wakes the window when a timer or an animation is due; the window's clock is the real one. Since 2026-12-30 `roop.open` starts it in the app's `Tasks`. Tried in a real window, interpreted and built. Drawing a 480 × 300 window on the CPU takes about 1.5 s interpreted (10 s before a table for sRGB and a quick way for plain boxes), so `kavach run` is slow to answer; a built program is fast.
 
-Not yet: the GPU surface (every window draws on the CPU, and on X11 `present` shows nothing); drawing only the part that changed; `use_task` in a built program (Kavach's native compiler doesn't take generic functions as values yet); typed text from input methods; menus, files dropped, the tray and screen readers in a real window; the pointer's shape.
+Not yet: the GPU surface (every window draws on the CPU, and on X11 Kavach 1.1.0 now shows pixels without a GPU, untried by Roop); drawing only the part that changed; typed text from input methods; menus, files dropped, the tray and screen readers in a real window; the pointer's shape.

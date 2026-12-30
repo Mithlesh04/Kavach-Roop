@@ -1,0 +1,191 @@
+// A small XML reader for SVG files (docs/design/media.md, section 3). A file
+// is not trusted: it may be at most 1 MB of text and 32 elements deep, and a
+// DOCTYPE is refused, so no entity can be defined and grow without end. Only
+// the five named entities and numeric ones are read.
+
+/// An element: its name without a namespace, its attributes, the elements in
+/// it, and the text directly in it.
+pub type XNode {
+    pub name: String
+    pub attrs: {String: String} = {:}
+    pub kids: [XNode] = []
+    pub text: String = ""
+}
+
+pub type XmlError = Bad(reason: String)
+
+pub const most_text = 1_000_000
+pub const most_depth = 32
+
+/// Where the reader is in the text.
+type Reader {
+    text: String
+    cs: [Char]
+    at: Int = 0
+}
+
+/// The document's root element.
+pub fn read_xml(text: String) -> XNode ! XmlError {
+    if text.bytes().len() > most_text { fail XmlError.Bad(reason: "an SVG file over 1 MB is refused") }
+    let r = Reader(text: text, cs: text.chars())
+    try prolog(r)
+    if not looking(r, "<") { fail XmlError.Bad(reason: "no element") }
+    const root = try element(r, 1)
+    try prolog(r)
+    if r.at < r.cs.len() { fail XmlError.Bad(reason: "text after the root element") }
+    root
+}
+
+/// Skips what may come around the root: white space, `<?…?>` and comments.
+fn prolog(inout r: Reader) ! XmlError {
+    while true {
+        skip_space(r)
+        if looking(r, "<?") { try skip_past(r, "?>") }
+        else if looking(r, "<!--") { try skip_past(r, "-->") }
+        else if looking(r, "<!") { fail XmlError.Bad(reason: "a DOCTYPE is refused: an SVG may not define entities") }
+        else { return }
+    }
+}
+
+fn element(inout r: Reader, depth: Int) -> XNode ! XmlError {
+    if depth > most_depth { fail XmlError.Bad(reason: "elements nested over 32 deep are refused") }
+    r.at += 1                                   // <
+    const name = local(name_at(r))
+    if name == "" { fail XmlError.Bad(reason: `a bad tag at {r.at}`) }
+    let attrs: {String: String} = {:}
+    while true {
+        skip_space(r)
+        if looking(r, "/>") {
+            r.at += 2
+            return XNode(name: name, attrs: attrs)
+        }
+        if looking(r, ">") {
+            r.at += 1
+            break
+        }
+        const key = name_at(r)
+        if key == "" { fail XmlError.Bad(reason: `a bad attribute in <{name}>`) }
+        skip_space(r)
+        if not looking(r, "=") { fail XmlError.Bad(reason: `the attribute {key} has no value`) }
+        r.at += 1
+        skip_space(r)
+        attrs[key] = try quoted(r)
+    }
+    let kids: [XNode] = []
+    let text = ""
+    while true {
+        if r.at >= r.cs.len() { fail XmlError.Bad(reason: `<{name}> isn't closed`) }
+        if looking(r, "</") {
+            r.at += 2
+            const end = local(name_at(r))
+            skip_space(r)
+            if end != name or not looking(r, ">") { fail XmlError.Bad(reason: `<{name}> is closed by </{end}>`) }
+            r.at += 1
+            return XNode(name: name, attrs: attrs, kids: kids, text: text)
+        }
+        if looking(r, "<!--") { try skip_past(r, "-->") }
+        else if looking(r, "<![CDATA[") {
+            r.at += 9
+            const start = r.at
+            try skip_past(r, "]]>")
+            text += r.text[start:r.at - 3]
+        }
+        else if looking(r, "<!") or looking(r, "<?") { fail XmlError.Bad(reason: "a declaration inside an element is refused") }
+        else if looking(r, "<") { kids.push(try element(r, depth + 1)) }
+        else { text += try chars_until(r, '<') }
+    }
+    XNode(name: name)
+}
+
+fn quoted(inout r: Reader) -> String ! XmlError {
+    if r.at >= r.cs.len() { fail XmlError.Bad(reason: "an attribute's value isn't quoted") }
+    const q = r.cs[r.at]
+    if q != '"' and q != '\'' { fail XmlError.Bad(reason: "an attribute's value isn't quoted") }
+    r.at += 1
+    const value = try chars_until(r, q)
+    if r.at >= r.cs.len() { fail XmlError.Bad(reason: "an attribute's value isn't closed") }
+    r.at += 1
+    value
+}
+
+/// The text up to `stop`, its entities read.
+fn chars_until(inout r: Reader, stop: Char) -> String ! XmlError {
+    let out = ""
+    while r.at < r.cs.len() and r.cs[r.at] != stop {
+        const c = r.cs[r.at]
+        if c == '&' {
+            out += try entity(r)
+        } else {
+            out += String(c)
+            r.at += 1
+        }
+    }
+    out
+}
+
+fn entity(inout r: Reader) -> String ! XmlError {
+    let end = r.at
+    while end < r.cs.len() and r.cs[end] != ';' and end - r.at < 12 { end += 1 }
+    if end >= r.cs.len() or r.cs[end] != ';' { fail XmlError.Bad(reason: "a & that starts no entity") }
+    const name = r.text[r.at + 1:end]
+    r.at = end + 1
+    match name {
+        "lt" => "<",
+        "gt" => ">",
+        "amp" => "&",
+        "quot" => `"`,
+        "apos" => "'",
+        _ if name.starts_with("#") => {
+            const n = (if name.starts_with("#x") { hex_of(name[2:]) } else { Int(name[1:]) catch _ => -1 })
+            if n < 1 or n > 1_114_111 or (n >= 55_296 and n <= 57_343) { fail XmlError.Bad(reason: `&{name}; is no character`) }
+            String(Char(n))
+        },
+        _ => fail XmlError.Bad(reason: `the entity &{name}; isn't one of XML's own: an SVG may not define entities`),
+    }
+}
+
+/// A hexadecimal number, or -1.
+fn hex_of(s: String) -> Int {
+    if s == "" or s.len() > 6 { return -1 }
+    let n = 0
+    for c in s.lower().chars() {
+        const d = "0123456789abcdef".index_of(String(c)) ?? return -1
+        n = n * 16 + d
+    }
+    n
+}
+
+fn name_at(inout r: Reader) -> String {
+    const start = r.at
+    while r.at < r.cs.len() {
+        const c = r.cs[r.at]
+        if c.is_alphanumeric() or c == ':' or c == '-' or c == '_' or c == '.' { r.at += 1 } else { break }
+    }
+    r.text[start:r.at]
+}
+
+/// A name without its namespace's prefix: `svg:path` is `path`.
+fn local(name: String) -> String {
+    const parts = name.split(":")
+    parts[parts.len() - 1]
+}
+
+fn looking(r: Reader, s: String) -> Bool {
+    const cs = s.chars()
+    if r.at + cs.len() > r.cs.len() { return false }
+    for i in 0..cs.len() { if r.cs[r.at + i] != cs[i] { return false } }
+    true
+}
+
+fn skip_space(inout r: Reader) { while r.at < r.cs.len() and r.cs[r.at].is_whitespace() { r.at += 1 } }
+
+fn skip_past(inout r: Reader, s: String) ! XmlError {
+    while r.at < r.cs.len() {
+        if looking(r, s) {
+            r.at += s.chars().len()
+            return
+        }
+        r.at += 1
+    }
+    fail XmlError.Bad(reason: `no {s}`)
+}

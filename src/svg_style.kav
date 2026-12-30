@@ -1,0 +1,164 @@
+// What an SVG element says about how it is drawn (docs/design/media.md, section
+// 3): its presentation attributes, the rules of `<style>` with simple
+// selectors, and its `style` attribute, in that order; its lengths, colours,
+// paints and `transform`.
+
+use css_value.{read_value, tokens}
+use light.{Rgba}
+use matrix.{Matrix, identity, times}
+use scene_fill.{rgba_of}
+use std.math
+use svg_xml.{XNode}
+
+/// The properties that inherit, and the ones an element keeps to itself.
+pub const inherited = ["fill", "fill-opacity", "fill-rule", "stroke", "stroke-opacity", "stroke-width", "stroke-linecap", "stroke-linejoin", "stroke-miterlimit", "stroke-dasharray", "stroke-dashoffset", "color", "font-size", "clip-rule", "visibility"]
+pub const own = ["opacity", "clip-path", "display", "stop-color", "stop-opacity"]
+
+/// One rule of a `<style>`: what it picks, and what it sets.
+pub type Rule {
+    pub tag: String = ""
+    pub class: String = ""
+    pub id: String = ""
+    pub decls: {String: String} = {:}
+}
+
+/// The rules of `<style>` text; none, with the reason, when a selector isn't simple.
+pub fn rules_of(text: String) -> [Rule] ! String {
+    let out: [Rule] = []
+    for block in text.split("}") {
+        const parts = block.split("{")
+        if parts.len() < 2 { continue }
+        const decls = decls_of(parts[1])
+        for raw in parts[0].split(",") {
+            const sel = raw.trim()
+            if sel == "" { continue }
+            const rule = try simple(sel)
+            out.push(rule with { decls: decls })
+        }
+    }
+    out
+}
+
+/// `path`, `.icon`, `#mark` or `path.icon`.
+fn simple(sel: String) -> Rule ! String {
+    for c in sel.chars() {
+        if not (c.is_alphanumeric() or c == '.' or c == '#' or c == '-' or c == '_') { fail `a <style> rule for "{sel}" is refused: only a tag, a .class or an #id is taken` }
+    }
+    if sel.starts_with("#") { return Rule(id: sel[1:]) }
+    const bits = sel.split(".")
+    if bits.len() > 2 { fail `a <style> rule for "{sel}" is refused: only a tag, a .class or an #id is taken` }
+    Rule(tag: bits[0], class: if bits.len() == 2 { bits[1] } else { "" })
+}
+
+/// `a: b; c: d` as its declarations.
+pub fn decls_of(text: String) -> {String: String} {
+    let out: {String: String} = {:}
+    for d in text.split(";") {
+        const kv = d.split(":")
+        if kv.len() >= 2 { out[kv[0].trim().lower()] = kv[1:].join(":").trim() }
+    }
+    out
+}
+
+/// An element's own properties: attributes, then rules, then `style`.
+pub fn props_of(n: XNode, rules: [Rule]) -> {String: String} {
+    let out: {String: String} = {:}
+    for name in inherited + own { if let v = n.attrs.get(name) { out[name] = v.trim() } }
+    const classes = (n.attrs.get("class") ?? "").split(" ").filter(c => c != "")
+    for r in rules {
+        const fits = (r.tag == "" or r.tag == n.name) and (r.class == "" or classes.contains(r.class)) and (r.id == "" or r.id == (n.attrs.get("id") ?? ""))
+        if fits { for (k, v) in r.decls { out[k] = v } }
+    }
+    for (k, v) in decls_of(n.attrs.get("style") ?? "") { out[k] = v }
+    out
+}
+
+/// A colour written as CSS writes it; none for `none` and what isn't a colour.
+pub fn color_text(text: String, current: Rgba) -> Rgba? {
+    const t = text.trim()
+    if t == "" or t.lower() == "none" { return none }
+    if t.lower() == "currentcolor" { return current }
+    const (v, _) = read_value(tokens(t), 0, false) catch _ => return none
+    const c = rgba_of(v)
+    if c == (0.0, 0.0, 0.0, 0.0) and t.lower() != "transparent" { return none }
+    c
+}
+
+/// A paint: no paint, a colour, or the gradient with this id.
+pub type Paint = Empty | Plain(color: Rgba) | Ref(id: String, fallback: Rgba?)
+
+pub fn paint_of(text: String, current: Rgba) -> Paint {
+    const t = text.trim()
+    if t.starts_with("url(") {
+        const close = t.index_of(")") ?? return Paint.Empty
+        const inner = t[4:close].trim()
+        const id = if inner.starts_with("#") { inner[1:] } else { inner }
+        return Paint.Ref(id: id, fallback: color_text(t[close + 1:], current))
+    }
+    if let c = color_text(t, current) { Paint.Plain(color: c) } else { Paint.Empty }
+}
+
+/// A length in user units: a number, `px`, other absolute units, `em` at 16, or
+/// a percentage of `whole`.
+pub fn length(text: String, whole: Float) -> Float? {
+    const t = text.trim()
+    if t == "" { return none }
+    const units = [("px", 1.0), ("pt", 4.0 / 3.0), ("pc", 16.0), ("mm", 96.0 / 25.4), ("cm", 96.0 / 2.54), ("in", 96.0), ("em", 16.0)]
+    if t.ends_with("%") { return (Float(t[:t.len() - 1].trim()) catch _ => return none) * whole / 100.0 }
+    for (u, f) in units {
+        if t.ends_with(u) { return (Float(t[:t.len() - 2].trim()) catch _ => return none) * f }
+    }
+    Float(t) catch _ => none
+}
+
+/// The numbers in a list such as `0 0 24 24` or `5, 3`.
+pub fn numbers(text: String) -> [Float] {
+    let out: [Float] = []
+    for part in text.replace(",", " ").split(" ") {
+        if part.trim() == "" { continue }
+        out.push(Float(part.trim()) catch _ => return out)
+    }
+    out
+}
+
+/// A `transform` attribute's matrix: its steps applied right to left.
+pub fn transform_of(text: String) -> Matrix {
+    let m = identity
+    for piece in text.split(")") {
+        const open = piece.split("(")
+        if open.len() != 2 { continue }
+        const name = open[0].replace(",", " ").trim()
+        const v = numbers(open[1])
+        const step = match name {
+            "matrix" if v.len() == 6 => (v[0], v[1], v[2], v[3], v[4], v[5]),
+            "translate" if v.len() >= 1 => (1.0, 0.0, 0.0, 1.0, v[0], if v.len() > 1 { v[1] } else { 0.0 }),
+            "scale" if v.len() >= 1 => (v[0], 0.0, 0.0, if v.len() > 1 { v[1] } else { v[0] }, 0.0, 0.0),
+            "rotate" if v.len() >= 1 => turned(v[0], if v.len() == 3 { v[1] } else { 0.0 }, if v.len() == 3 { v[2] } else { 0.0 }),
+            "skewX" if v.len() == 1 => (1.0, 0.0, math.tan(math.to_radians(v[0])), 1.0, 0.0, 0.0),
+            "skewY" if v.len() == 1 => (1.0, math.tan(math.to_radians(v[0])), 0.0, 1.0, 0.0, 0.0),
+            _ => identity,
+        }
+        m = times(m, step)
+    }
+    m
+}
+
+fn turned(deg: Float, cx: Float, cy: Float) -> Matrix {
+    const a = math.to_radians(deg)
+    const (c, s) = (math.cos(a), math.sin(a))
+    times((1.0, 0.0, 0.0, 1.0, cx, cy), times((c, s, -s, c, 0.0, 0.0), (1.0, 0.0, 0.0, 1.0, -cx, -cy)))
+}
+
+/// How `viewBox` and `preserveAspectRatio` place a viewport's units in a box `w` by `h`.
+pub fn view_matrix(n: XNode, w: Float, h: Float) -> Matrix {
+    const vb = numbers(n.attrs.get("viewBox") ?? "")
+    if vb.len() != 4 or vb[2] <= 0.0 or vb[3] <= 0.0 { return identity }
+    const (sx, sy) = (w / vb[2], h / vb[3])
+    const words = (n.attrs.get("preserveAspectRatio") ?? "xMidYMid meet").trim().split(" ")
+    const align = words[0]
+    if align == "none" { return (sx, 0.0, 0.0, sy, -vb[0] * sx, -vb[1] * sy) }
+    const s = if words.contains("slice") { sx.max(sy) } else { sx.min(sy) }
+    const ax = if align.contains("xMin") { 0.0 } else { if align.contains("xMax") { 1.0 } else { 0.5 } }
+    const ay = if align.contains("YMin") { 0.0 } else { if align.contains("YMax") { 1.0 } else { 0.5 } }
+    (s, 0.0, 0.0, s, (w - vb[2] * s) * ax - vb[0] * s, (h - vb[3] * s) * ay - vb[1] * s)
+}

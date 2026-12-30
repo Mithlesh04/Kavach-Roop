@@ -1,0 +1,24 @@
+// Item: roop.Image.svg
+// Category: basic
+// About: An SVG file's own size is its width and height, else its viewBox's: an icon of viewBox 0 0 24 24 is 24 by 24, and with only a width of 48, 48 by 48, keeping its ratio as a picture does.
+// Api: 7.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Image.svg, roop.App.layout
+// expect output: body 0,0 400x300
+// expect output:   div 0,0 400x72
+// expect output:     img 0,0 24x24
+// expect output:     img 0,24 48x48
+
+use roop.{img, sheet, test_app}
+use roop
+
+const icon = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 12 l5 5 L20 6" stroke="currentColor" fill="none" stroke-width="2"/></svg>`
+
+fn main() {
+    const app = test_app(styles: [sheet"img { display: block }"])
+    while app.wait() { app.show(roop.div(children: [img(src: roop.Image.svg(icon), alt: "Done"), img(src: roop.Image.svg(icon), alt: "Done", width: 48)])) }
+    print(app.layout())
+}

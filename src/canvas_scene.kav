@@ -4,6 +4,7 @@
 // masks, kept in the pictures' store by their shape and scale, and drawn as
 // pictures, so both surfaces give them the same smooth edges.
 
+use fill_cover.{coverage}
 use light.{lit}
 use matrix.{Matrix, identity, moved_by, times}
 use media.{Image, Shape}
@@ -94,64 +95,10 @@ fn fill(inout d: Drawing, points: [(Float, Float)], color: Color, k: Float) {
     d.cmds.push(Cmd.Picture(at: Area(x: x0 / k, y: y0 / k, w: Float(w) / k, h: Float(h) / k), key: key, frame: 0, clips: []))
 }
 
-/// The coverage of a shape with these corners, in pixels from (0, 0), `w` by
-/// `h`, as `c` multiplied by it: each edge adds the area it leaves to its right
-/// to the pixels it crosses, and a sum along each row gives how much of each
-/// pixel is inside (after Raph Levien's font-rs).
+/// A shape's coverage as `c` multiplied by it.
 fn mask(points: [(Float, Float)], w: Int, h: Int, c: (Float, Float, Float, Float)) -> Level {
-    let acc = [for _ in 0..w * h + 2 { 0.0 }]
-    for i in 0..points.len() { edge(acc, w, h, points[i], points[(i + 1) % points.len()]) }
-    let sum = 0.0
+    const cover = coverage([points], w, h, false)
     let px: [UInt16] = []
-    for i in 0..w * h {
-        sum += acc[i]
-        const a = sum.abs().min(1.0)
-        px += [UInt16(math.round(c.0 * a * 65535.0)), UInt16(math.round(c.1 * a * 65535.0)), UInt16(math.round(c.2 * a * 65535.0)), UInt16(math.round(c.3 * a * 65535.0))]
-    }
+    for a in cover { px += [UInt16(math.round(c.0 * a * 65535.0)), UInt16(math.round(c.1 * a * 65535.0)), UInt16(math.round(c.2 * a * 65535.0)), UInt16(math.round(c.3 * a * 65535.0))] }
     Level(w: w, h: h, px: px)
-}
-
-fn edge(inout acc: [Float], w: Int, h: Int, from: (Float, Float), to: (Float, Float)) {
-    if from.1 == to.1 { return }
-    const (dir, p0, p1) = if from.1 < to.1 { (1.0, from, to) } else { (-1.0, to, from) }
-    const dxdy = (p1.0 - p0.0) / (p1.1 - p0.1)
-    let x = p0.0
-    if p0.1 < 0.0 { x -= p0.1 * dxdy }
-    for y in Int(math.floor(p0.1)).max(0)..Int(math.ceil(p1.1)).min(h) {
-        const start = y * w
-        const dy = (Float(y + 1)).min(p1.1) - Float(y).max(p0.1)
-        const next = x + dxdy * dy
-        const d = dy * dir
-        const (lo, hi) = if x < next { (x, next) } else { (next, x) }
-        const lo_floor = math.floor(lo)
-        const i0 = Int(lo_floor)
-        const i1 = Int(math.ceil(hi))
-        if i0 < 0 or i1 > w + 1 {
-            x = next
-            continue
-        }
-        if i1 <= i0 + 1 {
-            const mid = 0.5 * (x + next) - lo_floor
-            acc[start + i0] += d - d * mid
-            acc[start + i0 + 1] += d * mid
-        } else {
-            const s = 1.0 / (hi - lo)
-            const f0 = lo - lo_floor
-            const a0 = 0.5 * s * (1.0 - f0) * (1.0 - f0)
-            const f1 = hi - math.ceil(hi) + 1.0
-            const am = 0.5 * s * f1 * f1
-            acc[start + i0] += d * a0
-            if i1 == i0 + 2 {
-                acc[start + i0 + 1] += d * (1.0 - a0 - am)
-            } else {
-                const a1 = s * (1.5 - f0)
-                acc[start + i0 + 1] += d * (a1 - a0)
-                for xi in i0 + 2..i1 - 1 { acc[start + xi] += d * s }
-                const a2 = a1 + Float(i1 - i0 - 3) * s
-                acc[start + i1 - 1] += d * (1.0 - a2 - am)
-            }
-            acc[start + i1] += d * am
-        }
-        x = next
-    }
 }

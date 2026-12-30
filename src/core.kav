@@ -9,6 +9,8 @@ use std.window
 use scene.{Cmd, Shown}
 use surface.{Drawn}
 use pictures.{Entry}
+use svg_draw.{SvgDoc}
+use canvas_scene.{Drawing}
 use gpu_surface.{Painted}
 use store.{Store, new_store}
 use tree.{Doing, El, View}
@@ -123,6 +125,8 @@ pub type Core {
     pub shown_frames: {String: Shown} = {:}  // the animated pictures' frames last drawn
     pub decodes: Int = 0                     // pictures the store decoded
     pub store_limit: Int = 256_000_000       // bytes the store's pictures may take before far ones go
+    pub svg_docs: {String: SvgDoc} = {:}     // SVG files read, by the hash of their text
+    pub svg_drawn: {String: (Drawing, Int)} = {:}  // their drawings for a size and colour, and the render they were last used
 }
 
 /// What a real window does for the app (API 6.1). `roop.open` makes these

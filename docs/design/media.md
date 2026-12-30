@@ -1,6 +1,6 @@
 # Pictures, canvas, SVG, video and other elements
 
-**Status: approved by a maintainer (2026-12-19), with every answer proposed at its end. Built so far: images (section 1) and canvas (section 2), see the end.** How each works inside the design of [rendering.md](rendering.md). The API today is [07-media.md](../api/07-media.md); changes to it are marked **changes the API**.
+**Status: approved by a maintainer (2026-12-19), with every answer proposed at its end. Built so far: images (section 1), canvas (section 2) and SVG files (section 3), see the end.** How each works inside the design of [rendering.md](rendering.md). The API today is [07-media.md](../api/07-media.md); changes to it are marked **changes the API**.
 
 All of them are *content*: a box whose inside Roop draws itself. Each has a natural size, paints into the scene, and says when it needs another picture. Everything else (margins, borders, round corners, clicks, transforms, opacity) works on them as on a `div`, because the box is one.
 
@@ -171,4 +171,8 @@ Since 2026-12-30 too: a JPEG is decoded at about its size on screen and again wh
 **2026-12-30: canvas** (section 2). `Painter.within` takes a block, and `clip` and `unclip` are gone. `src/canvas_scene.kav` turns what `draw` recorded into scene commands: boxes, text and pictures as they are, a `within` block as a layer, and paths and lines as coverage masks, filled on the CPU after Raph Levien's font-rs, kept in the store by shape, colour and scale, and drawn as pictures. The GPU reads a picture's four nearest pixels exactly and blends them as the CPU does, since its own blending rounds its weights. At most 100,000 commands. Cases: `tests/pixels/canvas/values-shapes.kav`, a canvas in `tests/pixels/surfaces/values-pictures-gpu-matches-cpu.kav`, and `tests/media/canvas/edges-most-commands.kav`, which runs past the runner's time until Kavach's `Shared.update` stops copying the whole list at each call (reported 2026-12-30).
 
 Not yet: 3D and games in a Kavach `gpu.canvas` (`Image.canvas`), later as planned.
+
+**2026-12-30: SVG files** (section 3). `src/svg_xml.kav` reads the file, refusing a DOCTYPE, over 1 MB and over 32 deep; `src/svg_draw.kav` checks what a file may hold, counts its shapes with `use` filled in before drawing, and draws each shape's fill and stroke as masks in device pixels (`src/fill_cover.kav`, shared with canvas), painted with colours or gradients and cut by clip paths; `src/svg_path.kav` and `src/svg_stroke.kav` turn paths and strokes into shapes, and `src/svg_style.kav` reads attributes, `<style>` rules and `style`. The file is read once by its hash and drawn once for each size, scale and colour. Cases: `tests/media/svg/`, `tests/pixels/svg/`, and `tests/pixels/surfaces/values-svg-gpu-matches-cpu.kav`.
+
+Not yet: SVG written in the program (`roop.svg`), with state, styles and handlers on its parts; a path literal checked while compiling; a radial gradient's focal point.
 

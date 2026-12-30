@@ -1,0 +1,23 @@
+// Item: roop.Image.svg
+// Category: fails
+// About: An event attribute such as onload is refused: a file can't run code.
+// Api: 7.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Image.svg, roop.App.layout
+// expect stderr: roop: image failed: the event attribute onload is refused in an SVG
+// expect output: body 0,0 400x300
+// expect output:   img 0,0 24x24
+
+use roop.{img, sheet, test_app}
+use roop
+
+const file = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" onload="go()"><rect width="10" height="10"/></svg>`
+
+fn main() {
+    const app = test_app(styles: [sheet"img { display: block }"])
+    while app.wait() { app.show(img(src: roop.Image.svg(file), alt: "Icon", width: 24, height: 24)) }
+    print(app.layout())
+}

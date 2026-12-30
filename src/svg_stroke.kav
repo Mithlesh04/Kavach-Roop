@@ -1,0 +1,155 @@
+// A stroke as shapes to fill (docs/design/media.md, section 3): each segment a
+// quad, each corner a join, each open end a cap, dashes cut first. Every shape
+// turns the same way round, so filled together they make their union.
+
+use svg_path.{Sub}
+use std.math
+
+pub type StrokeStyle {
+    pub width: Float = 1.0
+    pub cap: String = "butt"          // butt, round or square
+    pub join: String = "miter"        // miter, round or bevel
+    pub miter: Float = 4.0
+    pub dashes: [Float] = []
+    pub offset: Float = 0.0
+}
+
+/// The shapes that fill the stroke of `subs`, `k` device pixels to a unit.
+pub fn stroke(subs: [Sub], st: StrokeStyle, k: Float) -> [[(Float, Float)]] {
+    if st.width <= 0.0 { return [] }
+    let out: [[(Float, Float)]] = []
+    for sub in dashed(subs, st) {
+        const pts = no_repeats(sub.points)
+        if pts.len() == 1 {
+            if st.cap == "round" { out.push(circle(pts[0], st.width / 2.0, k)) }
+            if st.cap == "square" { out.push(square(pts[0], st.width / 2.0)) }
+            continue
+        }
+        const n = pts.len()
+        const last = if sub.closed { n } else { n - 1 }
+        for i in 0..last { out.push(quad(pts[i], pts[(i + 1) % n], st.width / 2.0)) }
+        const corners = if sub.closed { 0..n } else { 1..n - 1 }
+        for i in corners { out += join(pts[(i + n - 1) % n], pts[i], pts[(i + 1) % n], st, k) }
+        if not sub.closed {
+            out += cap(pts[1], pts[0], st, k)
+            out += cap(pts[n - 2], pts[n - 1], st, k)
+        }
+    }
+    out.map(positive)
+}
+
+fn no_repeats(pts: [(Float, Float)]) -> [(Float, Float)] {
+    let out: [(Float, Float)] = []
+    for p in pts {
+        if out.is_empty() or (out[out.len() - 1].0 - p.0).abs() > 1e-9 or (out[out.len() - 1].1 - p.1).abs() > 1e-9 { out.push(p) }
+    }
+    out
+}
+
+/// The unit direction from `a` to `b`, and the normal to its left, half a width long.
+fn sides(a: (Float, Float), b: (Float, Float), hw: Float) -> ((Float, Float), (Float, Float)) {
+    const len = math.hypot(b.0 - a.0, b.1 - a.1).max(1e-12)
+    const u = ((b.0 - a.0) / len, (b.1 - a.1) / len)
+    (u, (-u.1 * hw, u.0 * hw))
+}
+
+fn quad(a: (Float, Float), b: (Float, Float), hw: Float) -> [(Float, Float)] {
+    const (_, n) = sides(a, b, hw)
+    [(a.0 + n.0, a.1 + n.1), (b.0 + n.0, b.1 + n.1), (b.0 - n.0, b.1 - n.1), (a.0 - n.0, a.1 - n.1)]
+}
+
+/// The join at `p` between the segments from `a` and to `b`.
+fn join(a: (Float, Float), p: (Float, Float), b: (Float, Float), st: StrokeStyle, k: Float) -> [[(Float, Float)]] {
+    const hw = st.width / 2.0
+    if st.join == "round" { return [circle(p, hw, k)] }
+    const (u1, n1) = sides(a, p, hw)
+    const (u2, n2) = sides(p, b, hw)
+    const cross = u1.0 * u2.1 - u1.1 * u2.0
+    if cross.abs() < 1e-12 { return [] }
+    // The outer side is away from the turn.
+    const s = if cross > 0.0 { -1.0 } else { 1.0 }
+    const o1 = (p.0 + s * n1.0, p.1 + s * n1.1)
+    const o2 = (p.0 + s * n2.0, p.1 + s * n2.1)
+    const bevel = [p, o1, o2]
+    if st.join != "miter" { return [bevel] }
+    const cos_half = math.sqrt(((1.0 + u1.0 * u2.0 + u1.1 * u2.1) / 2.0).max(0.0))
+    if cos_half < 1e-6 or 1.0 / cos_half > st.miter { return [bevel] }
+    const (mx, my) = (n1.0 + n2.0, n1.1 + n2.1)
+    const ml = math.hypot(mx, my).max(1e-12)
+    const reach = hw / cos_half
+    [[p, o1, (p.0 + s * mx / ml * reach, p.1 + s * my / ml * reach), o2]]
+}
+
+/// The cap at the end `p` of a segment coming from `from`.
+fn cap(from: (Float, Float), p: (Float, Float), st: StrokeStyle, k: Float) -> [[(Float, Float)]] {
+    const hw = st.width / 2.0
+    if st.cap == "round" { return [circle(p, hw, k)] }
+    if st.cap != "square" { return [] }
+    const (u, n) = sides(from, p, hw)
+    const e = (p.0 + u.0 * hw, p.1 + u.1 * hw)
+    [[(p.0 + n.0, p.1 + n.1), (e.0 + n.0, e.1 + n.1), (e.0 - n.0, e.1 - n.1), (p.0 - n.0, p.1 - n.1)]]
+}
+
+fn circle(c: (Float, Float), r: Float, k: Float) -> [(Float, Float)] {
+    const n = Int(math.ceil(math.sqrt(r * k.max(0.01)) * 4.0)).clamp(8, 64)
+    [for i in 0..n { (c.0 + r * math.cos(2.0 * math.pi * Float(i) / Float(n)), c.1 + r * math.sin(2.0 * math.pi * Float(i) / Float(n))) }]
+}
+
+fn square(c: (Float, Float), hw: Float) -> [(Float, Float)] { [(c.0 - hw, c.1 - hw), (c.0 + hw, c.1 - hw), (c.0 + hw, c.1 + hw), (c.0 - hw, c.1 + hw)] }
+
+/// `pts` turned round so that its area is positive.
+fn positive(pts: [(Float, Float)]) -> [(Float, Float)] {
+    let area = 0.0
+    for i in 0..pts.len() {
+        const (a, b) = (pts[i], pts[(i + 1) % pts.len()])
+        area += a.0 * b.1 - b.0 * a.1
+    }
+    if area < 0.0 { pts[::-1] } else { pts }
+}
+
+/// The pieces the dashes leave of `subs`: the pattern starts again at each
+/// piece, `offset` into it. An odd list of lengths is read twice, as SVG says.
+fn dashed(subs: [Sub], st: StrokeStyle) -> [Sub] {
+    const pattern = if st.dashes.len() % 2 != 0 { st.dashes + st.dashes } else { st.dashes }
+    const total = pattern.sum(d => d)
+    if pattern.is_empty() or total <= 0.0 or pattern.any(d => d < 0.0) { return subs }
+    let out: [Sub] = []
+    for sub in subs {
+        const pts = if sub.closed and sub.points.len() > 0 { sub.points + [sub.points[0]] } else { sub.points }
+        // Where in the pattern the piece starts.
+        let i = 0
+        let left = st.offset - math.floor(st.offset / total) * total
+        while left >= pattern[i] {
+            left -= pattern[i]
+            i = (i + 1) % pattern.len()
+        }
+        let remaining = pattern[i] - left
+        let on = i % 2 == 0
+        let now: [(Float, Float)] = if on { [pts[0]] } else { [] }
+        for j in 0..pts.len() - 1 {
+            let a = pts[j]
+            const b = pts[j + 1]
+            let seg = math.hypot(b.0 - a.0, b.1 - a.1)
+            while seg > remaining {
+                const t = remaining / seg
+                const m = (a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t)
+                if on {
+                    now.push(m)
+                    out.push(Sub(points: now))
+                    now = []
+                } else {
+                    now = [m]
+                }
+                on = not on
+                seg -= remaining
+                a = m
+                i = (i + 1) % pattern.len()
+                remaining = pattern[i]
+            }
+            remaining -= seg
+            if on { now.push(b) }
+        }
+        if on and now.len() > 1 { out.push(Sub(points: now)) }
+    }
+    out
+}

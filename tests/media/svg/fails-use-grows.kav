@@ -1,0 +1,23 @@
+// Item: roop.Image.svg
+// Category: fails
+// About: A file made to grow without end, use inside use ten times over five levels (100,000 shapes), is refused past 50,000 shapes, before anything is drawn.
+// Api: 7.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Image.svg, roop.App.layout
+// expect stderr: roop: image failed: an SVG of over 50,000 shapes, with `use` filled in, is refused
+// expect output: body 0,0 400x300
+// expect output:   img 0,0 24x24
+
+use roop.{img, sheet, test_app}
+use roop
+
+const file = `
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 10 10"><defs><rect id="a" width="1" height="1"/><g id="b"><use xlink:href="#a"/><use xlink:href="#a"/><use xlink:href="#a"/><use xlink:href="#a"/><use xlink:href="#a"/><use xlink:href="#a"/><use xlink:href="#a"/><use xlink:href="#a"/><use xlink:href="#a"/><use xlink:href="#a"/></g><g id="c"><use xlink:href="#b"/><use xlink:href="#b"/><use xlink:href="#b"/><use xlink:href="#b"/><use xlink:href="#b"/><use xlink:href="#b"/><use xlink:href="#b"/><use xlink:href="#b"/><use xlink:href="#b"/><use xlink:href="#b"/></g><g id="d"><use xlink:href="#c"/><use xlink:href="#c"/><use xlink:href="#c"/><use xlink:href="#c"/><use xlink:href="#c"/><use xlink:href="#c"/><use xlink:href="#c"/><use xlink:href="#c"/><use xlink:href="#c"/><use xlink:href="#c"/></g><g id="e"><use xlink:href="#d"/><use xlink:href="#d"/><use xlink:href="#d"/><use xlink:href="#d"/><use xlink:href="#d"/><use xlink:href="#d"/><use xlink:href="#d"/><use xlink:href="#d"/><use xlink:href="#d"/><use xlink:href="#d"/></g><g id="f"><use xlink:href="#e"/><use xlink:href="#e"/><use xlink:href="#e"/><use xlink:href="#e"/><use xlink:href="#e"/><use xlink:href="#e"/><use xlink:href="#e"/><use xlink:href="#e"/><use xlink:href="#e"/><use xlink:href="#e"/></g></defs><use xlink:href="#f"/></svg>`
+
+fn main() {
+    const app = test_app(styles: [sheet"img { display: block }"])
+    while app.wait() { app.show(img(src: roop.Image.svg(file), alt: "Icon", width: 24, height: 24)) }
+    print(app.layout())
+}

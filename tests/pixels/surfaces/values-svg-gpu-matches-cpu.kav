@@ -1,0 +1,33 @@
+// Item: roop.Image.svg
+// Category: values
+// About: Both surfaces draw an SVG alike: gradients (bounding box and user space, turned, reflected, radial, see-through), a clip path, an even-odd hole, a curve, an arc, dashes with square caps, round joins, a skewed and turned box at 70%, a symbol through use, a nested svg, style rules and text, at scales 1 and 2.
+// Api: 7.1, 9.3, 2.7
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 10.16
+// Uses: roop.Image.svg, roop.App.pixels, roop.App.gpu_pixels
+// expect output: 0 parts differ by more than 2
+
+use roop
+use roop.{div, img, css, test_app}
+
+const file = embed("assets/everything.svg")
+
+fn apart(scale: Float) -> Int uses Window {
+    const app = test_app(width: 260, height: 180, scale: scale)
+    while app.wait() {
+        app.show(div(style: css"padding: 10px; background-color: #ffffff", children: [img(src: roop.Image.svg(file.text() ?? ""), alt: "Everything", style: css"display: block; color: #0f766e")]))
+    }
+    const cpu = app.pixels()
+    const gpu = app.gpu_pixels() catch e => panic(`no GPU: {e}`)
+    let n = 0
+    for k in 0..cpu.pixels.len() {
+        if (Int(cpu.pixels[k]) - Int(gpu.pixels[k])).abs() > 2 { n += 1 }
+    }
+    n
+}
+
+fn main() uses Window {
+    print(`{apart(1.0) + apart(2.0)} parts differ by more than 2`)
+}

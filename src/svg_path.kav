@@ -1,0 +1,295 @@
+// SVG paths as points (docs/design/media.md, section 3): the `d` attribute's
+// commands, and the basic shapes, with curves and arcs cut into straight
+// pieces fine enough for `k` device pixels to a unit. A path with an error is
+// drawn up to the error, as SVG says.
+
+use std.math
+
+/// One piece of a path, from a move to the next: its points, and whether it is closed.
+pub type Sub {
+    pub points: [(Float, Float)]
+    pub closed: Bool = false
+}
+
+type Pen {
+    cs: [Char]
+    at: Int = 0
+    subs: [Sub] = []
+    now: [(Float, Float)] = []
+    x: Float = 0.0
+    y: Float = 0.0
+    start: (Float, Float) = (0.0, 0.0)
+    last_control: (Float, Float)? = none     // for `S` and `T`
+    k: Float = 1.0
+}
+
+/// The pieces of a path's `d`.
+pub fn path_of(d: String, k: Float) -> [Sub] {
+    let p = Pen(cs: d.chars(), k: k.max(0.01))
+    let command = ' '
+    while true {
+        skip(p)
+        if p.at >= p.cs.len() { break }
+        const c = p.cs[p.at]
+        if is_letter(c) {
+            command = c
+            p.at += 1
+        } else if command == ' ' {
+            break
+        }
+        if not step(p, command) { break }
+        if command == 'M' { command = 'L' }
+        if command == 'm' { command = 'l' }
+        if command == 'Z' or command == 'z' { command = ' ' }
+    }
+    end_sub(p, false)
+    p.subs
+}
+
+/// One command with its numbers; false at an error.
+fn step(inout p: Pen, c: Char) -> Bool {
+    const rel = c >= 'a' and c <= 'z'
+    const (ox, oy) = if rel { (p.x, p.y) } else { (0.0, 0.0) }
+    match if rel { Char(Int(c) - 32) } else { c } {
+        'M' => {
+            const (x, y) = pair(p) ?? return false
+            end_sub(p, false)
+            p.x = ox + x
+            p.y = oy + y
+            p.start = (p.x, p.y)
+            p.now = [(p.x, p.y)]
+            p.last_control = none
+        },
+        'L' => {
+            const (x, y) = pair(p) ?? return false
+            line_to(p, ox + x, oy + y)
+        },
+        'H' => {
+            const x = number(p) ?? return false
+            const at_y = p.y
+            line_to(p, ox + x, at_y)
+        },
+        'V' => {
+            const y = number(p) ?? return false
+            const at_x = p.x
+            line_to(p, at_x, oy + y)
+        },
+        'C' => {
+            const (x1, y1) = pair(p) ?? return false
+            const (x2, y2) = pair(p) ?? return false
+            const (x, y) = pair(p) ?? return false
+            cubic(p, (ox + x1, oy + y1), (ox + x2, oy + y2), (ox + x, oy + y))
+        },
+        'S' => {
+            const (x2, y2) = pair(p) ?? return false
+            const (x, y) = pair(p) ?? return false
+            const c1 = if let (lx, ly) = p.last_control { (2.0 * p.x - lx, 2.0 * p.y - ly) } else { (p.x, p.y) }
+            cubic(p, c1, (ox + x2, oy + y2), (ox + x, oy + y))
+        },
+        'Q' => {
+            const (x1, y1) = pair(p) ?? return false
+            const (x, y) = pair(p) ?? return false
+            quad(p, (ox + x1, oy + y1), (ox + x, oy + y))
+        },
+        'T' => {
+            const (x, y) = pair(p) ?? return false
+            const c1 = if let (lx, ly) = p.last_control { (2.0 * p.x - lx, 2.0 * p.y - ly) } else { (p.x, p.y) }
+            quad(p, c1, (ox + x, oy + y))
+        },
+        'A' => {
+            const rx = number(p) ?? return false
+            const ry = number(p) ?? return false
+            const turn = number(p) ?? return false
+            const large = flag(p) ?? return false
+            const sweep = flag(p) ?? return false
+            const (x, y) = pair(p) ?? return false
+            arc(p, rx, ry, turn, large, sweep, ox + x, oy + y)
+        },
+        'Z' => {
+            p.x = p.start.0
+            p.y = p.start.1
+            end_sub(p, true)
+            p.now = [(p.x, p.y)]
+            p.last_control = none
+        },
+        _ => return false,
+    }
+    true
+}
+
+fn line_to(inout p: Pen, x: Float, y: Float) {
+    if p.now.is_empty() { p.now = [(p.x, p.y)] }
+    p.now.push((x, y))
+    p.x = x
+    p.y = y
+    p.last_control = none
+}
+
+fn end_sub(inout p: Pen, closed: Bool) {
+    if p.now.len() > 1 { p.subs.push(Sub(points: p.now, closed: closed)) }
+    p.now = []
+}
+
+/// How many straight pieces a curve this long on screen needs.
+fn pieces(p: Pen, length: Float) -> Int { Int(math.ceil(math.sqrt(length * p.k) * 1.5)).clamp(2, 128) }
+
+fn cubic(inout p: Pen, c1: (Float, Float), c2: (Float, Float), to: (Float, Float)) {
+    const from = (p.x, p.y)
+    const n = pieces(p, dist(from, c1) + dist(c1, c2) + dist(c2, to))
+    if p.now.is_empty() { p.now = [from] }
+    for i in 1..n + 1 {
+        const t = Float(i) / Float(n)
+        const u = 1.0 - t
+        const a = u * u * u
+        const b = 3.0 * u * u * t
+        const c = 3.0 * u * t * t
+        const d = t * t * t
+        p.now.push((a * from.0 + b * c1.0 + c * c2.0 + d * to.0, a * from.1 + b * c1.1 + c * c2.1 + d * to.1))
+    }
+    p.x = to.0
+    p.y = to.1
+    p.last_control = c2
+}
+
+fn quad(inout p: Pen, c1: (Float, Float), to: (Float, Float)) {
+    const from = (p.x, p.y)
+    const n = pieces(p, dist(from, c1) + dist(c1, to))
+    if p.now.is_empty() { p.now = [from] }
+    for i in 1..n + 1 {
+        const t = Float(i) / Float(n)
+        const u = 1.0 - t
+        p.now.push((u * u * from.0 + 2.0 * u * t * c1.0 + t * t * to.0, u * u * from.1 + 2.0 * u * t * c1.1 + t * t * to.1))
+    }
+    p.x = to.0
+    p.y = to.1
+    p.last_control = c1
+}
+
+/// An elliptical arc, from its end points to its centre as SVG's notes say (F.6.5).
+fn arc(inout p: Pen, rx0: Float, ry0: Float, turn: Float, large: Bool, sweep: Bool, x: Float, y: Float) {
+    const (x1, y1) = (p.x, p.y)
+    if (x1 - x).abs() < 1e-12 and (y1 - y).abs() < 1e-12 { return }
+    let rx = rx0.abs()
+    let ry = ry0.abs()
+    if rx < 1e-12 or ry < 1e-12 {
+        line_to(p, x, y)
+        return
+    }
+    const phi = math.to_radians(turn)
+    const (cp, sp) = (math.cos(phi), math.sin(phi))
+    const dx = (x1 - x) / 2.0
+    const dy = (y1 - y) / 2.0
+    const x1p = cp * dx + sp * dy
+    const y1p = -sp * dx + cp * dy
+    const grow = x1p * x1p / (rx * rx) + y1p * y1p / (ry * ry)
+    if grow > 1.0 {
+        rx *= math.sqrt(grow)
+        ry *= math.sqrt(grow)
+    }
+    const num = (rx * rx * ry * ry - rx * rx * y1p * y1p - ry * ry * x1p * x1p).max(0.0)
+    const den = rx * rx * y1p * y1p + ry * ry * x1p * x1p
+    let f = if den > 0.0 { math.sqrt(num / den) } else { 0.0 }
+    if large == sweep { f = -f }
+    const cxp = f * rx * y1p / ry
+    const cyp = -f * ry * x1p / rx
+    const cx = cp * cxp - sp * cyp + (x1 + x) / 2.0
+    const cy = sp * cxp + cp * cyp + (y1 + y) / 2.0
+    const t1 = math.atan2((y1p - cyp) / ry, (x1p - cxp) / rx)
+    let dt = math.atan2((-y1p - cyp) / ry, (-x1p - cxp) / rx) - t1
+    if sweep and dt < 0.0 { dt += 2.0 * math.pi }
+    if not sweep and dt > 0.0 { dt -= 2.0 * math.pi }
+    const n = pieces(p, dt.abs() * rx.max(ry))
+    if p.now.is_empty() { p.now = [(x1, y1)] }
+    for i in 1..n + 1 {
+        const t = t1 + dt * Float(i) / Float(n)
+        p.now.push((cx + rx * math.cos(t) * cp - ry * math.sin(t) * sp, cy + rx * math.cos(t) * sp + ry * math.sin(t) * cp))
+    }
+    p.x = x
+    p.y = y
+    p.last_control = none
+}
+
+fn dist(a: (Float, Float), b: (Float, Float)) -> Float { math.hypot(b.0 - a.0, b.1 - a.1) }
+
+fn pair(inout p: Pen) -> (Float, Float)? {
+    const x = number(p) ?? return none
+    const y = number(p) ?? return none
+    (x, y)
+}
+
+/// An arc's flag: a single 0 or 1, which may touch what follows.
+fn flag(inout p: Pen) -> Bool? {
+    skip(p)
+    if p.at >= p.cs.len() { return none }
+    const c = p.cs[p.at]
+    if c != '0' and c != '1' { return none }
+    p.at += 1
+    c == '1'
+}
+
+fn number(inout p: Pen) -> Float? {
+    skip(p)
+    const start = p.at
+    if p.at < p.cs.len() and (p.cs[p.at] == '-' or p.cs[p.at] == '+') { p.at += 1 }
+    let digits = 0
+    while p.at < p.cs.len() and digit(p.cs[p.at]) {
+        p.at += 1
+        digits += 1
+    }
+    if p.at < p.cs.len() and p.cs[p.at] == '.' {
+        p.at += 1
+        while p.at < p.cs.len() and digit(p.cs[p.at]) {
+            p.at += 1
+            digits += 1
+        }
+    }
+    if digits == 0 {
+        p.at = start
+        return none
+    }
+    if p.at < p.cs.len() and (p.cs[p.at] == 'e' or p.cs[p.at] == 'E') {
+        const mark = p.at
+        p.at += 1
+        if p.at < p.cs.len() and (p.cs[p.at] == '-' or p.cs[p.at] == '+') { p.at += 1 }
+        if p.at < p.cs.len() and digit(p.cs[p.at]) {
+            while p.at < p.cs.len() and digit(p.cs[p.at]) { p.at += 1 }
+        } else {
+            p.at = mark
+        }
+    }
+    const text = p.cs[start:p.at].map(c => String(c)).join("")
+    Float(text) catch _ => none
+}
+
+fn digit(c: Char) -> Bool { c >= '0' and c <= '9' }
+
+fn is_letter(c: Char) -> Bool { (c >= 'a' and c <= 'z') or (c >= 'A' and c <= 'Z') }
+
+fn skip(inout p: Pen) { while p.at < p.cs.len() and (p.cs[p.at].is_whitespace() or p.cs[p.at] == ',') { p.at += 1 } }
+
+/// A rectangle, its corners rounded by `rx` across and `ry` down.
+pub fn rect_of(x: Float, y: Float, w: Float, h: Float, rx0: Float, ry0: Float, k: Float) -> [Sub] {
+    if w <= 0.0 or h <= 0.0 { return [] }
+    const rx = rx0.min(w / 2.0)
+    const ry = ry0.min(h / 2.0)
+    if rx <= 0.0 or ry <= 0.0 { return [Sub(points: [(x, y), (x + w, y), (x + w, y + h), (x, y + h)], closed: true)] }
+    path_of(`M{x + rx},{y} H{x + w - rx} A{rx},{ry} 0 0 1 {x + w},{y + ry} V{y + h - ry} A{rx},{ry} 0 0 1 {x + w - rx},{y + h} H{x + rx} A{rx},{ry} 0 0 1 {x},{y + h - ry} V{y + ry} A{rx},{ry} 0 0 1 {x + rx},{y} Z`, k)
+}
+
+pub fn ellipse_of(cx: Float, cy: Float, rx: Float, ry: Float, k: Float) -> [Sub] {
+    if rx <= 0.0 or ry <= 0.0 { return [] }
+    // Four quarters: an arc of half a turn could go either way round.
+    path_of(`M{cx + rx},{cy} A{rx},{ry} 0 0 1 {cx},{cy + ry} A{rx},{ry} 0 0 1 {cx - rx},{cy} A{rx},{ry} 0 0 1 {cx},{cy - ry} A{rx},{ry} 0 0 1 {cx + rx},{cy} Z`, k)
+}
+
+/// The points of a `polyline` or `polygon`.
+pub fn points_of(text: String, closed: Bool) -> [Sub] {
+    let p = Pen(cs: text.chars())
+    let points: [(Float, Float)] = []
+    while true {
+        const q = pair(p) ?? break
+        points.push(q)
+    }
+    if points.len() < 2 { return [] }
+    [Sub(points: points, closed: closed)]
+}

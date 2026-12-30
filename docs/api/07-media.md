@@ -61,3 +61,21 @@ fn chart(p: roop.Painter) {
 - At most 100,000 commands a canvas: past that, the rest is left out, with the warning `roop: canvas at <path> drew <n> commands; only the first 100000 are drawn`.
 - Reading pixels back isn't offered: a program that makes its own pixels gives them to `img` with `Image.pixels`.
 - `draw` may not write state (a panic, as in 4.3). A panic in `draw` is caught and printed as `roop: panic in draw at <path>: <message>`, and the program goes on (4.5). A canvas has no accessible content of its own: give it a `label` (8.2), and it is then an `img` with that name. A test app calls `draw` too, with a `Painter` that draws into the CPU renderer's picture (9.3, `app.pixels()`).
+
+## 7.6 SVG
+
+```kavach
+const search = embed("assets/search.svg")
+
+fn find_button() -> roop.Node {
+    img(src: roop.Image.svg(search.text() ?? ""), alt: "Search", style: css"color: #2563eb")
+}
+```
+
+- `roop.Image.svg(text)` shows an SVG file through `img`. It is drawn for its box at every size, so it is sharp, and `currentcolor` in it is the `img`'s `color`. Its own size is its `width` and `height`, else its `viewBox`'s, else 300 by 150; only the root tag is read for it.
+- The file is read once, by the hash of its text, and drawn once for each size, scale and colour it is shown at, however often a component makes it.
+- Drawn: `svg`, `g`, `path`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `text` (in the test font, 3.4), `use`, `symbol` and `defs`; fill and stroke with their opacities, `fill-rule`, widths, caps, joins, the miter limit and dashes; `opacity`; `transform`, `viewBox` and `preserveAspectRatio`; linear and radial gradients with `gradientUnits`, `gradientTransform` and `spreadMethod`; `clipPath`; and `<style>` rules for a tag, a `.class` or an `#id`. Gradients mix through OKLab, as CSS gradients do in Roop (2.7).
+- **A file is not trusted.** It is failed, as a broken picture is (7.1), when it is over 1 MB, nested over 32 deep, over 50,000 shapes with `use` filled in, holds a DOCTYPE (so no entity can be defined), `<script>`, `<foreignObject>` or an event attribute, links to anything outside the file, or has a `<style>` rule with another selector. The warning says which: `roop: image failed: <script> is refused in an SVG`.
+- Left out with a warning, once, while the rest is drawn: `filter`, `mask`, `pattern`, `marker`, `image` and animation: `roop: SVG <filter> isn't drawn yet`.
+- A radial gradient's focal point (`fx`, `fy`) is taken as its centre.
+

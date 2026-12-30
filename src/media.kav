@@ -4,6 +4,10 @@ use css_tags.{Style}
 use gen_roles.{Role}
 use model.{Attr, Handlers, Click, KeyPress, More, Node, Point, Pointer, Rect, Val, Wheel, make_more}
 use pictures.{key_of}
+use std.base64
+use std.crypto
+use std.math
+use svg_draw.{svg_size}
 use std.image
 use style_values.{Color}
 
@@ -16,6 +20,7 @@ pub(out) type Image {
     pub(read) width: Int = 0
     pub(read) height: Int = 0
     pub(read) failed: String = ""      // its header can't be read
+    pub(read) svg: String = ""         // an SVG file's text
 
     /// A PNG, JPEG, GIF or WebP file. One that doesn't decode shows nothing,
     /// with a warning.
@@ -25,6 +30,13 @@ pub(out) type Image {
     }
 
     pub fn pixels(picture: image.Image) -> Image { Image(made: picture, width: picture.width, height: picture.height) }
+
+    /// An SVG file: sharp at any size, its `currentcolor` the element's `color`.
+    /// Only its root tag is read here, for its size (docs/design/media.md, section 3).
+    pub fn svg(text: String) -> Image {
+        const (w, h) = svg_size(text) ?? return Image(svg: text, failed: "no <svg> element")
+        Image(svg: text, width: Int(math.ceil(w)), height: Int(math.ceil(h)))
+    }
 }
 
 extend Image {
@@ -35,7 +47,10 @@ extend Image {
     }
 
     /// The key the store keeps it by.
-    pub fn key(self) -> String { key_of(self.data, self.made) }
+    pub fn key(self) -> String {
+        if self.svg != "" { return `svg:{base64.encode(crypto.sha256(self.svg.bytes()))}` }
+        key_of(self.data, self.made)
+    }
 }
 
 pub(out) type Video = File(path: String) | Data(bytes: Bytes)

@@ -1,0 +1,398 @@
+// An SVG drawn as scene commands (docs/design/media.md, section 3). Each shape's
+// fill and stroke are filled on the CPU into a mask in device pixels, painted
+// with a colour or a gradient, cut by its clip paths, and drawn as a picture.
+// A file is not trusted: past 50,000 shapes, with `use` filled in, it fails.
+
+use canvas_scene.{Drawing}
+use fill_cover.{coverage}
+use light.{Lab, Rgba, lab, lab_lit, lab_mix, lit}
+use matrix.{Matrix, apply, area_scale, identity, times, undo}
+use pictures.{Entry, Frame, Level}
+use scene.{Area, Cmd}
+use std.math
+use svg_path.{Sub, ellipse_of, path_of, points_of, rect_of}
+use svg_stroke.{StrokeStyle, stroke}
+use svg_style.{Paint, Rule, color_text, inherited, length, numbers, paint_of, props_of, rules_of, transform_of, view_matrix}
+use svg_xml.{XNode, XmlError, read_xml}
+
+/// A file read and checked, with its elements by id and its style rules.
+pub type SvgDoc {
+    pub root: XNode = XNode(name: "svg")
+    pub ids: {String: XNode} = {:}
+    pub rules: [Rule] = []
+    pub failed: String = ""
+    pub skipped: [String] = []       // elements Roop doesn't draw yet
+}
+
+pub const most_shapes = 50_000
+const refused = ["script", "foreignObject"]
+const later = ["filter", "mask", "pattern", "animate", "animateTransform", "animateMotion", "set", "image", "marker"]
+
+pub fn doc_of(text: String) -> SvgDoc {
+    const root = read_xml(text) catch e => return SvgDoc(failed: match e { XmlError.Bad(reason) => reason })
+    if root.name != "svg" { return SvgDoc(failed: "the file's root isn't <svg>") }
+    let doc = SvgDoc(root: root)
+    check(doc, root)
+    doc
+}
+
+/// Fills in ids and rules, and fails at what a file may not hold.
+fn check(inout doc: SvgDoc, n: XNode) {
+    if doc.failed != "" { return }
+    if refused.contains(n.name) { doc.failed = `<{n.name}> is refused in an SVG` }
+    if later.contains(n.name) and not doc.skipped.contains(n.name) { doc.skipped.push(n.name) }
+    for (k, v) in n.attrs {
+        if k.lower().starts_with("on") { doc.failed = `the event attribute {k} is refused in an SVG` }
+        if (k == "href" or k == "xlink:href") and not v.trim().starts_with("#") { doc.failed = `a link to another file ({v}) is refused in an SVG` }
+        if v.contains("url(") and not v.replace(" ", "").replace("'", "").replace(`"`, "").contains("url(#") { doc.failed = `a link to another file ({v}) is refused in an SVG` }
+    }
+    if let id = n.attrs.get("id") { doc.ids[id] = n }
+    if n.name == "style" {
+        const r = rules_of(n.text) catch reason => {
+            doc.failed = reason
+            return
+        }
+        doc.rules = doc.rules + r
+    }
+    for kid in n.kids { check(doc, kid) }
+}
+
+/// The picture's own size: its `width` and `height`, else its `viewBox`'s, else 300 by 150.
+pub fn size_of(doc: SvgDoc) -> (Float, Float) {
+    const vb = numbers(doc.root.attrs.get("viewBox") ?? "")
+    const w = length(doc.root.attrs.get("width") ?? "", 0.0) ?? (if vb.len() == 4 { vb[2] } else { 300.0 })
+    const h = length(doc.root.attrs.get("height") ?? "", 0.0) ?? (if vb.len() == 4 { vb[3] } else { 150.0 })
+    (w, h)
+}
+
+/// An SVG file's own size, from its root tag alone, which is read without the rest.
+pub fn svg_size(text: String) -> (Float, Float)? {
+    const start = text.index_of("<svg") ?? return none
+    const end = text[start:].index_of(">") ?? return none
+    const tag = text[start:start + end]
+    const root = read_xml(if tag.ends_with("/") { tag + ">" } else { tag + "/>" }) catch _ => return none
+    size_of(SvgDoc(root: root))
+}
+
+/// What an element inherits, and where it draws.
+type Ctx {
+    props: {String: String} = {:}
+    m: Matrix = identity
+    clips: [([[(Float, Float)]], Bool)] = []      // shapes in box pixels, and whether even-odd
+    depth: Int = 0
+    vw: Float = 300.0                             // the viewport, for percentages
+    vh: Float = 150.0
+}
+
+type Walk {
+    doc: SvgDoc
+    key: String
+    w: Float
+    h: Float
+    k: Float
+    current: Rgba
+    d: Drawing = Drawing()
+    count: Int = 0
+    failed: String = ""
+}
+
+/// The drawing of `doc` in a box `w` by `h`, `k` device pixels to a CSS pixel,
+/// `current` being the colour `currentcolor` takes. Its masks are named after `key`.
+pub fn svg_drawing(doc: SvgDoc, key: String, w: Float, h: Float, k: Float, current: Rgba) -> Drawing ! String {
+    if doc.failed != "" { fail doc.failed }
+    // Counted first, so a file made to grow fails before anything is drawn.
+    if shapes_in(doc, doc.root, 0, 0) > most_shapes { fail "an SVG of over 50,000 shapes, with `use` filled in, is refused" }
+    let walk = Walk(doc: doc, key: key, w: w, h: h, k: k, current: current)
+    const vb = numbers(doc.root.attrs.get("viewBox") ?? "")
+    const ctx = Ctx(m: view_matrix(doc.root, w, h), vw: if vb.len() == 4 { vb[2] } else { w }, vh: if vb.len() == 4 { vb[3] } else { h })
+    for kid in doc.root.kids { draw(walk, kid, ctx) }
+    if walk.failed != "" { fail walk.failed }
+    walk.d
+}
+
+/// How many shapes `n` draws with `use` filled in, `seen` before it; it stops
+/// counting past the limit.
+fn shapes_in(doc: SvgDoc, n: XNode, depth: Int, seen: Int) -> Int {
+    if seen > most_shapes or depth > 32 { return seen + most_shapes }
+    if ["path", "rect", "circle", "ellipse", "line", "polyline", "polygon", "text"].contains(n.name) { return seen + 1 }
+    if n.name == "use" {
+        const link = (n.attrs.get("href") ?? n.attrs.get("xlink:href") ?? "").trim()
+        if not link.starts_with("#") { return seen }
+        const target = doc.ids.get(link[1:]) ?? return seen
+        return shapes_in(doc, target, depth + 1, seen)
+    }
+    let n_seen = seen
+    for kid in n.kids {
+        n_seen = shapes_in(doc, kid, depth + 1, n_seen)
+        if n_seen > most_shapes { break }
+    }
+    n_seen
+}
+
+fn draw(inout walk: Walk, n: XNode, up: Ctx) {
+    if walk.failed != "" or later.contains(n.name) or ["defs", "clipPath", "linearGradient", "radialGradient", "symbol", "style", "title", "desc", "metadata"].contains(n.name) { return }
+    let props: {String: String} = {:}
+    for (k, v) in up.props { if inherited.contains(k) { props[k] = v } }
+    for (k, v) in props_of(n, walk.doc.rules) { props[k] = v }
+    if (props.get("display") ?? "") == "none" { return }
+    let ctx = up with { props: props, m: times(up.m, transform_of(n.attrs.get("transform") ?? "")) }
+    if let clip = clip_of(walk, props.get("clip-path") ?? "", ctx) { ctx = ctx with { clips: ctx.clips + [clip] } }
+    const opacity = (Float(props.get("opacity") ?? "1") catch _ => 1.0).clamp(0.0, 1.0)
+    if opacity <= 0.0 { return }
+    if opacity < 1.0 {
+        const before = walk.d.cmds
+        walk.d.cmds = []
+        shape_or_group(walk, n, ctx)
+        const inside = walk.d.cmds
+        walk.d.cmds = before + [Cmd.Layer(opacity: opacity, matrix: identity, clips: [], cmds: inside)]
+        return
+    }
+    shape_or_group(walk, n, ctx)
+}
+
+fn shape_or_group(inout walk: Walk, n: XNode, ctx: Ctx) {
+    match n.name {
+        _ if ["g", "a", "switch"].contains(n.name) => { for kid in n.kids { draw(walk, kid, ctx with { depth: ctx.depth + 1 }) } },
+        "svg" => {
+            const x = length(n.attrs.get("x") ?? "0", ctx.vw) ?? 0.0
+            const y = length(n.attrs.get("y") ?? "0", ctx.vh) ?? 0.0
+            const w = length(n.attrs.get("width") ?? "100%", ctx.vw) ?? ctx.vw
+            const h = length(n.attrs.get("height") ?? "100%", ctx.vh) ?? ctx.vh
+            const vb = numbers(n.attrs.get("viewBox") ?? "")
+            const inner = ctx with { m: times(ctx.m, times((1.0, 0.0, 0.0, 1.0, x, y), view_matrix(n, w, h))), depth: ctx.depth + 1, vw: if vb.len() == 4 { vb[2] } else { w }, vh: if vb.len() == 4 { vb[3] } else { h } }
+            for kid in n.kids { draw(walk, kid, inner) }
+        },
+        "use" => use_of(walk, n, ctx),
+        "text" => text_of(walk, n, ctx),
+        _ => shape(walk, n, ctx),
+    }
+}
+
+/// `use`: the element it links to, moved by its `x` and `y`.
+fn use_of(inout walk: Walk, n: XNode, ctx: Ctx) {
+    if ctx.depth >= 32 {
+        walk.failed = "`use` nested over 32 deep is refused in an SVG"
+        return
+    }
+    const link = (n.attrs.get("href") ?? n.attrs.get("xlink:href") ?? "").trim()
+    if not link.starts_with("#") { return }
+    const target = walk.doc.ids.get(link[1:]) ?? return
+    const moved = ctx with { m: times(ctx.m, (1.0, 0.0, 0.0, 1.0, length(n.attrs.get("x") ?? "0", ctx.vw) ?? 0.0, length(n.attrs.get("y") ?? "0", ctx.vh) ?? 0.0)), depth: ctx.depth + 1 }
+    if target.name == "symbol" {
+        const w = length(n.attrs.get("width") ?? "100%", ctx.vw) ?? ctx.vw
+        const h = length(n.attrs.get("height") ?? "100%", ctx.vh) ?? ctx.vh
+        const inner = moved with { m: times(moved.m, view_matrix(target, w, h)) }
+        for kid in target.kids { draw(walk, kid, inner) }
+        return
+    }
+    draw(walk, target, moved)
+}
+
+/// A shape's pieces in user units.
+fn subs_of(n: XNode, ctx: Ctx, k: Float) -> [Sub] {
+    const a = n.attrs
+    const num = (name: String, whole: Float) => length(a.get(name) ?? "0", whole) ?? 0.0
+    match n.name {
+        "path" => path_of(a.get("d") ?? "", k),
+        "rect" => {
+            const rx = length(a.get("rx") ?? "", ctx.vw)
+            const ry = length(a.get("ry") ?? "", ctx.vh)
+            rect_of(num("x", ctx.vw), num("y", ctx.vh), num("width", ctx.vw), num("height", ctx.vh), rx ?? ry ?? 0.0, ry ?? rx ?? 0.0, k)
+        },
+        "circle" => {
+            const r = num("r", math.hypot(ctx.vw, ctx.vh) / math.sqrt(2.0))
+            ellipse_of(num("cx", ctx.vw), num("cy", ctx.vh), r, r, k)
+        },
+        "ellipse" => ellipse_of(num("cx", ctx.vw), num("cy", ctx.vh), num("rx", ctx.vw), num("ry", ctx.vh), k),
+        "line" => [Sub(points: [(num("x1", ctx.vw), num("y1", ctx.vh)), (num("x2", ctx.vw), num("y2", ctx.vh))])],
+        "polyline" => points_of(a.get("points") ?? "", false),
+        "polygon" => points_of(a.get("points") ?? "", true),
+        _ => [],
+    }
+}
+
+fn shape(inout walk: Walk, n: XNode, ctx: Ctx) {
+    const units = walk.k * math.sqrt(area_scale(ctx.m).max(1e-12))
+    const subs = subs_of(n, ctx, units)
+    if subs.is_empty() { return }
+    walk.count += 1
+    if walk.count > most_shapes {
+        walk.failed = "an SVG of over 50,000 shapes, with `use` filled in, is refused"
+        return
+    }
+    if (ctx.props.get("visibility") ?? "visible") != "visible" { return }
+    const p = ctx.props
+    const box = bbox(subs)
+    // A line has no inside to fill.
+    if n.name != "line" {
+        const fill = paint_of(p.get("fill") ?? "black", color_now(walk, p))
+        const fo = (Float(p.get("fill-opacity") ?? "1") catch _ => 1.0).clamp(0.0, 1.0)
+        painted(walk, subs.map(s => s.points.map(q => apply(ctx.m, q.0, q.1))), (p.get("fill-rule") ?? "nonzero") == "evenodd", fill, fo, box, ctx)
+    }
+    const st = paint_of(p.get("stroke") ?? "none", color_now(walk, p))
+    if st == Paint.Empty { return }
+    const style = StrokeStyle(width: length(p.get("stroke-width") ?? "1", math.hypot(ctx.vw, ctx.vh) / math.sqrt(2.0)) ?? 1.0, cap: p.get("stroke-linecap") ?? "butt", join: p.get("stroke-linejoin") ?? "miter", miter: Float(p.get("stroke-miterlimit") ?? "4") catch _ => 4.0, dashes: if (p.get("stroke-dasharray") ?? "none") == "none" { [] } else { numbers(p.get("stroke-dasharray") ?? "") }, offset: length(p.get("stroke-dashoffset") ?? "0", 0.0) ?? 0.0)
+    const so = (Float(p.get("stroke-opacity") ?? "1") catch _ => 1.0).clamp(0.0, 1.0)
+    painted(walk, stroke(subs, style, units).map(poly => poly.map(q => apply(ctx.m, q.0, q.1))), false, st, so, box, ctx)
+}
+
+fn color_now(walk: Walk, p: {String: String}) -> Rgba { color_text(p.get("color") ?? "", walk.current) ?? walk.current }
+
+/// Text in the test font: a square of 1em for each letter, on its baseline.
+fn text_of(inout walk: Walk, n: XNode, ctx: Ctx) {
+    const p = ctx.props
+    const size = length(p.get("font-size") ?? "16", 16.0) ?? 16.0
+    const x = numbers(n.attrs.get("x") ?? "0").first() ?? 0.0
+    const y = numbers(n.attrs.get("y") ?? "0").first() ?? 0.0
+    const words = n.text + n.kids.filter(k => k.name == "tspan").map(k => k.text).join("")
+    const color = match paint_of(p.get("fill") ?? "black", color_now(walk, p)) {
+        Paint.Plain(color) => color,
+        Paint.Ref(id: _, fallback) => fallback ?? walk.current,
+        Paint.Empty => return,
+    }
+    let squares: [(Float, Float)] = []
+    let left = x
+    for ch in words.trim().chars() {
+        if not ch.is_whitespace() { squares.push((left, y - size)) }
+        left += size
+    }
+    if squares.is_empty() { return }
+    walk.d.cmds.push(Cmd.Layer(opacity: 1.0, matrix: ctx.m, clips: [], cmds: [Cmd.Glyphs(at: squares, size: size, color: color, clips: [])]))
+}
+
+fn bbox(subs: [Sub]) -> (Float, Float, Float, Float) {
+    const xs = subs.flat_map(s => s.points.map(q => q.0))
+    const ys = subs.flat_map(s => s.points.map(q => q.1))
+    const (x0, y0) = (xs.min() ?? 0.0, ys.min() ?? 0.0)
+    (x0, y0, (xs.max() ?? 0.0) - x0, (ys.max() ?? 0.0) - y0)
+}
+
+/// A `clip-path`'s shapes, in box pixels.
+fn clip_of(walk: Walk, text: String, ctx: Ctx) -> ([[(Float, Float)]], Bool)? {
+    if not text.trim().starts_with("url(") { return none }
+    const id = match paint_of(text, walk.current) {
+        Paint.Ref(id, fallback: _) => id,
+        _ => return none,
+    }
+    const node = walk.doc.ids.get(id) ?? return none
+    if node.name != "clipPath" { return none }
+    const m = times(ctx.m, transform_of(node.attrs.get("transform") ?? ""))
+    let shapes: [[(Float, Float)]] = []
+    let even = false
+    for kid in node.kids {
+        const km = times(m, transform_of(kid.attrs.get("transform") ?? ""))
+        for s in subs_of(kid, ctx, walk.k * math.sqrt(area_scale(km).max(1e-12))) { shapes.push(s.points.map(q => apply(km, q.0, q.1))) }
+        if (props_of(kid, walk.doc.rules).get("clip-rule") ?? "nonzero") == "evenodd" { even = true }
+    }
+    (shapes, even)
+}
+
+/// Fills `shapes`, in box pixels, with `paint` at `alpha`, cut by the clips, as
+/// a mask kept in the store.
+fn painted(inout walk: Walk, shapes: [[(Float, Float)]], even_odd: Bool, paint: Paint, alpha: Float, box: (Float, Float, Float, Float), ctx: Ctx) {
+    if paint == Paint.Empty or alpha <= 0.0 or shapes.is_empty() { return }
+    const k = walk.k
+    const xs = shapes.flat_map(s => s.map(q => q.0))
+    const ys = shapes.flat_map(s => s.map(q => q.1))
+    const x0 = math.floor(((xs.min() ?? 0.0) * k).max(0.0))
+    const y0 = math.floor(((ys.min() ?? 0.0) * k).max(0.0))
+    const x1 = math.ceil(((xs.max() ?? 0.0) * k).min(walk.w * k))
+    const y1 = math.ceil(((ys.max() ?? 0.0) * k).min(walk.h * k))
+    if x1 <= x0 or y1 <= y0 { return }
+    const (w, h) = (Int(x1 - x0), Int(y1 - y0))
+    const shift = (pts: [[(Float, Float)]]) => pts.map(s => s.map(q => (q.0 * k - x0, q.1 * k - y0)))
+    let cover = coverage(shift(shapes), w, h, even_odd)
+    for (clip, even) in ctx.clips {
+        const c = coverage(shift(clip), w, h, even)
+        for i in 0..cover.len() { cover[i] *= c[i] }
+    }
+    const back = undo(ctx.m) ?? identity
+    const gradient = match paint {
+        Paint.Ref(id, fallback: _) => gradient_of(walk, id, box),
+        _ => none,
+    }
+    const flat = match paint {
+        Paint.Plain(color) => lit(color),
+        Paint.Ref(id: _, fallback) => lit(fallback ?? (0.0, 0.0, 0.0, 0.0)),
+        Paint.Empty => (0.0, 0.0, 0.0, 0.0),
+    }
+    let px: [UInt16] = []
+    let any = false
+    for j in 0..h {
+        for i in 0..w {
+            const a = cover[j * w + i] * alpha
+            if a > 0.0 { any = true }
+            const c = if let g = gradient { if a > 0.0 { g_at(g, apply(back, (x0 + Float(i) + 0.5) / k, (y0 + Float(j) + 0.5) / k)) } else { flat } } else { flat }
+            px += [UInt16(math.round(c.0 * a * 65535.0)), UInt16(math.round(c.1 * a * 65535.0)), UInt16(math.round(c.2 * a * 65535.0)), UInt16(math.round(c.3 * a * 65535.0))]
+        }
+    }
+    if not any { return }
+    const key = `mask:svg:{walk.key}:{walk.d.pictures.len()}`
+    walk.d.pictures.push((key, Entry(data: Bytes([]), ready: true, frames: [Frame(levels: [Level(w: w, h: h, px: px)], ms: 0)], have: w.max(h))))
+    walk.d.cmds.push(Cmd.Picture(at: Area(x: x0 / k, y: y0 / k, w: Float(w) / k, h: Float(h) / k), key: key, frame: 0, clips: []))
+}
+
+/// A gradient ready to read: from user units to its own, its kind, its stops.
+type Gradient {
+    back: Matrix
+    radial: Bool
+    a: (Float, Float)           // linear: start; radial: centre
+    b: (Float, Float)           // linear: end; radial: (radius, 0)
+    spread: String
+    stops: [(Float, Lab)]
+}
+
+fn gradient_of(walk: Walk, id: String, box: (Float, Float, Float, Float)) -> Gradient? {
+    const g = walk.doc.ids.get(id) ?? return none
+    if g.name != "linearGradient" and g.name != "radialGradient" { return none }
+    // Stops may come from the gradient this one links to.
+    let from = g
+    let hops = 0
+    while from.kids.filter(s => s.name == "stop").is_empty() and hops < 8 {
+        const link = (from.attrs.get("href") ?? from.attrs.get("xlink:href") ?? "").trim()
+        if not link.starts_with("#") { break }
+        from = walk.doc.ids.get(link[1:]) ?? break
+        hops += 1
+    }
+    let stops: [(Float, Lab)] = []
+    let last = 0.0
+    for s in from.kids.filter(s => s.name == "stop") {
+        const p = props_of(s, walk.doc.rules)
+        const at = (length(s.attrs.get("offset") ?? "0", 1.0) ?? 0.0).clamp(0.0, 1.0).max(last)
+        last = at
+        const c = color_text(p.get("stop-color") ?? "black", walk.current) ?? (0.0, 0.0, 0.0, 1.0)
+        const o = (Float(p.get("stop-opacity") ?? "1") catch _ => 1.0).clamp(0.0, 1.0)
+        stops.push((at, lab((c.0, c.1, c.2, c.3 * o))))
+    }
+    if stops.is_empty() { return none }
+    const user = (g.attrs.get("gradientUnits") ?? "objectBoundingBox") == "userSpaceOnUse"
+    const (bx, by, bw, bh) = box
+    const units: Matrix = if user { identity } else { (bw.max(1e-9), 0.0, 0.0, bh.max(1e-9), bx, by) }
+    const own = transform_of(g.attrs.get("gradientTransform") ?? "")
+    const back = undo(times(units, own)) ?? identity
+    const whole = if user { 100.0 } else { 1.0 }
+    const at = (name: String, d: String) => length(g.attrs.get(name) ?? d, if user { whole } else { 1.0 }) ?? 0.0
+    const radial = g.name == "radialGradient"
+    Gradient(back: back, radial: radial, a: if radial { (at("cx", "50%"), at("cy", "50%")) } else { (at("x1", "0%"), at("y1", "0%")) }, b: if radial { (at("r", "50%"), 0.0) } else { (at("x2", "100%"), at("y2", "0%")) }, spread: g.attrs.get("spreadMethod") ?? "pad", stops: stops)
+}
+
+/// The gradient's colour at a point in user units, as light multiplied by opacity.
+fn g_at(g: Gradient, q: (Float, Float)) -> (Float, Float, Float, Float) {
+    const (x, y) = apply(g.back, q.0, q.1)
+    let t = if g.radial { math.hypot(x - g.a.0, y - g.a.1) / g.b.0.max(1e-9) } else {
+        const (dx, dy) = (g.b.0 - g.a.0, g.b.1 - g.a.1)
+        ((x - g.a.0) * dx + (y - g.a.1) * dy) / (dx * dx + dy * dy).max(1e-12)
+    }
+    if g.spread == "repeat" { t -= math.floor(t) }
+    if g.spread == "reflect" {
+        t = t.abs() % 2.0
+        if t > 1.0 { t = 2.0 - t }
+    }
+    const s = g.stops
+    if t <= s[0].0 { return lab_lit(s[0].1) }
+    if t >= s[s.len() - 1].0 { return lab_lit(s[s.len() - 1].1) }
+    let i = s.len() - 2
+    while s[i].0 > t { i -= 1 }
+    const f = if s[i + 1].0 > s[i].0 { (t - s[i].0) / (s[i + 1].0 - s[i].0) } else { 1.0 }
+    lab_lit(lab_mix(s[i].1, s[i + 1].1, f))
+}

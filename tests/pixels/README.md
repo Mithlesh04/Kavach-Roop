@@ -12,5 +12,6 @@ Exact pixels from the CPU surface, and the GPU surface's against them, read with
 | [clipping/](clipping/README.md) | area | 1 case | `overflow: hidden` cutting a child |
 | [scale/](scale/README.md) | area | 1 case | a window drawn at a scale of 2 |
 | [canvas/](canvas/README.md) | area | 1 case | a canvas's shapes, paths, lines, blocks and text |
+| [svg/](svg/README.md) | area | 1 case | an SVG file's shapes, `currentcolor` and opacity |
 | [pictures/](pictures/README.md) | area | 1 case | an `img`'s pixels, its opacity mixed as light |
-| [surfaces/](surfaces/README.md) | area | 3 cases | the GPU surface draws what the CPU surface draws, and only the changed part is drawn again |
+| [surfaces/](surfaces/README.md) | area | 4 cases | the GPU surface draws what the CPU surface draws, and only the changed part is drawn again |

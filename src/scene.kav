@@ -117,6 +117,7 @@ fn own(els: [El], at: [(Float, Float)], id: Int, clips: [Area], media: Media) ->
     if e.frags.is_empty() {
         if e.laid and id != 0 { out += box_cmds(e.css, x, y, e.w, e.h, clips) }
         if e.tag == "img" { if let s = media.shown.get(e.key) { if let p = picture(e, els[e.parent].w, x, y, s, clips) { out.push(p) } } }
+        if e.tag == "img" { if let cmds = media.drawn.get(e.key) { if let l = svg_layer(e, els[e.parent].w, x, y, cmds, clips) { out.push(l) } } }
         if e.tag == "canvas" { if let cmds = media.drawn.get(e.key) { if let l = canvas(e, els[e.parent].w, x, y, cmds, clips) { out.push(l) } } }
         if id == 0 { out += box_cmds(e.css.set("background-color", Value.Word(name: "transparent")), x, y, e.w, e.h, clips) }
     } else {
@@ -189,6 +190,13 @@ fn canvas(e: El, base: Float, x: Float, y: Float, cmds: [Cmd], clips: [Area]) ->
     const sx = content.w / (e.node.real_attr("width") ?? 300.0).max(1.0)
     const sy = content.h / (e.node.real_attr("height") ?? 150.0).max(1.0)
     Cmd.Layer(opacity: 1.0, matrix: (sx, 0.0, 0.0, sy, content.x, content.y), clips: clips + [content], cmds: cmds)
+}
+
+/// An SVG `img`'s drawing, made in its content box's own pixels.
+fn svg_layer(e: El, base: Float, x: Float, y: Float, cmds: [Cmd], clips: [Area]) -> Cmd? {
+    const content = content_of(e, base, x, y)
+    if content.w <= 0.0 or content.h <= 0.0 or cmds.is_empty() { return none }
+    Cmd.Layer(opacity: 1.0, matrix: (1.0, 0.0, 0.0, 1.0, content.x, content.y), clips: clips + [content], cmds: cmds)
 }
 
 /// An element's content box, its corners rounded as its border and padding

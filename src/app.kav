@@ -10,6 +10,12 @@ use live
 use live.{device, prefs_of}
 use media.{Image, most_shapes, new_painter}
 use canvas_scene.{drawing}
+use svg_draw.{doc_of, svg_drawing}
+use layout.{borders, padding}
+use css_compute.{color_of}
+use scene_fill.{rgba_of}
+use std.base64
+use std.crypto
 use paint.{ranks}
 use motion.{advance}
 use model.{Dropped, Node, Rect}
@@ -246,7 +252,7 @@ fn draw_media(core: Shared<Core>) {
         const more = core.get().nodes[e.id].more
         if let picture = more.image {
             const (x, y) = core.get().corners[e.id]
-            take_picture(core, e, picture, near_window(core.get(), x, y, e.w, e.h))
+            if picture.svg != "" { take_svg(core, e, picture, near_window(core.get(), x, y, e.w, e.h)) } else { take_picture(core, e, picture, near_window(core.get(), x, y, e.w, e.h)) }
         }
         const draw = more.draw ?? continue
         if e.display == "none" { continue }
@@ -291,6 +297,49 @@ fn take_picture(core: Shared<Core>, el: El, picture: Image, near: Bool) {
     take_entry(core, key, Entry(data: picture.data, made: picture.made), near, Int(math.ceil(el.w.max(el.h) * core.get().scale)))
 }
 
+/// An SVG `img`: its file read once by its hash, and drawn for its content box,
+/// scale and colour once, its masks kept in the store.
+fn take_svg(core: Shared<Core>, el: El, picture: Image, near: Bool) {
+    if picture.failed != "" {
+        warn(core, `roop: image failed: {picture.failed}`)
+        return
+    }
+    const key = picture.key()
+    const doc = core.get().svg_docs.get(key) ?? doc_of(picture.svg)
+    if core.get().svg_docs.get(key) == none {
+        core.update(c => {
+            let docs = c.svg_docs
+            docs[key] = doc
+            c with { svg_docs: docs }
+        })
+        if doc.failed == "" { for name in doc.skipped { warn(core, `roop: SVG <{name}> isn't drawn yet`) } }
+    }
+    if doc.failed != "" {
+        warn(core, `roop: image failed: {doc.failed}`)
+        return
+    }
+    const c = core.get()
+    const p = padding(el.css, c.els[el.parent].w)
+    const b = borders(el.css)
+    const (w, h) = ((el.w - p.across() - b.across()).max(0.0), (el.h - p.down() - b.down()).max(0.0))
+    const current = rgba_of(color_of(el.css, "color"))
+    const name = `{key}:{w}x{h}@{c.scale}:{current}`
+    const drawing = if let (d, _) = c.svg_drawn.get(name) { d } else {
+        svg_drawing(doc, base64.encode(crypto.sha256(name.bytes())), w, h, c.scale, current) catch reason => {
+            warn(core, `roop: image failed: {reason}`)
+            return
+        }
+    }
+    for (k, entry) in drawing.pictures { take_entry(core, k, entry, near, 0) }
+    core.update(k => {
+        let kept = k.svg_drawn
+        kept[name] = (drawing, k.renders)
+        let drawn = k.drawn
+        drawn[el.key] = drawing.cmds
+        k with { svg_drawn: kept, drawn: drawn }
+    })
+}
+
 /// Puts a picture in the store, or marks the one there as used: near the
 /// window or not, and wanted `longest` device pixels long.
 fn take_entry(core: Shared<Core>, key: String, fresh: Entry, near: Bool, longest: Int) {
@@ -324,6 +373,10 @@ fn tidy_store(core: Shared<Core>) {
         total += bytes_of(e)
         if not e.near and e.ready and e.failed == "" { far.push((e.used, key)) }
     }
+    // An SVG's drawing for a size or a colour not used for 60 renders goes too.
+    let svgs = c.svg_drawn
+    for (name, (_, used)) in c.svg_drawn { if used < c.renders - 60 { svgs.remove(name) } }
+    core.update(k => k with { svg_drawn: svgs })
     for (_, key) in far.sort() {
         if total <= c.store_limit { break }
         const e = all[key] ?? continue

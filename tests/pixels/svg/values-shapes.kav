@@ -1,0 +1,38 @@
+// Item: roop.Image.svg
+// Category: values
+// About: An SVG file drawn in a box twice its viewBox, on both surfaces: a red square, a circle in currentcolor (the img's color, blue), a stroked line 2 units wide, and a group at half opacity, black over white as light, 188.
+// Api: 7.1, 9.3, 2.7
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.Image.svg, roop.App.pixels, roop.App.gpu_pixels
+// expect output: cpu: 255 0 0 / 0 0 255 / 0 0 0 / 255 255 255 / 188 188 188
+// expect output: gpu: 255 0 0 / 0 0 255 / 0 0 0 / 255 255 255 / 188 188 188
+
+use std.image
+use roop
+use roop.{div, img, css, test_app}
+
+const icon = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="40" height="40">
+  <rect x="0" y="0" width="10" height="10" fill="red"/>
+  <circle cx="15" cy="5" r="4" fill="currentColor"/>
+  <path d="M0 15 H20" stroke="#000" stroke-width="2"/>
+  <g opacity="0.5"><rect x="0" y="17" width="5" height="3" fill="black"/></g>
+</svg>`
+
+fn at(img: image.Image, x: Int, y: Int) -> String {
+    const k = (y * img.width + x) * 4
+    `{img.pixels[k]} {img.pixels[k + 1]} {img.pixels[k + 2]}`
+}
+
+fn spots(p: image.Image) -> String { [(5, 5), (30, 10), (10, 29), (15, 33), (5, 37)].map(s => at(p, s.0, s.1)).join(" / ") }
+
+fn main() uses Window {
+    const app = test_app(width: 40, height: 40)
+    while app.wait() {
+        app.show(div(style: css"background-color: #ffffff", children: [img(src: roop.Image.svg(icon), alt: "Shapes", style: css"display: block; color: #0000ff")]))
+    }
+    print(`cpu: {spots(app.pixels())}`)
+    print(`gpu: {spots(app.gpu_pixels() catch e => panic(`no GPU: {e}`))}`)
+}

@@ -6,4 +6,5 @@ The two surfaces ([design, section 4](../../../docs/design/rendering.md#4-pixels
 |---|---|---|
 | [values-changed-part](values-changed-part.kav) | values | A picture drawn from the last one, only where the scene changed, equals one drawn whole, on both surfaces. |
 | [values-pictures-gpu-matches-cpu](values-pictures-gpu-matches-cpu.kav) | values | Pictures at their own size, smaller, larger, with `object-fit` and `object-position`, turned and faded, with see-through parts. |
+| [values-svg-gpu-matches-cpu](values-svg-gpu-matches-cpu.kav) | values | An SVG file of every part Roop draws: gradients, a clip path, even-odd, curves, arcs, dashes, joins and caps, transforms, `use`, a nested `svg`, `<style>` and text. Its file is [assets/everything.svg](assets/everything.svg). |
 | [values-gpu-matches-cpu](values-gpu-matches-cpu.kav) | values | Round corners, every border style, gradients, shadows, a faded group, a turn, a round clip and text, at scales 1 and 2. |

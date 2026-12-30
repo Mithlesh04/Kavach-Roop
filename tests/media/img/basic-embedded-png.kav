@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Spec: 10.16, 14.29
-// Tier: platform
 // Uses: roop.Image.bytes, embed, roop.App.layout
 // expect output: body 0,0 400x300
 // expect output:   img 0,0 120x40

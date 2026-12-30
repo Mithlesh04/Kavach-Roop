@@ -1,0 +1,131 @@
+// Pictures, decoded once (docs/design/media.md, section 1). A picture is kept
+// by its content, so a component that writes `Image.bytes(logo)` at every
+// render doesn't decode it again. Its pixels are kept as both surfaces draw
+// them: light multiplied by opacity, 16 bits a part, with copies halved down to
+// one pixel, so a picture drawn small is read from a copy near its size.
+
+use light.{to_light}
+use std.base64
+use std.crypto
+use std.image
+use std.math
+
+/// One copy of a picture: `w` by `h` pixels, four parts each, as light
+/// multiplied by opacity, from 0 to 65,535.
+pub type Level {
+    pub w: Int
+    pub h: Int
+    pub px: [UInt16]
+}
+
+/// One frame: its copies, the largest first, and how long it shows.
+pub type Frame {
+    pub levels: [Level]
+    pub ms: Int
+}
+
+/// A picture in the store: waiting to be decoded, decoded, or failed.
+pub type Entry {
+    pub data: Bytes                  // the file, for a picture read from one
+    pub made: image.Image? = none    // a picture the program made
+    pub ready: Bool = false
+    pub frames: [Frame] = []
+    pub failed: String = ""
+}
+
+/// The most a side may have on the GPU: larger pictures are halved to fit.
+const most_side = 8192
+
+/// The key a picture is kept by: a hash of its file, or of the pixels made.
+pub fn key_of(data: Bytes, made: image.Image?) -> String {
+    if let m = made { return `m{m.width}x{m.height}:{base64.encode(crypto.sha256(Bytes(m.pixels)))}` }
+    base64.encode(crypto.sha256(data))
+}
+
+/// The entry decoded: its frames, or why it failed.
+pub fn decoded(e: Entry) -> Entry {
+    if let m = e.made { return e with { ready: true, frames: [Frame(levels: levels_of(m), ms: 0)] } }
+    const frames = image.decode_frames(e.data) catch problem => return e with { ready: true, failed: `{problem}` }
+    e with { ready: true, frames: frames.map(f => Frame(levels: levels_of(f.image), ms: f.duration_ms)) }
+}
+
+/// Which frame shows at `now` ms; browsers show a frame of 0 ms for 100.
+pub fn frame_at(frames: [Frame], now: Int) -> Int {
+    const times = frames.map(f => if f.ms <= 0 { 100 } else { f.ms })
+    const round = times.sum(t => t)
+    if times.len() < 2 or round == 0 { return 0 }
+    let left = now % round
+    for (i, t) in times.enumerate() {
+        if left < t { return i }
+        left -= t
+    }
+    0
+}
+
+/// The copy to draw a picture from at `w` by `h` device pixels: the smallest
+/// that is still at least as large, so it is never read from too few pixels.
+pub fn level_for(levels: [Level], w: Float, h: Float) -> Level {
+    let best = levels[0]
+    for l in levels {
+        if Float(l.w) >= w and Float(l.h) >= h { best = l }
+    }
+    best
+}
+
+/// Light of each sRGB number, 0 to 1.
+const light_of = [for n in 0..256 { to_light(Float(n)) }]
+
+/// A picture's copies: itself, halved until a side fits the GPU, then halved
+/// down to one pixel.
+fn levels_of(img: image.Image) -> [Level] {
+    const p = img.pixels
+    let first = Level(w: img.width, h: img.height, px: [for k in 0..p.len() {
+        const a = Float(p[k - k % 4 + 3]) / 255.0
+        if k % 4 == 3 { UInt16(math.round(a * 65535.0)) } else { UInt16(math.round(light_of[Int(p[k])] * a * 65535.0)) }
+    }])
+    while first.w > most_side or first.h > most_side { first = halved(first) }
+    let levels = [first]
+    while levels[levels.len() - 1].w > 1 or levels[levels.len() - 1].h > 1 { levels.push(halved(levels[levels.len() - 1])) }
+    levels
+}
+
+/// `l` at half its size each way, each pixel the average of the ones under it.
+fn halved(l: Level) -> Level {
+    const (w, h) = (l.w.div_floor(2).max(1), l.h.div_floor(2).max(1))
+    const (sx, sy) = (if l.w > 1 { 2 } else { 1 }, if l.h > 1 { 2 } else { 1 })
+    Level(w: w, h: h, px: [for k in 0..w * h * 4 {
+        const c = k % 4
+        const i = k.div_floor(4) % w
+        const j = k.div_floor(4).div_floor(w)
+        let sum = 0
+        for dy in 0..sy { for dx in 0..sx { sum += Int(l.px[((j * sy + dy) * l.w + i * sx + dx) * 4 + c]) } }
+        UInt16((sum + (sx * sy).div_floor(2)).div_floor(sx * sy))
+    }])
+}
+
+/// The colour of `l` at (u, v), from 0 to 1 across and down, blended between
+/// the four nearest pixels as a GPU's texture is, as light multiplied by opacity.
+pub fn sample(l: Level, u: Float, v: Float) -> (Float, Float, Float, Float) {
+    const x = u * Float(l.w) - 0.5
+    const y = v * Float(l.h) - 0.5
+    const (x0, y0) = (math.floor(x), math.floor(y))
+    const (fx, fy) = (x - x0, y - y0)
+    const (i0, j0) = (Int(x0).clamp(0, l.w - 1), Int(y0).clamp(0, l.h - 1))
+    const (i1, j1) = ((Int(x0) + 1).clamp(0, l.w - 1), (Int(y0) + 1).clamp(0, l.h - 1))
+    const a = part(l, i0, j0)
+    const b = part(l, i1, j0)
+    const c = part(l, i0, j1)
+    const d = part(l, i1, j1)
+    const top = mix(a, b, fx)
+    const bottom = mix(c, d, fx)
+    mix(top, bottom, fy)
+}
+
+fn part(l: Level, i: Int, j: Int) -> (Float, Float, Float, Float) {
+    const k = (j * l.w + i) * 4
+    (Float(l.px[k]) / 65535.0, Float(l.px[k + 1]) / 65535.0, Float(l.px[k + 2]) / 65535.0, Float(l.px[k + 3]) / 65535.0)
+}
+
+fn mix(a: (Float, Float, Float, Float), b: (Float, Float, Float, Float), t: Float) -> (Float, Float, Float, Float) {
+    (a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t, a.2 + (b.2 - a.2) * t, a.3 + (b.3 - a.3) * t)
+}

@@ -8,14 +8,15 @@ use layout.{lay_out}
 use layout_place.{corners}
 use live
 use live.{device, prefs_of}
-use media.{new_painter}
+use media.{Image, new_painter}
 use paint.{ranks}
 use motion.{advance}
 use model.{Dropped, Node}
 use play
 use play.{with_target}
 use pointer.{find}
-use scene.{Cmd, scene_of}
+use scene.{Cmd, Shown, scene_of}
+use pictures.{Entry, decoded, frame_at}
 use script.{Do}
 use std.gpu
 use std.image
@@ -94,17 +95,19 @@ pub(out) type App {
     pub fn renders(self) -> Int { self.core.get().shows }
     pub fn windows(self) -> [String] { [self.core.get().title] + self.core.get().others.map(.title) }
     /// Which frame an animated `img` shows now.
-    pub fn frame_of(self, target: String) -> Int { self.core.get().nodes[find(self.core.get(), target).id].more.image?.frame_at(self.core.get().now) ?? 0 }
+    /// How many pictures the store has decoded (API 9.3).
+    pub fn decoded(self) -> Int { self.core.get().decodes }
+    pub fn frame_of(self, target: String) -> Int { shown_of(self.core.get()).get(find(self.core.get(), target).key)?.frame ?? 0 }
     pub fn warnings(self) -> [String] { self.core.get().warnings }
     pub fn links(self) -> [String] { self.core.get().links }
     pub fn dragged_out(self) -> [Dropped] { self.core.get().out }
     /// The window drawn by the CPU surface (API 9.3), in device pixels.
     pub fn pixels(self) -> image.Image {
         const c = self.core.get()
-        const cmds = scene_of(c.els, c.corners, c.view.width, c.view.height)
+        const cmds = scene_of(c.els, c.corners, c.view.width, c.view.height, shown_of(c))
         const (w, h) = (Int(math.round(c.view.width * c.scale)).max(1), Int(math.round(c.view.height * c.scale)).max(1))
         // Drawn from the last picture: only what changed is drawn again.
-        const p = surface.picture(c.drawn_cpu, cmds, w, h, c.scale)
+        const p = surface.picture(c.drawn_cpu, cmds, c.pictures, w, h, c.scale)
         self.core.update(k => k with { drawn_cpu: p })
         image.new(w, h, p.bytes)
     }
@@ -113,9 +116,9 @@ pub(out) type App {
     /// picture as `pixels`, up to rounding. Fails where there is no GPU.
     pub fn gpu_pixels(self) -> image.Image ! UiError uses Window {
         const c = self.core.get()
-        const cmds = scene_of(c.els, c.corners, c.view.width, c.view.height)
+        const cmds = scene_of(c.els, c.corners, c.view.width, c.view.height, shown_of(c))
         const (w, h) = (Int(math.round(c.view.width * c.scale)).max(1), Int(math.round(c.view.height * c.scale)).max(1))
-        const (img, kept) = gpu_surface.canvas_pixels(c.drawn_gpu, cmds, w, h, c.scale) catch e => fail UiError.NoDisplay(reason: `{e}`)
+        const (img, kept) = gpu_surface.canvas_pixels(c.drawn_gpu, cmds, c.pictures, w, h, c.scale) catch e => fail UiError.NoDisplay(reason: `{e}`)
         self.core.update(k => k with { drawn_gpu: kept })
         img
     }
@@ -185,19 +188,19 @@ type Kept {
 /// How a window shows its scenes: with the GPU where there is one, real or the
 /// system's software one, else on the CPU (docs/design/rendering.md, section 4).
 /// A window keeps the surface it opened with.
-fn shower(win: window.AppWindow) -> fn([Cmd], Int, Int, Float) -> Bool uses Window {
+fn shower(win: window.AppWindow) -> fn([Cmd], {String: Entry}, Int, Int, Float) -> Bool uses Window {
     // The last picture, so that the next one draws only what changed.
     const kept = Shared(Kept())
-    const screen = gpu.screen(win) catch _ => return (cmds: [Cmd], w: Int, h: Int, scale: Float) => {
-        const d = surface.picture(kept.get().cpu, cmds, w, h, scale)
+    const screen = gpu.screen(win) catch _ => return (cmds: [Cmd], pics: {String: Entry}, w: Int, h: Int, scale: Float) => {
+        const d = surface.picture(kept.get().cpu, cmds, pics, w, h, scale)
         kept.update(k => k with { cpu: d })
         win.present(d.bytes, w, h) catch _ => return false
         true
     }
     const pipes = gpu_surface.pipes()
-    (cmds: [Cmd], w: Int, h: Int, scale: Float) => {
+    (cmds: [Cmd], pics: {String: Entry}, w: Int, h: Int, scale: Float) => {
         const frame = screen.frame() catch _ => return false
-        const p = gpu_surface.paint(pipes, frame, kept.get().gpu, cmds, w, h, scale) catch _ => {
+        const p = gpu_surface.paint(pipes, frame, kept.get().gpu, cmds, pics, w, h, scale) catch _ => {
             kept.update(k => k with { gpu: none })        // drawn whole next time
             return false
         }
@@ -238,11 +241,12 @@ fn draw_window(core: Shared<Core>, node: Node) {
     draw_media(core)
 }
 
-/// Pictures that failed are warned about; canvases are drawn.
+/// Pictures go to the store; canvases are drawn.
 fn draw_media(core: Shared<Core>) {
+    core.update(c => c with { picture_keys: {:} })
     for e in core.get().els {
         const more = core.get().nodes[e.id].more
-        if let picture = more.image { if picture.failed != "" { warn(core, `roop: image failed: {picture.failed}`) } }
+        if let picture = more.image { take_picture(core, e.key, picture) }
         const draw = more.draw ?? continue
         if e.display == "none" { continue }
         const painter = new_painter()
@@ -254,6 +258,56 @@ fn draw_media(core: Shared<Core>) {
             c with { drawn: drawn, rendering: false }
         })
     }
+}
+
+/// Keeps an `img`'s picture in the store, by its content, so it is decoded
+/// once. A test app decodes it at once; a window's worker decodes it apart.
+fn take_picture(core: Shared<Core>, el: String, picture: Image) {
+    if picture.failed != "" {
+        warn(core, `roop: image failed: {picture.failed}`)
+        return
+    }
+    const key = picture.key()
+    core.update(c => {
+        let keys = c.picture_keys
+        keys[el] = key
+        c with { picture_keys: keys }
+    })
+    if core.get().pictures.get(key) != none { return }
+    let entry = Entry(data: picture.data, made: picture.made)
+    if core.get().finish_tasks { entry = decoded(entry) }
+    keep_picture(core, key, entry)
+}
+
+/// Puts a picture in the store, warning once when it failed.
+pub fn keep_picture(core: Shared<Core>, key: String, entry: Entry) {
+    if entry.failed != "" { warn(core, `roop: image failed: {entry.failed}`) }
+    core.update(c => {
+        let all = c.pictures
+        all[key] = entry
+        c with { pictures: all, shown_drawn: false, decodes: c.decodes + if entry.ready { 1 } else { 0 } }
+    })
+}
+
+/// Each `img`'s picture that is ready, and the frame it shows now: the first
+/// while a person asks for less motion.
+pub fn shown_of(c: Core) -> {String: Shown} {
+    let out: {String: Shown} = {:}
+    for (el, key) in c.picture_keys {
+        if let entry = c.pictures.get(key) {
+            if entry.ready and not entry.frames.is_empty() { out[el] = Shown(key: key, frame: if c.view.still { 0 } else { frame_at(entry.frames, c.now) }) }
+        }
+    }
+    out
+}
+
+/// The frames animated pictures show now: a window draws again when one changes.
+pub fn playing_of(c: Core) -> {String: Shown} {
+    let out: {String: Shown} = {:}
+    for (el, s) in shown_of(c) {
+        if (c.pictures.get(s.key)?.frames.len() ?? 0) > 1 and not c.view.still { out[el] = s }
+    }
+    out
 }
 
 fn set_of(ids: [Int]) -> Set<Int> {

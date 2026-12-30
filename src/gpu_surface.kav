@@ -4,77 +4,15 @@
 // fully opaque is drawn into a canvas first. Colours are given as light
 // multiplied by opacity, and the GPU mixes them as light, as the CPU surface does.
 
-use gpu_shapes.{GArea, GPaint, GStop, area_cover, along, folded, lab_light, pattern, shadow_cover, side_of}
-use light.{lab, lit}
-use matrix.{Matrix, area_scale, identity, times, undo}
+use gpu_lists.{Corner, GBox, GClip, Item, Lists, Spot, Step, World, box_item, record, solid, walk}
+use gpu_shapes.{GArea, GStop, area_cover, along, folded, lab_light, pattern, shadow_cover, side_of}
 use scene.{Area, Cmd, Look}
-use scene_fill.{Fill, Stop}
+use scene_fill.{Fill}
 use std.gpu
 use std.image
 use std.math
-use damage.{Part, changed, pixel_bounds, reach, whole}
-
-/// One box: the matrix back into its own space, what it draws, and its clips.
-pub type GBox {
-    pub a: Float32
-    pub b: Float32
-    pub c: Float32
-    pub d: Float32
-    pub e: Float32
-    pub f: Float32
-    pub s: Float32           // how wide a pixel is in the box's own space
-    pub kind: Int32          // 0 paint, 1 border, 2 shadow, 3 inset shadow, 4 layer
-    pub at: Int32            // its area
-    pub other: Int32         // a border's inner area, a shadow's shape
-    pub paint: Int32         // its paint; a border's four, one a side
-    pub clip0: Int32
-    pub clips: Int32
-    pub blur: Float32        // a shadow's blur; a layer's opacity
-}
-
-/// A clip: its area, and the matrix back into the area's space.
-pub type GClip {
-    pub a: Float32
-    pub b: Float32
-    pub c: Float32
-    pub d: Float32
-    pub e: Float32
-    pub f: Float32
-    pub s: Float32
-    pub area: Int32
-}
-
-/// What every pixel of a draw reads.
-pub type World {
-    pub width: Float32
-    pub height: Float32
-    pub areas: [GArea]
-    pub boxes: [GBox]
-    pub paints: [GPaint]
-    pub stops: [GStop]
-    pub clips: [GClip]
-}
-
-pub type Corner {
-    pub u: Float32
-    pub v: Float32
-}
-
-/// One box drawn: its number, and the window's pixels it may touch.
-pub type Item {
-    pub k: Int32
-    pub x0: Float32
-    pub y0: Float32
-    pub x1: Float32
-    pub y1: Float32
-}
-
-pub type Spot {
-    pub position: (Float32, Float32, Float32, Float32)
-    pub px: Float32
-    pub py: Float32
-    pub k: Float32
-}
+use damage.{Part, changed, whole}
+use pictures.{Entry}
 
 gpu vertex fn place(c: Corner, it: Item, w: World) -> Spot {
     const px = it.x0 + c.u * (it.x1 - it.x0)
@@ -147,13 +85,32 @@ gpu fragment fn layer(sp: Spot, w: World, picture: Texture) -> (Float32, Float32
     (col.0 * cover, col.1 * cover, col.2 * cover, col.3 * cover)
 }
 
-/// The two pipelines a window draws with.
+/// A picture: a copy of its frame, sampled in the box's own space, cut by the
+/// box's edges and its clips.
+gpu fragment fn picture(sp: Spot, w: World, copy: Texture) -> (Float32, Float32, Float32, Float32) {
+    const bx = w.boxes[Int32(sp.k + 0.5)]
+    const px = math.floor(sp.px) + 0.5
+    const py = math.floor(sp.py) + 0.5
+    const x = bx.a * px + bx.c * py + bx.e
+    const y = bx.b * px + bx.d * py + bx.f
+    const at = w.areas[bx.at]
+    let cover = area_cover(at, x, y, bx.s)
+    for i in 0..bx.clips {
+        const c = w.clips[bx.clip0 + i]
+        cover *= area_cover(w.areas[c.area], c.a * px + c.c * py + c.e, c.b * px + c.d * py + c.f, c.s)
+    }
+    const col = copy.sample((x - at.x) / at.w, (y - at.y) / at.h)
+    (col.0 * cover, col.1 * cover, col.2 * cover, col.3 * cover)
+}
+
+/// The pipelines a window draws with.
 pub type Pipes {
     boxes: gpu.Pipeline<Corner, Item, World, gpu.NoInput>
     layers: gpu.Pipeline<Corner, Item, World, gpu.Texture>
+    pictures: gpu.Pipeline<Corner, Item, World, gpu.Texture>
 }
 
-pub fn pipes() -> Pipes uses Window { Pipes(boxes: gpu.pipeline(place, shade), layers: gpu.pipeline(place, layer)) }
+pub fn pipes() -> Pipes uses Window { Pipes(boxes: gpu.pipeline(place, shade), layers: gpu.pipeline(place, layer), pictures: gpu.pipeline(place, picture)) }
 
 const quad = [Corner(u: 0.0, v: 0.0), Corner(u: 1.0, v: 0.0), Corner(u: 0.0, v: 1.0), Corner(u: 1.0, v: 0.0), Corner(u: 1.0, v: 1.0), Corner(u: 0.0, v: 1.0)]
 
@@ -165,45 +122,54 @@ pub type Painted {
     h: Int
     scale: Float
     canvas: gpu.Canvas
+    textures: {String: gpu.Texture} = {:}     // pictures' copies on the GPU, by name
 }
 
 /// Draws `cmds` over white into `frame`, `w` by `h` device pixels, `scale` of
 /// them to a CSS pixel, from `last` where it can. The caller shows the frame.
-pub fn paint(g: Pipes, frame: gpu.Frame, last: Painted?, cmds: [Cmd], w: Int, h: Int, scale: Float) -> Painted ! gpu.GpuError uses Window {
+pub fn paint(g: Pipes, frame: gpu.Frame, last: Painted?, cmds: [Cmd], pics: {String: Entry}, w: Int, h: Int, scale: Float) -> Painted ! gpu.GpuError uses Window {
     // Drawn into floats first, as the CPU surface keeps its picture: a picture
     // of bytes would round each draw's opacity to 1 / 255, which shows at the
     // edges of dark shapes. It goes into the window's bytes at the end.
     let canvas: gpu.Canvas? = none
     let part: Part? = whole(w, h)
+    let textures: {String: gpu.Texture} = {:}
     if let p = last {
+        textures = p.textures
         if p.w == w and p.h == h and p.scale.near(scale) {
             canvas = p.canvas
             part = changed(p.cmds, cmds, w, h, scale)
         }
     }
     const picture = canvas ?? try gpu.canvas(w, h, format: gpu.PixelFormat.Float16)
-    if let d = part { try redraw(g, picture, cmds, d, w, h, scale) }
+    if let d = part { textures = try redraw(g, picture, cmds, pics, d, w, h, scale, textures) }
     const one = World(width: Float32(w), height: Float32(h), areas: [nothing], boxes: [GBox(a: 1.0, b: 0.0, c: 0.0, d: 1.0, e: 0.0, f: 0.0, s: 1.0, kind: 4, at: 0, other: 0, paint: 0, clip0: 0, clips: 0, blur: 1.0)], paints: [solid((0.0, 0.0, 0.0, 0.0), 0)], stops: [GStop(at: 0.0, l: 0.0, a: 0.0, b: 0.0, o: 0.0)], clips: [GClip(a: 1.0, b: 0.0, c: 0.0, d: 1.0, e: 0.0, f: 0.0, s: 1.0, area: 0)])
     frame.set_premultiplied(true)
     frame.draw(g.layers, quad, instances: [Item(k: 0, x0: 0.0, y0: 0.0, x1: Float32(w), y1: Float32(h))], shared: one, textures: [picture.texture()])
-    Painted(cmds: cmds, w: w, h: h, scale: scale, canvas: picture)
+    Painted(cmds: cmds, w: w, h: h, scale: scale, canvas: picture, textures: textures)
 }
 
 const nothing = GArea(x: 0.0, y: 0.0, w: 0.0, h: 0.0, r0x: 0.0, r0y: 0.0, r1x: 0.0, r1y: 0.0, r2x: 0.0, r2y: 0.0, r3x: 0.0, r3y: 0.0)
 
 /// Draws `part` of the picture again: white, then the boxes that touch it.
-fn redraw(g: Pipes, picture: gpu.Canvas, cmds: [Cmd], part: Part, w: Int, h: Int, scale: Float) ! gpu.GpuError uses Window {
+/// Gives the pictures' copies the scene uses, sent to the GPU once each.
+fn redraw(g: Pipes, picture: gpu.Canvas, cmds: [Cmd], pics: {String: Entry}, part: Part, w: Int, h: Int, scale: Float, had: {String: gpu.Texture}) -> {String: gpu.Texture} ! gpu.GpuError uses Window {
     let lists = Lists()
     const m = (scale, 0.0, 0.0, scale, 0.0, 0.0)
     const white = Area(x: Float(part.x0) / scale, y: Float(part.y0) / scale, w: Float(part.x1 - part.x0) / scale, h: Float(part.y1 - part.y0) / scale)
-    const first = box_item(lists, white, Look.Paint(fill: Fill.Solid(color: (255.0, 255.0, 255.0, 1.0))), m, [], w, h) ?? return
-    const steps = [Step.Boxes(items: [first])] + walk(lists, cmds, m, [], w, h).map(s => touching(s, part))
+    const first = box_item(lists, white, Look.Paint(fill: Fill.Solid(color: (255.0, 255.0, 255.0, 1.0))), m, [], w, h) ?? return had
+    const steps = [Step.Boxes(items: [first])] + walk(lists, cmds, m, [], w, h, pics).map(s => touching(s, part))
+    let textures: {String: gpu.Texture} = {:}
+    for (name, level) in lists.wanted {
+        if let t = had.get(name) { textures[name] = t } else { textures[name] = try gpu.texture16(level.w, level.h, level.px, channels: 4) }
+    }
     const world = World(width: Float32(w), height: Float32(h), areas: lists.areas, boxes: lists.boxes, paints: lists.paints, stops: lists.stops, clips: lists.clips)
     const sub = try picture.frame()
     sub.set_clip(part.x0, part.y0, part.x1 - part.x0, part.y1 - part.y0)
     sub.set_premultiplied(true)
-    try run(g, sub, steps, world, w, h)
+    try run(g, sub, steps, world, w, h, textures)
     sub.show()
+    textures
 }
 
 /// A step with only the boxes that may touch `part`.
@@ -216,18 +182,15 @@ fn touching(s: Step, part: Part) -> Step {
 
 /// The scene drawn by the GPU into a canvas, as `surface.pixels` draws it, from
 /// `last` where it can; with the picture to keep for the next one.
-pub fn canvas_pixels(last: Painted?, cmds: [Cmd], w: Int, h: Int, scale: Float) -> (image.Image, Painted) ! gpu.GpuError uses Window {
+pub fn canvas_pixels(last: Painted?, cmds: [Cmd], pics: {String: Entry}, w: Int, h: Int, scale: Float) -> (image.Image, Painted) ! gpu.GpuError uses Window {
     const canvas = try gpu.canvas(w, h)
     const frame = try canvas.frame()
-    const kept = try paint(pipes(), frame, last, cmds, w, h, scale)
+    const kept = try paint(pipes(), frame, last, cmds, pics, w, h, scale)
     frame.show()
     (image.new(w, h, canvas.pixels()), kept)
 }
 
-/// What is drawn, in order: runs of boxes, and layers drawn apart first.
-type Step = Boxes(items: [Item]) | Layer(steps: [Step], item: Item)
-
-fn run(g: Pipes, frame: gpu.Frame, steps: [Step], world: World, w: Int, h: Int) ! gpu.GpuError uses Window {
+fn run(g: Pipes, frame: gpu.Frame, steps: [Step], world: World, w: Int, h: Int, textures: {String: gpu.Texture}) ! gpu.GpuError uses Window {
     for step in steps {
         match step {
             Step.Boxes(items) => if not items.is_empty() { frame.draw(g.boxes, quad, instances: items, shared: world) },
@@ -236,150 +199,12 @@ fn run(g: Pipes, frame: gpu.Frame, steps: [Step], world: World, w: Int, h: Int) 
                 const sub = try canvas.frame()
                 sub.set_premultiplied(true)
                 sub.clear(0.0, 0.0, 0.0, 0.0)
-                try run(g, sub, inner, world, w, h)
+                try run(g, sub, inner, world, w, h, textures)
                 sub.show()
                 frame.draw(g.layers, quad, instances: [item], shared: world, textures: [canvas.texture()])
             },
+            Step.Picture(item, texture) => if let t = textures.get(texture) { frame.draw(g.pictures, quad, instances: [item], shared: world, textures: [t]) },
         }
     }
 }
 
-/// The lists every pixel reads, as they are filled.
-type Lists {
-    areas: [GArea] = []
-    boxes: [GBox] = []
-    paints: [GPaint] = []
-    stops: [GStop] = []
-    clips: [GClip] = []
-}
-
-fn walk(inout l: Lists, cmds: [Cmd], m: Matrix, clips: [GClip], w: Int, h: Int) -> [Step] {
-    let steps: [Step] = []
-    for cmd in cmds {
-        match cmd {
-            Cmd.Box(at, look, clips: own) => {
-                const all = with_clips(l, clips, own, m)
-                add(steps, box_item(l, at, look, m, all, w, h))
-            },
-            Cmd.Glyphs(at, size, color, clips: own) => {
-                const all = with_clips(l, clips, own, m)
-                for (x, y) in at { add(steps, box_item(l, Area(x: x, y: y, w: size, h: size), Look.Paint(fill: Fill.Solid(color: color)), m, all, w, h)) }
-            },
-            Cmd.Layer(opacity, matrix, clips: own, cmds: inner) => {
-                const all = with_clips(l, clips, own, m)
-                if opacity >= 1.0 {
-                    for s in walk(l, inner, times(m, matrix), all, w, h) {
-                        match s {
-                            Step.Boxes(items) => { for it in items { add(steps, it) } },
-                            _ => steps.push(s),
-                        }
-                    }
-                    continue
-                }
-                const inside = walk(l, inner, times(m, matrix), [], w, h)
-                const k = record(l, GBox(a: 1.0, b: 0.0, c: 0.0, d: 1.0, e: 0.0, f: 0.0, s: 1.0, kind: 4, at: 0, other: 0, paint: 0, clip0: 0, clips: 0, blur: Float32(opacity)), all)
-                steps.push(Step.Layer(steps: inside, item: Item(k: k, x0: 0.0, y0: 0.0, x1: Float32(w), y1: Float32(h))))
-            },
-        }
-    }
-    steps
-}
-
-/// Adds a box to the last run of boxes, or starts one.
-fn add(inout steps: [Step], it: Item?) {
-    const item = it ?? return
-    if steps.len() > 0 {
-        match steps[steps.len() - 1] {
-            Step.Boxes(items) => {
-                steps[steps.len() - 1] = Step.Boxes(items: items + [item])
-                return
-            },
-            _ => {},
-        }
-    }
-    steps.push(Step.Boxes(items: [item]))
-}
-
-/// A box's record and the window's pixels it may touch; none when it touches none.
-fn box_item(inout l: Lists, at: Area, look: Look, m: Matrix, clips: [GClip], w: Int, h: Int) -> Item? {
-    const back = undo(m) ?? return none
-    const (x0, y0, x1, y1) = pixel_bounds(reach(at, look), m, w, h)
-    if x1 <= x0 or y1 <= y0 { return none }
-    const area = area_of(l, at)
-    const (kind, other, paint, blur) = match look {
-        Look.Paint(fill) => (0, area, paint_of(l, fill), 0.0),
-        Look.Edge(inner, colors, styles) => {
-            const first = Int32(l.paints.len())
-            for i in 0..4 { l.paints.push(solid(colors[i], style_of(styles[i]))) }
-            (1, area_of(l, inner), first, 0.0)
-        },
-        Look.Shadow(shape, color, blur, inset) => (if inset { 3 } else { 2 }, area_of(l, shape), paint_of(l, Fill.Solid(color: color)), blur),
-    }
-    const (a, b, c, d, e, f) = back
-    const s = 1.0 / math.sqrt(area_scale(m))
-    const k = record(l, GBox(a: Float32(a), b: Float32(b), c: Float32(c), d: Float32(d), e: Float32(e), f: Float32(f), s: Float32(s), kind: Int32(kind), at: area, other: other, paint: paint, clip0: 0, clips: 0, blur: Float32(blur)), clips)
-    Item(k: k, x0: Float32(x0), y0: Float32(y0), x1: Float32(x1), y1: Float32(y1))
-}
-
-/// Keeps a box with its clips, and gives its number.
-fn record(inout l: Lists, bx: GBox, clips: [GClip]) -> Int32 {
-    const k = Int32(l.boxes.len())
-    l.boxes.push(bx with { clip0: Int32(l.clips.len()), clips: Int32(clips.len()) })
-    l.clips = l.clips + clips
-    k
-}
-
-/// `clips` and the box's own, taken into the window by `m`.
-fn with_clips(inout l: Lists, clips: [GClip], own: [Area], m: Matrix) -> [GClip] {
-    let all = clips
-    for a in own { all.push(clip_of(l, a, m)) }
-    all
-}
-
-fn clip_of(inout l: Lists, a: Area, m: Matrix) -> GClip {
-    const (ba, bb, bc, bd, be, bf) = undo(m) ?? identity
-    const s = 1.0 / math.sqrt(area_scale(m).max(1e-12))
-    GClip(a: Float32(ba), b: Float32(bb), c: Float32(bc), d: Float32(bd), e: Float32(be), f: Float32(bf), s: Float32(s), area: area_of(l, a))
-}
-
-fn area_of(inout l: Lists, a: Area) -> Int32 {
-    const r = if a.radii.len() == 4 { a.radii } else { [(0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0)] }
-    l.areas.push(GArea(x: Float32(a.x), y: Float32(a.y), w: Float32(a.w), h: Float32(a.h), r0x: Float32(r[0].0), r0y: Float32(r[0].1), r1x: Float32(r[1].0), r1y: Float32(r[1].1), r2x: Float32(r[2].0), r2y: Float32(r[2].1), r3x: Float32(r[3].0), r3y: Float32(r[3].1)))
-    Int32(l.areas.len() - 1)
-}
-
-fn style_of(style: String) -> Int32 {
-    match style {
-        "dashed" => 1,
-        "dotted" => 2,
-        _ => 0,
-    }
-}
-
-fn solid(color: (Float, Float, Float, Float), style: Int32) -> GPaint {
-    const (r, g, b, o) = lit(color)
-    GPaint(kind: 0, repeat: 0, p0: Float32(r), p1: Float32(g), p2: Float32(b), p3: Float32(o), stop0: 0, stops: 0, style: style)
-}
-
-fn paint_of(inout l: Lists, fill: Fill) -> Int32 {
-    const p = match fill {
-        Fill.Solid(color) => solid(color, 0),
-        Fill.Linear(x0, y0, x1, y1, stops, repeat) => {
-            const (dx, dy) = (x1 - x0, y1 - y0)
-            const len2 = (dx * dx + dy * dy).max(1e-12)
-            GPaint(kind: 1, repeat: if repeat { 1 } else { 0 }, p0: Float32(x0), p1: Float32(y0), p2: Float32(dx / len2), p3: Float32(dy / len2), stop0: stops_of(l, stops), stops: Int32(stops.len()), style: 0)
-        },
-        Fill.Radial(cx, cy, rx, ry, stops, repeat) => GPaint(kind: 2, repeat: if repeat { 1 } else { 0 }, p0: Float32(cx), p1: Float32(cy), p2: Float32(rx), p3: Float32(ry), stop0: stops_of(l, stops), stops: Int32(stops.len()), style: 0),
-    }
-    l.paints.push(p)
-    Int32(l.paints.len() - 1)
-}
-
-fn stops_of(inout l: Lists, stops: [Stop]) -> Int32 {
-    const first = Int32(l.stops.len())
-    for s in stops {
-        const (pl, pa, pb, o) = lab(s.color)
-        l.stops.push(GStop(at: Float32(s.at), l: Float32(pl), a: Float32(pa), b: Float32(pb), o: Float32(o)))
-    }
-    first
-}

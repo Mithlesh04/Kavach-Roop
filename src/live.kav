@@ -2,11 +2,12 @@
 // draws the window if it must, then waits for what a person does next and takes
 // it the way a test app takes its script, so both run the same code.
 
-use app.{view_of}
+use app.{keep_picture, playing_of, shown_of, view_of}
 use clusters.{clusters}
 use core.{Core, Live, Prefs}
 use keyboard.{press_key}
 use model.{Dropped, PointerKind}
+use pictures.{Entry, decoded}
 use play.{pass}
 use pointer.{Mods, context_menu, drop_on, leave, move_to, plain, pointer, press, release, tell_outside, under}
 use scene.{scene_of}
@@ -27,7 +28,8 @@ pub fn turn(core: Shared<Core>, live: Live) -> Bool {
     tick(core, live)
     const c = core.get()
     if c.dirty or not c.queue.is_empty() or not c.events.is_empty() { return true }
-    if not c.shown_drawn and not c.covered { draw(core, live) }
+    if c.shown_frames.len() > 0 and playing_of(c) != c.shown_frames { core.update(k => k with { shown_drawn: false }) }
+    if not core.get().shown_drawn and not c.covered { draw(core, live) }
     const events = live.events
     const came = events()
     // A window gives no events only once it closed.
@@ -66,6 +68,14 @@ fn tick(core: Shared<Core>, live: Live) {
 pub fn work(core: Shared<Core>, live: Live) {
     const (wake, sleep) = (live.wake, live.sleep)
     while not core.get().over {
+        // A picture waiting is decoded on a thread of its own, so a large
+        // photo doesn't hold up the window (docs/design/media.md, section 1).
+        if let (key, entry) = waiting(core.get().pictures) {
+            const t = spawn thread decoded(entry)
+            keep_picture(core, key, t.wait() catch e => entry with { ready: true, failed: `{e}` })
+            wake()
+            continue
+        }
         const jobs = core.get().jobs
         if not jobs.is_empty() {
             const ids = jobs.map(.id)
@@ -81,12 +91,19 @@ pub fn work(core: Shared<Core>, live: Live) {
         const now = time.monotonic_ms() - live.born
         const moving = c.motion.runs()
         const due = c.timers.any(t => t.every > 0 and t.next <= now)
-        if moving or due { wake() }
-        sleep(if moving or not c.timers.is_empty() { 16 } else { 50 })
+        // An animated picture whose frame changed must be drawn again.
+        const playing = c.shown_frames.len() > 0 and playing_of(c with { now: now }) != c.shown_frames
+        if moving or due or playing { wake() }
+        sleep(if moving or not c.timers.is_empty() or c.shown_frames.len() > 0 { 16 } else { 50 })
     }
 }
 
-/// Draws the latest scene on the CPU and shows it.
+fn waiting(all: {String: Entry}) -> (String, Entry)? {
+    for (key, e) in all { if not e.ready { return (key, e) } }
+    none
+}
+
+/// Draws the latest scene and shows it.
 fn draw(core: Shared<Core>, live: Live) {
     const size = live.size
     const (w, h, scale) = size()
@@ -94,7 +111,9 @@ fn draw(core: Shared<Core>, live: Live) {
     if w <= 0 or h <= 0 { return }                    // minimised: nothing to see
     const c = core.get()
     const show = live.show
-    const _ = show(scene_of(c.els, c.corners, c.view.width, c.view.height), w, h, scale)
+    const shown = shown_of(c)
+    core.update(k => k with { shown_frames: playing_of(c) })
+    const _ = show(scene_of(c.els, c.corners, c.view.width, c.view.height, shown), c.pictures, w, h, scale)
 }
 
 fn mods(m: window.Modifiers) -> Mods { Mods(ctrl: m.ctrl, shift: m.shift, alt: m.alt, meta: m.meta) }

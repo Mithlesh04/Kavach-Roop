@@ -67,6 +67,7 @@ fn bounds(cmd: Cmd, m: Matrix, w: Int, h: Int) -> Part? {
             for (x, y) in at { part = joined(part, part_of(pixel_bounds(Area(x: x, y: y, w: size, h: size), m, w, h))) }
             part
         },
+        Cmd.Picture(at, key: _, frame: _, clips: _) => part_of(pixel_bounds(at, m, w, h)),
         Cmd.Layer(opacity: _, matrix, clips: _, cmds) => {
             let part: Part? = none
             for c in cmds { part = joined(part, bounds(c, times(m, matrix), w, h)) }

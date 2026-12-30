@@ -3,46 +3,39 @@
 use css_tags.{Style}
 use gen_roles.{Role}
 use model.{Attr, Handlers, Click, KeyPress, More, Node, Point, Pointer, Val, Wheel, make_more}
+use pictures.{key_of}
 use std.image
 use style_values.{Color}
 
-/// A picture for `img`: from a file's bytes, or one the program made.
+/// A picture for `img`: a file's bytes, or one the program made. A file is
+/// only read here for its size; it is decoded once, in the store, however
+/// often a component makes it (docs/design/media.md, section 1).
 pub(out) type Image {
-    pub(read) frames: [image.ImageFrame] = []
-    pub(read) failed: String = ""
+    pub(read) data: Bytes = Bytes([])
+    pub(read) made: image.Image? = none
+    pub(read) width: Int = 0
+    pub(read) height: Int = 0
+    pub(read) failed: String = ""      // its header can't be read
 
-    /// Reads a PNG, JPEG, GIF or WebP file. One that doesn't decode shows
-    /// nothing, with a warning.
+    /// A PNG, JPEG, GIF or WebP file. One that doesn't decode shows nothing,
+    /// with a warning.
     pub fn bytes(data: Bytes) -> Image {
-        let why = ""
-        const frames = image.decode_frames(data) catch e => {
-            why = `{e}`
-            []
-        }
-        Image(frames: frames, failed: why)
+        const size = image.size(data) catch e => return Image(data: data, failed: `{e}`)
+        Image(data: data, width: size.width, height: size.height)
     }
 
-    pub fn pixels(picture: image.Image) -> Image { Image(frames: [image.ImageFrame(image: picture, duration_ms: 0)]) }
+    pub fn pixels(picture: image.Image) -> Image { Image(made: picture, width: picture.width, height: picture.height) }
 }
 
 extend Image {
-    /// The picture's own width and height, when it has been read.
+    /// The picture's own width and height, from its file's header.
     pub fn size(self) -> (Float, Float)? {
-        if let f = self.frames.first() { (Float(f.image.width), Float(f.image.height)) } else { none }
+        if self.failed != "" { return none }
+        (Float(self.width), Float(self.height))
     }
 
-    /// Which frame shows at `now` ms; browsers show a frame of 0 ms for 100.
-    pub fn frame_at(self, now: Int) -> Int {
-        const times = self.frames.map(f => if f.duration_ms <= 0 { 100 } else { f.duration_ms })
-        const round = times.sum(t => t)
-        if times.len() < 2 or round == 0 { return 0 }
-        let left = now % round
-        for (i, t) in times.enumerate() {
-            if left < t { return i }
-            left -= t
-        }
-        0
-    }
+    /// The key the store keeps it by.
+    pub fn key(self) -> String { key_of(self.data, self.made) }
 }
 
 pub(out) type Video = File(path: String) | Data(bytes: Bytes)

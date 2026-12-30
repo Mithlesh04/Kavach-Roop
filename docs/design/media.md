@@ -1,6 +1,6 @@
 # Pictures, canvas, SVG, video and other elements
 
-**Status: approved by a maintainer (2026-12-19), with every answer proposed at its end. Not built yet.** How each works inside the design of [rendering.md](rendering.md). The API today is [07-media.md](../api/07-media.md); changes to it are marked **changes the API**.
+**Status: approved by a maintainer (2026-12-19), with every answer proposed at its end. Built so far: images (section 1), see the end.** How each works inside the design of [rendering.md](rendering.md). The API today is [07-media.md](../api/07-media.md); changes to it are marked **changes the API**.
 
 All of them are *content*: a box whose inside Roop draws itself. Each has a natural size, paints into the scene, and says when it needs another picture. Everything else (margins, borders, round corners, clicks, transforms, opacity) works on them as on a `div`, because the box is one.
 
@@ -161,3 +161,9 @@ A name that isn't an element is a compile error, since an element is a function.
 | 6 | Video waits for Kavach and an MP4 package | Yes; the player's rules are built and tested with sound first |
 
 **Asked of Kavach:** a picture's size from its header; decoding single AAC packets; `std.video` on Linux and macOS; a font's outlines, for large or outlined text in SVG.
+
+## Built so far
+
+**2026-12-30: images** (section 1). `src/pictures.kav` is the store: a picture is kept by a hash of its file (or of the pixels a program made), decoded once, and kept as light multiplied by opacity, 16 bits a part, with copies halved down to one pixel. `Image.bytes` reads only the header, for the size. A window's worker decodes on a thread of its own (`spawn thread`), and a test app at once. The scene has the command `Picture`; both surfaces draw it, the GPU from a 16-bit texture of the copy nearest its size, and `object-fit`, `object-position` and the content box's round corners work. Animated pictures change frame by the window's clock and show the first while a person asks for less motion. Cases: `tests/pixels/pictures/`, `tests/pixels/surfaces/values-pictures-gpu-matches-cpu.kav`, `tests/media/img/script-decoded-once.kav` (`app.decoded()`), and the embedded PNG and GIF, now with their files.
+
+Not yet: JPEGs decoded at about their box's size; pictures over `std.image`'s limit (16 million pixels) halved instead of failing; keeping only what is near the window (rendering.md, section 5); the bytes kept for comparing when two hashes meet (SHA-256 is trusted alone for now).

@@ -1,0 +1,32 @@
+// Item: roop.img
+// Category: script
+// About: A component that makes roop.Image.bytes(logo) at every render decodes the file once: the store keeps the picture by its content, so 100 renders, and a second img of the same file, decode it once.
+// Api: 7.1, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 10.16, 14.29
+// Uses: roop.Image.bytes, roop.App.decoded, roop.Do.Click, roop.use_state
+// expect output: 101 renders, 1 decoded
+
+use roop.{button, div, img, text, test_app, use_state, App, Do}
+use roop
+
+const logo = embed("assets/logo-120x40.png")
+
+fn header() -> roop.Node {
+    const n = use_state(0)
+    div(children: [
+        img(src: roop.Image.bytes(logo), alt: "Shop logo"),
+        img(src: roop.Image.bytes(logo), alt: ""),
+        button(id: "more", on_click: () => n.set(n.get() + 1), children: [text(`{n.get()}`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [for _ in 0..100 { Do.Click(target: "#more") }])
+    provide App = app {
+        while app.wait() { app.show(header(key: "root")) }
+    }
+    print(`{app.renders()} renders, {app.decoded()} decoded`)
+}

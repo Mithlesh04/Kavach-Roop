@@ -1,0 +1,56 @@
+// Item: roop.img
+// Category: values
+// About: Pictures are drawn alike by both surfaces: at their own size, smaller (from a halved copy), larger, cut by object-fit: cover in a round box, placed by object-fit: contain and object-position, turned, and in a faded group, with see-through parts, no part of a colour more than 2 of 255 apart.
+// Api: 7.1, 9.3, 2.7
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.img, roop.Image.pixels, roop.App.pixels, roop.App.gpu_pixels, css.object-fit, css.object-position
+// expect output: 0 parts differ by more than 2
+
+use std.image
+use roop
+use roop.{div, img, css, test_app}
+
+/// 48 by 32 pixels: colours across and down, the right third half see-through.
+fn picture() -> image.Image {
+    image.new(48, 32, [for k in 0..48 * 32 * 4 {
+        const i = k.div_floor(4) % 48
+        const j = k.div_floor(4).div_floor(48)
+        match k % 4 {
+            0 => UInt8(i * 5),
+            1 => UInt8(j * 7),
+            2 => UInt8(255 - i * 3),
+            _ => if i >= 32 { UInt8(128) } else { UInt8(255) },
+        }
+    }])
+}
+
+fn scene() -> roop.Node {
+    const p = roop.Image.pixels(picture())
+    div(style: css"width: 320px; height: 220px; padding: 10px; box-sizing: border-box; background-color: #fef3c7; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start", children: [
+        img(src: p, alt: "Own size"),
+        img(src: p, alt: "Smaller", width: 16, height: 11),
+        img(src: p, alt: "Larger", width: 120, height: 80),
+        img(src: p, alt: "Cover", width: 60, height: 60, style: css"object-fit: cover; border-radius: 20px; border: 3px solid #1e3a8a"),
+        img(src: p, alt: "Contain", width: 70, height: 50, style: css"object-fit: contain; object-position: right bottom; background-color: #ffffff"),
+        img(src: p, alt: "Turned", style: css"transform: rotate(25deg)"),
+        div(style: css"opacity: 0.6", children: [img(src: p, alt: "Faded")]),
+    ])
+}
+
+fn apart(scale: Float) -> Int uses Window {
+    const app = test_app(width: 320, height: 220, scale: scale)
+    while app.wait() { app.show(scene()) }
+    const cpu = app.pixels()
+    const gpu = app.gpu_pixels() catch e => panic(`no GPU: {e}`)
+    let n = 0
+    for k in 0..cpu.pixels.len() {
+        if (Int(cpu.pixels[k]) - Int(gpu.pixels[k])).abs() > 2 { n += 1 }
+    }
+    n
+}
+
+fn main() uses Window {
+    print(`{apart(1.0) + apart(2.0)} parts differ by more than 2`)
+}

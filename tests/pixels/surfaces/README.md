@@ -5,4 +5,5 @@ The two surfaces ([design, section 4](../../../docs/design/rendering.md#4-pixels
 | Case | Category | About |
 |---|---|---|
 | [values-changed-part](values-changed-part.kav) | values | A picture drawn from the last one, only where the scene changed, equals one drawn whole, on both surfaces. |
+| [values-pictures-gpu-matches-cpu](values-pictures-gpu-matches-cpu.kav) | values | Pictures at their own size, smaller, larger, with `object-fit` and `object-position`, turned and faded, with see-through parts. |
 | [values-gpu-matches-cpu](values-gpu-matches-cpu.kav) | values | Round corners, every border style, gradients, shadows, a faded group, a turn, a round clip and text, at scales 1 and 2. |

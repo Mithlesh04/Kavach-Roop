@@ -1,0 +1,32 @@
+// Item: roop.img
+// Category: values
+// About: A picture of 2 by 2 pixels drawn at 20 by 20 shows each pixel's colour in its corner, its opacity mixed with white as light: red, black at 128 of 255 as 187 (worked out apart, in Python), clear as white, and blue, on both surfaces.
+// Api: 7.1, 9.3, 2.7
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.img, roop.Image.pixels, roop.App.pixels, roop.App.gpu_pixels
+// expect output: cpu: 255 0 0 / 187 187 187 / 255 255 255 / 0 0 255
+// expect output: gpu: 255 0 0 / 187 187 187 / 255 255 255 / 0 0 255
+
+use std.image
+use roop
+use roop.{div, img, css, test_app}
+
+const four = [UInt8(255), UInt8(0), UInt8(0), UInt8(255), UInt8(0), UInt8(0), UInt8(0), UInt8(128), UInt8(9), UInt8(9), UInt8(9), UInt8(0), UInt8(0), UInt8(0), UInt8(255), UInt8(255)]
+
+fn at(img: image.Image, x: Int, y: Int) -> String {
+    const k = (y * img.width + x) * 4
+    `{img.pixels[k]} {img.pixels[k + 1]} {img.pixels[k + 2]}`
+}
+
+fn corners(p: image.Image) -> String { `{at(p, 2, 2)} / {at(p, 17, 2)} / {at(p, 2, 17)} / {at(p, 17, 17)}` }
+
+fn main() uses Window {
+    const app = test_app(width: 20, height: 20)
+    while app.wait() {
+        app.show(div(style: css"background-color: #ffffff", children: [img(src: roop.Image.pixels(image.new(2, 2, four)), alt: "Four", width: 20, height: 20, style: css"display: block")]))
+    }
+    print(`cpu: {corners(app.pixels())}`)
+    print(`gpu: {corners(app.gpu_pixels() catch e => panic(`no GPU: {e}`))}`)
+}

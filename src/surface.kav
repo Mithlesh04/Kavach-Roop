@@ -9,6 +9,7 @@ use light.{Lab, Lit, clear, faded, lab, lab_lit, lab_mix, lit, over, srgb_byte}
 use matrix.{Matrix, apply, area_scale, identity, times, undo}
 use scene.{Area, Cmd, Look}
 use scene_fill.{Fill, Stop}
+use pictures.{Entry, Level, level_for, sample}
 use std.image
 use std.math
 
@@ -38,31 +39,31 @@ pub type Drawn {
 
 /// The window drawn by the CPU over white: `w` by `h` device pixels, `scale`
 /// of them to a CSS pixel.
-pub fn pixels(cmds: [Cmd], w: Int, h: Int, scale: Float) -> image.Image {
-    image.new(w, h, picture(none, cmds, w, h, scale).bytes)
+pub fn pixels(cmds: [Cmd], w: Int, h: Int, scale: Float, pics: {String: Entry} = {:}) -> image.Image {
+    image.new(w, h, picture(none, cmds, pics, w, h, scale).bytes)
 }
 
 /// The window's picture, drawn from `last` where it can be: only the part the
 /// new scene changes is drawn again.
-pub fn picture(last: Drawn?, cmds: [Cmd], w: Int, h: Int, scale: Float) -> Drawn {
+pub fn picture(last: Drawn?, cmds: [Cmd], pics: {String: Entry}, w: Int, h: Int, scale: Float) -> Drawn {
     if let p = last {
         if p.w == w and p.h == h and p.scale.near(scale) {
             const part = changed(p.cmds, cmds, w, h, scale) ?? return p with { cmds: cmds }
-            return redrawn(p with { cmds: cmds }, part)
+            return redrawn(p with { cmds: cmds }, part, pics)
         }
     }
     const fresh = Drawn(cmds: cmds, w: w, h: h, scale: scale, px: [for _ in 0..w * h * 4 { 1.0 }], bytes: [for _ in 0..w * h * 4 { UInt8(255) }])
-    redrawn(fresh, whole(w, h))
+    redrawn(fresh, whole(w, h), pics)
 }
 
 /// `p` with `part` drawn again from its scene.
-fn redrawn(p: Drawn, part: Part) -> Drawn {
+fn redrawn(p: Drawn, part: Part, pics: {String: Entry}) -> Drawn {
     let px = p.px
     const w = p.w
     for j in part.y0..part.y1 {
         for k in (j * w + part.x0) * 4..(j * w + part.x1) * 4 { px[k] = 1.0 }
     }
-    draw(px, w, p.h, p.cmds, (p.scale, 0.0, 0.0, p.scale, 0.0, 0.0), [], part)
+    draw(px, w, p.h, p.cmds, (p.scale, 0.0, 0.0, p.scale, 0.0, 0.0), [], part, pics)
     let bytes = p.bytes
     let last = (-1.0, -1.0, -1.0)
     let made = [UInt8(0), UInt8(0), UInt8(0)]
@@ -82,7 +83,7 @@ fn redrawn(p: Drawn, part: Part) -> Drawn {
     p with { px: px, bytes: bytes }
 }
 
-fn draw(inout px: [Float], w: Int, h: Int, cmds: [Cmd], m: Matrix, clips: [Clip], part: Part) {
+fn draw(inout px: [Float], w: Int, h: Int, cmds: [Cmd], m: Matrix, clips: [Clip], part: Part, pics: {String: Entry}) {
     for cmd in cmds {
         match cmd {
             Cmd.Box(at, look, clips: own) => draw_box(px, w, h, at, look, m, clips + own.map(a => clip_of(a, m)), part),
@@ -90,14 +91,15 @@ fn draw(inout px: [Float], w: Int, h: Int, cmds: [Cmd], m: Matrix, clips: [Clip]
                 const all = clips + own.map(a => clip_of(a, m))
                 for (x, y) in at { draw_box(px, w, h, Area(x: x, y: y, w: size, h: size), Look.Paint(fill: Fill.Solid(color: color)), m, all, part) }
             },
+            Cmd.Picture(at, key, frame, clips: own) => if let e = pics.get(key) { draw_picture(px, w, h, at, e.frames[frame.min(e.frames.len() - 1)].levels, m, clips + own.map(a => clip_of(a, m)), part) },
             Cmd.Layer(opacity, matrix, clips: own, cmds: inner) => {
                 const all = clips + own.map(a => clip_of(a, m))
                 if opacity >= 1.0 {
-                    draw(px, w, h, inner, times(m, matrix), all, part)
+                    draw(px, w, h, inner, times(m, matrix), all, part, pics)
                     continue
                 }
                 let sub = [for _ in 0..w * h * 4 { 0.0 }]
-                draw(sub, w, h, inner, times(m, matrix), [], part)
+                draw(sub, w, h, inner, times(m, matrix), [], part, pics)
                 for j in part.y0..part.y1 {
                     for i in part.x0..part.x1 {
                         const k = (j * w + i) * 4
@@ -155,6 +157,24 @@ fn draw_box(inout px: [Float], w: Int, h: Int, at: Area, look: Look, m: Matrix, 
                 }
                 put(px, (j * w + i) * 4, faded(c, a))
             }
+        }
+    }
+}
+
+/// Draws a picture filling `at`, from the copy nearest its size on screen.
+fn draw_picture(inout px: [Float], w: Int, h: Int, at: Area, levels: [Level], m: Matrix, clips: [Clip], part: Part) {
+    const back = undo(m) ?? return
+    const s = 1.0 / math.sqrt(area_scale(m))
+    const level = level_for(levels, at.w / s, at.h / s)
+    const (bx0, by0, bx1, by1) = pixel_bounds(at, m, w, h)
+    for j in by0.max(part.y0)..by1.min(part.y1) {
+        for i in bx0.max(part.x0)..bx1.min(part.x1) {
+            const (x, y) = apply(back, Float(i) + 0.5, Float(j) + 0.5)
+            let a = area_cover(at, x, y, s)
+            if a <= 0.0 { continue }
+            if not clips.is_empty() { a *= clip_cover(clips, Float(i) + 0.5, Float(j) + 0.5) }
+            if a <= 0.0 { continue }
+            put(px, (j * w + i) * 4, faded(sample(level, (x - at.x) / at.w, (y - at.y) / at.h), a))
         }
     }
 }

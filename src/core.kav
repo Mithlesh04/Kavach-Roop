@@ -7,8 +7,9 @@ use model.{Dropped, Handlers, Node}
 use motion.{Motion}
 use script.{Do}
 use std.window
-use scene.{Cmd}
+use scene.{Cmd, Shown}
 use surface.{Drawn}
+use pictures.{Entry}
 use gpu_surface.{Painted}
 use store.{Store, new_store}
 use tree.{Doing, El, View}
@@ -118,6 +119,10 @@ pub type Core {
     pub covered: Bool = false        // the system doesn't show the window now
     pub drawn_cpu: Drawn? = none     // `app.pixels()`'s last picture
     pub drawn_gpu: Painted? = none   // `app.gpu_pixels()`'s
+    pub pictures: {String: Entry} = {:}      // decoded once, by content
+    pub picture_keys: {String: String} = {:} // each `img`'s picture, by the element's key
+    pub shown_frames: {String: Shown} = {:}  // the animated pictures' frames last drawn
+    pub decodes: Int = 0                     // pictures the store decoded
 }
 
 /// What a real window does for the app (API 6.1). `roop.open` makes these
@@ -126,7 +131,7 @@ pub type Core {
 pub type Live {
     pub events: fn() -> [window.Event]               // waits for the next ones
     pub size: fn() -> (Int, Int, Float)              // its inside in pixels, and its scale
-    pub show: fn([Cmd], Int, Int, Float) -> Bool     // draws a scene, w by h pixels at a scale; false when it can't
+    pub show: fn([Cmd], {String: Entry}, Int, Int, Float) -> Bool    // draws a scene with the store's pictures, w by h pixels at a scale; false when it can't
     pub prefs: fn() -> Prefs                         // the desktop's settings
     pub close: fn()
     pub wake: fn()                                   // makes a waiting `events` give `Woken`

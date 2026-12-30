@@ -11,10 +11,11 @@ fn header() -> roop.Node {
 ```
 
 - `img(src: roop.Image, alt: String, width: Int? = none, height: Int? = none)`. `alt` is required: an image without one is a `arguments` compile error. Write `alt: ""` for an image that only decorates, which hides it from screen readers (8.3).
-- `roop.Image.bytes(b)` decodes PNG, JPEG, GIF and WebP through Kavach's `std.image`, with its size limits (GIF and WebP are built in Kavach's round 6 and land with its next round). A file that doesn't decode shows nothing, takes the size its attributes give (0 × 0 when none), and prints `roop: image failed: <reason>` on standard error once, where `<reason>` is the message of `std.image`'s error.
+- `roop.Image.bytes(b)` decodes PNG, JPEG, GIF and WebP through Kavach's `std.image`, with its size limits. It reads only the file's header, for its size, so the page doesn't jump when the picture arrives. The picture is decoded once and kept by its content, however often a component makes it: in a window by the app's worker, on a thread of its own, and in a test app at once. Until it is decoded it shows nothing. A file that doesn't decode shows nothing, takes the size its attributes give (0 × 0 when none), and prints `roop: image failed: <reason>` on standard error once, where `<reason>` is the message of `std.image`'s error.
 - `roop.Image.pixels(image)` takes a `std.image` `Image` the program made.
 - Sizes as HTML says: with no `width` or `height`, the picture's own size; with one, the other keeps the ratio. `object-fit` and `object-position` work as CSS says.
-- An animated GIF or WebP plays its frames by their durations, on the window's clock. `app.frame_of(target) -> Int` in a test app gives the index of the frame an `img` shows.
+- It is drawn as light (2.7), from a halved copy when it is drawn smaller than its own size, and clipped to its content box, round corners too. A side over 8,192 pixels is halved until it fits.
+- An animated GIF or WebP plays its frames by their durations, on the window's clock, and shows its first frame while a person asks for less motion. `app.frame_of(target) -> Int` in a test app gives the index of the frame an `img` shows.
 
 ## 7.2 Video
 

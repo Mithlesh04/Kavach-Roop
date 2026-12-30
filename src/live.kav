@@ -6,9 +6,9 @@ use app.{view_of}
 use clusters.{clusters}
 use core.{Core, Live, Prefs}
 use keyboard.{press_key}
-use model.{PointerKind}
+use model.{Dropped, PointerKind}
 use play.{pass}
-use pointer.{Mods, context_menu, leave, move_to, plain, pointer, press, release, tell_outside, under}
+use pointer.{Mods, context_menu, drop_on, leave, move_to, plain, pointer, press, release, tell_outside, under}
 use scene.{scene_of}
 use scroll.{wheel_on}
 use std.math
@@ -28,15 +28,31 @@ pub fn turn(core: Shared<Core>, live: Live) -> Bool {
     tick(core, live)
     const c = core.get()
     if c.dirty or not c.queue.is_empty() or not c.events.is_empty() { return true }
-    if not c.shown_drawn { draw(core, live) }
+    if not c.shown_drawn and not c.covered { draw(core, live) }
     const events = live.events
     const came = events()
     // A window gives no events only once it closed.
     if came.is_empty() { core.update(k => k with { closed: true, over: true }) }
+    // One drop of several files comes as one event for each; Roop gives them
+    // to `on_drop` together, as one drop.
+    let files: [Dropped] = []
+    let spot = (0.0, 0.0)
     for e in came {
+        const dropped = match e {
+            window.Event.FileDropped(path, x, y) => {
+                files = files + [Dropped.File(path: path)]
+                spot = (x / core.get().scale, y / core.get().scale)
+                true
+            },
+            _ => false,
+        }
+        if dropped { continue }
+        drop_files(core, files, spot)
+        files = []
         take(core, live, e)
         if core.get().closed { return false }
     }
+    drop_files(core, files, spot)
     not core.get().closed
 }
 
@@ -107,6 +123,9 @@ fn take(core: Shared<Core>, live: Live, e: window.Event) {
         },
         window.Event.MouseMoved(x, y) => move_to(core, (x / s, y / s)),
         window.Event.MouseLeft => leave(core),
+        window.Event.FileHovered(path: _, x, y) => drop_over(core, under(core.get(), (x / s, y / s))),
+        window.Event.FileHoverEnded => drop_over(core, ""),
+        window.Event.Covered(on) => core.update(c => c with { covered: on, shown_drawn: c.shown_drawn and on }),
         window.Event.MouseButton(button, down, clicks, modifiers) => button_of(core, button, down, clicks, mods(modifiers)),
         window.Event.Wheel(x, y, pixels) => {
             const step = if pixels { 1.0 / s } else { line_px }
@@ -125,6 +144,18 @@ fn take(core: Shared<Core>, live: Live, e: window.Event) {
         },
         _ => {},
     }
+}
+
+/// Files dragged over the window are over `key`, or have left it ("").
+fn drop_over(core: Shared<Core>, key: String) {
+    if core.get().doing.drop != key { core.update(c => c with { doing: c.doing with { drop: key }, dirty: true }) }
+}
+
+/// Files dropped at `at`, given to the nearest `on_drop` there.
+fn drop_files(core: Shared<Core>, files: [Dropped], at: (Float, Float)) {
+    if files.is_empty() { return }
+    drop_over(core, "")
+    drop_on(core, under(core.get(), at), files)
 }
 
 fn button_of(core: Shared<Core>, button: Int, down: Bool, clicks: Int, m: Mods) {

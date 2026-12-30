@@ -1,0 +1,43 @@
+// Item: roop.open
+// Category: events
+// About: Files dropped on a window go to the on_drop of the element under the place they were dropped, the right one of two, together as one drop. A real window gives one event for each file, in one batch, as `frames:` does.
+// Api: 6.1, 5.6
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.open, roop.App.wait, roop.App.text, roop.Dropped
+// expect test pass
+
+use std.window
+use roop.{css, div, p, text, use_state, App, Dropped}
+use roop
+
+fn name_of(d: Dropped) -> String {
+    match d {
+        Dropped.File(path) => path,
+        Dropped.Text(value) => value,
+    }
+}
+
+fn zones() -> roop.Node {
+    const left = use_state("")
+    const right = use_state("")
+    div(children: [
+        div(style: css"position: absolute; left: 0; top: 0; width: 100px; height: 100px", on_drop: items => left.set(items.map(name_of).join(", ")), children: [p(children: [text(`Left: {left.get()}`)])]),
+        div(style: css"position: absolute; left: 100px; top: 0; width: 100px; height: 100px", on_drop: items => right.set(items.map(name_of).join(", ")), children: [p(children: [text(`Right: {right.get()}`)])]),
+    ])
+}
+
+test "two files dropped on the right zone reach it together" uses Window, Input, Clock with Window = fake(frames: [
+    [window.Event.FileHovered(path: "berlin.png", x: 150.0, y: 50.0)],
+    [window.Event.FileDropped(path: "berlin.png", x: 150.0, y: 50.0), window.Event.FileDropped(path: "paris.png", x: 150.0, y: 50.0)],
+]) {
+    const app = roop.open(title: "Photos", width: 200, height: 100) catch _ => panic("no window")
+    provide App = app {
+        while app.wait() {
+            app.show(zones(key: "root"))
+        }
+    }
+    assert app.text().contains("Right: berlin.png, paris.png")
+    assert not app.text().contains("Left: b")
+}

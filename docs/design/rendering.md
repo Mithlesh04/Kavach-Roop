@@ -257,4 +257,6 @@ Not yet: the commands `Shape` and `Picture` (images, canvas, SVG), the curve tha
 
 **2026-12-22: the worker** of section 2 runs each `use_task` and wakes the window when a timer or an animation is due; the window's clock is the real one. Since 2026-12-30 `roop.open` starts it in the app's `Tasks`. Tried in a real window, interpreted and built. Drawing a 480 × 300 window on the CPU takes about 1.5 s interpreted (10 s before a table for sRGB and a quick way for plain boxes), so `kavach run` is slow to answer; a built program is fast.
 
-Not yet: the GPU surface (every window draws on the CPU, and on X11 Kavach 1.1.0 now shows pixels without a GPU, untried by Roop); drawing only the part that changed; typed text from input methods; menus, files dropped, the tray and screen readers in a real window; the pointer's shape.
+**2026-12-30: Kavach 1.1.0.** Files dropped on a real window go to the element under them, all files of one drop together. A covered window (`Event.Covered`) isn't drawn until it shows again. `use_task` works in a built program.
+
+Not yet: the GPU surface (every window draws on the CPU, and on X11 Kavach 1.1.0 now shows pixels without a GPU, untried by Roop); drawing only the part that changed; typed text from input methods; menus, text dropped, the tray and screen readers in a real window; the pointer's shape.

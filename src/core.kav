@@ -112,6 +112,7 @@ pub type Core {
     pub context: [Node] = []         // the open context menu's items
     pub drawn: {String: [Shape]} = {:}         // what each canvas drew, by key
     pub shown_drawn: Bool = true     // a real window shows the latest scene
+    pub covered: Bool = false        // the system doesn't show the window now
 }
 
 /// What a real window does for the app (API 6.1). `roop.open` makes these

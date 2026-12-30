@@ -13,6 +13,7 @@ import os
 import pathlib
 import platform
 import re
+import shutil
 import subprocess
 import tempfile
 
@@ -50,6 +51,9 @@ def run(kavach, case, timeout):
         pathlib.Path(tmp, "kavach.toml").write_text(
             f'[package]\nname = "case"\nversion = "0.1.0"\nedition = "2026"\n\n[dependencies]\nroop = {{ path = "{PACKAGE}", can = ["Window", "Input", "Clock", "Clipboard"] }}\n', encoding="utf-8", newline="\n")
         pathlib.Path(tmp, "src/main.kav").write_text(case["code"], encoding="utf-8", newline="\n")
+        assets = case["path"].parent / "assets"
+        if assets.is_dir():
+            shutil.copytree(assets, f"{tmp}/assets")
         if case["compile_error"] or case["errors"]:
             r = subprocess.run([kavach, "check", "--format", "json"], cwd=tmp, capture_output=True, text=True, encoding="utf-8", timeout=timeout)
             return check_errors(case, r.stdout + r.stderr)

@@ -1,0 +1,54 @@
+"""Makes the pictures that cases embed from an `assets/` folder next to them.
+
+    python scripts/make-test-assets.py
+
+The runner copies a case's `assets/` folder into its project. Each file is made
+here, the same every time, so none is edited by hand.
+"""
+import pathlib
+
+from PIL import Image
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+
+def logo():
+    img = Image.new("RGBA", (120, 40), (37, 99, 235, 255))
+    for x in range(10, 110):
+        for y in range(14, 26):
+            img.putpixel((x, y), (255, 255, 255, 255))
+    return img
+
+
+def spinner():
+    frames = []
+    for n in range(3):
+        f = Image.new("RGB", (24, 24), (255, 255, 255))
+        for x in range(24):
+            for y in range(24):
+                if x // 8 == n:
+                    f.putpixel((x, y), (17, 24, 39))
+        frames.append(f)
+    return frames
+
+
+def tray():
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for x in range(3, 13):
+        for y in range(3, 13):
+            img.putpixel((x, y), (22, 163, 74, 255))
+    return img
+
+
+def main():
+    media = ROOT / "tests/media/img/assets"
+    menus = ROOT / "tests/app/menus/assets"
+    media.mkdir(parents=True, exist_ok=True)
+    menus.mkdir(parents=True, exist_ok=True)
+    logo().save(media / "logo-120x40.png")
+    first, *rest = spinner()
+    first.save(media / "spinner-3-frames-100ms.gif", save_all=True, append_images=rest, duration=100, loop=0)
+    tray().save(menus / "tray-16x16.png")
+
+
+main()

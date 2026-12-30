@@ -2,6 +2,8 @@
 // a click does by itself (API 5.1 and 5.2).
 
 use core.{Core, contained, on_of}
+use layout.{borders, padding}
+use scene.{Area}
 use css_sheet.{target_selector}
 use edit
 use focusing.{can_focus, focus}
@@ -34,7 +36,7 @@ pub fn point_of(core: Shared<Core>, target: String) -> (Float, Float) {
     const c = core.get()
     const el = find(c, target)
     const (x, y, w, h) = rect(c, el)
-    const at = (x + w / 2.0, y + h / 2.0)
+    const at = part_point(c, el) ?? (x + w / 2.0, y + h / 2.0)
     if at.0 < 0.0 or at.1 < 0.0 or at.0 > c.view.width or at.1 > c.view.height { panic(`"{target}" is outside the window`) }
     at
 }
@@ -55,7 +57,55 @@ pub fn under(c: Core, at: (Float, Float)) -> String {
             best_rank = rank
         }
     }
+    // Inside an `svg`, the part drawn under the point (API 7.6).
+    if let hits = c.svg_hits.get(best) { if let e = c.els.find(x => x.key == best) { return part_under(c, e, hits, at) ?? best } }
     best
+}
+
+/// Where to press an `svg`'s part: the pixel its mask covers nearest the
+/// mask's middle; none for an element that isn't a part.
+fn part_point(c: Core, el: El) -> (Float, Float)? {
+    for (owner, hits) in c.svg_hits {
+        for (area, key, part) in hits {
+            if part != el.key { continue }
+            const level = c.pictures.get(key)?.frames.first()?.levels.first() ?? continue
+            const e = c.els.find(x => x.key == owner) ?? continue
+            const (x, y) = c.corners[e.id]
+            const p = padding(e.css, c.els[e.parent].w)
+            const b = borders(e.css)
+            let best: (Float, Float)? = none
+            let least = 1e18
+            for j in 0..level.h {
+                for i in 0..level.w {
+                    if level.px[(j * level.w + i) * 4 + 3] == UInt16(0) { continue }
+                    const (u, v) = ((Float(i) + 0.5) / Float(level.w), (Float(j) + 0.5) / Float(level.h))
+                    const d = (u - 0.5) * (u - 0.5) + (v - 0.5) * (v - 0.5)
+                    if d < least {
+                        least = d
+                        best = (x + b.left + p.left + area.x + u * area.w, y + b.top + p.top + area.y + v * area.h)
+                    }
+                }
+            }
+            if best != none { return best }
+        }
+    }
+    none
+}
+
+/// The part of an `svg` whose mask covers `at`, the last drawn first.
+fn part_under(c: Core, e: El, hits: [(Area, String, String)], at: (Float, Float)) -> String? {
+    const (x, y) = c.corners[e.id]
+    const p = padding(e.css, c.els[e.parent].w)
+    const b = borders(e.css)
+    const (px, py) = (at.0 - x - b.left - p.left, at.1 - y - b.top - p.top)
+    for (area, key, part) in hits {
+        if px < area.x or py < area.y or px >= area.x + area.w or py >= area.y + area.h { continue }
+        const level = c.pictures.get(key)?.frames.first()?.levels.first() ?? continue
+        const i = Int((px - area.x) / area.w * Float(level.w)).clamp(0, level.w - 1)
+        const j = Int((py - area.y) / area.h * Float(level.h)).clamp(0, level.h - 1)
+        if level.px[(j * level.w + i) * 4 + 3] > UInt16(0) { return part }
+    }
+    none
 }
 
 fn hit(c: Core, e: El, at: (Float, Float)) -> Bool {

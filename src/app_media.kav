@@ -1,0 +1,231 @@
+// An app's media after each render (API 7): pictures go to the pictures'
+// store, kept by content and decoded once; canvases and SVG are drawn into
+// commands, their masks kept in the store; the store lets far pictures go.
+
+use canvas_scene.{Drawing, drawing}
+use core.{Core, contained, warn}
+use css_compute.{color_of}
+use layout.{borders, padding}
+use media.{Image, most_shapes, new_painter}
+use pictures.{Entry, bytes_of, decoded, frame_at, wanted}
+use scene.{Area, Cmd, Shown}
+use scene_fill.{rgba_of}
+use std.base64
+use std.crypto
+use std.math
+use svg_draw.{doc_of, svg_drawing}
+use tree.{El}
+
+/// Pictures go to the store; canvases are drawn.
+pub fn draw_media(core: Shared<Core>) {
+    core.update(c => {
+        let all = c.pictures
+        for (key, e) in c.pictures { all[key] = e with { near: false } }
+        c with { picture_keys: {:}, pictures: all }
+    })
+    for e in core.get().els {
+        const more = core.get().nodes[e.id].more
+        if let picture = more.image {
+            const (x, y) = core.get().corners[e.id]
+            if picture.svg != "" { take_svg(core, e, picture, near_window(core.get(), x, y, e.w, e.h)) } else { take_picture(core, e, picture, near_window(core.get(), x, y, e.w, e.h)) }
+        }
+        const draw = more.draw ?? continue
+        if e.display == "none" { continue }
+        const painter = new_painter()
+        core.update(c => c with { rendering: true })
+        contained(core, "draw", e.path, () => draw(painter))
+        if painter.count.get() > most_shapes { warn(core, `roop: canvas at {e.path} drew {painter.count.get()} commands; only the first {most_shapes} are drawn`) }
+        // Its own pixels to device pixels: the window's scale, and its box over its size.
+        const k = core.get().scale * (e.w / (e.node.real_attr("width") ?? 300.0).max(1.0)).max(e.h / (e.node.real_attr("height") ?? 150.0).max(1.0))
+        const d = drawing(painter.shapes.get(), k)
+        const (x, y) = core.get().corners[e.id]
+        const near = near_window(core.get(), x, y, e.w, e.h)
+        for (key, entry) in d.pictures { take_entry(core, key, entry, near, Int(math.ceil(e.w.max(e.h) * core.get().scale))) }
+        core.update(c => {
+            let drawn = c.drawn
+            drawn[e.key] = d.cmds
+            c with { drawn: drawn, rendering: false }
+        })
+    }
+    tidy_store(core)
+}
+
+/// Keeps an `img`'s picture in the store, by its content, so it is decoded
+/// once. A test app decodes it at once; a window's worker decodes it apart.
+fn take_picture(core: Shared<Core>, el: El, picture: Image, near: Bool) {
+    if picture.failed != "" {
+        warn(core, `roop: image failed: {picture.failed}`)
+        return
+    }
+    // Two pictures whose hashes meet are told apart by their bytes.
+    let key = picture.key()
+    while true {
+        const other = core.get().pictures.get(key) ?? break
+        if other.data == picture.data and other.made == picture.made { break }
+        key = `{key}+`
+    }
+    core.update(c => {
+        let keys = c.picture_keys
+        keys[el.key] = key
+        c with { picture_keys: keys }
+    })
+    take_entry(core, key, Entry(data: picture.data, made: picture.made), near, Int(math.ceil(el.w.max(el.h) * core.get().scale)))
+}
+
+/// An SVG `img`: its file read once by its hash, and drawn for its content box,
+/// scale and colour once, its masks kept in the store.
+fn take_svg(core: Shared<Core>, el: El, picture: Image, near: Bool) {
+    if picture.failed != "" {
+        warn(core, `roop: image failed: {picture.failed}`)
+        return
+    }
+    const key = picture.key()
+    const doc = core.get().svg_docs.get(key) ?? doc_of(picture.svg)
+    if core.get().svg_docs.get(key) == none {
+        core.update(c => {
+            let docs = c.svg_docs
+            docs[key] = doc
+            c with { svg_docs: docs }
+        })
+        if doc.failed == "" { for name in doc.skipped { warn(core, `roop: SVG <{name}> isn't drawn yet`) } }
+    }
+    if doc.failed != "" {
+        warn(core, `roop: image failed: {doc.failed}`)
+        return
+    }
+    const c = core.get()
+    const p = padding(el.css, c.els[el.parent].w)
+    const b = borders(el.css)
+    const (w, h) = ((el.w - p.across() - b.across()).max(0.0), (el.h - p.down() - b.down()).max(0.0))
+    const current = rgba_of(color_of(el.css, "color"))
+    const name = `{key}:{w}x{h}@{c.scale}:{current}`
+    const drawing = if let (d, _) = c.svg_drawn.get(name) { d } else {
+        svg_drawing(doc, base64.encode(crypto.sha256(name.bytes())), w, h, c.scale, current) catch reason => {
+            warn(core, `roop: image failed: {reason}`)
+            return
+        }
+    }
+    for (k, entry) in drawing.pictures { take_entry(core, k, entry, near, 0) }
+    core.update(k => {
+        let kept = k.svg_drawn
+        kept[name] = (drawing, k.renders)
+        let drawn = k.drawn
+        drawn[el.key] = drawing.cmds
+        let hits = k.svg_hits
+        hits[el.key] = hits_of(k, el, drawing)
+        k with { svg_drawn: kept, drawn: drawn, svg_hits: hits }
+    })
+}
+
+/// Where an `svg`'s parts are drawn, the last first: each mask's place in the
+/// content box, its key in the store, and the part's element.
+fn hits_of(c: Core, el: El, d: Drawing) -> [(Area, String, String)] {
+    if el.tag != "svg" { return [] }
+    let parts: [String] = []
+    for e in c.els { if e.id != el.id and holds_el(c, el.id, e.id) { parts.push(e.key) } }
+    let out: [(Area, String, String)] = []
+    for (key, n) in d.parts {
+        if n < 0 or n >= parts.len() { continue }
+        if let at = place_of(d.cmds, key) { out.push((at, key, parts[n])) }
+    }
+    out[::-1]
+}
+
+/// Where the mask `key` is drawn, in a faded group's layer too.
+fn place_of(cmds: [Cmd], key: String) -> Area? {
+    for cmd in cmds {
+        match cmd {
+            Cmd.Picture(at, key: k, frame: _, clips: _) if k == key => return at,
+            Cmd.Layer(opacity: _, matrix: _, clips: _, cmds: inner) => if let at = place_of(inner, key) { return at },
+            _ => {},
+        }
+    }
+    none
+}
+
+fn holds_el(c: Core, outer: Int, id: Int) -> Bool {
+    let p = c.els[id].parent
+    while p > 0 {
+        if p == outer { return true }
+        p = c.els[p].parent
+    }
+    outer == 0
+}
+
+/// Puts a picture in the store, or marks the one there as used: near the
+/// window or not, and wanted `longest` device pixels long.
+fn take_entry(core: Shared<Core>, key: String, fresh: Entry, near: Bool, longest: Int) {
+    const c = core.get()
+    let was = c.pictures.get(key) ?? fresh with { near: false }
+    if not was.ready and fresh.ready { was = fresh with { near: false } }
+    let entry = was with { want: was.want.max(longest), near: was.near or near, used: if near { c.renders } else { was.used } }
+    if c.finish_tasks and wanted(entry) { entry = decoded(entry) }
+    if entry != was or c.pictures.get(key) == none { keep_picture(core, key, entry) }
+}
+
+/// Whether a box is in the window, or within one window's size of it.
+fn near_window(c: Core, x: Float, y: Float, w: Float, h: Float) -> Bool {
+    const (vw, vh) = (c.view.width, c.view.height)
+    x + w >= -vw and x <= 2.0 * vw and y + h >= -vh and y <= 2.0 * vh
+}
+
+/// Over the store's limit, the decoded pictures that are far from the window
+/// are let go, the longest unused first; they are decoded again when they come near.
+fn tidy_store(core: Shared<Core>) {
+    const c = core.get()
+    let all = c.pictures
+    let total = 0
+    let far: [(Int, String)] = []
+    for (key, e) in c.pictures {
+        // A canvas's mask not used for 60 renders goes (rendering.md, section 5).
+        if key.starts_with("mask:") {
+            if e.used < c.renders - 60 { all.remove(key) } else { total += bytes_of(e) }
+            continue
+        }
+        total += bytes_of(e)
+        if not e.near and e.ready and e.failed == "" { far.push((e.used, key)) }
+    }
+    // An SVG's drawing for a size or a colour not used for 60 renders goes too.
+    let svgs = c.svg_drawn
+    for (name, (_, used)) in c.svg_drawn { if used < c.renders - 60 { svgs.remove(name) } }
+    core.update(k => k with { svg_drawn: svgs })
+    for (_, key) in far.sort() {
+        if total <= c.store_limit { break }
+        const e = all[key] ?? continue
+        total -= bytes_of(e)
+        all[key] = e with { ready: false, frames: [], have: 0 }
+    }
+    core.update(k => k with { pictures: all })
+}
+
+/// Puts a picture in the store, warning once when it failed.
+pub fn keep_picture(core: Shared<Core>, key: String, entry: Entry) {
+    if entry.failed != "" { warn(core, `roop: image failed: {entry.failed}`) }
+    core.update(c => {
+        let all = c.pictures
+        all[key] = entry
+        const fresh = entry.ready and entry.have != (c.pictures.get(key)?.have ?? -1)
+        c with { pictures: all, shown_drawn: false, decodes: c.decodes + if fresh { 1 } else { 0 } }
+    })
+}
+
+/// Each `img`'s picture that is ready, and the frame it shows now: the first
+/// while a person asks for less motion.
+pub fn shown_of(c: Core) -> {String: Shown} {
+    let out: {String: Shown} = {:}
+    for (el, key) in c.picture_keys {
+        if let entry = c.pictures.get(key) {
+            if entry.ready and not entry.frames.is_empty() { out[el] = Shown(key: key, frame: if c.view.still { 0 } else { frame_at(entry.frames, c.now) }) }
+        }
+    }
+    out
+}
+
+/// The frames animated pictures show now: a window draws again when one changes.
+pub fn playing_of(c: Core) -> {String: Shown} {
+    let out: {String: Shown} = {:}
+    for (el, s) in shown_of(c) {
+        if (c.pictures.get(s.key)?.frames.len() ?? 0) > 1 and not c.view.still { out[el] = s }
+    }
+    out
+}

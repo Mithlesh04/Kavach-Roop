@@ -37,12 +37,6 @@ pub type Drawn {
     pub bytes: [UInt8]
 }
 
-/// The window drawn by the CPU over white: `w` by `h` device pixels, `scale`
-/// of them to a CSS pixel.
-pub fn pixels(cmds: [Cmd], w: Int, h: Int, scale: Float, pics: {String: Entry} = {:}) -> image.Image {
-    image.new(w, h, picture(none, cmds, pics, w, h, scale).bytes)
-}
-
 /// The window's picture, drawn from `last` where it can be: only the part the
 /// new scene changes is drawn again.
 pub fn picture(last: Drawn?, cmds: [Cmd], pics: {String: Entry}, w: Int, h: Int, scale: Float) -> Drawn {

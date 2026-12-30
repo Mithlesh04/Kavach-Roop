@@ -427,6 +427,7 @@ pub fn field_size(el: El) -> (Float, Float) {
         "canvas" => (el.node.real_attr("width") ?? 300.0, el.node.real_attr("height") ?? 150.0),
         "video" => (300.0, 150.0),
         "img" => el.node.picture ?? (0.0, 0.0),
+        "svg" => el.node.picture ?? (300.0, 150.0),
         _ => (0.0, 0.0),
     }
 }
@@ -440,7 +441,7 @@ pub fn own_ratio(el: El) -> Float? {
 /// A field's baseline: its text's, or its bottom for a box or picture.
 pub fn lay_field(inout l: Lay, id: Int, _w: Float, f: Edges) {
     const el = l.els[id]
-    const box = ["img", "canvas", "video", "progress", "meter"].contains(el.tag) or (el.tag == "input" and not types_text(el))
+    const box = ["img", "canvas", "svg", "video", "progress", "meter"].contains(el.tag) or (el.tag == "input" and not types_text(el))
     l.els[id].last_base = if box { none } else { f.top + 0.8 * el.css.size + (line_height(el.css) - el.css.size) / 2.0 }
     l.els[id].first_base = l.els[id].last_base
 }

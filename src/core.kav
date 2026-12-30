@@ -6,7 +6,7 @@ use model.{Dropped, Handlers, Node}
 use motion.{Motion}
 use script.{Do}
 use std.window
-use scene.{Cmd, Shown}
+use scene.{Area, Cmd, Shown}
 use surface.{Drawn}
 use pictures.{Entry}
 use svg_draw.{SvgDoc}
@@ -127,6 +127,7 @@ pub type Core {
     pub store_limit: Int = 256_000_000       // bytes the store's pictures may take before far ones go
     pub svg_docs: {String: SvgDoc} = {:}     // SVG files read, by the hash of their text
     pub svg_drawn: {String: (Drawing, Int)} = {:}  // their drawings for a size and colour, and the render they were last used
+    pub svg_hits: {String: [(Area, String, String)]} = {:}  // each `svg`'s parts' masks, the last first, by the element's key
 }
 
 /// What a real window does for the app (API 6.1). `roop.open` makes these

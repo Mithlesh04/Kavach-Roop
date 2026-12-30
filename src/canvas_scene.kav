@@ -20,6 +20,7 @@ use style_values.{Color}
 pub type Drawing {
     pub cmds: [Cmd] = []
     pub pictures: [(String, Entry)] = []
+    pub parts: [(String, Int)] = []       // an SVG's masks, and the part each was drawn for
 }
 
 /// The drawing of `shapes`, `k` device pixels to a canvas pixel.

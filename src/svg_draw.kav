@@ -82,6 +82,7 @@ type Ctx {
     depth: Int = 0
     vw: Float = 300.0                             // the viewport, for percentages
     vh: Float = 150.0
+    part: Int = -1                                // the part written in the program this draws for
 }
 
 type Walk {
@@ -135,7 +136,7 @@ fn draw(inout walk: Walk, n: XNode, up: Ctx) {
     for (k, v) in up.props { if inherited.contains(k) { props[k] = v } }
     for (k, v) in props_of(n, walk.doc.rules) { props[k] = v }
     if (props.get("display") ?? "") == "none" { return }
-    let ctx = up with { props: props, m: times(up.m, transform_of(n.attrs.get("transform") ?? "")) }
+    let ctx = up with { props: props, m: times(up.m, transform_of(n.attrs.get("transform") ?? "")), part: Int(n.attrs.get("data-roop-part") ?? "") catch _ => up.part }
     if let clip = clip_of(walk, props.get("clip-path") ?? "", ctx) { ctx = ctx with { clips: ctx.clips + [clip] } }
     const opacity = (Float(props.get("opacity") ?? "1") catch _ => 1.0).clamp(0.0, 1.0)
     if opacity <= 0.0 { return }
@@ -328,6 +329,7 @@ fn painted(inout walk: Walk, shapes: [[(Float, Float)]], even_odd: Bool, paint: 
     }
     if not any { return }
     const key = `mask:svg:{walk.key}:{walk.d.pictures.len()}`
+    walk.d.parts.push((key, ctx.part))
     walk.d.pictures.push((key, Entry(data: Bytes([]), ready: true, frames: [Frame(levels: [Level(w: w, h: h, px: px)], ms: 0)], have: w.max(h))))
     walk.d.cmds.push(Cmd.Picture(at: Area(x: x0 / k, y: y0 / k, w: Float(w) / k, h: Float(h) / k), key: key, frame: 0, clips: []))
 }

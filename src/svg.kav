@@ -1,0 +1,101 @@
+// SVG written in the program (API 7.6, docs/design/media.md, section 3): its
+// parts are elements of their own, so they take state and handlers. The names
+// live here, `roop.svg`, because `text`, `a` and `style` already mean
+// something in `roop`.
+//
+//     use roop.svg
+//
+//     svg.svg(view_box: "0 0 24 24", width: 24, height: 24, label: "Done", children: [
+//         svg.path(d: "M4 12 l5 5 L20 6", stroke: "currentcolor", fill: "none", stroke_width: 2.0),
+//     ])
+//
+// The parts are written out as an SVG file and drawn as `Image.svg` draws one;
+// a press is given to the part drawn under it, and goes up to the parts around it.
+
+use css_tags.{Style}
+use media.{Image}
+use model.{Attr, Click, Handlers, More, Node, Pointer, Val, make, make_more}
+
+/// The drawing: `width` by `height` CSS pixels, its units placed by `view_box`.
+pub(out) fn svg(children: [Node], view_box: String = "", width: Int? = none, height: Int? = none, label: String = "", id: String = "", class: String = "", style: Style = Style(), on_click: (fn() | fn(Click))? = none, on_pointer: (fn(Pointer))? = none) -> Node {
+    let n = 0
+    let inside = ""
+    for kid in children { inside += written(kid, n) }
+    let head = `<svg xmlns="http://www.w3.org/2000/svg"`
+    if view_box != "" { head += ` viewBox="{escaped(view_box)}"` }
+    if let w = width { head += ` width="{w}"` }
+    if let h = height { head += ` height="{h}"` }
+    const attrs = [
+        if let w = width { Attr(name: "width", value: Val.Whole(n: w)) },
+        if let h = height { Attr(name: "height", value: Val.Whole(n: h)) },
+        if label != "" { Attr(name: "label", value: Val.Text(s: label)) },
+    ]
+    make_more("svg", id, class, style, attrs, Handlers(click: on_click, pointer: on_pointer), children, More(image: Image.svg(`{head}>{inside}</svg>`)))
+}
+
+pub(out) fn g(children: [Node], transform: String = "", fill: String = "", stroke: String = "", stroke_width: Float? = none, opacity: Float? = none, id: String = "", on_click: (fn() | fn(Click))? = none, on_pointer: (fn(Pointer))? = none) -> Node {
+    part("g", [], transform, fill, stroke, stroke_width, opacity, id, on_click, on_pointer, children)
+}
+
+pub(out) fn path(d: String, transform: String = "", fill: String = "", stroke: String = "", stroke_width: Float? = none, opacity: Float? = none, id: String = "", on_click: (fn() | fn(Click))? = none, on_pointer: (fn(Pointer))? = none) -> Node {
+    part("path", [("d", d)], transform, fill, stroke, stroke_width, opacity, id, on_click, on_pointer, [])
+}
+
+pub(out) fn rect(x: Float, y: Float, width: Float, height: Float, rx: Float = 0.0, transform: String = "", fill: String = "", stroke: String = "", stroke_width: Float? = none, opacity: Float? = none, id: String = "", on_click: (fn() | fn(Click))? = none, on_pointer: (fn(Pointer))? = none) -> Node {
+    part("rect", [("x", `{x}`), ("y", `{y}`), ("width", `{width}`), ("height", `{height}`), ("rx", `{rx}`)], transform, fill, stroke, stroke_width, opacity, id, on_click, on_pointer, [])
+}
+
+pub(out) fn circle(cx: Float, cy: Float, r: Float, transform: String = "", fill: String = "", stroke: String = "", stroke_width: Float? = none, opacity: Float? = none, id: String = "", on_click: (fn() | fn(Click))? = none, on_pointer: (fn(Pointer))? = none) -> Node {
+    part("circle", [("cx", `{cx}`), ("cy", `{cy}`), ("r", `{r}`)], transform, fill, stroke, stroke_width, opacity, id, on_click, on_pointer, [])
+}
+
+pub(out) fn ellipse(cx: Float, cy: Float, rx: Float, ry: Float, transform: String = "", fill: String = "", stroke: String = "", stroke_width: Float? = none, opacity: Float? = none, id: String = "", on_click: (fn() | fn(Click))? = none, on_pointer: (fn(Pointer))? = none) -> Node {
+    part("ellipse", [("cx", `{cx}`), ("cy", `{cy}`), ("rx", `{rx}`), ("ry", `{ry}`)], transform, fill, stroke, stroke_width, opacity, id, on_click, on_pointer, [])
+}
+
+pub(out) fn line(x1: Float, y1: Float, x2: Float, y2: Float, transform: String = "", stroke: String = "", stroke_width: Float? = none, opacity: Float? = none, id: String = "", on_click: (fn() | fn(Click))? = none, on_pointer: (fn(Pointer))? = none) -> Node {
+    part("line", [("x1", `{x1}`), ("y1", `{y1}`), ("x2", `{x2}`), ("y2", `{y2}`)], transform, "", stroke, stroke_width, opacity, id, on_click, on_pointer, [])
+}
+
+pub(out) fn polyline(points: [(Float, Float)], transform: String = "", fill: String = "", stroke: String = "", stroke_width: Float? = none, opacity: Float? = none, id: String = "", on_click: (fn() | fn(Click))? = none, on_pointer: (fn(Pointer))? = none) -> Node {
+    part("polyline", [("points", points_text(points))], transform, fill, stroke, stroke_width, opacity, id, on_click, on_pointer, [])
+}
+
+pub(out) fn polygon(points: [(Float, Float)], transform: String = "", fill: String = "", stroke: String = "", stroke_width: Float? = none, opacity: Float? = none, id: String = "", on_click: (fn() | fn(Click))? = none, on_pointer: (fn(Pointer))? = none) -> Node {
+    part("polygon", [("points", points_text(points))], transform, fill, stroke, stroke_width, opacity, id, on_click, on_pointer, [])
+}
+
+/// Text whose baseline starts at `x`, `y`.
+pub(out) fn text(value: String, x: Float, y: Float, font_size: Float = 16.0, transform: String = "", fill: String = "", opacity: Float? = none, id: String = "", on_click: (fn() | fn(Click))? = none, on_pointer: (fn(Pointer))? = none) -> Node {
+    part("text", [("x", `{x}`), ("y", `{y}`), ("font-size", `{font_size}`), ("#text", value)], transform, fill, "", none, opacity, id, on_click, on_pointer, [])
+}
+
+fn points_text(points: [(Float, Float)]) -> String { points.map(p => `{p.0},{p.1}`).join(" ") }
+
+fn part(tag: String, own: [(String, String)], transform: String, fill: String, stroke: String, stroke_width: Float?, opacity: Float?, id: String, on_click: (fn() | fn(Click))?, on_pointer: (fn(Pointer))?, children: [Node]) -> Node {
+    let attrs = own.map(a => Attr(name: a.0, value: Val.Text(s: a.1)))
+    for (name, value) in [("transform", transform), ("fill", fill), ("stroke", stroke)] { if value != "" { attrs.push(Attr(name: name, value: Val.Text(s: value))) } }
+    if let w = stroke_width { attrs.push(Attr(name: "stroke-width", value: Val.Text(s: `{w}`))) }
+    if let o = opacity { attrs.push(Attr(name: "opacity", value: Val.Text(s: `{o}`))) }
+    make(tag, id, "", Style(), attrs, Handlers(click: on_click, pointer: on_pointer), children)
+}
+
+/// A part as SVG text, numbered in the order the drawing's parts come, so a
+/// press can be given back to it.
+fn written(n: Node, inout count: Int) -> String {
+    const number = count
+    count += 1
+    let out = `<{n.tag} data-roop-part="{number}"`
+    let body = ""
+    for a in n.attrs {
+        const value = match a.value {
+            Val.Text(s) => s,
+            _ => continue,
+        }
+        if a.name == "#text" { body = escaped(value) } else { out += ` {a.name}="{escaped(value)}"` }
+    }
+    for kid in n.children { body += written(kid, count) }
+    `{out}>{body}</{n.tag}>`
+}
+
+fn escaped(s: String) -> String { s.replace("&", "&amp;").replace("<", "&lt;").replace(`"`, "&quot;") }

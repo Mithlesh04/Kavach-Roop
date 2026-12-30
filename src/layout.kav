@@ -99,7 +99,7 @@ pub fn box_kids(l: Lay, id: Int) -> [Int] {
 }
 
 /// Whether the element's box is drawn by itself, as a picture or a field is.
-pub fn is_field(el: El) -> Bool { ["input", "textarea", "select", "img", "canvas", "video", "progress", "meter"].contains(el.tag) }
+pub fn is_field(el: El) -> Bool { ["input", "textarea", "select", "img", "canvas", "svg", "video", "progress", "meter"].contains(el.tag) }
 
 // Sizes ---------------------------------------------------------------------
 

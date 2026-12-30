@@ -34,6 +34,7 @@ pub fn role_of(c: Core, e: El) -> String {
         "form" => if named { "form" } else { "" },
         "img" => if n.text_attr("alt") == "" and not named { "" } else { "img" },
         "canvas" => if named { "img" } else { "" },
+        "svg" => if named { "img" } else { "" },
         "summary" => if c.els[e.parent].tag == "details" { "button" } else { "" },
         "header" => if top_level(c, e) { "banner" } else { "" },
         "footer" => if top_level(c, e) { "contentinfo" } else { "" },

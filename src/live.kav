@@ -2,7 +2,8 @@
 // draws the window if it must, then waits for what a person does next and takes
 // it the way a test app takes its script, so both run the same code.
 
-use app.{keep_picture, playing_of, shown_of, view_of}
+use app.{view_of}
+use app_media.{keep_picture, playing_of, shown_of}
 use clusters.{clusters}
 use core.{Core, Live, Prefs}
 use keyboard.{press_key}

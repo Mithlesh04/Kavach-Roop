@@ -79,3 +79,26 @@ fn find_button() -> roop.Node {
 - Left out with a warning, once, while the rest is drawn: `filter`, `mask`, `pattern`, `marker`, `image` and animation: `roop: SVG <filter> isn't drawn yet`.
 - A radial gradient's focal point (`fx`, `fy`) is taken as its centre.
 
+**Written in the program**, an SVG's parts are elements of their own, so they take state and handlers. The names live in the module `roop.svg`, because `text` already means something in `roop`:
+
+```kavach
+use roop.svg
+
+fn done(on: Bool) -> roop.Node {
+    svg.svg(view_box: "0 0 24 24", width: 24, height: 24, label: "Done", children: [
+        svg.path(d: "M4 12 l5 5 L20 6", stroke: if on { "#16a34a" } else { "currentcolor" }, fill: "none", stroke_width: 2.0),
+    ])
+}
+```
+
+| `roop.svg` | Draws |
+|---|---|
+| `svg(children, view_box, width, height, label)` | The drawing, a box as `img` is |
+| `g(children)` | A group |
+| `path(d)`, `rect(x, y, width, height, rx)`, `circle(cx, cy, r)`, `ellipse(cx, cy, rx, ry)`, `line(x1, y1, x2, y2)`, `polyline(points)`, `polygon(points)` | The shapes |
+| `text(value, x, y, font_size)` | Text whose baseline starts at `x`, `y` |
+
+- Every part takes `transform`, `fill`, `stroke` (but `line`), `stroke_width`, `opacity`, `id`, `on_click` and `on_pointer`. A paint is written as in a file: `"#16a34a"`, `"currentcolor"`, `"none"`.
+- The parts are drawn as a file is, by the same rules. A press goes to the part drawn under it, then up to the parts and the `svg` around it, as a click goes up through elements (5.1). In a test app, `Do.Click(target: "#left")` presses a part where its shape is.
+- `label` names it for screen readers, as an `img` with that name; without one it is left out of their tree.
+

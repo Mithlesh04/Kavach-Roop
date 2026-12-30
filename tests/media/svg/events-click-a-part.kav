@@ -1,0 +1,37 @@
+// Item: roop.svg
+// Category: events
+// About: An SVG written in the program has parts of its own: a press goes to the part drawn under it, then to the parts and the svg around it, as a click on an element goes up; the parts take state.
+// Api: 7.6, 5.1
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Uses: roop.svg.svg, roop.svg.rect, roop.svg.circle, roop.svg.g, roop.Do.Click, roop.use_state
+// expect output: picked none, presses 0
+// expect output: picked left, presses 1
+// expect output: picked right, presses 2
+
+use roop
+use roop.{div, p, text, test_app, use_state, App, Do}
+use roop.svg
+
+fn dial() -> roop.Node {
+    const picked = use_state("none")
+    const presses = use_state(0)
+    div(children: [
+        svg.svg(view_box: "0 0 20 10", width: 200, height: 100, label: "Dial", on_click: () => presses.update(n => n + 1), children: [
+            svg.rect(0.0, 0.0, 10.0, 10.0, fill: if picked.get() == "left" { "#16a34a" } else { "#dc2626" }, id: "left", on_click: () => picked.set("left")),
+            svg.g(children: [svg.circle(15.0, 5.0, 4.0, fill: "#2563eb", id: "right")], on_click: () => picked.set("right")),
+        ]),
+        p(children: [text(`picked {picked.get()}, presses {presses.get()}`)]),
+    ])
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click(target: "#left"), Do.Click(target: "#right")])
+    provide App = app {
+        while app.wait() {
+            app.show(dial(key: "root"))
+            print(app.text())
+        }
+    }
+}

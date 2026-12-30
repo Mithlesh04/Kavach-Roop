@@ -117,7 +117,7 @@ fn own(els: [El], at: [(Float, Float)], id: Int, clips: [Area], media: Media) ->
     if e.frags.is_empty() {
         if e.laid and id != 0 { out += box_cmds(e.css, x, y, e.w, e.h, clips) }
         if e.tag == "img" { if let s = media.shown.get(e.key) { if let p = picture(e, els[e.parent].w, x, y, s, clips) { out.push(p) } } }
-        if e.tag == "img" { if let cmds = media.drawn.get(e.key) { if let l = svg_layer(e, els[e.parent].w, x, y, cmds, clips) { out.push(l) } } }
+        if e.tag == "img" or e.tag == "svg" { if let cmds = media.drawn.get(e.key) { if let l = svg_layer(e, els[e.parent].w, x, y, cmds, clips) { out.push(l) } } }
         if e.tag == "canvas" { if let cmds = media.drawn.get(e.key) { if let l = canvas(e, els[e.parent].w, x, y, cmds, clips) { out.push(l) } } }
         if id == 0 { out += box_cmds(e.css.set("background-color", Value.Word(name: "transparent")), x, y, e.w, e.h, clips) }
     } else {

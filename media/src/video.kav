@@ -1,0 +1,184 @@
+// `video` (API 7.2): the shared player, with an MP4 file's pictures shown by
+// its clock, decoded a little ahead of it (docs/design/media.md, section 4).
+
+use roop
+use roop.{Click, Image, Load, Style, use_effect, use_interval, use_ref, use_state, use_task, video_frame}
+use mp4
+use packets.{Kind, PacketReader}
+use player.{Player, State, settle, stop, tick, tick_ms}
+use std.audio as speaker
+use std.base64
+use std.crypto
+use std.video as codecs
+
+/// A video file for `video`: MP4, with H.264 or AV1 pictures and AAC-LC sound.
+pub(out) type Video {
+    pub(read) data: Bytes
+
+    pub fn bytes(data: Bytes) -> Video { Video(data: data) }
+}
+
+/// A file read and its sound decoded, away from the window's thread.
+type Clip {
+    reader: mp4.Mp4
+    stream: Int                     // the pictures' stream
+    codec: codecs.VideoCodec
+    width: Int
+    height: Int
+    sound: speaker.Sound?
+    length: Int                     // ms
+    name: String                    // the file's hash, which names its pictures
+}
+
+type ClipError = Bad(reason: String)
+
+/// The pictures' decoder and where it is.
+type Pics {
+    dec: codecs.VideoDecoder? = none
+    next: Int = 0                   // the next packet to decode
+    ahead: [codecs.VideoPicture] = []
+    shown: codecs.VideoPicture? = none
+    moved: Int = -1                 // the player's `moved` it follows
+    finished: Bool = false          // the decoder gave what it held
+    why: String = ""
+}
+
+/// Plays `source` while `playing` is true, in a box its own size unless
+/// styled otherwise (API 7.2). `id` names it for `roop.seek` too.
+pub(out) hook fn video(id: String, source: Video, playing: Bool = false, muted: Bool = false, looped: Bool = false, start: Float = 0.0, on_end: (fn())? = none, on_error: (fn(String))? = none, on_time: (fn(Float))? = none, label: String = "", class: String = "", style: Style = Style(), title: String = "", hidden: Bool = false, on_click: (fn() | fn(Click))? = none) -> roop.Node uses Audio, Window {
+    const loaded = use_task(source.data, open_clip)
+    const ref = use_ref(Player())
+    const pics = use_ref(Pics())
+    const seen = use_state(-1)
+    let p = ref.get()
+    // A new source starts again, its old picture shown until the new one is ready.
+    if p.source != source.data {
+        stop(p)
+        p = Player(source: source.data)
+        pics.set(Pics(shown: pics.get().shown))
+    }
+    let clip: Clip? = none
+    match loaded {
+        Load.Done(value) => {
+            clip = value
+            if p.state == State.Loading { p = p with { state: State.Ready, sound: value.sound, length: value.length } }
+        },
+        Load.Failed(error) if p.state == State.Loading => { p = p with { state: State.Failed, why: match error { ClipError.Bad(reason) => reason } } },
+        Load.Panicked(message) if p.state == State.Loading => { p = p with { state: State.Failed, why: message } },
+        _ => {},
+    }
+    p = settle(p, id, playing, muted, start)
+    if let c = clip { p = shown(pics, c, p) }
+    ref.set(p)
+    use_interval(if p.state == State.Playing { tick_ms } else { 0 }, () => {
+        tick(ref, looped, start, on_end, on_time)
+        if let c = clip {
+            ref.set(shown(pics, c, ref.get()))
+            seen.set(pics.get().shown?.at ?? -1)
+        }
+    })
+    use_effect(0, _ => {}, cleanup: _ => stop(ref.get()))
+    // `on_error` is called once, after the render, as a handler is.
+    use_effect(p.why, why => if why != "" { if let f = on_error { f(why) } })
+    const name = clip?.name ?? ""
+    const picture = if let s = pics.get().shown {
+        roop.give_texture(`{name}:{s.at}`, s.texture)
+        Image.texture(`{name}:{s.at}`, s.texture.width, s.texture.height)
+    } else { none }
+    video_frame(picture: picture, width: clip?.width ?? 0, height: clip?.height ?? 0, id: id, class: class, style: style, title: title, hidden: hidden, label: label, on_click: on_click)
+}
+
+/// Brings the pictures to the player's place; a decoder's failure fails the player.
+fn shown(pics: roop.Ref<Pics>, c: Clip, p: Player) -> Player uses Audio, Window {
+    if p.state == State.Loading or p.state == State.Failed { return p }
+    const q = follow(pics.get(), c, p)
+    pics.set(q)
+    if q.why == "" { return p }
+    stop(p)
+    p with { state: State.Failed, why: q.why, voice: none }
+}
+
+/// Decodes until the picture for `p.place` is shown and the next is ready.
+/// After a jump it starts again from the key packet before the place; a
+/// picture that is late is skipped, and one that is early waits.
+fn follow(q0: Pics, c: Clip, p: Player) -> Pics uses Window {
+    let q = q0
+    const packets = c.reader.streams()[c.stream].packets
+    if q.dec == none { q = q with { dec: codecs.decoder(c.codec) catch e => return q with { why: why_of(e) } } }
+    const dec = q.dec ?? return q
+    if q.moved != p.moved {
+        let key = 0
+        for (i, at) in packets.enumerate() { if at.key and at.at <= p.place { key = i } }
+        if not q.finished and q.next > 0 {
+            const _dropped = dec.finish() catch e => return q with { why: why_of(e) }
+        }
+        q = q with { next: key, ahead: [], finished: false, moved: p.moved }
+    }
+    while true {
+        let ahead = q.ahead
+        let now = q.shown
+        while not ahead.is_empty() and ahead[0].at <= p.place {
+            now = ahead[0]
+            ahead = ahead[1:]
+        }
+        q = q with { ahead: ahead, shown: now }
+        if not ahead.is_empty() { break }
+        if q.next < packets.len() {
+            const at = packets[q.next]
+            const got = dec.decode(codecs.Packet(data: c.reader.packet(c.stream, q.next), at: at.at, key: at.key)) catch e => return q with { why: why_of(e) }
+            q = q with { next: q.next + 1, ahead: q.ahead + got }
+        } else if not q.finished {
+            const got = dec.finish() catch e => return q with { why: why_of(e) }
+            q = q with { finished: true, ahead: q.ahead + got }
+        } else {
+            break
+        }
+    }
+    q
+}
+
+fn why_of(e: codecs.VideoError) -> String {
+    match e {
+        codecs.VideoError.Unavailable(reason) => `no decoder: {reason}`,
+        codecs.VideoError.BadVideo(reason) => reason,
+    }
+}
+
+/// Reads the file, and decodes its sound whole, on a task of the window's.
+fn open_clip(data: Bytes) -> Clip ! ClipError {
+    const file = mp4.read(data) catch e => fail ClipError.Bad(reason: match e { mp4.Mp4Error.Bad(reason) => reason })
+    let stream = -1
+    let codec = codecs.VideoCodec.H264
+    let (width, height) = (0, 0)
+    let sound: speaker.Sound? = none
+    for (i, s) in file.streams().enumerate() {
+        match s.kind {
+            Kind.Pictures(codec: k, width: w, height: h) if stream < 0 and not s.packets.is_empty() => {
+                stream = i
+                codec = k
+                width = w
+                height = h
+            },
+            Kind.Sound(config) if sound == none and not s.packets.is_empty() => {
+                sound = sound_of(file, i, config) catch e => fail ClipError.Bad(reason: `its sound can't be read: {e}`)
+            },
+            _ => {},
+        }
+    }
+    if stream < 0 { fail ClipError.Bad(reason: "a file without H.264 or AV1 pictures") }
+    const packets = file.streams()[stream].packets
+    const last = packets.map(at => at.at).max() ?? 0
+    const step = if packets.len() > 1 { (last - packets[packets.len() - 2].at).max(1) } else { 40 }
+    const heard = if let s = sound { Int(s.seconds() * 1000.0) } else { 0 }
+    Clip(reader: file, stream: stream, codec: codec, width: width, height: height, sound: sound, length: (last + step).max(heard), name: base64.encode(crypto.sha256(data)))
+}
+
+/// A stream's AAC packets decoded into one sound, its encoder's delay dropped.
+fn sound_of(file: mp4.Mp4, i: Int, config: Bytes) -> speaker.Sound ! speaker.AudioError {
+    const dec = try speaker.aac_decoder(config)
+    const packets = file.streams()[i].packets
+    let samples: [Float32] = []
+    for k in 0..packets.len() { samples += (try dec.decode(file.packet(i, k))).samples() }
+    const early = (-(packets[0].at)).max(0) * dec.rate / 1000
+    speaker.sound(samples[early * dec.channels:], dec.rate, dec.channels)
+}

@@ -1,4 +1,4 @@
-// Pictures, video and canvases (API 7).
+// Pictures, the box of a video, and canvases (API 7).
 
 use css_tags.{Style}
 use gen_roles.{Role}
@@ -21,6 +21,7 @@ pub(out) type Image {
     pub(read) height: Int = 0
     pub(read) failed: String = ""      // its header can't be read
     pub(read) svg: String = ""         // an SVG file's text
+    pub(read) name: String = ""        // a picture already on the GPU, by its name in the store
 
     /// A PNG, JPEG, GIF or WebP file. One that doesn't decode shows nothing,
     /// with a warning.
@@ -30,6 +31,12 @@ pub(out) type Image {
     }
 
     pub fn pixels(picture: image.Image) -> Image { Image(made: picture, width: picture.width, height: picture.height) }
+
+    /// A picture already on the GPU, as a video decoder gives it, by its name:
+    /// one name for each picture, its texture given with `roop.give_texture`
+    /// in the same render. Only the GPU surface draws it; the CPU surface
+    /// draws a black box (docs/design/media.md, section 4).
+    pub fn texture(name: String, width: Int, height: Int) -> Image { Image(name: name, width: width, height: height) }
 
     /// An SVG file: sharp at any size, its `currentcolor` the element's `color`.
     /// Only its root tag is read here, for its size (docs/design/media.md, section 3).
@@ -48,16 +55,10 @@ extend Image {
 
     /// The key the store keeps it by.
     pub fn key(self) -> String {
+        if self.name != "" { return `tex:{self.name}` }
         if self.svg != "" { return `svg:{base64.encode(crypto.sha256(self.svg.bytes()))}` }
         key_of(self.data, self.made)
     }
-}
-
-pub(out) type Video = File(path: String) | Data(bytes: Bytes)
-
-extend Video {
-    pub fn file(path: String) -> Video { Video.File(path: path) }
-    pub fn bytes(data: Bytes) -> Video { Video.Data(bytes: data) }
 }
 
 /// One thing a canvas drew, in its own pixels.
@@ -91,7 +92,7 @@ pub(out) type Painter {
     /// clockwise, scaled by `scale`, then cut to `clip` in that new space. A
     /// block, so nothing has to be undone after it.
     pub fn within(self, run: fn(Painter), move: (Float, Float) = (0.0, 0.0), scale: Float = 1.0, rotate: Float = 0.0, clip: Rect? = none) {
-        const inner = Painter(shapes: Shared(empty), count: self.count)
+        const inner = Painter(shapes: Shared(no_shapes()), count: self.count)
         run(inner)
         self.add(Shape.Within(x: move.0, y: move.1, scale: scale, turn: rotate, clip: clip, shapes: inner.shapes.get()))
     }
@@ -110,9 +111,9 @@ pub(out) type Painter {
     }
 }
 
-const empty: [Shape] = []
+fn no_shapes() -> [Shape] { [] }
 
-pub fn new_painter() -> Painter { Painter(shapes: Shared(empty), count: Shared(0)) }
+pub fn new_painter() -> Painter { Painter(shapes: Shared(no_shapes()), count: Shared(0)) }
 
 fn common(title: String, label: String, hidden: Bool, role: Role?, tab_index: Int?) -> [Attr] {
     [
@@ -143,14 +144,13 @@ pub(out) fn canvas(width: Int, height: Int, draw: fn(Painter), id: String = "", 
     make_more("canvas", id, class, style, common(title, label, hidden, role, tab_index) + own, on, [], More(draw: draw))
 }
 
-/// `<video>` (API 7.2): it plays while `playing` is true.
-pub(out) fn video(source: Video, playing: Bool = false, muted: Bool = false, looped: Bool = false, at: Float? = none, on_time: (fn(Float))? = none, on_end: (fn())? = none, id: String = "", class: String = "", style: Style = Style(), title: String = "", hidden: Bool = false, tab_index: Int? = none, label: String = "", role: Role? = none, on_click: (fn() | fn(Click))? = none) -> Node {
+/// The box a video shows its pictures in (API 7.2): `picture` is the one shown
+/// now, and `width` and `height` the video's own size, before its first
+/// picture is there. `roop_media.video` plays into it.
+pub(out) fn video_frame(picture: Image? = none, width: Int = 0, height: Int = 0, id: String = "", class: String = "", style: Style = Style(), title: String = "", hidden: Bool = false, tab_index: Int? = none, label: String = "", role: Role? = none, on_click: (fn() | fn(Click))? = none) -> Node {
     const own = [
-        Attr(name: "source", value: Val.Other),
-        if playing { Attr(name: "playing", value: Val.Flag(on: true)) },
-        if muted { Attr(name: "muted", value: Val.Flag(on: true)) },
-        if looped { Attr(name: "looped", value: Val.Flag(on: true)) },
-        if let t = at { Attr(name: "at", value: Val.Real(n: t)) },
+        if width > 0 { Attr(name: "width", value: Val.Whole(n: width)) },
+        if height > 0 { Attr(name: "height", value: Val.Whole(n: height)) },
     ]
-    make_more("video", id, class, style, common(title, label, hidden, role, tab_index) + own, Handlers(click: on_click, time: on_time, ended: on_end), [], More(video: source))
+    make_more("video", id, class, style, common(title, label, hidden, role, tab_index) + own, Handlers(click: on_click), [], More(image: picture))
 }

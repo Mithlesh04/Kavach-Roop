@@ -6,6 +6,7 @@ use focusing
 use scroll.{bring_in}
 use tree.{El}
 use windows.{within_window}
+use std.gpu
 
 fn here(name: String) -> Shared<Core> {
     const app = App.current() ?? panic(`roop.{name} was called with no app around it: write the loop inside provide App = app \{ … }`)
@@ -53,6 +54,18 @@ pub(out) fn take_seek(id: String) -> Float? {
         c with { seeks: all }
     })
     t
+}
+
+/// Gives the app a picture already on the GPU, as a video decoder makes it,
+/// for the `roop.Image.texture(name, ...)` this render shows (API 7.2). It is
+/// kept apart from the element, so an element holds no GPU memory.
+pub(out) fn give_texture(name: String, texture: gpu.Texture) {
+    const core = here("give_texture")
+    core.update(c => {
+        let all = c.given
+        all[name] = texture
+        c with { given: all }
+    })
 }
 
 /// Scrolls what is around the element `id` so that it is in view.

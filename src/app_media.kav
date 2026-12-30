@@ -7,7 +7,7 @@ use core.{Core, contained, warn}
 use css_compute.{color_of}
 use layout.{borders, padding}
 use media.{Image, most_shapes, new_painter}
-use pictures.{Entry, bytes_of, decoded, frame_at, wanted}
+use pictures.{Entry, Frame, Level, bytes_of, decoded, frame_at, wanted}
 use scene.{Area, Cmd, Shown}
 use scene_fill.{rgba_of}
 use std.base64
@@ -47,6 +47,7 @@ pub fn draw_media(core: Shared<Core>) {
             c with { drawn: drawn, rendering: false }
         })
     }
+    core.update(c => c with { given: {:} })
     tidy_store(core)
 }
 
@@ -59,7 +60,7 @@ fn take_picture(core: Shared<Core>, el: El, picture: Image, near: Bool) {
     }
     // Two pictures whose hashes meet are told apart by their bytes.
     let key = picture.key()
-    while true {
+    while picture.name == "" {
         const other = core.get().pictures.get(key) ?? break
         if other.data == picture.data and other.made == picture.made { break }
         key = `{key}+`
@@ -69,7 +70,11 @@ fn take_picture(core: Shared<Core>, el: El, picture: Image, near: Bool) {
         keys[el.key] = key
         c with { picture_keys: keys }
     })
-    take_entry(core, key, Entry(data: picture.data, made: picture.made), near, Int(math.ceil(el.w.max(el.h) * core.get().scale)))
+    const fresh = if picture.name != "" {
+        const t = core.get().given.get(picture.name) ?? return
+        Entry(data: Bytes([]), texture: t, ready: true, frames: [Frame(levels: [Level(w: t.width, h: t.height, px: [])], ms: 0)])
+    } else { Entry(data: picture.data, made: picture.made) }
+    take_entry(core, key, fresh, near, Int(math.ceil(el.w.max(el.h) * core.get().scale)))
 }
 
 /// An SVG `img`: its file read once by its hash, and drawn for its content box,
@@ -178,6 +183,12 @@ fn tidy_store(core: Shared<Core>) {
     let far: [(Int, String)] = []
     for (key, e) in c.pictures {
         // A canvas's mask not used for 60 renders goes (rendering.md, section 5).
+        // A picture on the GPU goes once a render doesn't show it: a video's
+        // pictures each come once.
+        if key.starts_with("tex:") {
+            if e.used < c.renders { all.remove(key) }
+            continue
+        }
         if key.starts_with("mask:") {
             if e.used < c.renders - 60 { all.remove(key) } else { total += bytes_of(e) }
             continue

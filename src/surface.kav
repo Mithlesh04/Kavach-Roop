@@ -161,6 +161,8 @@ fn draw_picture(inout px: [Float], w: Int, h: Int, at: Area, levels: [Level], m:
     const s = 1.0 / math.sqrt(area_scale(m))
     const level = level_for(levels, at.w / s, at.h / s)
     const (bx0, by0, bx1, by1) = pixel_bounds(at, m, w, h)
+    // A picture on the GPU only (a video's) is a black box here.
+    const black = level.px.is_empty()
     for j in by0.max(part.y0)..by1.min(part.y1) {
         for i in bx0.max(part.x0)..bx1.min(part.x1) {
             const (x, y) = apply(back, Float(i) + 0.5, Float(j) + 0.5)
@@ -168,6 +170,10 @@ fn draw_picture(inout px: [Float], w: Int, h: Int, at: Area, levels: [Level], m:
             if a <= 0.0 { continue }
             if not clips.is_empty() { a *= clip_cover(clips, Float(i) + 0.5, Float(j) + 0.5) }
             if a <= 0.0 { continue }
+            if black {
+                put(px, (j * w + i) * 4, faded((0.0, 0.0, 0.0, 1.0), a))
+                continue
+            }
             put(px, (j * w + i) * 4, faded(sample(level, (x - at.x) / at.w, (y - at.y) / at.h), a))
         }
     }

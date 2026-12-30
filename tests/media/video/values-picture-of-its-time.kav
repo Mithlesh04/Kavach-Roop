@@ -1,0 +1,51 @@
+// Item: roop_media.video
+// Category: values
+// About: The picture shown is the one of the player's place: the first second of the clip is red and the second blue, so start 0 shows red, start 1.3 blue, playing 1.3 seconds blue, and a seek from a handler blue. The CPU surface draws a video as a black box. Windows, where Kavach decodes H.264.
+// Api: 7.2, 9.3
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 10.16, 14.38
+// Only: windows
+// Uses: roop_media.video, roop_media.Video.bytes, roop.seek, roop.App.gpu_pixels, roop.App.pixels, roop.Do.Click, roop.Do.Wait
+// expect output: red blue blue blue black
+
+use roop
+use roop.{button, div, css, text, test_app, App, Do}
+use roop_media.{video, Video}
+use std.image
+
+const clip = embed("assets/two-seconds.mp4")
+
+fn player(start: Float, playing: Bool) -> roop.Node uses Audio, Window {
+    div(children: [
+        video(id: "clip", source: Video.bytes(clip), start: start, playing: playing, muted: true, style: css"display: block; width: 64px; height: 64px"),
+        button(id: "skip", on_click: () => roop.seek("clip", 1.5), children: [text("Skip")]),
+    ])
+}
+
+fn colour(picture: image.Image) -> String {
+    const k = (32 * picture.width + 32) * 4
+    const (r, g, b) = (Int(picture.pixels[k]), Int(picture.pixels[k + 1]), Int(picture.pixels[k + 2]))
+    if r > 240 and g < 15 and b < 15 { "red" } else if b > 240 and r < 15 and g < 15 { "blue" } else if r < 15 and g < 15 and b < 15 { "black" } else { `{r},{g},{b}` }
+}
+
+fn shown(start: Float, playing: Bool, events: [Do], cpu: Bool) -> String uses Audio, Window {
+    const app = test_app(width: 100, height: 100, events: events)
+    provide App = app {
+        while app.wait() { app.show(player(start, playing, key: "root")) }
+    }
+    if cpu { return colour(app.pixels()) }
+    colour(app.gpu_pixels() catch e => panic(`no GPU: {e}`))
+}
+
+fn main() uses Audio, Window {
+    const seek = [Do.Wait(ms: 100), Do.Click(target: "#skip"), Do.Wait(ms: 100)]
+    print([
+        shown(0.0, false, [Do.Wait(ms: 100)], false),
+        shown(1.3, false, [Do.Wait(ms: 100)], false),
+        shown(0.0, true, [Do.Wait(ms: 1300)], false),
+        shown(0.0, false, seek, false),
+        shown(0.0, false, seek, true),
+    ].join(" "))
+}

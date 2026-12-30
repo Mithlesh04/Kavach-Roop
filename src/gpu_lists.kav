@@ -130,7 +130,7 @@ fn picture_step(inout l: Lists, at: Area, key: String, frame: Int, e: Entry, m: 
     const s = 1.0 / math.sqrt(area_scale(m))
     const shown = frame.min(e.frames.len() - 1)
     const level = level_for(e.frames[shown].levels, at.w / s, at.h / s)
-    const texture = `{key}#{shown}#{level.w}x{level.h}`
+    const texture = if e.texture != none { key } else { `{key}#{shown}#{level.w}x{level.h}` }
     l.wanted[texture] = level
     const (a, b, c, d, ee, f) = back
     const place = area_of(l, at)

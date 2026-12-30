@@ -425,7 +425,7 @@ pub fn field_size(el: El) -> (Float, Float) {
         "textarea" => (20.0 * c.size, tall * (el.node.real_attr("rows") ?? 2.0)),
         "select" => (el.node.choices.map(o => text_width(c, o.text)).max() ?? 0.0, tall),
         "canvas" => (el.node.real_attr("width") ?? 300.0, el.node.real_attr("height") ?? 150.0),
-        "video" => (300.0, 150.0),
+        "video" => if let w = el.node.real_attr("width") { (w, el.node.real_attr("height") ?? 150.0) } else { el.node.picture ?? (300.0, 150.0) },
         "img" => el.node.picture ?? (0.0, 0.0),
         "svg" => el.node.picture ?? (300.0, 150.0),
         _ => (0.0, 0.0),

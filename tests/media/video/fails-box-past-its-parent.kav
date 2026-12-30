@@ -1,0 +1,27 @@
+// Item: roop_media.video
+// Category: fails
+// About: A file isn't trusted: a box whose size runs past the end of the file, as in a file cut short, fails the player with where, and nothing is read past it.
+// Api: 7.2
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 10.16
+// Uses: roop_media.video, roop_media.Video.bytes, embed, roop.Do.Wait
+// expect output: failed: the box moov at byte 32 runs past its parent
+
+use roop
+use roop.{test_app, App, Do}
+use roop_media.{video, Video}
+
+const clip = embed("assets/two-seconds.mp4")
+
+fn player() -> roop.Node uses Audio, Window {
+    video(id: "clip", source: Video.bytes(clip[0:1000]), playing: true, on_error: why => print(`failed: {why}`))
+}
+
+fn main() uses Audio, Window {
+    const app = test_app(events: [Do.Wait(ms: 200)])
+    provide App = app {
+        while app.wait() { app.show(player(key: "root")) }
+    }
+}

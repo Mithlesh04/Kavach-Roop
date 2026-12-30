@@ -20,6 +20,6 @@ pub(out) use script.{Do, ReaderAction}
 pub(out) use css_tw.{tw}
 pub(out) use gen_style.{style, BorderStyle, BorderTopStyle, BorderRightStyle, BorderBottomStyle, BorderLeftStyle, BoxSizing, Overflow, OverflowX, OverflowY, Cursor, PointerEvents, UserSelect, ScrollbarWidth, FlexDirection, FlexWrap, GridAutoFlow, Display, Position, AlignItems, AlignSelf, AlignContent, JustifyContent, JustifyItems, JustifySelf, PlaceContent, PlaceItems, PlaceSelf, AnimationDirection, AnimationFillMode, AnimationPlayState, Visibility, ObjectFit, OutlineStyle, FontStyle, TextAlign, TextDecorationLine, TextDecorationStyle, TextTransform, TextOverflow, WhiteSpace, WordBreak, OverflowWrap, ListStyleType, Direction, UnicodeBidi}
 pub(out) use style_values.{Length, Time, Color, px, pct, ems, rem, vw, vh, auto, ms, s, rgb, rgba, hex, css_var}
-pub(out) use media.{Image, Video, Painter, img, canvas, video}
+pub(out) use media.{Image, Painter, img, canvas, video_frame}
 pub(out) use desktop.{window, menu_bar, menu, menu_item, menu_separator, context_menu, tray, drag_source}
-pub(out) use calls.{focus, scroll_into_view, prefs, seek, take_seek}
+pub(out) use calls.{focus, scroll_into_view, prefs, seek, take_seek, give_texture}

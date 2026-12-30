@@ -155,7 +155,9 @@ pub(out) hook fn use_effect<I>(inputs: I, run: fn(I), cleanup: (fn(I))? = none) 
     const mine = slot ?? EffectSlot(last: Shared(none_yet), clean: Shared(no_clean), next: Shared(no_clean))
     if slot == none { keep(core, id, mine) }
     const link = core.weak()
-    const go = () => run_effect(link, mine.last, mine.clean, inputs, run, cleanup)
+    // The closure takes the slot's parts, not the slot, which holds the closure.
+    const (last, clean) = (mine.last, mine.clean)
+    const go = () => run_effect(link, last, clean, inputs, run, cleanup)
     mine.next.update(_ => [go])
 }
 

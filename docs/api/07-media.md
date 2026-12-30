@@ -20,11 +20,31 @@ fn header() -> roop.Node {
 
 ## 7.2 Video
 
-`video(source: roop.Video, playing: Bool = false, muted: Bool = false, looped: Bool = false, at: Float? = none, on_time: (fn(Float))? = none, on_end: (fn())? = none)`
+Video is in the package `roop_media`, as sound is (7.3):
 
-- `roop.Video.file(path)` needs `Fs`; `roop.Video.bytes(b)` doesn't. Decoding goes through each system's media framework (a maintainer's choice, 2026-12-08), so the formats are what the system plays. A file it can't play shows a black box and calls nothing.
-- The element is controlled: it plays while `playing` is `true`. Setting `at` seeks to that second. `on_time` is called about four times a second with the time played.
-- The screen stays awake while a video plays (Kavach's `app.keep_awake`).
+```kavach
+use roop_media.{video, Video}
+
+const intro = embed("assets/intro.mp4")
+
+fn clip() -> roop.Node uses Audio, Window {
+    const on = use_state(false)
+    div(children: [
+        video(id: "intro", source: Video.bytes(intro), playing: on.get(), label: "Intro", style: css"width: 640px"),
+        button(on_click: () => on.set(not on.get()), children: [text(if on.get() { "Pause" } else { "Play" })]),
+        button(on_click: () => roop.seek("intro", 0.0), children: [text("Replay")]),
+    ])
+}
+```
+
+`video(id, source, playing = false, muted = false, looped = false, start = 0.0, on_end, on_error, on_time, label, class, style, title, hidden, on_click)` plays `source` while `playing` is `true`, in a box of the video's own size unless it is styled, its pictures placed by `object-fit` (`contain` at first). Its player is the one `audio` has: the same states, clock, `start` and `roop.seek` (7.3). It is a hook that `uses Audio, Window`: a decoder makes pictures on the GPU.
+
+- `Video.bytes(b)` takes an MP4 file with H.264 or AV1 pictures and AAC-LC sound, read by `roop_media`'s own reader, which trusts no size in the file. A file is given as bytes, so the package needs no right to read files. A file that can't be read or played fails the player: `on_error` is called once with the reason, and nothing else.
+- Pictures are decoded by Kavach's `std.video`, through the system's own decoders: on Windows today. Elsewhere `video` fails with the reason Kavach gives.
+- The picture shown is the one of the player's place: a late one is skipped, and an early one waits. After a seek the decoder starts again from the key picture before the place. A new `source` keeps the old picture until the first new one is ready.
+- The pictures are on the GPU. The CPU surface, `app.pixels()` in a test app, draws a video as a black box; `app.gpu_pixels()` draws its picture (9.3).
+- The sound is decoded whole when the file loads. `muted` plays no sound; the clock goes on by the window's.
+- A program that plays video its own way shows its pictures with `roop.video_frame(picture: roop.Image?, width: Int = 0, height: Int = 0, ...)`, the box `video` plays into, and `roop.Image.texture(name, width, height)`: a picture already on the GPU, one name for each picture. Its texture is given in the same render with `roop.give_texture(name, texture)`, which keeps it apart from the element, so an element holds no GPU memory and can be a module constant; the store lets it go once a render doesn't show it.
 
 ## 7.3 Sound
 
@@ -63,7 +83,7 @@ fn player() -> roop.Node uses Audio {
 
 - `roop.seek(id, seconds)` moves the player of the `audio` or `video` whose `id` is `id`, as `roop.focus` moves focus (5.4); a seek during a seek replaces it. `start` is where it begins, so a render doesn't move it again. Turning `playing` off and on at the end starts it over.
 - `on_end` is called each time the end is reached, before a loop starts again; `on_error` once, with the reason; `on_time` about four times a second while it plays, with the time.
-- **Its clock.** While sound plays, the player follows it. With no speaker, as under `kavach test`, or when the sound ends first, it goes on by the window's clock, so it still reaches its end. `muted` stops the sound, not the clock.
+- **Its clock.** While sound plays, the player follows it. With no speaker, as under `kavach test`, muted, or when the sound ends first, it goes on by the window's clock, so it still reaches its end. `muted` stops the sound, not the clock.
 - A new `source` starts again from Loading; an equal one changes nothing. A component that leaves the tree stops its player at once.
 - Roop draws no play button: a program makes its own from buttons, which screen readers then know.
 

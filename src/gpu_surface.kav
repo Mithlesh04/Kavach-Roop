@@ -182,7 +182,7 @@ fn redraw(g: Pipes, picture: gpu.Canvas, cmds: [Cmd], pics: {String: Entry}, par
     const steps = [Step.Boxes(items: [first])] + walk(lists, cmds, m, [], w, h, pics).map(s => touching(s, part))
     let textures: {String: gpu.Texture} = {:}
     for (name, level) in lists.wanted {
-        if let t = had.get(name) { textures[name] = t } else { textures[name] = try gpu.texture16(level.w, level.h, level.px, channels: 4, nearest: true) }
+        if let t = had.get(name) { textures[name] = t } else if let t = pics.get(name)?.texture { textures[name] = t } else { textures[name] = try gpu.texture16(level.w, level.h, level.px, channels: 4, nearest: true) }
     }
     const world = World(width: Float32(w), height: Float32(h), areas: lists.areas, boxes: lists.boxes, paints: lists.paints, stops: lists.stops, clips: lists.clips)
     const sub = try picture.frame()

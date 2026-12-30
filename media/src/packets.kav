@@ -1,0 +1,32 @@
+// What a video file holds, as a player reads it (docs/design/media.md,
+// section 4): its streams, and each stream's packets in decoding order. A
+// reader for one kind of file implements `PacketReader`; `mp4.kav` is one.
+
+use std.video as codecs
+
+/// One stream of a file: pictures or sound, with its packets.
+pub(out) type Stream {
+    pub kind: Kind
+    pub packets: [Place]
+}
+
+/// What a stream holds. `config` is AAC's AudioSpecificConfig.
+pub(out) type Kind = Pictures(codec: codecs.VideoCodec, width: Int, height: Int) | Sound(config: Bytes) | Other(name: String)
+
+/// Where one packet is: when it is shown, in ms from the start (decoding order
+/// may differ), whether a decoder can start there, and its bytes in the file.
+pub(out) type Place {
+    pub at: Int
+    pub key: Bool
+    pub offset: Int
+    pub size: Int
+}
+
+/// A file read for its packets.
+pub(out) interface PacketReader {
+    /// Its streams, each with its packets in decoding order.
+    fn streams(self) -> [Stream]
+    /// The bytes a decoder takes for packet `i` of stream `stream`: H.264 in
+    /// the Annex B form, with the parameter sets before a key packet.
+    fn packet(self, stream: Int, i: Int) -> Bytes
+}

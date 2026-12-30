@@ -1,24 +1,26 @@
-// Item: roop.video
+// Item: roop_media.video
 // Category: fails
-// About: A video the system can't play shows a black box and calls neither on_time nor on_end, even while playing is true.
-// Api: 7.2, 9.2
+// About: Bytes that aren't a video file fail the player: on_error is called once with the reason, and neither on_time nor on_end, even while playing is true.
+// Api: 7.2
 // Since: 0.1.0
 // Source: ai
 // Schema: 1
-// Uses: roop.Video.bytes, roop.Do.Wait
+// Uses: roop_media.video, roop_media.Video.bytes, roop.Do.Wait
+// expect output: failed: not an MP4 file
 // expect output: done
 
-use roop.{video, test_app, Do}
 use roop
+use roop.{test_app, App, Do}
+use roop_media.{video, Video}
 
-fn player() -> roop.Node {
-    video(source: roop.Video.bytes("not a video".bytes()), playing: true, on_time: seconds => print(seconds), on_end: () => print("ended"))
+fn player() -> roop.Node uses Audio, Window {
+    video(id: "clip", source: Video.bytes("not a video".bytes()), playing: true, on_time: seconds => print(seconds), on_end: () => print("ended"), on_error: why => print(`failed: {why}`))
 }
 
-fn main() {
+fn main() uses Audio, Window {
     const app = test_app(events: [Do.Wait(ms: 3000)])
-    while app.wait() {
-        app.show(player())
+    provide App = app {
+        while app.wait() { app.show(player(key: "root")) }
     }
     print("done")
 }

@@ -2,7 +2,7 @@
 // and the values handlers get (API 1 and 5).
 
 use css_tags.{Style}
-use media.{Image, Painter, Video}
+use media.{Image, Painter}
 use travel.{Way}
 
 /// An element, a text or a group of nodes. Making one draws nothing.
@@ -21,7 +21,6 @@ pub(out) type Node {
 /// What only a few elements hold.
 pub type More {
     pub image: Image? = none
-    pub video: Video? = none
     pub draw: (fn(Painter))? = none
     pub items: [Node] = []           // a context menu's
     pub data: Dropped? = none        // what a drag_source gives
@@ -52,8 +51,6 @@ pub type Handlers {
     pub submit: (fn())? = none
     pub toggle: (fn(Bool))? = none
     pub close: (fn())? = none
-    pub time: (fn(Float))? = none
-    pub ended: (fn())? = none
 }
 
 pub(out) type PointerKind = Down | Up | Move | Enter | Leave

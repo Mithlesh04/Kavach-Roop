@@ -1,28 +1,29 @@
-// Item: roop.video
+// Item: roop_media.video
 // Category: attrs
-// About: The element is controlled: with playing false the clip never plays, so on_end isn't called however long the clock moves. Platform tier: decoding needs the system's media framework.
-// Api: 7.2, 9.2
+// About: The element is controlled: with playing false the clip never plays, so on_end isn't called however long the clock moves. Windows, where Kavach decodes H.264.
+// Api: 7.2
 // Since: 0.1.0
 // Source: ai
 // Schema: 1
-// Spec: 10.16
-// Tier: platform
-// Uses: roop.Video.bytes, embed, roop.Do.Wait
+// Spec: 10.16, 14.38
+// Only: windows
+// Uses: roop_media.video, roop_media.Video.bytes, embed, roop.Do.Wait
 // expect output: done
 
-use roop.{video, test_app, Do}
 use roop
+use roop.{test_app, App, Do}
+use roop_media.{video, Video}
 
-const clip = embed("media/two-seconds.mp4")
+const clip = embed("assets/two-seconds.mp4")
 
-fn player() -> roop.Node {
-    video(source: roop.Video.bytes(clip), playing: false, on_end: () => print("ended"))
+fn player() -> roop.Node uses Audio, Window {
+    video(id: "intro", source: Video.bytes(clip), playing: false, on_end: () => print("ended"))
 }
 
-fn main() {
+fn main() uses Audio, Window {
     const app = test_app(events: [Do.Wait(ms: 3000)])
-    while app.wait() {
-        app.show(player())
+    provide App = app {
+        while app.wait() { app.show(player(key: "root")) }
     }
     print("done")
 }

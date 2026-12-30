@@ -1,6 +1,6 @@
 # Pictures, canvas, SVG, video and other elements
 
-**Status: approved by a maintainer (2026-12-19), with every answer proposed at its end. Built so far: images (section 1), canvas (section 2), SVG (section 3) and sound (section 4), see the end.** How each works inside the design of [rendering.md](rendering.md). The API today is [07-media.md](../api/07-media.md); changes to it are marked **changes the API**.
+**Status: approved by a maintainer (2026-12-19), with every answer proposed at its end. Built so far: images (section 1), canvas (section 2), SVG (section 3), sound and video (section 4), see the end.** How each works inside the design of [rendering.md](rendering.md). The API today is [07-media.md](../api/07-media.md); changes to it are marked **changes the API**.
 
 All of them are *content*: a box whose inside Roop draws itself. Each has a natural size, paints into the scene, and says when it needs another picture. Everything else (margins, borders, round corners, clicks, transforms, opacity) works on them as on a `div`, because the box is one.
 
@@ -10,7 +10,7 @@ All of them are *content*: a box whose inside Roop draws itself. Each has a natu
 | `canvas` | Every system | — |
 | `svg` | Every system | Roop's path filling |
 | `audio` | Every system | — |
-| `video` | Windows | An MP4 reader; AAC sound; decoders for Linux and macOS in Kavach |
+| `video` | Windows | Decoders for Linux and macOS in Kavach |
 
 ## 1. Images
 
@@ -116,7 +116,7 @@ Both use one player, so they behave alike. `audio` is new and shows nothing. The
 
 **Where it lives.** `roop-media` offers a small interface, `PacketReader`: what streams there are, the next packet, and go to a time. `kavach-mp4` fills it in, and a WebM reader can too, so a new format changes neither Roop nor the player. Files are given as bytes or as a reader the program opened, so the package needs no right to read files.
 
-**What is true today:** Kavach decodes H.264 and AV1 on Windows only, and there is no reader for MP4. It reads the sound of a whole AAC file, but not the single packets a video holds. So video with sound can't be built yet on any system. On a system without a decoder, `video` is *failed*, with a warning that says why, and everything else works.
+**What is true today (2026-12-30):** Kavach decodes H.264 and AV1 on Windows, and AAC packets everywhere; `roop_media` reads MP4 itself. On a system without a decoder, `video` is *failed*, with the reason Kavach gives, and everything else works.
 
 ## 5. Every other element
 
@@ -180,5 +180,11 @@ Not yet: CSS style sheets on a part (a part takes its paint as attributes, not f
 
 **2026-12-30: sound** (section 4). The package `roop_media`, in the folder `media/`, its name written with `_` as Kavach's names are. `audio` is a hook built on Roop's hooks; the player's states and clock are as the table says, and `roop.seek` keeps a request that the player takes (`roop.take_seek`), so Roop's core knows nothing of players. Its source is `Track.bytes`, not `Audio.bytes`: `Audio` is Kavach's capability. Cases: `tests/media/audio/`, as `test` blocks, so no case plays a sound.
 
-Not yet: the shared player for `video`, and `PacketReader` with `kavach-mp4`; sound and the window's clock kept together after the computer slept.
+Not yet: sound and the window's clock kept together after the computer slept.
+
+**2026-12-30: video** (section 4). `audio` and `video` share `media/src/player.kav`. `video` reads an MP4 file with `media/src/mp4.kav`, which keeps every box inside its parent and every packet inside the file, and fills in `PacketReader` (`media/src/packets.kav`); it is a module of `roop_media` for now, not the package `kavach-mp4`, so Roop's repository needs no other. The file is read and its AAC sound decoded whole on a task; pictures are decoded on the window's thread, a little ahead of the clock, and from the key packet before the place after a jump. Roop's core gives `roop.video_frame`, the box, and `roop.Image.texture` with `roop.give_texture`, a picture already on the GPU, given to the app apart from the element, which can then still be a module constant: the GPU surface draws it as any picture, and the CPU surface as a black box. `muted` plays no sound, so the clock follows the window's. Cases: `tests/media/video/`, with a clip `scripts/make-test-video.py` writes by hand. Changed from section 4: `Video.file` is gone, as files are given as bytes.
+
+Kavach 1.1.0's decoder on Windows holds about 18 pictures before it gives the first (reported 2026-12-30, fixed for Kavach 1.2): the player decodes ahead, and calls `finish` at the last packet, which stays right after the fix.
+
+Not yet: `Video.reader` for a reader the program opened; sound decoded as it plays, for long videos; the screen kept awake while a video plays; a lost GPU's decoder made again.
 

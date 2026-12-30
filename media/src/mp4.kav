@@ -1,0 +1,305 @@
+// An MP4 file's packets (ISO/IEC 14496-12, and -15 for H.264): its sample
+// tables, read without trusting a size. Every box stays inside its parent,
+// every packet inside the file, and no count may pass the file's length.
+
+use packets.{Kind, PacketReader, Place, Stream}
+use std.video as codecs
+
+/// Why a file isn't read.
+pub(out) type Mp4Error = Bad(reason: String)
+
+/// At most this many packets in all streams together.
+const most_packets = 4_000_000
+
+/// A file read for its packets.
+pub(out) type Mp4 {
+    data: Bytes
+    found: [Stream]
+    params: [Bytes]       // each stream's SPS and PPS in the Annex B form; empty when not H.264
+    lengths: [Int]        // each stream's NAL length size; 0 when not H.264
+}
+
+extend Mp4: PacketReader {
+    fn streams(self) -> [Stream] { self.found }
+
+    fn packet(self, stream: Int, i: Int) -> Bytes {
+        const p = self.found[stream].packets[i]
+        const raw = self.data[p.offset:p.offset + p.size]
+        const n = self.lengths[stream]
+        if n == 0 { return raw }
+        annex_b(raw, n, if p.key { self.params[stream] } else { Bytes([]) })
+    }
+}
+
+/// A box, its body from `at` to `end`.
+type Bx {
+    kind: String
+    at: Int
+    end: Int
+}
+
+const start_code = Bytes([0, 0, 0, 1])
+
+/// Reads `data` as an MP4 file.
+pub(out) fn read(data: Bytes) -> Mp4 ! Mp4Error {
+    // An MP4 file starts with one of these boxes.
+    if not ["ftyp", "styp", "moov", "mdat", "free", "skip", "wide", "pdin"].contains(data.text(4, 8) ?? "") { fail Mp4Error.Bad(reason: "not an MP4 file") }
+    const top = try boxes(data, 0, data.len())
+    const moov = find(top, "moov") ?? fail Mp4Error.Bad(reason: "no moov box: not an MP4 file, or one still being written")
+    let found: [Stream] = []
+    let params: [Bytes] = []
+    let lengths: [Int] = []
+    let count = 0
+    for trak in try boxes(data, moov.at, moov.end) {
+        if trak.kind != "trak" { continue }
+        const (stream, sets, n) = try track(data, trak)
+        count += stream.packets.len()
+        if count > most_packets { fail Mp4Error.Bad(reason: `more than {most_packets} packets`) }
+        found.push(stream)
+        params.push(sets)
+        lengths.push(n)
+    }
+    Mp4(data: data, found: found, params: params, lengths: lengths)
+}
+
+fn boxes(d: Bytes, from: Int, to: Int) -> [Bx] ! Mp4Error {
+    let out: [Bx] = []
+    let o = from
+    while o + 8 <= to {
+        const small = Int(d.read<UInt32>(o, big_endian: true) ?? 0)
+        const kind = d.text(o + 4, o + 8) ?? "????"
+        let (size, head) = (small, 8)
+        if small == 1 {
+            const big = d.read<UInt64>(o + 8, big_endian: true) ?? 0
+            size = if big > UInt64(to - o) { -1 } else { Int(big) }
+            head = 16
+        } else if small == 0 {
+            size = to - o
+        }
+        if size < head or size > to - o { fail Mp4Error.Bad(reason: `the box {kind} at byte {o} runs past its parent`) }
+        out.push(Bx(kind: kind, at: o + head, end: o + size))
+        o += size
+    }
+    out
+}
+
+fn find(bs: [Bx], kind: String) -> Bx? {
+    for b in bs { if b.kind == kind { return b } }
+    none
+}
+
+fn inside(d: Bytes, b: Bx, path: [String]) -> Bx? {
+    let at = b
+    for name in path { at = find(boxes(d, at.at, at.end) catch _ => return none, name) ?? return none }
+    at
+}
+
+fn u32(d: Bytes, at: Int) -> Int { Int(d.read<UInt32>(at, big_endian: true) ?? 0) }
+fn u16(d: Bytes, at: Int) -> Int { Int(d.read<UInt16>(at, big_endian: true) ?? 0) }
+
+/// A table's entries: its count at `b.at + 4` (after a full box's version and
+/// flags), each `size` bytes, all inside the box.
+fn entries(d: Bytes, b: Bx, size: Int, name: String) -> Int ! Mp4Error {
+    const n = u32(d, b.at + 4)
+    if n * size > b.end - b.at - 8 { fail Mp4Error.Bad(reason: `the {name} table says {n} entries, more than its box holds`) }
+    n
+}
+
+/// One `trak`: its stream, its parameter sets, and its NAL length size.
+fn track(d: Bytes, trak: Bx) -> (Stream, Bytes, Int) ! Mp4Error {
+    const bad = Mp4Error.Bad(reason: "a track without its sample tables")
+    const mdia = inside(d, trak, ["mdia"]) ?? fail bad
+    const mdhd = inside(d, mdia, ["mdhd"]) ?? fail bad
+    const scale = if d[mdhd.at] == 1 { u32(d, mdhd.at + 20) } else { u32(d, mdhd.at + 12) }
+    if scale <= 0 { fail Mp4Error.Bad(reason: "a track whose time scale is 0") }
+    const stbl = inside(d, mdia, ["minf", "stbl"]) ?? fail bad
+    const tables = try boxes(d, stbl.at, stbl.end)
+    const stsd = find(tables, "stsd") ?? fail bad
+    const entry = (try boxes(d, stsd.at + 8, stsd.end)).get(0) ?? fail bad
+    let kind = Kind.Other(name: entry.kind)
+    let sets: Bytes = Bytes([])
+    let n = 0
+    if entry.kind == "avc1" or entry.kind == "avc3" or entry.kind == "av01" {
+        const config = find(try boxes(d, entry.at + 78, entry.end), if entry.kind == "av01" { "av1C" } else { "avcC" }) ?? fail Mp4Error.Bad(reason: `{entry.kind} without its configuration`)
+        kind = Kind.Pictures(codec: if entry.kind == "av01" { codecs.VideoCodec.AV1 } else { codecs.VideoCodec.H264 }, width: u16(d, entry.at + 24), height: u16(d, entry.at + 26))
+        if entry.kind != "av01" {
+            const (s, k) = try avc_config(d, config)
+            sets = s
+            n = k
+        }
+    } else if entry.kind == "mp4a" {
+        const version = u16(d, entry.at + 8)
+        const skip = if version == 1 { 16 } else if version == 2 { 36 } else { 0 }
+        const esds = find(try boxes(d, entry.at + 28 + skip, entry.end), "esds") ?? fail Mp4Error.Bad(reason: "mp4a without its esds box")
+        kind = Kind.Sound(config: try aac_config(d, esds))
+    }
+    const shift = edit_of(d, trak, scale)
+    const packets = try samples(d, tables, scale, shift)
+    (Stream(kind: kind, packets: packets), sets, n)
+}
+
+/// The time the first edit starts the media at, in the track's units: what an
+/// encoder's delay makes the first picture or sound wait.
+fn edit_of(d: Bytes, trak: Bx, scale: Int) -> Int {
+    const elst = inside(d, trak, ["edts", "elst"]) ?? return 0
+    const wide = d[elst.at] == 1
+    const each = if wide { 20 } else { 12 }
+    const n = entries(d, elst, each, "elst") catch _ => return 0
+    for i in 0..n {
+        const at = elst.at + 8 + i * each
+        const media = if wide { Int(d.read<Int>(at + 8, big_endian: true) ?? 0) } else { Int(d.read<Int32>(at + 4, big_endian: true) ?? 0) }
+        if media >= 0 { return media }
+    }
+    0
+}
+
+/// The packets of a track, from its sample tables.
+fn samples(d: Bytes, tables: [Bx], scale: Int, shift: Int) -> [Place] ! Mp4Error {
+    const bad = Mp4Error.Bad(reason: "a track without its sample tables")
+    const stsz = find(tables, "stsz") ?? fail Mp4Error.Bad(reason: "a track without stsz (stz2 isn't read yet)")
+    const same = u32(d, stsz.at + 4)
+    const count = u32(d, stsz.at + 8)
+    if count > d.len() or (same == 0 and count * 4 > stsz.end - stsz.at - 12) { fail Mp4Error.Bad(reason: "the stsz table says more packets than it holds") }
+    let sizes: [Int] = []
+    for i in 0..count { sizes.push(if same != 0 { same } else { u32(d, stsz.at + 12 + i * 4) }) }
+    const times = try times_of(d, find(tables, "stts") ?? fail bad, count)
+    const shown = try shifts_of(d, find(tables, "ctts"), count)
+    const keys = try keys_of(d, find(tables, "stss"), count)
+    const offsets = try offsets_of(d, tables, sizes)
+    let out: [Place] = []
+    for i in 0..count {
+        if offsets[i] + sizes[i] > d.len() { fail Mp4Error.Bad(reason: `packet {i} runs past the end of the file`) }
+        const t = times[i] + shown[i] - shift
+        out.push(Place(at: t * 1000 / scale, key: keys[i], offset: offsets[i], size: sizes[i]))
+    }
+    out
+}
+
+/// Each packet's decoding time, in the track's units.
+fn times_of(d: Bytes, stts: Bx, count: Int) -> [Int] ! Mp4Error {
+    let out: [Int] = []
+    let t = 0
+    for e in 0..(try entries(d, stts, 8, "stts")) {
+        const n = u32(d, stts.at + 8 + e * 8)
+        const delta = u32(d, stts.at + 12 + e * 8)
+        for _ in 0..n.min(count - out.len()) {
+            out.push(t)
+            t += delta
+        }
+    }
+    if out.len() < count { fail Mp4Error.Bad(reason: "the stts table times fewer packets than there are") }
+    out
+}
+
+/// How much later than its decoding each packet is shown (ctts).
+fn shifts_of(d: Bytes, ctts: Bx?, count: Int) -> [Int] ! Mp4Error {
+    const b = ctts ?? return filled(0, count)
+    let out: [Int] = []
+    for e in 0..(try entries(d, b, 8, "ctts")) {
+        const n = u32(d, b.at + 8 + e * 8)
+        const by = Int(d.read<Int32>(b.at + 12 + e * 8, big_endian: true) ?? 0)
+        for _ in 0..n.min(count - out.len()) { out.push(by) }
+    }
+    while out.len() < count { out.push(0) }
+    out
+}
+
+/// Which packets a decoder can start from: all, without stss.
+fn keys_of(d: Bytes, stss: Bx?, count: Int) -> [Bool] ! Mp4Error {
+    const b = stss ?? return filled(true, count)
+    let out = filled(false, count)
+    for e in 0..(try entries(d, b, 4, "stss")) {
+        const n = u32(d, b.at + 8 + e * 4)
+        if n >= 1 and n <= count { out[n - 1] = true }
+    }
+    out
+}
+
+/// Each packet's place in the file, from its chunks (stsc and stco or co64).
+fn offsets_of(d: Bytes, tables: [Bx], sizes: [Int]) -> [Int] ! Mp4Error {
+    const stsc = find(tables, "stsc") ?? fail Mp4Error.Bad(reason: "a track without stsc")
+    const wide = find(tables, "co64")
+    const stco = wide ?? find(tables, "stco") ?? fail Mp4Error.Bad(reason: "a track without stco")
+    const chunks = try entries(d, stco, if wide != none { 8 } else { 4 }, "stco")
+    const runs = try entries(d, stsc, 12, "stsc")
+    let out: [Int] = []
+    for r in 0..runs {
+        const first = u32(d, stsc.at + 8 + r * 12)
+        const each = u32(d, stsc.at + 12 + r * 12)
+        const last = if r + 1 < runs { u32(d, stsc.at + 8 + (r + 1) * 12) - 1 } else { chunks }
+        if first < 1 or last > chunks { fail Mp4Error.Bad(reason: "the stsc table names a chunk stco doesn't have") }
+        for c in (first - 1)..last {
+            let at = if wide != none { Int(d.read<UInt64>(stco.at + 8 + c * 8, big_endian: true) ?? 0) } else { u32(d, stco.at + 8 + c * 4) }
+            for _ in 0..each {
+                if out.len() == sizes.len() { return out }
+                out.push(at)
+                at += sizes[out.len() - 1]
+            }
+        }
+    }
+    if out.len() < sizes.len() { fail Mp4Error.Bad(reason: "the chunks hold fewer packets than stsz counts") }
+    out
+}
+
+fn filled<T>(v: T, n: Int) -> [T] {
+    let out: [T] = []
+    for _ in 0..n { out.push(v) }
+    out
+}
+
+/// An `avcC` box's parameter sets, in the Annex B form, and its NAL length size.
+fn avc_config(d: Bytes, b: Bx) -> (Bytes, Int) ! Mp4Error {
+    const bad = Mp4Error.Bad(reason: "an avcC box that runs past its end")
+    if b.end - b.at < 7 { fail bad }
+    const n = Int(d[b.at + 4] & 3) + 1
+    let out = Bytes([])
+    let o = b.at + 5
+    for round in 0..2 {
+        const count = if round == 0 { Int(d[o] & 31) } else { Int(d[o]) }
+        o += 1
+        for _ in 0..count {
+            const len = u16(d, o)
+            if o + 2 + len > b.end { fail bad }
+            out = out + start_code + d[o + 2:o + 2 + len]
+            o += 2 + len
+        }
+        if round == 0 and o >= b.end { fail bad }
+    }
+    (out, n)
+}
+
+/// The AudioSpecificConfig at the end of an `esds` box's descriptors.
+fn aac_config(d: Bytes, b: Bx) -> Bytes ! Mp4Error {
+    let o = b.at + 4
+    while o < b.end {
+        const tag = d[o]
+        let len = 0
+        let i = 1
+        while i <= 4 {
+            const c = Int(d.get(o + i) ?? 0)
+            len = len * 128 + (c & 127)
+            i += 1
+            if c < 128 { break }
+        }
+        const body = o + i
+        if body + len > b.end { break }
+        if tag == 5 { return d[body:body + len] }
+        // ES_Descriptor and DecoderConfigDescriptor hold others after a fixed head.
+        o = if tag == 3 { body + 3 } else if tag == 4 { body + 13 } else { body + len }
+    }
+    fail Mp4Error.Bad(reason: "an esds box without its AudioSpecificConfig")
+}
+
+/// A packet's NAL units, each after a start code, after `sets` when given.
+fn annex_b(raw: Bytes, n: Int, sets: Bytes) -> Bytes {
+    let out = sets
+    let o = 0
+    while o + n <= raw.len() {
+        let len = 0
+        for k in 0..n { len = len * 256 + Int(raw[o + k]) }
+        if len <= 0 or o + n + len > raw.len() { break }
+        out = out + start_code + raw[o + n:o + n + len]
+        o += n + len
+    }
+    out
+}

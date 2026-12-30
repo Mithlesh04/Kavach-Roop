@@ -105,6 +105,28 @@ const danger = base with { kind: "danger" }
 - A component that calls a hook is a hook (Kavach spec 3.11), with the rules of 4.2.
 - A component may take children: a parameter `children: [roop.Node] = []` is an ordinary parameter. Slots are more named parameters (`header: roop.Node`, `footer: roop.Node`), not one special list.
 
-## 1.6 The HTML-shaped form (later)
+## 1.6 The HTML-shaped form
 
-When Kavach has tag expressions, `<div class="card"><p>{name}</p></div>` is the same call as `div(class: "card", children: [p(children: [text(name)])])`. Lowercase tags are elements and capitalised tags are components. The corpus writes the call form, and makes the tag form of each case mechanically once tags exist ([tests/format.md](https://github.com/Mithlesh04/Kavach-Roop/blob/main/tests/format.md#forms-of-the-same-case)).
+Kavach 1.1.0 has tags (its spec 1.16, still experimental there): a tag is a function call. `<div class="card"><p>{name}</p></div>` is the same call as `div(class: "card", children: [p(children: [text(name)])])`, and the two forms mix.
+
+```kavach
+fn card(title: String, children: [Node] = []) -> Node {
+    <div class="card">
+        <h2>{title}</h2>
+        {children}
+    </div>
+}
+
+fn cart() -> Node {
+    const count = use_state(0)
+    <card title="Cart">
+        <p>Items: {count.get()}</p>
+        <button on_click={() => count.update(n => n + 1)}>Add</button>
+    </card>
+}
+```
+
+- Elements and components are written alike, by their function's name in `snake_case`: `<card>`, `<cart_row>`, `<roop.main>`. `<Card>` is a compile error that offers `card`. A tag's function must be in scope, as for a call (`use roop.{div, h2}`).
+- Content goes to the `children` parameter. Text in it is a text node (`roop.Node` implements Kavach's `std.markup.FromText`), with each hole's value written in; a hole holding a `Node` or a list of them is put in as it is.
+- The rest (attributes with `{…}`, `disabled` for `true`, `key`, `if` and `for` in a hole, `<br />`) is as Kavach spec 1.16 and [docs/design/tags.md](../design/tags.md) say.
+- The corpus writes the call form, and makes the tag form of each case mechanically ([tests/format.md](https://github.com/Mithlesh04/Kavach-Roop/blob/main/tests/format.md#forms-of-the-same-case)); that isn't done yet. Cases of tags themselves: [tests/components/tags](../../tests/components/tags/README.md).

@@ -13,6 +13,7 @@ Components are plain Kavach functions that give a `roop.Node`: props are paramet
 | [fragment-and-nothing/](fragment-and-nothing/README.md) | behaviour | 10 cases | `roop.behaviour.component-fragments`: components that give a fragment or `nothing()` |
 | [lists/](lists/README.md) | behaviour | 20 cases | `roop.behaviour.component-lists`: stateless in `map`, stateful in `for` with a key, `if` and `for` in list literals, duplicate ids |
 | [generic/](generic/README.md) | behaviour | 7 cases | `roop.behaviour.generic-components`: components with type parameters |
+| [tags/](tags/README.md) | behaviour | 3 cases | `roop.behaviour.tags`: components and elements written as tags |
 | [recursion/](recursion/README.md) | behaviour | 7 cases | `roop.behaviour.recursive-components`: a tree view that calls itself |
 
 ## Choices these cases make

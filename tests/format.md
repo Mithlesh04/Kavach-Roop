@@ -112,7 +112,7 @@ fn main() {
 
 ## Forms of the same case
 
-The corpus writes the call form, which Kavach can compile today. The tag form (API 1.6) comes later and is made mechanically from each case, as layout variants are: the ID gets `~tags`, `div(class: "a", children: [text("x")])` becomes `<div class="a">x</div>`, and the variant must give the same output. The dataset export marks each form, so models learn both.
+The corpus writes the call form, which Kavach can compile today. Kavach 1.1.0 compiles the tag form too (API 1.6); it is to be made mechanically from each case, not done yet, as layout variants are: the ID gets `~tags`, `div(class: "a", children: [text("x")])` becomes `<div class="a">x</div>`, and the variant must give the same output. The dataset export marks each form, so models learn both.
 
 ## More headers
 

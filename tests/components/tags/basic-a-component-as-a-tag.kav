@@ -1,0 +1,35 @@
+// Item: roop.behaviour.tags
+// Category: basic
+// About: A component is written as a tag, as an element is: <card title="Cart">…</card> is the call card(title: "Cart", children: […]), and its content goes to its children parameter.
+// Api: 1.5
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 1.16
+// expect output: Cart / Items: 1 / Add
+
+use roop
+use roop.{div, h2, p, button, test_app, use_state, App, Do, Node}
+
+fn card(title: String, children: [Node] = []) -> Node {
+    <div>
+        <h2>{title}</h2>
+        {children}
+    </div>
+}
+
+fn cart() -> Node {
+    const count = use_state(0)
+    <card title="Cart">
+        <p>Items: {count.get()}</p>
+        <button id="add" on_click={() => count.update(n => n + 1)}>Add</button>
+    </card>
+}
+
+fn main() {
+    const app = test_app(events: [Do.Click(target: "#add")])
+    provide App = app {
+        while app.wait() { app.show(cart(key: "root")) }
+    }
+    print(app.text().split(`\n`).filter(line => line != "").join(" / "))
+}

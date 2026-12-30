@@ -1,6 +1,7 @@
 // The element tree a program builds: nodes, their attributes and handlers,
 // and the values handlers get (API 1 and 5).
 
+use std.markup.{FromText}
 use css_tags.{Style}
 use media.{Image, Painter}
 use travel.{Way}
@@ -157,6 +158,12 @@ pub fn make_more(tag: String, id: String, class: String, style: Style, attrs: [A
 
 /// A run of text, shown exactly as given (API 1.2).
 pub(out) fn text(value: String) -> Node { Node(tag: "#text", text: value) }
+
+/// Text in a tag's content, `<p>Hello, {name}</p>`, is a text node
+/// (Kavach spec 1.16, docs/design/tags.md).
+extend Node: FromText {
+    fn from_text(value: String) -> Node { text(value) }
+}
 
 /// Its children, with no element of its own (API 1.4).
 pub(out) fn fragment(children: [Node] = []) -> Node { Node(tag: "#group", children: children) }

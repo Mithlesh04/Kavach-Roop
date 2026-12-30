@@ -1,0 +1,23 @@
+// Item: roop.behaviour.tags
+// Category: misuse
+// About: A component's tag is its function's name, in snake_case: <Card> is a compile error that offers card.
+// Api: 1.5
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 1.16
+// expect compile error
+
+use roop
+use roop.{div, test_app, App, Node}
+
+fn card(children: [Node] = []) -> Node { <div>{children}</div> }
+
+fn page() -> Node { <Card>Hello</Card> }    // error: not-kavach
+
+fn main() {
+    const app = test_app()
+    provide App = app {
+        while app.wait() { app.show(page()) }
+    }
+}

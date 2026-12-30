@@ -1,0 +1,28 @@
+// Item: roop.behaviour.tags
+// Category: values
+// About: Text in a tag's content is a text node, with each hole's value written into it, so <p>Hello, {name}! {n} items</p> is one text; a hole that holds a Node or a list of them is put in as it is.
+// Api: 1.5
+// Since: 0.1.0
+// Source: ai
+// Schema: 1
+// Spec: 1.16, 14.39
+// expect output: Hello, Anna! 3 items | muffin, soda
+
+use roop
+use roop.{div, li, p, ul, test_app, App, Node}
+
+fn page(name: String, items: [String]) -> Node {
+    <div>
+        <p>Hello, {name}! {items.len()} items</p>
+        <ul>{items.map(item => <li>{item}</li>)}</ul>
+    </div>
+}
+
+fn main() {
+    const app = test_app()
+    provide App = app {
+        while app.wait() { app.show(page("Anna", ["muffin", "soda", "bonjour"])) }
+    }
+    const shown = app.text().split(`\n`).filter(line => line != "")
+    print(`{shown[0]} | {shown[1]}, {shown[2]}`)
+}

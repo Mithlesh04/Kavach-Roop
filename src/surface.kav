@@ -173,7 +173,7 @@ fn cover(look: Look, at: Area, x: Float, y: Float, s: Float) -> Float {
 }
 
 /// The part of the box's own space a look may draw in.
-fn reach(at: Area, look: Look) -> Area {
+pub fn reach(at: Area, look: Look) -> Area {
     match look {
         Look.Shadow(shape, blur, inset) if not inset => {
             const g = 1.5 * blur + 1.0
@@ -185,7 +185,7 @@ fn reach(at: Area, look: Look) -> Area {
 
 /// The device pixels that `a`, taken by `m`, may touch: from (x0, y0) up to, not
 /// with, (x1, y1).
-fn pixel_bounds(a: Area, m: Matrix, w: Int, h: Int) -> (Int, Int, Int, Int) {
+pub fn pixel_bounds(a: Area, m: Matrix, w: Int, h: Int) -> (Int, Int, Int, Int) {
     const points = [apply(m, a.x, a.y), apply(m, a.x + a.w, a.y), apply(m, a.x, a.y + a.h), apply(m, a.x + a.w, a.y + a.h)]
     const xs = points.map(p => p.0)
     const ys = points.map(p => p.1)

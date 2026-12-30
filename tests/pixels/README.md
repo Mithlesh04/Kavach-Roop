@@ -1,6 +1,6 @@
 # pixels
 
-Exact pixels from the CPU surface, read with `app.pixels()` and printed, so they run with every change, unlike the `visual` tier's whole pictures. Colours mix as light ([API 2.7](../../docs/api/02-styles.md#27-how-colours-are-drawn)), so a browser can't give these values: each was worked out apart, in Python.
+Exact pixels from the CPU surface, and the GPU surface's against them, read with `app.pixels()` and printed, so they run with every change, unlike the `visual` tier's whole pictures. Colours mix as light ([API 2.7](../../docs/api/02-styles.md#27-how-colours-are-drawn)), so a browser can't give these values: each was worked out apart, in Python.
 
 | Item | Category | Cases | About |
 |---|---|---|---|
@@ -11,3 +11,4 @@ Exact pixels from the CPU surface, read with `app.pixels()` and printed, so they
 | [text/](text/README.md) | area | 2 cases | the test font's letters on whole and half pixels |
 | [clipping/](clipping/README.md) | area | 1 case | `overflow: hidden` cutting a child |
 | [scale/](scale/README.md) | area | 1 case | a window drawn at a scale of 2 |
+| [surfaces/](surfaces/README.md) | area | 1 case | the GPU surface draws what the CPU surface draws |

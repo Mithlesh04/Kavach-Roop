@@ -1,0 +1,206 @@
+// The shapes, gradients and clips of the GPU surface, as `gpu fn`s (docs/design/
+// rendering.md, section 4). They follow `cover.kav` and `light.kav` rule for
+// rule, in 32-bit numbers, so both surfaces draw the same picture.
+
+use std.math
+
+/// A rectangle with round corners, as `scene.Area`: radii across and down,
+/// top left, top right, bottom right, bottom left; all 0 for square ones.
+pub type GArea {
+    pub x: Float32
+    pub y: Float32
+    pub w: Float32
+    pub h: Float32
+    pub r0x: Float32
+    pub r0y: Float32
+    pub r1x: Float32
+    pub r1y: Float32
+    pub r2x: Float32
+    pub r2y: Float32
+    pub r3x: Float32
+    pub r3y: Float32
+}
+
+/// A colour, or a gradient's frame: what `paint.kind` says.
+pub type GPaint {
+    pub kind: Int32          // 0 one colour (p: light, multiplied by opacity), 1 linear (x0, y0, dx, dy), 2 radial (cx, cy, rx, ry)
+    pub repeat: Int32
+    pub p0: Float32
+    pub p1: Float32
+    pub p2: Float32
+    pub p3: Float32
+    pub stop0: Int32
+    pub stops: Int32
+    pub style: Int32         // a border side's: 0 solid, 1 dashed, 2 dotted
+}
+
+/// A gradient's stop: where, and its colour in OKLab multiplied by opacity.
+pub type GStop {
+    pub at: Float32
+    pub l: Float32
+    pub a: Float32
+    pub b: Float32
+    pub o: Float32
+}
+
+/// How much of a pixel at (x, y) lies inside `a`, a pixel being `s` wide.
+pub gpu fn area_cover(a: GArea, x: Float32, y: Float32, s: Float32) -> Float32 {
+    const x1 = a.x + a.w
+    const y1 = a.y + a.h
+    if a.r0x > 0.0 and x < a.x + a.r0x and y < a.y + a.r0y { return round_cover(x - a.x - a.r0x, y - a.y - a.r0y, a.r0x, a.r0y, s) }
+    if a.r1x > 0.0 and x > x1 - a.r1x and y < a.y + a.r1y { return round_cover(x - x1 + a.r1x, y - a.y - a.r1y, a.r1x, a.r1y, s) }
+    if a.r2x > 0.0 and x > x1 - a.r2x and y > y1 - a.r2y { return round_cover(x - x1 + a.r2x, y - y1 + a.r2y, a.r2x, a.r2y, s) }
+    if a.r3x > 0.0 and x < a.x + a.r3x and y > y1 - a.r3y { return round_cover(x - a.x - a.r3x, y - y1 + a.r3y, a.r3x, a.r3y, s) }
+    const cx = (0.5 - (a.x - x).max(x - x1) / s).clamp(0.0, 1.0)
+    const cy = (0.5 - (a.y - y).max(y - y1) / s).clamp(0.0, 1.0)
+    cx * cy
+}
+
+gpu fn round_cover(qx: Float32, qy: Float32, rx: Float32, ry: Float32, s: Float32) -> Float32 {
+    (0.5 - ellipse(qx, qy, rx, ry) / s).clamp(0.0, 1.0)
+}
+
+/// The distance from a point (qx, qy) from an ellipse's centre to its edge.
+gpu fn ellipse(qx: Float32, qy: Float32, rx: Float32, ry: Float32) -> Float32 {
+    const k = math.sqrt((qx / rx) * (qx / rx) + (qy / ry) * (qy / ry))
+    const g = math.sqrt((qx / (rx * rx)) * (qx / (rx * rx)) + (qy / (ry * ry)) * (qy / (ry * ry)))
+    if g < 0.000000001 { return -rx.min(ry) }
+    k * (k - 1.0) / g
+}
+
+/// Which side of a border (x, y) is on: 0 top, 1 right, 2 bottom, 3 left.
+pub gpu fn side_of(o: GArea, i: GArea, x: Float32, y: Float32) -> Int32 {
+    let best: Int32 = 0
+    let least: Float32 = 1000000000.0
+    for k in 0..4 {
+        const width = edge_width(o, i, k)
+        if width > 0.0 {
+            const d = away(o, k, x, y) / width
+            if d < least {
+                least = d
+                best = k
+            }
+        }
+    }
+    best
+}
+
+gpu fn edge_width(o: GArea, i: GArea, side: Int32) -> Float32 {
+    if side == 0 { return i.y - o.y }
+    if side == 1 { return o.x + o.w - i.x - i.w }
+    if side == 2 { return o.y + o.h - i.y - i.h }
+    i.x - o.x
+}
+
+gpu fn away(o: GArea, side: Int32, x: Float32, y: Float32) -> Float32 {
+    if side == 0 { return y - o.y }
+    if side == 1 { return o.x + o.w - x }
+    if side == 2 { return o.y + o.h - y }
+    x - o.x
+}
+
+/// How much of a dashed (1) or dotted (2) border side draws at (x, y).
+pub gpu fn pattern(o: GArea, i: GArea, side: Int32, style: Int32, x: Float32, y: Float32, s: Float32) -> Float32 {
+    if style == 0 { return 1.0 }
+    const width = edge_width(o, i, side)
+    if width <= 0.0 { return 0.0 }
+    const across = side == 0 or side == 2
+    const length = if across { o.w } else { o.h }
+    const along = if across { x - o.x } else { y - o.y }
+    if style == 1 {
+        const n = half_up((length / width + 3.0) / 6.0).max(1.0)
+        const d = length / (2.0 * n - 1.0)
+        const k = math.floor(along / d)
+        return if k - 2.0 * math.floor(k / 2.0) < 0.5 { 1.0 } else { 0.0 }
+    }
+    const n = half_up((length / width + 1.0) / 2.0).max(1.0)
+    const d = length / (2.0 * n - 1.0)
+    const k = half_up((along - d / 2.0) / (2.0 * d)).clamp(0.0, n - 1.0)
+    const centre = k * 2.0 * d + d / 2.0
+    const middle = if side == 0 { o.y + width / 2.0 } else { if side == 1 { o.x + o.w - width / 2.0 } else { if side == 2 { o.y + o.h - width / 2.0 } else { o.x + width / 2.0 } } }
+    const off = if across { y - middle } else { x - middle }
+    const p = along - centre
+    (0.5 - (math.sqrt(p * p + off * off) - width / 2.0) / s).clamp(0.0, 1.0)
+}
+
+/// `x` to the nearest whole number, halves up, as Kavach's `round` does for
+/// the numbers here; a GPU's own rounds halves to even.
+gpu fn half_up(x: Float32) -> Float32 { math.floor(x + 0.5) }
+
+/// How much of a shadow of `shape`, blurred by `blur`, falls on (x, y).
+pub gpu fn shadow_cover(shape: GArea, blur: Float32, x: Float32, y: Float32, s: Float32) -> Float32 {
+    if blur <= 0.0 { return area_cover(shape, x, y, s) }
+    const sigma = blur / 2.0
+    const corner = (shape.r0x.min(shape.r0y) + shape.r1x.min(shape.r1y) + shape.r2x.min(shape.r2y) + shape.r3x.min(shape.r3y)) / 4.0
+    if corner <= 0.0 { return line(x, shape.x, shape.x + shape.w, sigma) * line(y, shape.y, shape.y + shape.h, sigma) }
+    rounded(shape, x, y, sigma, corner)
+}
+
+gpu fn line(p: Float32, lo: Float32, hi: Float32, sigma: Float32) -> Float32 {
+    0.5 * (erf((hi - p) / (sigma * 1.4142135)) - erf((lo - p) / (sigma * 1.4142135)))
+}
+
+/// A blurred rectangle with round corners, as `cover.kav` adds it up.
+gpu fn rounded(a: GArea, x: Float32, y: Float32, sigma: Float32, corner: Float32) -> Float32 {
+    const hx = a.w / 2.0
+    const hy = a.h / 2.0
+    const r = corner.min(hx).min(hy)
+    const px = x - a.x - hx
+    const py = y - a.y - hy
+    const start = (-3.0 * sigma).clamp(py - hy, py + hy)
+    const end = (3.0 * sigma).clamp(py - hy, py + hy)
+    const step = (end - start) / 8.0
+    let v: Float32 = 0.0
+    let t = start + step / 2.0
+    for _ in 0..8 {
+        const delta = (hy - r - (py - t).abs()).min(0.0)
+        const curved = hx - r + math.sqrt((r * r - delta * delta).max(0.0))
+        const across = 0.5 * (erf((px + curved) / (sigma * 1.4142135)) - erf((px - curved) / (sigma * 1.4142135)))
+        v += across * math.exp(-t * t / (2.0 * sigma * sigma)) / (sigma * 2.5066283) * step
+        t += step
+    }
+    v
+}
+
+/// The error function, within 0.0000002 (Abramowitz and Stegun, 7.1.26).
+pub gpu fn erf(x: Float32) -> Float32 {
+    const z = x.abs()
+    const t = 1.0 / (1.0 + 0.3275911 * z)
+    const poly = t * (0.2548296 + t * (-0.28449672 + t * (1.4214138 + t * (-1.4531521 + t * 1.0614054))))
+    const e = 1.0 - poly * math.exp(-z * z)
+    if x < 0.0 { -e } else { e }
+}
+
+/// Where along a gradient's frame (x, y) is: 0 at its start, 1 at its end.
+pub gpu fn along(p: GPaint, x: Float32, y: Float32) -> Float32 {
+    if p.kind == 1 { return (x - p.p0) * p.p2 + (y - p.p1) * p.p3 }
+    if p.p2 <= 0.0 or p.p3 <= 0.0 { return 1.0 }
+    const u = (x - p.p0) / p.p2
+    const v = (y - p.p1) / p.p3
+    math.sqrt(u * u + v * v)
+}
+
+/// `t` folded into a repeating gradient's first round, from `first` to `last`.
+pub gpu fn folded(t: Float32, first: Float32, last: Float32) -> Float32 {
+    if last - first <= 0.0 { return t }
+    first + (t - first) - math.floor((t - first) / (last - first)) * (last - first)
+}
+
+/// An OKLab colour, multiplied by opacity, `f` of the way from `a` to `b`, as light.
+pub gpu fn lab_light(a: GStop, b: GStop, f: Float32) -> (Float32, Float32, Float32, Float32) {
+    const o = a.o + (b.o - a.o) * f
+    if o <= 0.0 { return (0.0, 0.0, 0.0, 0.0) }
+    const ll = (a.l + (b.l - a.l) * f) / o
+    const aa = (a.a + (b.a - a.a) * f) / o
+    const bb = (a.b + (b.b - a.b) * f) / o
+    const l = ll + 0.39633778 * aa + 0.21580376 * bb
+    const m = ll - 0.105561346 * aa - 0.06385417 * bb
+    const s = ll - 0.08948418 * aa - 1.2914855 * bb
+    const l3 = l * l * l
+    const m3 = m * m * m
+    const s3 = s * s * s
+    const r = (4.0767417 * l3 - 3.3077116 * m3 + 0.23096994 * s3).clamp(0.0, 1.0)
+    const g = (-1.268438 * l3 + 2.6097574 * m3 - 0.34131938 * s3).clamp(0.0, 1.0)
+    const bl = (-0.0041960864 * l3 - 0.7034186 * m3 + 1.7076147 * s3).clamp(0.0, 1.0)
+    (r * o, g * o, bl * o, o)
+}

@@ -119,8 +119,8 @@ Each command has a fill (colour or gradient), a transform, a clip and a place in
 | GPU | There is one, real or the system's software one |
 | CPU | There is none when the window opens; and in tests, for `app.pixels()` |
 
-A window keeps the surface it opened with, since Kavach allows no change. On Linux with X11 and no GPU at all, Kavach can show nothing, so `roop.open` fails with an error that says so. API 6.1 promises otherwise and changes.
-**Colours mix as real light.** Browsers mix colours by their stored numbers, as the CSS standard says. Those numbers aren't amounts of light, so the result is darker than it should be: fades look muddy, and smooth edges too heavy. Roop mixes light itself. Kavach's GPU already works so, and it needs only 4 bytes a pixel, 8 MB for a 1920 × 1080 window.
+A window keeps the surface it opened with, since Kavach allows no change. On Linux with X11 and no GPU at all, Kavach 1.1.0 shows the CPU's pixels too.
+**Colours mix as real light.** Browsers mix colours by their stored numbers, as the CSS standard says. Those numbers aren't amounts of light, so the result is darker than it should be: fades look muddy, and smooth edges too heavy. Roop mixes light itself. Kavach's GPU already works so. The GPU surface draws into a picture of 16-bit floats, 8 bytes a pixel, then turns it into the window's 4 once: a picture of bytes would round each draw's opacity to 1 / 255, which shows at the edges of dark shapes. That is 24 MB for a 1920 × 1080 window, with the window's own.
 
 | On white | Browser | Roop |
 |---|---|---|
@@ -259,4 +259,6 @@ Not yet: the commands `Shape` and `Picture` (images, canvas, SVG), the curve tha
 
 **2026-12-30: Kavach 1.1.0.** Files dropped on a real window go to the element under them, all files of one drop together. A covered window (`Event.Covered`) isn't drawn until it shows again. `use_task` works in a built program.
 
-Not yet: the GPU surface (every window draws on the CPU, and on X11 Kavach 1.1.0 now shows pixels without a GPU, untried by Roop); drawing only the part that changed; typed text from input methods; menus, text dropped, the tray and screen readers in a real window; the pointer's shape.
+**2026-12-30: the GPU surface** (step 3). `src/gpu_shapes.kav` holds the shapes, gradients and clips as `gpu fn`s, rule for rule as `cover.kav` and `light.kav`; `src/gpu_surface.kav` turns a scene into lists every pixel reads and draws each box as one rectangle, a faded layer into a canvas first. `roop.open` draws with it, and with the CPU where there is no GPU at all. `app.gpu_pixels()` gives its picture, and `tests/pixels/surfaces/` holds test 2 of section 8: no part more than 2 of 255 from the CPU's. In a real window under `kavach run`, a window of a gradient, a shadow and round corners now takes about 40 pictures a second, held back by the timer, against under one on the CPU.
+
+Not yet: the two surfaces still have two copies of the shapes (the CPU's could call the `gpu fn`s, which run on the CPU too); a lost GPU (section 4) isn't opened again yet, so the window stops drawing; a canvas made for each picture, which could be kept; drawing only the part that changed; Wayland and X11 untried; typed text from input methods; menus, text dropped, the tray and screen readers in a real window; the pointer's shape.

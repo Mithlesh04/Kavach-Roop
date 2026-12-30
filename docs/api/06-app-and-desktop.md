@@ -8,7 +8,7 @@ fn open(title: String, width: Int = 800, height: Int = 600, min_width: Int = 0, 
 ```
 
 - It opens the main window, centred on the main monitor, and gives the `App` the render loop runs on (4.1). `Clock` is for the app's worker, which waits between timers (4.5).
-- `UiError` is `NoDisplay` (no window system, as on a server), `NoGpu` never: drawing falls back to the CPU (Kavach's `KAVACH_GPU=software`).
+- `UiError` is `NoDisplay` (no window system, as on a server), `NoGpu` never. A window is drawn by the GPU, or by the system's software GPU where there is no other; where there is none at all, by the CPU. It keeps the way it opened with. Both draw the same picture.
 - When the main window closes, `app.wait()` gives `false`, every other window closes, and every effect's cleanup runs.
 - `a(href: …)` calls `on_link` with the link when clicked. With no `on_link`, a link does nothing. The framework never opens a browser or a file on its own.
 

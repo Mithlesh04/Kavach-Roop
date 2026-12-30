@@ -7,6 +7,7 @@ use model.{Dropped, Handlers, Node}
 use motion.{Motion}
 use script.{Do}
 use std.window
+use scene.{Cmd}
 use store.{Store, new_store}
 use tree.{Doing, El, View}
 
@@ -121,7 +122,7 @@ pub type Core {
 pub type Live {
     pub events: fn() -> [window.Event]               // waits for the next ones
     pub size: fn() -> (Int, Int, Float)              // its inside in pixels, and its scale
-    pub present: fn([UInt8], Int, Int) -> Bool       // shows pixels; false when it can't
+    pub show: fn([Cmd], Int, Int, Float) -> Bool     // draws a scene, w by h pixels at a scale; false when it can't
     pub prefs: fn() -> Prefs                         // the desktop's settings
     pub close: fn()
     pub wake: fn()                                   // makes a waiting `events` give `Woken`

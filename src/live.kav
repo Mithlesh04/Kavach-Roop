@@ -15,7 +15,6 @@ use std.math
 use std.time
 use std.window
 use std.window.desktop
-use surface
 use windows.{open_context}
 
 /// The CSS pixels one line of a wheel scrolls (API 5.7). Kavach counts a wheel in
@@ -94,9 +93,8 @@ fn draw(core: Shared<Core>, live: Live) {
     core.update(c => c with { shown_drawn: true })
     if w <= 0 or h <= 0 { return }                    // minimised: nothing to see
     const c = core.get()
-    const img = surface.pixels(scene_of(c.els, c.corners, c.view.width, c.view.height), w, h, scale)
-    const present = live.present
-    const _ = present(img.pixels, w, h)
+    const show = live.show
+    const _ = show(scene_of(c.els, c.corners, c.view.width, c.view.height), w, h, scale)
 }
 
 fn mods(m: window.Modifiers) -> Mods { Mods(ctrl: m.ctrl, shift: m.shift, alt: m.alt, meta: m.meta) }

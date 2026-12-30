@@ -141,6 +141,7 @@ window "Counter"
 | `app.dragged_out() -> [Dropped]` | What `DragOut` dragged out of the window |
 | `app.frame_of(target) -> Int` | The frame an animated `img` shows (7.1) |
 | `app.pixels() -> image.Image` | The window drawn by the CPU renderer over white, in device pixels (the window's size times its scale), colours mixed as light (2.7) |
+| `app.gpu_pixels() -> image.Image ! UiError uses Window` | The same picture drawn by the GPU renderer, into a picture off the screen: no part of a colour more than 2 of 255 from `app.pixels()`. `UiError.NoDisplay` where there is no GPU, not even the system's software one |
 
 Every dump gives the state after the latest `wait`: the last render, with the effects of the events played since.
 

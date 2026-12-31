@@ -7,7 +7,6 @@
 use light.{to_light}
 use std.base64
 use std.crypto
-use std.gpu
 use std.image
 use std.math
 
@@ -36,7 +35,7 @@ pub type Entry {
     pub have: Int = 0                // the longest side it was decoded at
     pub near: Bool = true            // shown in the window, or within one window's size of it
     pub used: Int = 0                // the last render it was near
-    pub texture: gpu.Texture? = none // a picture already on the GPU, shown as it is
+    pub on_gpu: Bool = false         // a picture already on the GPU, its texture in `Core.textures`
 }
 
 /// The most a picture's pixels may take when decoded: 64 million pixels.

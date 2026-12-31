@@ -148,7 +148,7 @@ pub type Painted {
 
 /// Draws `cmds` over white into `frame`, `w` by `h` device pixels, `scale` of
 /// them to a CSS pixel, from `last` where it can. The caller shows the frame.
-pub fn paint(g: Pipes, frame: gpu.Frame, last: Painted?, cmds: [Cmd], pics: {String: Entry}, w: Int, h: Int, scale: Float) -> Painted ! gpu.GpuError uses Window {
+pub fn paint(g: Pipes, frame: gpu.Frame, last: Painted?, cmds: [Cmd], pics: {String: Entry}, on_gpu: {String: gpu.Texture}, w: Int, h: Int, scale: Float) -> Painted ! gpu.GpuError uses Window {
     // Drawn into floats first, as the CPU surface keeps its picture: a picture
     // of bytes would round each draw's opacity to 1 / 255, which shows at the
     // edges of dark shapes. It goes into the window's bytes at the end.
@@ -163,7 +163,7 @@ pub fn paint(g: Pipes, frame: gpu.Frame, last: Painted?, cmds: [Cmd], pics: {Str
         }
     }
     const picture = canvas ?? try gpu.canvas(w, h, format: gpu.PixelFormat.Float16)
-    if let d = part { textures = try redraw(g, picture, cmds, pics, d, w, h, scale, textures) }
+    if let d = part { textures = try redraw(g, picture, cmds, pics, on_gpu, d, w, h, scale, textures) }
     const one = World(width: Float32(w), height: Float32(h), areas: [nothing], boxes: [GBox(a: 1.0, b: 0.0, c: 0.0, d: 1.0, e: 0.0, f: 0.0, s: 1.0, kind: 4, at: 0, other: 0, paint: 0, clip0: 0, clips: 0, blur: 1.0)], paints: [solid((0.0, 0.0, 0.0, 0.0), 0)], stops: [GStop(at: 0.0, l: 0.0, a: 0.0, b: 0.0, o: 0.0)], clips: [GClip(a: 1.0, b: 0.0, c: 0.0, d: 1.0, e: 0.0, f: 0.0, s: 1.0, area: 0)])
     frame.set_premultiplied(true)
     frame.draw(g.layers, quad, instances: [Item(k: 0, x0: 0.0, y0: 0.0, x1: Float32(w), y1: Float32(h))], shared: one, textures: [picture.texture()])
@@ -174,7 +174,7 @@ const nothing = GArea(x: 0.0, y: 0.0, w: 0.0, h: 0.0, r0x: 0.0, r0y: 0.0, r1x: 0
 
 /// Draws `part` of the picture again: white, then the boxes that touch it.
 /// Gives the pictures' copies the scene uses, sent to the GPU once each.
-fn redraw(g: Pipes, picture: gpu.Canvas, cmds: [Cmd], pics: {String: Entry}, part: Part, w: Int, h: Int, scale: Float, had: {String: gpu.Texture}) -> {String: gpu.Texture} ! gpu.GpuError uses Window {
+fn redraw(g: Pipes, picture: gpu.Canvas, cmds: [Cmd], pics: {String: Entry}, on_gpu: {String: gpu.Texture}, part: Part, w: Int, h: Int, scale: Float, had: {String: gpu.Texture}) -> {String: gpu.Texture} ! gpu.GpuError uses Window {
     let lists = Lists()
     const m = (scale, 0.0, 0.0, scale, 0.0, 0.0)
     const white = Area(x: Float(part.x0) / scale, y: Float(part.y0) / scale, w: Float(part.x1 - part.x0) / scale, h: Float(part.y1 - part.y0) / scale)
@@ -182,7 +182,7 @@ fn redraw(g: Pipes, picture: gpu.Canvas, cmds: [Cmd], pics: {String: Entry}, par
     const steps = [Step.Boxes(items: [first])] + walk(lists, cmds, m, [], w, h, pics).map(s => touching(s, part))
     let textures: {String: gpu.Texture} = {:}
     for (name, level) in lists.wanted {
-        if let t = had.get(name) { textures[name] = t } else if let t = pics.get(name)?.texture { textures[name] = t } else { textures[name] = try gpu.texture16(level.w, level.h, level.px, channels: 4, nearest: true) }
+        if let t = had.get(name) { textures[name] = t } else if let t = on_gpu.get(name) { textures[name] = t } else { textures[name] = try gpu.texture16(level.w, level.h, level.px, channels: 4, nearest: true) }
     }
     const world = World(width: Float32(w), height: Float32(h), areas: lists.areas, boxes: lists.boxes, paints: lists.paints, stops: lists.stops, clips: lists.clips)
     const sub = try picture.frame()
@@ -203,10 +203,10 @@ fn touching(s: Step, part: Part) -> Step {
 
 /// The scene drawn by the GPU into a canvas, as `surface.pixels` draws it, from
 /// `last` where it can; with the picture to keep for the next one.
-pub fn canvas_pixels(last: Painted?, cmds: [Cmd], pics: {String: Entry}, w: Int, h: Int, scale: Float) -> (image.Image, Painted) ! gpu.GpuError uses Window {
+pub fn canvas_pixels(last: Painted?, cmds: [Cmd], pics: {String: Entry}, on_gpu: {String: gpu.Texture}, w: Int, h: Int, scale: Float) -> (image.Image, Painted) ! gpu.GpuError uses Window {
     const canvas = try gpu.canvas(w, h)
     const frame = try canvas.frame()
-    const kept = try paint(pipes(), frame, last, cmds, pics, w, h, scale)
+    const kept = try paint(pipes(), frame, last, cmds, pics, on_gpu, w, h, scale)
     frame.show()
     (image.new(w, h, canvas.pixels()), kept)
 }

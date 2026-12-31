@@ -7,6 +7,7 @@
 // Schema: 1
 // Uses: roop.canvas, roop.Painter, roop.App.warnings
 // expect output: roop: canvas at body > canvas drew 100001 commands; only the first 100000 are drawn
+// expect stderr: roop: canvas at body > canvas drew 100001 commands; only the first 100000 are drawn
 
 use roop
 use roop.{canvas, test_app, Color, Painter}

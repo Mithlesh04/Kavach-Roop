@@ -119,7 +119,7 @@ pub(out) type App {
         const c = self.core.get()
         const cmds = scene_of(c.els, c.corners, c.view.width, c.view.height, Media(shown: shown_of(c), drawn: c.drawn))
         const (w, h) = (Int(math.round(c.view.width * c.scale)).max(1), Int(math.round(c.view.height * c.scale)).max(1))
-        const (img, kept) = gpu_surface.canvas_pixels(c.drawn_gpu, cmds, c.pictures, w, h, c.scale) catch e => fail UiError.NoDisplay(reason: `{e}`)
+        const (img, kept) = gpu_surface.canvas_pixels(c.drawn_gpu, cmds, c.pictures, c.textures, w, h, c.scale) catch e => fail UiError.NoDisplay(reason: `{e}`)
         self.core.update(k => k with { drawn_gpu: kept })
         img
     }
@@ -182,19 +182,19 @@ type Kept {
 /// How a window shows its scenes: with the GPU where there is one, real or the
 /// system's software one, else on the CPU (docs/design/rendering.md, section 4).
 /// A window keeps the surface it opened with.
-fn shower(win: window.AppWindow) -> fn([Cmd], {String: Entry}, Int, Int, Float) -> Bool uses Window {
+fn shower(win: window.AppWindow) -> fn([Cmd], {String: Entry}, {String: gpu.Texture}, Int, Int, Float) -> Bool uses Window {
     // The last picture, so that the next one draws only what changed.
     const kept = Shared(Kept())
-    const screen = gpu.screen(win) catch _ => return (cmds: [Cmd], pics: {String: Entry}, w: Int, h: Int, scale: Float) => {
+    const screen = gpu.screen(win) catch _ => return (cmds: [Cmd], pics: {String: Entry}, _on_gpu: {String: gpu.Texture}, w: Int, h: Int, scale: Float) => {
         const d = surface.picture(kept.get().cpu, cmds, pics, w, h, scale)
         kept.update(k => k with { cpu: d })
         win.present(d.bytes, w, h) catch _ => return false
         true
     }
     const pipes = gpu_surface.pipes()
-    (cmds: [Cmd], pics: {String: Entry}, w: Int, h: Int, scale: Float) => {
+    (cmds: [Cmd], pics: {String: Entry}, on_gpu: {String: gpu.Texture}, w: Int, h: Int, scale: Float) => {
         const frame = screen.frame() catch _ => return false
-        const p = gpu_surface.paint(pipes, frame, kept.get().gpu, cmds, pics, w, h, scale) catch _ => {
+        const p = gpu_surface.paint(pipes, frame, kept.get().gpu, cmds, pics, on_gpu, w, h, scale) catch _ => {
             kept.update(k => k with { gpu: none })        // drawn whole next time
             return false
         }

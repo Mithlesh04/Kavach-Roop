@@ -72,7 +72,12 @@ fn take_picture(core: Shared<Core>, el: El, picture: Image, near: Bool) {
     })
     const fresh = if picture.name != "" {
         const t = core.get().given.get(picture.name) ?? return
-        Entry(data: Bytes([]), texture: t, ready: true, frames: [Frame(levels: [Level(w: t.width, h: t.height, px: [])], ms: 0)])
+        core.update(k => {
+            let all = k.textures
+            all[key] = t
+            k with { textures: all }
+        })
+        Entry(data: Bytes([]), on_gpu: true, ready: true, frames: [Frame(levels: [Level(w: t.width, h: t.height, px: [])], ms: 0)])
     } else { Entry(data: picture.data, made: picture.made) }
     take_entry(core, key, fresh, near, Int(math.ceil(el.w.max(el.h) * core.get().scale)))
 }
@@ -206,7 +211,11 @@ fn tidy_store(core: Shared<Core>) {
         total -= bytes_of(e)
         all[key] = e with { ready: false, frames: [], have: 0 }
     }
-    core.update(k => k with { pictures: all })
+    core.update(k => {
+        let gone = k.textures
+        for (key, _) in k.textures { if all.get(key) == none { gone.remove(key) } }
+        k with { pictures: all, textures: gone }
+    })
 }
 
 /// Puts a picture in the store, warning once when it failed.

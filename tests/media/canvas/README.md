@@ -8,5 +8,5 @@
 | [a11y-labelled-canvas-is-an-img](a11y-labelled-canvas-is-an-img.kav) | a11y | positive | a labelled canvas is `img` with the label as its name |
 | [fails-draw-writes-state](fails-draw-writes-state.kav) | fails | positive, stderr | a state write in `draw` panics; the panic is printed and the program goes on |
 | [misuse-draw-takes-a-painter](misuse-draw-takes-a-painter.kav) | misuse | negative | `draw` takes the `Painter` |
-| [edges-most-commands](edges-most-commands.kav) | edges | positive | past 100,000 commands the rest is left out, with a warning; slow until Kavach's `Shared.update` stops copying the list |
+| [edges-most-commands](edges-most-commands.kav) | edges | positive | past 100,000 commands the rest is left out, with a warning; in time from Kavach 1.2.0 |
 | n/a | values | | the shapes' pixels are in [pixels/canvas](../../pixels/canvas/README.md) |

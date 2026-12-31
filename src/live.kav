@@ -114,7 +114,7 @@ fn draw(core: Shared<Core>, live: Live) {
     const show = live.show
     const shown = shown_of(c)
     core.update(k => k with { shown_frames: playing_of(c) })
-    const _ = show(scene_of(c.els, c.corners, c.view.width, c.view.height, Media(shown: shown, drawn: c.drawn)), c.pictures, w, h, scale)
+    const _ = show(scene_of(c.els, c.corners, c.view.width, c.view.height, Media(shown: shown, drawn: c.drawn)), c.pictures, c.textures, w, h, scale)
 }
 
 fn mods(m: window.Modifiers) -> Mods { Mods(ctrl: m.ctrl, shift: m.shift, alt: m.alt, meta: m.meta) }

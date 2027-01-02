@@ -1,6 +1,6 @@
 # Roop
 
-A UI framework for [Kavach](https://github.com/Mithlesh04/kavach): desktop apps for Windows, Linux and macOS, written the way the web is written (HTML-shaped elements, CSS, React-style hooks) and compiled to native code. No browser and no JavaScript.
+A UI framework for [Kavach](https://github.com/Mithlesh04/kavach): desktop apps for Windows and Linux (macOS later), written the way the web is written (HTML-shaped elements, CSS, React-style hooks) and compiled to native code. No browser and no JavaScript.
 
 **Site:** https://mithlesh04.github.io/Kavach-Roop/ — learning pages, examples and the API, built from [docs/](docs/README.md).
 

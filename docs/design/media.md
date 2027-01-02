@@ -10,7 +10,7 @@ All of them are *content*: a box whose inside Roop draws itself. Each has a natu
 | `canvas` | Every system | — |
 | `svg` | Every system | Roop's path filling |
 | `audio` | Every system | — |
-| `video` | Windows | Decoders for Linux and macOS in Kavach |
+| `video` | Windows; Linux through VA-API (H.264) | A decoder for macOS in Kavach; a run on a Linux machine with a VA-API driver |
 
 ## 1. Images
 
@@ -185,6 +185,8 @@ Not yet: sound and the window's clock kept together after the computer slept.
 **2026-12-30: video** (section 4). `audio` and `video` share `media/src/player.kav`. `video` reads an MP4 file with `media/src/mp4.kav`, which keeps every box inside its parent and every packet inside the file, and fills in `PacketReader` (`media/src/packets.kav`); it is a module of `roop_media` for now, not the package `kavach-mp4`, so Roop's repository needs no other. The file is read and its AAC sound decoded whole on a task; pictures are decoded on the window's thread, a little ahead of the clock, and from the key packet before the place after a jump. Roop's core gives `roop.video_frame`, the box, and `roop.Image.texture` with `roop.give_texture`, a picture already on the GPU, given to the app apart from the element, which can then still be a module constant: the GPU surface draws it as any picture, and the CPU surface as a black box. `muted` plays no sound, so the clock follows the window's. Cases: `tests/media/video/`, with a clip `scripts/make-test-video.py` writes by hand. Changed from section 4: `Video.file` is gone, as files are given as bytes.
 
 Kavach 1.1.0's decoder on Windows holds about 18 pictures before it gives the first (reported 2026-12-30, fixed for Kavach 1.2): the player decodes ahead, and calls `finish` at the last packet, which stays right after the fix. The store keeps a picture's GPU texture in a map of its own, not in its entry: on Kavach 1.2.0 a record that holds a texture is copied at each `inout` change (reported 2027-01-01).
+
+**2027-01-02: Linux.** On Linux, `std.video` decodes H.264 through VA-API. Without libva, as in the test container, `video` calls `on_error` with `no decoder: VA-API's library can't be loaded (…); install libva and the GPU's VA-API driver`, and the program goes on. Nobody has played a video through a real VA-API driver yet, in Roop or in Kavach: this laptop's WSL has Mesa's d3d12 video driver, but Ubuntu builds it without decoding. The cases in `tests/media/video/` stay `Only: windows` until such a machine runs them.
 
 Not yet: `Video.reader` for a reader the program opened; sound decoded as it plays, for long videos; the screen kept awake while a video plays; a lost GPU's decoder made again.
 

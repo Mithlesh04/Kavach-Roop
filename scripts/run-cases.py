@@ -115,7 +115,7 @@ def main():
     p.add_argument("--out", help="write the failures here")
     p.add_argument("--package", help="test this copy of the package instead")
     p.add_argument("pick", nargs="*")
-    a = p.parse_args()
+    a = p.parse_intermixed_args()  # flags may come between the names, on older Pythons too
     global PACKAGE
     PACKAGE = pathlib.Path(a.package).resolve().as_posix() if a.package else PACKAGE
     paths = [f for f in sorted([*(ROOT / "tests").rglob("*.kav"), *(ROOT / "docs").rglob("*.kav")]) if not a.pick or any(k.replace("\\", "/") in f.as_posix() for k in a.pick)]

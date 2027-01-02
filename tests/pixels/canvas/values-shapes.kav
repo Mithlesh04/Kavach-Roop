@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: roop.canvas, roop.Painter, roop.App.pixels, roop.App.gpu_pixels
 // expect output: cpu: 255 0 0 / 0 0 0 / 188 188 188 / 0 0 0 / 255 255 255 / 0 128 0 / 255 255 255 / 0 0 255 / 255 255 255 / 0 0 0
-// expect output: gpu: 255 0 0 / 0 0 0 / 188 188 188 / 0 0 0 / 255 255 255 / 0 128 0 / 255 255 255 / 0 0 255 / 255 255 255 / 0 0 0
+// expect output: gpu: as the CPU
 
 use std.image
 use roop
@@ -27,13 +27,24 @@ fn draw(p: Painter) {
     p.text("A", 0.0, 40.0, color: black, size: 4.0)
 }
 
+const places = [(5, 5), (35, 3), (30, 10), (10, 29), (10, 31), (7, 25), (12, 25), (27, 27), (32, 32), (2, 38)]
+
 fn at(img: image.Image, x: Int, y: Int) -> String {
     const k = (y * img.width + x) * 4
     `{img.pixels[k]} {img.pixels[k + 1]} {img.pixels[k + 2]}`
 }
 
 fn spots(p: image.Image) -> String {
-    [(5, 5), (35, 3), (30, 10), (10, 29), (10, 31), (7, 25), (12, 25), (27, 27), (32, 32), (2, 38)].map(s => at(p, s.0, s.1)).join(" / ")
+    places.map(s => at(p, s.0, s.1)).join(" / ")
+}
+
+// The GPU may round a mixed colour the other way (API 9.3 allows 2 of 255).
+fn near(cpu: image.Image, gpu: image.Image, at_spots: [(Int, Int)]) -> String {
+    const off = at_spots.filter(s => {
+        const k = (s.1 * cpu.width + s.0) * 4
+        [0, 1, 2].any(c => (Int(cpu.pixels[k + c]) - Int(gpu.pixels[k + c])).abs() > 2)
+    })
+    if off.len() == 0 { "as the CPU" } else { off.map(s => `({s.0}, {s.1}) differs`).join(", ") }
 }
 
 fn main() uses Window {
@@ -41,6 +52,8 @@ fn main() uses Window {
     while app.wait() {
         app.show(div(style: css"background-color: #ffffff", children: [canvas(width: 40, height: 40, draw: draw, style: css"display: block")]))
     }
-    print(`cpu: {spots(app.pixels())}`)
-    print(`gpu: {spots(app.gpu_pixels() catch e => panic(`no GPU: {e}`))}`)
+    const cpu = app.pixels()
+    print(`cpu: {spots(cpu)}`)
+    const gpu = app.gpu_pixels() catch e => panic(`no GPU: {e}`)
+    print(`gpu: {near(cpu, gpu, places)}`)
 }

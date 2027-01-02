@@ -13,12 +13,24 @@ This page takes you from nothing to a desktop app in a window: install Kavach, m
 | System | Roop 0.2.0 |
 |---|---|
 | Windows 10 or 11, x86-64 | Works: real windows, drawn by the GPU, and the test app |
-| Linux, x86-64 | Not tried yet. The test app should work, and real windows need X11: [tell us](https://github.com/Mithlesh04/Kavach-Roop/issues) how it goes |
+| Linux, x86-64 | Works: real windows on X11, drawn by the GPU, and the test app. Wayland isn't tried yet. Video needs VA-API ([Linux packages](#linux-packages)) |
 | macOS | Not yet: Kavach has no windows on macOS yet |
 
 You need **Kavach 1.3.0 or later**. Roop is a Kavach package: there is nothing else to install, no Node.js and no browser.
 
 **Roop is early.** The API will still change, and text is drawn with a test font, as blocks, until real fonts come.
+
+### Linux packages
+
+A desktop Linux has what Roop needs. A minimal system, such as a server or a container, may lack some of it:
+
+| For | Ubuntu and Debian packages |
+|---|---|
+| `kavach build` | A C compiler, for linking: `gcc` |
+| Windows, on X11 | `libxcursor1 libxrandr2 libxi6 libxkbcommon-x11-0` |
+| Drawing with the GPU | A Vulkan driver: `mesa-vulkan-drivers` has one for most GPUs, and one that draws on the CPU where there is none. With no driver at all, Roop draws on the CPU |
+| Sound (`roop_media`) | `libasound2t64` (`libasound2` before Ubuntu 24.04 and Debian 13) |
+| Video (`roop_media`) | `libva2 libva-drm2` and the GPU's VA-API driver: `intel-media-va-driver` for Intel, `mesa-va-drivers` for AMD. Without them `video` calls its `on_error` with the reason |
 
 ## 1. Install Kavach
 
@@ -149,6 +161,7 @@ kavach update
 | `use_state was called with no app around it` | A hook ran outside `provide App = app { … }`. Put the loop inside it, as in step 4. |
 | `UiError.NoDisplay` | There is no screen, as on a server. Use `roop.test_app` there. |
 | ``… in the package `roop` uses Window, which the package isn't granted`` | Roop's `can` in `kavach.toml` lacks one of the four of step 3. Add it. |
+| `no decoder: VA-API's library can't be loaded` (Linux) | A video needs libva and the GPU's VA-API driver ([Linux packages](#linux-packages)). |
 | The text is blocks | Real fonts aren't built yet: text uses a test font. |
 
 ## Next steps

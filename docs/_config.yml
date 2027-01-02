@@ -6,6 +6,8 @@ description: Desktop apps for Kavach, written as the web is written, compiled to
 url: https://mithlesh04.github.io
 baseurl: /Kavach-Roop
 remote_theme: just-the-docs/just-the-docs@v0.10.1
+logo: /assets/logo.png
+favicon_ico: /assets/favicon.ico
 plugins:
   - jekyll-remote-theme
   - jekyll-optional-front-matter

@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/logo.png" width="128" alt="Roop's logo: a window of boxes"></p>
+
 # Roop
 
 A UI framework for [Kavach](https://github.com/Mithlesh04/kavach): desktop apps for Windows and Linux (macOS later), written the way the web is written (HTML-shaped elements, CSS, React-style hooks) and compiled to native code. No browser and no JavaScript.

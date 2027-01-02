@@ -6,6 +6,7 @@
 | [examples/](examples/README.md) | Example pages, made from `tests/recipes/` by `scripts/make-site.py` |
 | [api/](api/README.md) | The draft API, chapter by chapter, and the choices left for a maintainer |
 | [design/](design/README.md) | Proposals that wait for a decision |
+| [assets/](assets/README.md) | The logo, the favicon and the social preview, drawn by `scripts/make-logo.py` |
 
 [install.md](install.md) is the installation page.
 

@@ -52,8 +52,8 @@ Sound and video are the package `roop_media`, in the folder `media/` of Roop's r
 
 ```toml
 [dependencies]
-roop = { git = "https://github.com/Mithlesh04/Kavach-Roop", can = ["Window", "Input", "Clock", "Clipboard"] }
-roop_media = { git = "https://github.com/Mithlesh04/Kavach-Roop", dir = "media", can = ["Audio", "Window", "Input", "Clock", "Clipboard"] }
+roop = { git = "https://github.com/Mithlesh04/Kavach-Roop", tag = "v0.2.0", can = ["Window", "Input", "Clock", "Clipboard"] }
+roop_media = { git = "https://github.com/Mithlesh04/Kavach-Roop", dir = "media", tag = "v0.2.0", can = ["Audio", "Window", "Input", "Clock", "Clipboard"] }
 ```
 
 ```kavach

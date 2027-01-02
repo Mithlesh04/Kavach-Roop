@@ -7,4 +7,6 @@
 | [api/](api/README.md) | The draft API, chapter by chapter, and the choices left for a maintainer |
 | [design/](design/README.md) | Proposals that wait for a decision |
 
+[install.md](install.md) is the installation page.
+
 This folder is also the site at https://mithlesh04.github.io/Kavach-Roop/ (`_config.yml`; `index.md` is its home page).

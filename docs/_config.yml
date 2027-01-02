@@ -33,15 +33,15 @@ defaults:
   - scope: { path: "learn/[a-z]*.md" }
     values: { parent: Learn, nav_exclude: false }
   - scope: { path: "learn/README.md" }
-    values: { title: Learn, nav_order: 2, nav_exclude: false, has_children: true }
+    values: { title: Learn, nav_order: 3, nav_exclude: false, has_children: true }
   - scope: { path: "examples/[a-z]*.md" }
     values: { parent: Examples, nav_exclude: false }
   - scope: { path: "examples/README.md" }
-    values: { title: Examples, nav_order: 3, nav_exclude: false, has_children: true }
+    values: { title: Examples, nav_order: 4, nav_exclude: false, has_children: true }
   - scope: { path: "api/[0-9]*.md" }
     values: { parent: API, nav_exclude: false }
   - scope: { path: "api/README.md" }
-    values: { title: API, nav_order: 4, nav_exclude: false, has_children: true }
+    values: { title: API, nav_order: 5, nav_exclude: false, has_children: true }
   - scope: { path: "api/01-*.md" }
     values: { nav_order: 1 }
   - scope: { path: "api/02-*.md" }

@@ -27,6 +27,7 @@ fn counter() -> roop.Node {
 
 | Start here | |
 |---|---|
+| [Installation](install.md) | Install Kavach, add Roop, open a window, build an executable |
 | [Learn](learn/README.md) | Four short pages, from an empty folder to a tested app |
 | [Examples](examples/README.md) | Small apps: a counter, forms, lists, tabs, a wizard, a shopping cart |
 | [API](api/README.md) | Every element, style, hook, event and test call |
